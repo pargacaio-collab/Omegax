@@ -1,0 +1,12 @@
+.godot/
+android/build/
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+export_credentials.cfg
+builds/
+__pycache__/
+*.pyc
+suntime.zip

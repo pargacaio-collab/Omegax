@@ -1,0 +1,52 @@
+; Engine configuration file.
+; Sun Time - aplicativo do projeto UVWATCH
+
+config_version=5
+
+[application]
+
+config/name="Sun Time"
+config/description="Aplicativo do UVWATCH: recebe o índice UV do ESP32 e orienta a proteção solar."
+config/version="1.0.0"
+run/main_scene="res://cenas/splash.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0.05, 0.05, 0.05, 1)
+boot_splash/show_image=true
+boot_splash/image="res://assets/icone/splash.png"
+config/icon="res://icon.png"
+
+[autoload]
+
+UvLevels="*res://scripts/autoload/uv_levels.gd"
+Configuracoes="*res://scripts/autoload/configuracoes.gd"
+NotificationService="*res://scripts/autoload/notification_service.gd"
+FonteDeDados="*res://scripts/autoload/fonte_de_dados.gd"
+Registro="*res://scripts/autoload/registro.gd"
+Alertas="*res://scripts/autoload/alertas.gd"
+SunnyBrain="*res://scripts/autoload/sunny_brain.gd"
+
+[display]
+
+window/size/viewport_width=1080
+window/size/viewport_height=1920
+window/size/window_width_override=540
+window/size/window_height_override=960
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[gui]
+
+theme/custom="res://tema/tema.tres"
+common/drop_mouse_on_gui_input_disabled=true
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.05, 0.05, 0.05, 1)
