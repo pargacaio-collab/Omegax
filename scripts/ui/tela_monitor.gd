@@ -6,6 +6,7 @@ signal abrir_configuracoes
 const UI := preload("res://scripts/ui/ui.gd")
 const Visor := preload("res://scripts/ui/visor_relogio.gd")
 const Barras := preload("res://scripts/ui/barras_exposicao.gd")
+const CENA_SUNNY := preload("res://cenas/sunny/Sunny.tscn")
 
 var _selo: PanelContainer
 var _caixa_nivel: StyleBoxFlat
@@ -24,7 +25,9 @@ var _lbl_slider: Label
 var _btn_auto: Button
 var _cor_atual := Color("#5A4A3A")
 var _tween_cor: Tween
-var canto_sunny: Control  # preenchido pela Sunny (etapa 7)
+var _sunny: Control
+var _lbl_dica: Label
+var _nivel_sunny := -2
 
 
 func _ready() -> void:
@@ -39,6 +42,7 @@ func _ready() -> void:
 	scroll.add_child(UI.margem(32, conteudo))
 	(conteudo.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_montar_alerta(conteudo)
+	_montar_sunny(conteudo)
 	_montar_visor(conteudo)
 	_montar_demo(conteudo)
 	_montar_exposicao(conteudo)
@@ -111,6 +115,36 @@ func _montar_alerta(pai: Control) -> void:
 	vf.add_child(UI.label_centro("Tome as devidas precauções.", "", 38))
 	_lbl_acao = UI.label_centro("", "Subtitulo")
 	vf.add_child(_lbl_acao)
+
+
+## Sunny pequena com uma dica curta conforme o nível.
+func _montar_sunny(pai: Control) -> void:
+	var card := UI.card(UI.PAINEL, 20)
+	pai.add_child(card)
+	var h := UI.hbox(12)
+	card.add_child(h)
+	_sunny = CENA_SUNNY.instantiate()
+	_sunny.tamanho = Vector2(250, 280)
+	h.add_child(_sunny)
+	var balao := PanelContainer.new()
+	balao.add_theme_stylebox_override("panel", UI.caixa(Color("#FFF6EC"), 32, UI.LARANJA, 3, 26))
+	balao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	balao.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(balao)
+	_lbl_dica = UI.label("Aguardando leituras do relógio...", "", 38, Color("#1A1A1A"))
+	_lbl_dica.add_theme_font_override("font", UI.FONTE_NEGRITO)
+	balao.add_child(_lbl_dica)
+
+
+func _atualizar_sunny(indice: float) -> void:
+	var n := UvLevels.nivel_idx(indice)
+	if n == _nivel_sunny:
+		return
+	_nivel_sunny = n
+	var r: Dictionary = SunnyBrain.reacao_nivel(n)
+	_lbl_dica.text = r["texto"]
+	if n >= 0:
+		_sunny.reagir_nivel(n, r["pose"])
 
 
 func _montar_visor(pai: Control) -> void:
@@ -195,6 +229,7 @@ func _on_leitura(indice: float, mw: float, bateria: int) -> void:
 		for l in [_lbl_nivel, _lbl_indice, _lbl_mw]:
 			l.add_theme_color_override("font_color", cor_txt)
 	_animar_cor(UvLevels.cor(indice))
+	_atualizar_sunny(indice)
 	_visor.atualizar(indice, bateria, FonteDeDados.estado in [FonteDeDados.CONECTADO, FonteDeDados.DEMO])
 
 

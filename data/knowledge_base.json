@@ -1,0 +1,1629 @@
+{
+ "versao": 1,
+ "limiar": 2,
+ "fallback": {
+  "respostas": [
+   "Hmm, essa eu ainda não sei! Pergunta outra coisa pra mim?",
+   "Ops, isso não está programado em mim. Tenta outra pergunta?",
+   "Essa eu não sei responder... Que tal perguntar sobre o UV?",
+   "Não sei essa! Eu só sei o que está programado em mim. Tenta uma das sugestões!",
+   "Hmm... não aprendi isso ainda. Pergunta outra coisa?"
+  ],
+  "pose": "sunny_pensando",
+  "sugestoes": [
+   "o_que_e_uvwatch",
+   "radiacao_uv",
+   "indice_uv",
+   "dicas_gerais",
+   "como_funciona",
+   "o_que_sabe",
+   "componentes"
+  ]
+ },
+ "reacoes_nivel": [
+  {
+   "pose": "sunny_risada",
+   "texto": "Índice baixo: sem risco!"
+  },
+  {
+   "pose": "sunny_dica_protetor",
+   "texto": "Use protetor solar!"
+  },
+  {
+   "pose": "sunny_dica_reaplicar",
+   "texto": "Reforce a proteção e reaplique o protetor a cada 2 horas!"
+  },
+  {
+   "pose": "sunny_dica_horario",
+   "texto": "Evite o sol, principalmente entre 10h e 16h!"
+  },
+  {
+   "pose": "sunny_brava",
+   "texto": "Risco extremo! Evite a exposição!"
+  }
+ ],
+ "entradas": [
+  {
+   "id": "saudacao",
+   "pergunta": "Oi, Sunny!",
+   "palavras_chave": [
+    "oi",
+    "ola",
+    "oie",
+    [
+     "bom dia",
+     2
+    ],
+    [
+     "boa tarde",
+     2
+    ],
+    [
+     "boa noite",
+     2
+    ],
+    "eai",
+    "eae",
+    "salve",
+    "hey",
+    "opa",
+    [
+     "tudo bem",
+     2
+    ]
+   ],
+   "frases_exemplo": [
+    "oi sunny",
+    "ola tudo bem",
+    "bom dia sunny",
+    "boa tarde",
+    "boa noite"
+   ],
+   "respostas": [
+    "{saudacao}! Eu sou a Sunny, a mascote do UVWATCH. Quer saber sobre a radiação UV ou sobre o relógio?",
+    "{saudacao}! Que bom te ver por aqui. Posso te contar como o UVWATCH funciona!",
+    "{saudacao}! Bora cuidar da pele hoje? Pergunta o que quiser sobre o UV!"
+   ],
+   "pose": "sunny_falando",
+   "sugestoes": [
+    "o_que_e_uvwatch",
+    "radiacao_uv",
+    "o_que_sabe"
+   ]
+  },
+  {
+   "id": "quem_e_voce",
+   "pergunta": "Quem é você?",
+   "palavras_chave": [
+    [
+     "quem e voce",
+     3
+    ],
+    [
+     "quem e vc",
+     3
+    ],
+    [
+     "seu nome",
+     3
+    ],
+    [
+     "quem e a sunny",
+     3
+    ],
+    [
+     "te chama",
+     2
+    ],
+    [
+     "voce e quem",
+     3
+    ],
+    [
+     "sunny",
+     0.5
+    ],
+    [
+     "mascote",
+     2
+    ],
+    [
+     "assistente",
+     2
+    ]
+   ],
+   "frases_exemplo": [
+    "quem e voce",
+    "qual o seu nome",
+    "quem e a sunny",
+    "voce e uma ia"
+   ],
+   "respostas": [
+    "Eu sou a Sunny, a mascote do Sun Time! Sou uma assistente simples: só respondo o que está programado em mim.",
+    "Prazer, Sunny! Sou a mascote do app do UVWATCH. Não uso internet: minhas respostas já vêm salvas aqui."
+   ],
+   "pose": "sunny_descolada",
+   "sugestoes": [
+    "o_que_e_sun_time",
+    "o_que_sabe",
+    "o_que_e_uvwatch"
+   ]
+  },
+  {
+   "id": "o_que_e_uvwatch",
+   "pergunta": "O que é o UVWATCH?",
+   "palavras_chave": [
+    [
+     "uvwatch",
+     3
+    ],
+    [
+     "relogio",
+     2
+    ],
+    [
+     "smartwatch",
+     2
+    ],
+    [
+     "relogio inteligente",
+     3
+    ],
+    [
+     "projeto",
+     1
+    ]
+   ],
+   "frases_exemplo": [
+    "o que e o uvwatch",
+    "oque e uvwatch",
+    "me fala do relogio",
+    "o que e esse relogio"
+   ],
+   "respostas": [
+    "O UVWATCH é um relógio inteligente experimental, criado para monitorar a intensidade da radiação ultravioleta e alertar você sobre os níveis de exposição solar.",
+    "É um relógio inteligente experimental! Ele monitora a radiação UV e usa a tecnologia para conscientizar e prevenir, mostrando quando você precisa se proteger do Sol."
+   ],
+   "pose": "sunny_falando",
+   "sugestoes": [
+    "como_funciona",
+    "componentes",
+    "objetivo"
+   ]
+  },
+  {
+   "id": "o_que_e_sun_time",
+   "pergunta": "O que é o Sun Time?",
+   "palavras_chave": [
+    [
+     "sun time",
+     3
+    ],
+    [
+     "suntime",
+     3
+    ],
+    [
+     "aplicativo",
+     2
+    ],
+    [
+     "app",
+     2
+    ],
+    [
+     "esse app",
+     2
+    ]
+   ],
+   "frases_exemplo": [
+    "o que e o sun time",
+    "pra que serve esse app",
+    "o que o aplicativo faz"
+   ],
+   "respostas": [
+    "O Sun Time é o app do UVWATCH! Ele recebe os dados do ESP32 do relógio, mostra o índice UV, avisa quando o nível está alto, registra os dados e orienta a proteção.",
+    "É o aplicativo do UVWATCH: recebe os dados do relógio, mostra o índice UV, avisa quando o nível está alto e guarda o histórico pra você."
+   ],
+   "pose": "sunny_falando",
+   "sugestoes": [
+    "app_mede",
+    "conexao_usb",
+    "aplicativo_alerta"
+   ]
+  },
+  {
+   "id": "app_mede",
+   "pergunta": "O app mede a radiação?",
+   "palavras_chave": [
+    [
+     "mede",
+     2
+    ],
+    [
+     "medir",
+     2
+    ],
+    [
+     "medicao",
+     2
+    ],
+    [
+     "celular mede",
+     3
+    ],
+    [
+     "app mede",
+     3
+    ],
+    [
+     "quem mede",
+     3
+    ],
+    [
+     "sensor do celular",
+     3
+    ]
+   ],
+   "frases_exemplo": [
+    "o app mede o uv",
+    "o celular mede a radiacao",
+    "quem mede a radiacao"
+   ],
+   "respostas": [
+    "Quem mede a radiação é o sensor UV do relógio! O app só recebe os dados do ESP32 e mostra tudo pra você.",
+    "O app não mede UV. Quem detecta a radiação é o sensor UV do relógio, e o ESP32 manda os dados pro app."
+   ],
+   "pose": "sunny_pensando",
+   "sugestoes": [
+    "componentes",
+    "conexao_usb",
+    "como_funciona"
+   ]
+  },
+  {
+   "id": "radiacao_uv",
+   "pergunta": "O que é radiação UV?",
+   "palavras_chave": [
+    [
+     "radiacao",
+     3
+    ],
+    [
+     "ultravioleta",
+     3
+    ],
+    [
+     "raios uv",
+     3
+    ],
+    [
+     "raio uv",
+     3
+    ],
+    [
+     "uv",
+     1
+    ],
+    [
+     "invisivel",
+     2
+    ]
+   ],
+   "frases_exemplo": [
+    "o que e radiacao uv",
+    "o que e ultravioleta",
+    "o que sao raios uv"
+   ],
+   "respostas": [
+    "A radiação UV é uma radiação eletromagnética emitida principalmente pelo Sol, que os nossos olhos não percebem!",
+    "É a radiação ultravioleta: vem principalmente do Sol e é invisível pra gente. Em excesso, pode causar danos à pele e aos olhos."
+   ],
+   "pose": "sunny_pensando",
+   "sugestoes": [
+    "por_que_monitorar",
+    "danos",
+    "indice_uv"
+   ]
+  },
+  {
+   "id": "danos",
+   "pergunta": "A radiação UV faz mal?",
+   "palavras_chave": [
+    [
+     "faz mal",
+     3
+    ],
+    [
+     "perigo",
+     2
+    ],
+    [
+     "perigosa",
+     2
+    ],
+    [
+     "danos",
+     2
+    ],
+    [
+     "dano",
+     2
+    ],
+    [
+     "pele",
+     2
+    ],
+    [
+     "olhos",
+     2
+    ],
+    [
+     "queimadura",
+     2
+    ],
+    [
+     "risco",
+     1
+    ]
+   ],
+   "frases_exemplo": [
+    "a radiacao uv faz mal",
+    "o sol faz mal pra pele",
+    "uv e perigoso"
+   ],
+   "respostas": [
+    "A exposição excessiva à radiação UV pode causar danos à pele e aos olhos. Por isso é importante acompanhar a intensidade!",
+    "Em excesso, ela pode causar danos à pele e aos olhos. Acompanhar o índice UV ajuda você a saber quando se proteger."
+   ],
+   "pose": "sunny_surpresa",
+   "sugestoes": [
+    "dicas_gerais",
+    "por_que_monitorar",
+    "dica_oculos"
+   ]
+  },
+  {
+   "id": "por_que_monitorar",
+   "pergunta": "Por que monitorar o UV?",
+   "palavras_chave": [
+    [
+     "monitorar",
+     3
+    ],
+    [
+     "por que",
+     1
+    ],
+    [
+     "porque",
+     1
+    ],
+    [
+     "nublado",
+     3
+    ],
+    [
+     "nublados",
+     3
+    ],
+    [
+     "nuvem",
+     2
+    ],
+    [
+     "calor",
+     2
+    ],
+    [
+     "ceu",
+     2
+    ],
+    [
+     "amena",
+     2
+    ],
+    [
+     "frio",
+     2
+    ]
+   ],
+   "frases_exemplo": [
+    "por que monitorar o uv",
+    "dia nublado tem uv",
+    "se nao esta calor precisa de protetor"
+   ],
+   "respostas": [
+    "O UV pode ficar alto mesmo em dias nublados ou com temperatura amena. Não dá pra avaliar o risco só pela sensação de calor ou pela aparência do céu!",
+    "Porque o UV engana: pode estar alto mesmo com o céu nublado ou sem calor. Por isso vale acompanhar a medição."
+   ],
+   "pose": "sunny_pensando",
+   "sugestoes": [
+    "radiacao_uv",
+    "indice_uv",
+    "o_que_e_uvwatch"
+   ]
+  },
+  {
+   "id": "como_funciona",
+   "pergunta": "Como o UVWATCH funciona?",
+   "palavras_chave": [
+    [
+     "funciona",
+     3
+    ],
+    [
+     "etapas",
+     3
+    ],
+    [
+     "etapa",
+     2
+    ],
+    [
+     "processo",
+     2
+    ],
+    [
+     "passo a passo",
+     3
+    ],
+    [
+     "detectar",
+     2
+    ],
+    [
+     "processar",
+     2
+    ]
+   ],
+   "frases_exemplo": [
+    "como funciona o uvwatch",
+    "como o relogio funciona",
+    "quais sao as etapas"
+   ],
+   "respostas": [
+    "São 5 etapas: 1 Detectar (o sensor UV capta a radiação solar), 2 Processar (o microcontrolador processa o sinal), 3 Exibir (o resultado aparece no display), 4 Notificar (o app avisa quando o nível estiver alto) e 5 Proteger (você toma as devidas precauções)!",
+    "Funciona assim: o sensor UV detecta, o microcontrolador processa, o display exibe, o app notifica quando o nível está alto e você se protege!"
+   ],
+   "pose": "sunny_falando",
+   "sugestoes": [
+    "componentes",
+    "aplicativo_alerta",
+    "resultados"
+   ]
+  },
+  {
+   "id": "componentes",
+   "pergunta": "Quais são os componentes?",
+   "palavras_chave": [
+    [
+     "componentes",
+     3
+    ],
+    [
+     "componente",
+     3
+    ],
+    [
+     "pecas",
+     2
+    ],
+    [
+     "sensor",
+     2
+    ],
+    [
+     "esp32",
+     3
+    ],
+    [
+     "microcontrolador",
+     3
+    ],
+    [
+     "display",
+     2
+    ],
+    [
+     "oled",
+     3
+    ],
+    [
+     "motor",
+     2
+    ],
+    [
+     "hardware",
+     2
+    ],
+    [
+     "feito",
+     1
+    ]
+   ],
+   "frases_exemplo": [
+    "quais sao os componentes",
+    "do que o relogio e feito",
+    "que pecas ele tem"
+   ],
+   "respostas": [
+    "Os componentes principais são: sensor UV, ESP32, display OLED e motor de vibração!",
+    "Tem o sensor UV, o ESP32 (o microcontrolador), o display OLED e o motor de vibração."
+   ],
+   "pose": "sunny_falando",
+   "sugestoes": [
+    "como_funciona",
+    "conexao_usb",
+    "vibracao"
+   ]
+  },
+  {
+   "id": "vibracao",
+   "pergunta": "O relógio vibra?",
+   "palavras_chave": [
+    [
+     "vibra",
+     3
+    ],
+    [
+     "vibracao",
+     3
+    ],
+    [
+     "vibrar",
+     3
+    ],
+    [
+     "treme",
+     2
+    ]
+   ],
+   "frases_exemplo": [
+    "o relogio vibra",
+    "pra que serve o motor de vibracao"
+   ],
+   "respostas": [
+    "Sim! O UVWATCH emite alerta por vibração quando a radiação atinge níveis que exigem atenção.",
+    "O motor de vibração serve pra te avisar quando o nível de UV exige atenção!"
+   ],
+   "pose": "sunny_surpresa",
+   "sugestoes": [
+    "aplicativo_alerta",
+    "componentes",
+    "indice_uv"
+   ]
+  },
+  {
+   "id": "aplicativo_alerta",
+   "pergunta": "Quando o app me avisa?",
+   "palavras_chave": [
+    [
+     "notificacao",
+     3
+    ],
+    [
+     "notifica",
+     3
+    ],
+    [
+     "notificar",
+     3
+    ],
+    [
+     "alerta",
+     2
+    ],
+    [
+     "alertas",
+     2
+    ],
+    [
+     "avisa",
+     3
+    ],
+    [
+     "aviso",
+     2
+    ],
+    [
+     "limite",
+     2
+    ]
+   ],
+   "frases_exemplo": [
+    "quando o app me avisa",
+    "como funciona o alerta",
+    "o app manda notificacao"
+   ],
+   "respostas": [
+    "O app recebe os dados do ESP32 e avisa sempre que o nível de radiação estiver acima do limite seguro. O padrão é a partir do índice 6 (Alto), e dá pra mudar na engrenagem!",
+    "Quando o índice chega no limite (padrão: 6, nível Alto) ou sobe de nível, aparece o Alerta de Radiação e o celular vibra."
+   ],
+   "pose": "sunny_surpresa",
+   "sugestoes": [
+    "limitacoes",
+    "indice_uv",
+    "conexao_usb"
+   ]
+  },
+  {
+   "id": "limitacoes",
+   "pergunta": "Funciona com o app fechado?",
+   "palavras_chave": [
+    [
+     "segundo plano",
+     3
+    ],
+    [
+     "fechado",
+     3
+    ],
+    [
+     "fechar",
+     2
+    ],
+    [
+     "background",
+     3
+    ],
+    [
+     "tela desligada",
+     3
+    ]
+   ],
+   "frases_exemplo": [
+    "funciona com o app fechado",
+    "o app avisa em segundo plano"
+   ],
+   "respostas": [
+    "Neste protótipo o app só recebe os dados e alerta enquanto está aberto. Deixa ele aberto quando estiver no sol!",
+    "Com o app fechado não dá: ele só recebe dados e avisa enquanto está aberto."
+   ],
+   "pose": "sunny_pensando",
+   "sugestoes": [
+    "aplicativo_alerta",
+    "conexao_usb",
+    "o_que_e_sun_time"
+   ]
+  },
+  {
+   "id": "conexao_usb",
+   "pergunta": "Como o relógio se conecta ao app?",
+   "palavras_chave": [
+    [
+     "usb",
+     3
+    ],
+    [
+     "cabo",
+     3
+    ],
+    [
+     "otg",
+     3
+    ],
+    [
+     "conecta",
+     3
+    ],
+    [
+     "conectar",
+     3
+    ],
+    [
+     "conexao",
+     3
+    ],
+    [
+     "ligar",
+     2
+    ],
+    [
+     "bluetooth",
+     2
+    ],
+    [
+     "wifi",
+     2
+    ]
+   ],
+   "frases_exemplo": [
+    "como conecto o relogio",
+    "como o relogio manda os dados",
+    "precisa de cabo"
+   ],
+   "respostas": [
+    "Neste protótipo, o ESP32 envia os dados ao app por cabo USB (OTG). É só ligar o relógio no celular e escolher USB na engrenagem!",
+    "É pelo cabo USB com adaptador OTG: o ESP32 manda uma leitura a cada 2 segundos pro app."
+   ],
+   "pose": "sunny_falando",
+   "sugestoes": [
+    "app_mede",
+    "componentes",
+    "aplicativo_alerta"
+   ]
+  },
+  {
+   "id": "indice_uv",
+   "pergunta": "O que significa o índice UV?",
+   "palavras_chave": [
+    [
+     "indice",
+     3
+    ],
+    [
+     "tabela",
+     3
+    ],
+    [
+     "escala",
+     2
+    ],
+    [
+     "niveis",
+     3
+    ],
+    [
+     "nivel",
+     1
+    ],
+    [
+     "classificacao",
+     3
+    ]
+   ],
+   "frases_exemplo": [
+    "o que e o indice uv",
+    "quais sao os niveis",
+    "me mostra a tabela"
+   ],
+   "respostas": [
+    "O índice UV vai assim: 0 a 2 Baixo (sem risco), 3 a 5 Moderado (use protetor), 6 a 7 Alto (reforce a proteção), 8 a 10 Muito alto (evite o sol) e 11 ou mais Extremo (evite a exposição)!",
+    "Baixo: 0 a 2. Moderado: 3 a 5. Alto: 6 a 7. Muito alto: 8 a 10. Extremo: 11 ou mais. A tabela completa está na aba Índice UV!"
+   ],
+   "pose": "sunny_falando",
+   "sugestoes": [
+    "nivel_atual",
+    "nivel_alto",
+    "dicas_gerais"
+   ]
+  },
+  {
+   "id": "nivel_baixo",
+   "pergunta": "E o nível Baixo?",
+   "palavras_chave": [
+    [
+     "baixo",
+     2
+    ],
+    [
+     "nivel baixo",
+     3
+    ]
+   ],
+   "frases_exemplo": [
+    "o que e nivel baixo",
+    "o que fazer no nivel baixo",
+    "indice baixo"
+   ],
+   "respostas": [
+    "Nível Baixo: índice 0 a 2. Alerta: Seguro. Sem risco.",
+    "O nível Baixo vai de 0 a 2. Sem risco."
+   ],
+   "pose": "sunny_risada",
+   "sugestoes": [
+    "indice_uv",
+    "dicas_gerais",
+    "nivel_atual"
+   ]
+  },
+  {
+   "id": "nivel_moderado",
+   "pergunta": "E o nível Moderado?",
+   "palavras_chave": [
+    [
+     "moderado",
+     2
+    ],
+    [
+     "nivel moderado",
+     3
+    ]
+   ],
+   "frases_exemplo": [
+    "o que e nivel moderado",
+    "o que fazer no nivel moderado",
+    "indice moderado"
+   ],
+   "respostas": [
+    "Nível Moderado: índice 3 a 5. Alerta: Atenção. Use protetor.",
+    "O nível Moderado vai de 3 a 5. Use protetor."
+   ],
+   "pose": "sunny_dica_protetor",
+   "sugestoes": [
+    "indice_uv",
+    "dicas_gerais",
+    "nivel_atual"
+   ]
+  },
+  {
+   "id": "nivel_alto",
+   "pergunta": "E o nível Alto?",
+   "palavras_chave": [
+    [
+     "alto",
+     2
+    ],
+    [
+     "nivel alto",
+     3
+    ]
+   ],
+   "frases_exemplo": [
+    "o que e nivel alto",
+    "o que fazer no nivel alto",
+    "indice alto"
+   ],
+   "respostas": [
+    "Nível Alto: índice 6 a 7. Alerta: Exposição alta. Reforce a proteção.",
+    "O nível Alto vai de 6 a 7. Reforce a proteção."
+   ],
+   "pose": "sunny_dica_reaplicar",
+   "sugestoes": [
+    "indice_uv",
+    "dicas_gerais",
+    "nivel_atual"
+   ]
+  },
+  {
+   "id": "nivel_muito_alto",
+   "pergunta": "E o nível Muito alto?",
+   "palavras_chave": [
+    [
+     "muito alto",
+     3
+    ],
+    [
+     "nivel muito alto",
+     3
+    ]
+   ],
+   "frases_exemplo": [
+    "o que e nivel muito alto",
+    "o que fazer no nivel muito alto",
+    "indice muito alto"
+   ],
+   "respostas": [
+    "Nível Muito alto: índice 8 a 10. Alerta: Risco elevado. Evite o sol.",
+    "O nível Muito alto vai de 8 a 10. Evite o sol."
+   ],
+   "pose": "sunny_dica_horario",
+   "sugestoes": [
+    "indice_uv",
+    "dicas_gerais",
+    "nivel_atual"
+   ]
+  },
+  {
+   "id": "nivel_extremo",
+   "pergunta": "E o nível Extremo?",
+   "palavras_chave": [
+    [
+     "extremo",
+     2
+    ],
+    [
+     "nivel extremo",
+     3
+    ]
+   ],
+   "frases_exemplo": [
+    "o que e nivel extremo",
+    "o que fazer no nivel extremo",
+    "indice extremo"
+   ],
+   "respostas": [
+    "Nível Extremo: índice 11 ou mais. Alerta: Risco extremo. Evite a exposição.",
+    "O nível Extremo vai de 11 ou mais. Evite a exposição."
+   ],
+   "pose": "sunny_brava",
+   "sugestoes": [
+    "indice_uv",
+    "dicas_gerais",
+    "nivel_atual"
+   ]
+  },
+  {
+   "id": "nivel_atual",
+   "pergunta": "Como está o UV agora?",
+   "palavras_chave": [
+    [
+     "agora",
+     2
+    ],
+    [
+     "nivel atual",
+     3
+    ],
+    [
+     "indice atual",
+     3
+    ],
+    [
+     "hoje",
+     1
+    ],
+    [
+     "como esta",
+     2
+    ],
+    [
+     "ta alto",
+     3
+    ],
+    [
+     "esta alto",
+     3
+    ]
+   ],
+   "frases_exemplo": [
+    "como esta o uv agora",
+    "qual o indice agora",
+    "o uv ta alto"
+   ],
+   "respostas": [
+    "{nivel_atual}",
+    "{nivel_atual}"
+   ],
+   "pose": "sunny_falando",
+   "sugestoes": [
+    "indice_uv",
+    "dicas_gerais",
+    "exposicao"
+   ]
+  },
+  {
+   "id": "exposicao",
+   "pergunta": "O que é o tempo de exposição?",
+   "palavras_chave": [
+    [
+     "exposicao",
+     3
+    ],
+    [
+     "tempo de exposicao",
+     3
+    ],
+    [
+     "quanto tempo",
+     2
+    ],
+    [
+     "tempo no sol",
+     3
+    ]
+   ],
+   "frases_exemplo": [
+    "o que e o tempo de exposicao",
+    "quanto tempo fiquei no sol"
+   ],
+   "respostas": [
+    "O tempo de exposição soma o tempo com índice UV 1 ou mais enquanto o app recebe leituras. Ele zera à meia-noite. {exposicao}",
+    "É quanto tempo você ficou com UV a partir de 1 hoje, enquanto o app recebia dados. {exposicao}"
+   ],
+   "pose": "sunny_pensando",
+   "sugestoes": [
+    "registro",
+    "nivel_atual",
+    "dicas_gerais"
+   ]
+  },
+  {
+   "id": "registro",
+   "pergunta": "O app guarda os dados?",
+   "palavras_chave": [
+    [
+     "registro",
+     3
+    ],
+    [
+     "registra",
+     3
+    ],
+    [
+     "historico",
+     3
+    ],
+    [
+     "csv",
+     3
+    ],
+    [
+     "guarda",
+     2
+    ],
+    [
+     "salva",
+     2
+    ],
+    [
+     "dados",
+     1
+    ],
+    [
+     "grafico",
+     2
+    ]
+   ],
+   "frases_exemplo": [
+    "o app guarda os dados",
+    "onde vejo o historico",
+    "como exporto os dados"
+   ],
+   "respostas": [
+    "Sim! O app registra as leituras dos últimos 7 dias. Na aba Histórico tem o gráfico do dia, os alertas e o botão para exportar CSV.",
+    "Tudo fica no Histórico: gráfico do dia, alertas disparados, tempo de exposição por nível e exportação em CSV."
+   ],
+   "pose": "sunny_falando",
+   "sugestoes": [
+    "exposicao",
+    "aplicativo_alerta",
+    "resultados"
+   ]
+  },
+  {
+   "id": "resultados",
+   "pergunta": "Quais foram os resultados?",
+   "palavras_chave": [
+    [
+     "resultados",
+     3
+    ],
+    [
+     "resultado",
+     3
+    ],
+    [
+     "entrega",
+     2
+    ],
+    [
+     "prototipo",
+     2
+    ],
+    [
+     "funcionou",
+     2
+    ]
+   ],
+   "frases_exemplo": [
+    "quais foram os resultados",
+    "o que o prototipo entrega"
+   ],
+   "respostas": [
+    "O protótipo mede o índice UV, mostra no display, emite alerta, registra os dados e orienta a proteção. Resultado geral: um protótipo funcional que informa o nível de radiação UV e incentiva a proteção solar!",
+    "Resultado geral: protótipo funcional que informa o nível de radiação UV e incentiva a proteção solar!"
+   ],
+   "pose": "sunny_risada",
+   "sugestoes": [
+    "objetivo",
+    "como_funciona",
+    "componentes"
+   ]
+  },
+  {
+   "id": "objetivo",
+   "pergunta": "Qual é o objetivo do projeto?",
+   "palavras_chave": [
+    [
+     "objetivo",
+     3
+    ],
+    [
+     "objetivos",
+     3
+    ],
+    [
+     "proposito",
+     3
+    ],
+    [
+     "pra que serve",
+     2
+    ],
+    [
+     "para que serve",
+     2
+    ],
+    [
+     "ideia",
+     1
+    ],
+    [
+     "ciencia",
+     2
+    ]
+   ],
+   "frases_exemplo": [
+    "qual o objetivo do projeto",
+    "pra que serve o uvwatch"
+   ],
+   "respostas": [
+    "O objetivo é unir ciência, eletrônica e programação para transformar dados de uma radiação invisível em informação acessível, incentivando a prevenção e o cuidado com a saúde!",
+    "Transformar dados de uma radiação invisível em informação acessível, unindo ciência, eletrônica e programação!"
+   ],
+   "pose": "sunny_descolada",
+   "sugestoes": [
+    "resultados",
+    "o_que_e_uvwatch",
+    "radiacao_uv"
+   ]
+  },
+  {
+   "id": "dica_protetor",
+   "pergunta": "Preciso de protetor solar?",
+   "palavras_chave": [
+    [
+     "protetor",
+     3
+    ],
+    [
+     "protetor solar",
+     3
+    ],
+    [
+     "filtro solar",
+     3
+    ],
+    [
+     "filtro",
+     2
+    ],
+    [
+     "fps",
+     2
+    ]
+   ],
+   "frases_exemplo": [
+    "preciso usar protetor solar",
+    "devo passar protetor"
+   ],
+   "respostas": [
+    "Não se esqueça do protetor solar! A partir do nível Moderado, use protetor.",
+    "Protetor solar sempre! E lembre de reaplicar a cada 2 horas."
+   ],
+   "pose": "sunny_dica_protetor",
+   "sugestoes": [
+    "dica_reaplicar",
+    "dica_oculos",
+    "dicas_gerais"
+   ]
+  },
+  {
+   "id": "dica_reaplicar",
+   "pergunta": "De quanto em quanto tempo reaplico?",
+   "palavras_chave": [
+    [
+     "reaplicar",
+     3
+    ],
+    [
+     "reaplica",
+     3
+    ],
+    [
+     "reaplico",
+     3
+    ],
+    [
+     "cada 2 horas",
+     3
+    ],
+    [
+     "quantas vezes",
+     2
+    ],
+    [
+     "de quanto em quanto",
+     3
+    ],
+    [
+     "passar de novo",
+     3
+    ]
+   ],
+   "frases_exemplo": [
+    "de quanto em quanto tempo reaplico o protetor",
+    "quantas vezes passo protetor"
+   ],
+   "respostas": [
+    "Aplique o protetor a cada 2 horas!",
+    "Reaplique o protetor a cada 2 horas, combinado?"
+   ],
+   "pose": "sunny_dica_reaplicar",
+   "sugestoes": [
+    "dica_protetor",
+    "dica_hidratar",
+    "dica_horario"
+   ]
+  },
+  {
+   "id": "dica_oculos",
+   "pergunta": "Preciso de óculos de sol?",
+   "palavras_chave": [
+    [
+     "oculos",
+     3
+    ],
+    [
+     "oculos de sol",
+     3
+    ],
+    [
+     "vista",
+     2
+    ]
+   ],
+   "frases_exemplo": [
+    "preciso de oculos de sol",
+    "oculos protege"
+   ],
+   "respostas": [
+    "Use óculos de sol! A radiação UV em excesso pode causar danos aos olhos.",
+    "Óculos de sol são seus aliados! Protegem os olhos da radiação."
+   ],
+   "pose": "sunny_dica_oculos",
+   "sugestoes": [
+    "dica_chapeu",
+    "danos",
+    "dicas_gerais"
+   ]
+  },
+  {
+   "id": "dica_hidratar",
+   "pergunta": "Preciso beber água?",
+   "palavras_chave": [
+    [
+     "agua",
+     3
+    ],
+    [
+     "hidratar",
+     3
+    ],
+    [
+     "hidrate",
+     3
+    ],
+    [
+     "hidratacao",
+     3
+    ],
+    [
+     "beber",
+     2
+    ],
+    [
+     "sede",
+     2
+    ]
+   ],
+   "frases_exemplo": [
+    "preciso beber agua",
+    "tenho que me hidratar"
+   ],
+   "respostas": [
+    "Se hidrate também! Leve sua garrafinha de água.",
+    "Água é essencial! Se hidrate também."
+   ],
+   "pose": "sunny_dica_hidratar",
+   "sugestoes": [
+    "dica_horario",
+    "dica_protetor",
+    "dicas_gerais"
+   ]
+  },
+  {
+   "id": "dica_horario",
+   "pergunta": "Qual horário evitar o sol?",
+   "palavras_chave": [
+    [
+     "horario",
+     3
+    ],
+    [
+     "horarios",
+     3
+    ],
+    [
+     "10h",
+     3
+    ],
+    [
+     "16h",
+     3
+    ],
+    [
+     "que horas",
+     3
+    ],
+    [
+     "pegar sol",
+     3
+    ],
+    [
+     "melhor hora",
+     3
+    ]
+   ],
+   "frases_exemplo": [
+    "qual horario devo evitar o sol",
+    "que horas posso pegar sol"
+   ],
+   "respostas": [
+    "Evite a exposição solar entre 10h e 16h!",
+    "Entre 10h e 16h, melhor ficar na sombra!"
+   ],
+   "pose": "sunny_dica_horario",
+   "sugestoes": [
+    "dica_chapeu",
+    "nivel_atual",
+    "dicas_gerais"
+   ]
+  },
+  {
+   "id": "dica_chapeu",
+   "pergunta": "Chapéu ajuda?",
+   "palavras_chave": [
+    [
+     "chapeu",
+     3
+    ],
+    [
+     "bone",
+     3
+    ],
+    [
+     "sombra",
+     2
+    ],
+    [
+     "sombrinha",
+     2
+    ],
+    [
+     "guarda sol",
+     2
+    ]
+   ],
+   "frases_exemplo": [
+    "chapeu ajuda",
+    "devo usar bone"
+   ],
+   "respostas": [
+    "Use chapéu! E cuide-se sempre.",
+    "Chapéu ajuda muito! Cuide-se sempre."
+   ],
+   "pose": "sunny_dica_chapeu",
+   "sugestoes": [
+    "dica_oculos",
+    "dica_horario",
+    "dicas_gerais"
+   ]
+  },
+  {
+   "id": "dicas_gerais",
+   "pergunta": "Como me proteger do sol?",
+   "palavras_chave": [
+    [
+     "dicas",
+     3
+    ],
+    [
+     "dica",
+     3
+    ],
+    [
+     "proteger",
+     3
+    ],
+    [
+     "protecao",
+     3
+    ],
+    [
+     "cuidados",
+     3
+    ],
+    [
+     "cuidar",
+     2
+    ],
+    [
+     "precaucoes",
+     3
+    ]
+   ],
+   "frases_exemplo": [
+    "como me proteger do sol",
+    "me da uma dica",
+    "quais cuidados devo ter"
+   ],
+   "respostas": [
+    "Minhas dicas: use protetor solar e reaplique a cada 2 horas, use óculos de sol e chapéu, se hidrate e evite o sol entre 10h e 16h. Cuide-se sempre!",
+    "Protetor solar a cada 2 horas, óculos de sol, chapéu, água e nada de sol entre 10h e 16h. Cuide-se sempre!"
+   ],
+   "pose": "sunny_dica_chapeu",
+   "sugestoes": [
+    "dica_protetor",
+    "dica_horario",
+    "nivel_atual"
+   ]
+  },
+  {
+   "id": "agradecimento",
+   "pergunta": "Obrigado!",
+   "palavras_chave": [
+    [
+     "obrigado",
+     3
+    ],
+    [
+     "obrigada",
+     3
+    ],
+    [
+     "brigado",
+     3
+    ],
+    [
+     "valeu",
+     3
+    ],
+    [
+     "vlw",
+     3
+    ],
+    [
+     "agradeco",
+     3
+    ],
+    [
+     "muito obrigado",
+     3
+    ],
+    [
+     "thanks",
+     2
+    ]
+   ],
+   "frases_exemplo": [
+    "obrigado sunny",
+    "valeu",
+    "muito obrigada"
+   ],
+   "respostas": [
+    "De nada! Fico feliz em ajudar!",
+    "Imagina! Conta comigo!",
+    "Por nada! Cuide-se sempre!"
+   ],
+   "pose": "sunny_risada",
+   "sugestoes": [
+    "dicas_gerais",
+    "nivel_atual",
+    "o_que_sabe"
+   ]
+  },
+  {
+   "id": "despedida",
+   "pergunta": "Tchau, Sunny!",
+   "palavras_chave": [
+    [
+     "tchau",
+     3
+    ],
+    [
+     "ate mais",
+     3
+    ],
+    [
+     "ate logo",
+     3
+    ],
+    [
+     "ate depois",
+     3
+    ],
+    [
+     "adeus",
+     3
+    ],
+    [
+     "flw",
+     3
+    ],
+    [
+     "fui",
+     2
+    ],
+    [
+     "xau",
+     3
+    ]
+   ],
+   "frases_exemplo": [
+    "tchau sunny",
+    "ate mais",
+    "ate logo"
+   ],
+   "respostas": [
+    "Tchau! Cuide-se sempre e não esqueça o protetor!",
+    "Até mais! Use chapéu e se hidrate!"
+   ],
+   "pose": "sunny_dica_chapeu",
+   "sugestoes": [
+    "dicas_gerais",
+    "o_que_sabe",
+    "nivel_atual"
+   ]
+  },
+  {
+   "id": "o_que_sabe",
+   "pergunta": "O que você sabe responder?",
+   "palavras_chave": [
+    [
+     "sabe responder",
+     3
+    ],
+    [
+     "o que voce sabe",
+     3
+    ],
+    [
+     "oque voce sabe",
+     3
+    ],
+    [
+     "ajuda",
+     2
+    ],
+    [
+     "help",
+     2
+    ],
+    [
+     "posso perguntar",
+     3
+    ],
+    [
+     "perguntas",
+     2
+    ],
+    [
+     "assuntos",
+     2
+    ],
+    [
+     "temas",
+     2
+    ]
+   ],
+   "frases_exemplo": [
+    "o que voce sabe responder",
+    "o que posso perguntar",
+    "me ajuda"
+   ],
+   "respostas": [
+    "Eu sei falar sobre o UVWATCH, a radiação UV, o índice UV e seus níveis, como o relógio funciona, os componentes, o app e dicas de proteção solar!",
+    "Pergunte sobre: UVWATCH, radiação UV, índice UV, alertas, conexão USB, histórico ou dicas de proteção!"
+   ],
+   "pose": "sunny_descolada",
+   "sugestoes": [
+    "o_que_e_uvwatch",
+    "indice_uv",
+    "dicas_gerais"
+   ]
+  }
+ ]
+}

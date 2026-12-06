@@ -21,7 +21,7 @@ func _ready() -> void:
 
 func carregar() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(CAMINHO) != OK:
+	if not FileAccess.file_exists(CAMINHO) or cfg.load(CAMINHO) != OK:
 		primeira_abertura = true
 		fonte = FONTE_DEMO
 		return

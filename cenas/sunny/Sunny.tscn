@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/sunny/sunny_avatar.gd" id="1"]
+
+[node name="Sunny" type="Control"]
+custom_minimum_size = Vector2(400, 450)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 400.0
+offset_bottom = 450.0
+script = ExtResource("1")

@@ -1,0 +1,397 @@
+{
+  "sunny_dica_protetor": {
+    "folha": "1000407968.jpg",
+    "recorte": [
+      37,
+      0,
+      454,
+      435
+    ],
+    "efeitos": [
+      {
+        "arquivo": "efeitos/dica_protetor_1.png",
+        "recorte": [
+          84,
+          32,
+          112,
+          77
+        ]
+      },
+      {
+        "arquivo": "efeitos/dica_protetor_2.png",
+        "recorte": [
+          40,
+          39,
+          87,
+          90
+        ]
+      },
+      {
+        "arquivo": "efeitos/dica_protetor_3.png",
+        "recorte": [
+          31,
+          82,
+          76,
+          112
+        ]
+      },
+      {
+        "arquivo": "efeitos/protetor.png",
+        "recorte": [
+          493,
+          204,
+          578,
+          327
+        ]
+      },
+      {
+        "arquivo": "efeitos/dica_protetor_5.png",
+        "recorte": [
+          575,
+          243,
+          608,
+          264
+        ]
+      },
+      {
+        "arquivo": "efeitos/dica_protetor_6.png",
+        "recorte": [
+          572,
+          273,
+          606,
+          297
+        ]
+      },
+      {
+        "arquivo": "efeitos/dica_protetor_7.png",
+        "recorte": [
+          561,
+          290,
+          587,
+          321
+        ]
+      }
+    ]
+  },
+  "sunny_dica_oculos": {
+    "folha": "1000407968.jpg",
+    "recorte": [
+      641,
+      0,
+      1097,
+      429
+    ],
+    "efeitos": [
+      {
+        "arquivo": "efeitos/brilho.png",
+        "recorte": [
+          985,
+          18,
+          1030,
+          76
+        ]
+      },
+      {
+        "arquivo": "efeitos/dica_oculos_2.png",
+        "recorte": [
+          1113,
+          403,
+          1184,
+          410
+        ]
+      }
+    ]
+  },
+  "sunny_dica_reaplicar": {
+    "folha": "1000407968.jpg",
+    "recorte": [
+      10,
+      430,
+      434,
+      824
+    ],
+    "efeitos": [
+      {
+        "arquivo": "efeitos/dica_reaplicar_1.png",
+        "recorte": [
+          387,
+          619,
+          413,
+          632
+        ]
+      },
+      {
+        "arquivo": "efeitos/relogio.png",
+        "recorte": [
+          440,
+          648,
+          571,
+          780
+        ]
+      }
+    ]
+  },
+  "sunny_dica_hidratar": {
+    "folha": "1000407968.jpg",
+    "recorte": [
+      620,
+      427,
+      1172,
+      827
+    ],
+    "efeitos": [
+      {
+        "arquivo": "efeitos/dica_hidratar_1.png",
+        "recorte": [
+          700,
+          450,
+          727,
+          482
+        ]
+      },
+      {
+        "arquivo": "efeitos/dica_hidratar_2.png",
+        "recorte": [
+          660,
+          484,
+          692,
+          513
+        ]
+      },
+      {
+        "arquivo": "efeitos/gota.png",
+        "recorte": [
+          1172,
+          507,
+          1223,
+          567
+        ]
+      },
+      {
+        "arquivo": "efeitos/dica_hidratar_4.png",
+        "recorte": [
+          640,
+          531,
+          674,
+          555
+        ]
+      },
+      {
+        "arquivo": "efeitos/dica_hidratar_5.png",
+        "recorte": [
+          641,
+          575,
+          676,
+          600
+        ]
+      }
+    ]
+  },
+  "sunny_dica_horario": {
+    "folha": "1000407968.jpg",
+    "recorte": [
+      10,
+      846,
+      426,
+      1254
+    ],
+    "efeitos": [
+      {
+        "arquivo": "efeitos/proibido_sol.png",
+        "recorte": [
+          442,
+          1043,
+          596,
+          1195
+        ]
+      }
+    ]
+  },
+  "sunny_dica_chapeu": {
+    "folha": "1000407968.jpg",
+    "recorte": [
+      617,
+      834,
+      1110,
+      1254
+    ],
+    "efeitos": [
+      {
+        "arquivo": "efeitos/coracao.png",
+        "recorte": [
+          1003,
+          851,
+          1065,
+          916
+        ]
+      },
+      {
+        "arquivo": "efeitos/escudo.png",
+        "recorte": [
+          1112,
+          1080,
+          1231,
+          1228
+        ]
+      }
+    ]
+  },
+  "sunny_falando": {
+    "folha": "1000407967.jpg",
+    "recorte": [
+      9,
+      3,
+      568,
+      564
+    ],
+    "efeitos": [
+      {
+        "arquivo": "efeitos/falando_1.png",
+        "recorte": [
+          25,
+          106,
+          63,
+          161
+        ]
+      },
+      {
+        "arquivo": "efeitos/falando_2.png",
+        "recorte": [
+          11,
+          147,
+          51,
+          181
+        ]
+      }
+    ]
+  },
+  "sunny_risada": {
+    "folha": "1000407967.jpg",
+    "recorte": [
+      520,
+      8,
+      934,
+      546
+    ],
+    "efeitos": [
+      {
+        "arquivo": "efeitos/brilho_x.png",
+        "recorte": [
+          560,
+          17,
+          637,
+          94
+        ]
+      }
+    ]
+  },
+  "sunny_entediada": {
+    "folha": "1000407967.jpg",
+    "recorte": [
+      905,
+      47,
+      1229,
+      542
+    ],
+    "efeitos": [
+      {
+        "arquivo": "efeitos/espiral.png",
+        "recorte": [
+          941,
+          22,
+          1024,
+          112
+        ]
+      }
+    ]
+  },
+  "sunny_pensando": {
+    "folha": "1000407967.jpg",
+    "recorte": [
+      1224,
+      20,
+      1531,
+      533
+    ],
+    "efeitos": []
+  },
+  "sunny_brava": {
+    "folha": "1000407967.jpg",
+    "recorte": [
+      0,
+      538,
+      391,
+      1016
+    ],
+    "efeitos": []
+  },
+  "sunny_triste": {
+    "folha": "1000407967.jpg",
+    "recorte": [
+      369,
+      554,
+      755,
+      1012
+    ],
+    "efeitos": [
+      {
+        "arquivo": "efeitos/coracao_partido.png",
+        "recorte": [
+          694,
+          594,
+          759,
+          654
+        ]
+      }
+    ]
+  },
+  "sunny_surpresa": {
+    "folha": "1000407967.jpg",
+    "recorte": [
+      737,
+      552,
+      1127,
+      1014
+    ],
+    "efeitos": [
+      {
+        "arquivo": "efeitos/exclamacao.png",
+        "recorte": [
+          1061,
+          565,
+          1081,
+          607
+        ]
+      },
+      {
+        "arquivo": "efeitos/surpresa_2.png",
+        "recorte": [
+          1061,
+          609,
+          1076,
+          623
+        ]
+      }
+    ]
+  },
+  "sunny_descolada": {
+    "folha": "1000407967.jpg",
+    "recorte": [
+      1124,
+      538,
+      1536,
+      1010
+    ],
+    "efeitos": [
+      {
+        "arquivo": "efeitos/brilho_2.png",
+        "recorte": [
+          1482,
+          722,
+          1528,
+          778
+        ]
+      }
+    ]
+  }
+}

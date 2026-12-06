@@ -31,6 +31,17 @@ func _initialize() -> void:
 			await process_frame
 		root.get_texture().get_image().save_png(pasta.path_join("config.png"))
 		main._config.fechar()
+	if "chat" in extras:
+		main.mostrar(3)
+		var tela = main._telas[3]
+		tela._enviar_texto("oq é uvwatch?")
+		for k in 150:
+			await process_frame
+		root.get_texture().get_image().save_png(pasta.path_join("chat.png"))
+		tela._enviar_texto("qual a capital da frança")
+		for k in 150:
+			await process_frame
+		root.get_texture().get_image().save_png(pasta.path_join("chat2.png"))
 	if "alerta" in extras:
 		main.mostrar(0)
 		root.get_node("Alertas").testar()
