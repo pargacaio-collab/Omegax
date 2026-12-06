@@ -66,6 +66,8 @@ func testar() -> void:
 
 func vibrar(n: int) -> void:
 	var p: Array = VIBRACAO.get(n, [1, 300])
+	if not is_inside_tree():
+		return
 	for k in p[0]:
 		if k == 0:
 			Input.vibrate_handheld(p[1])

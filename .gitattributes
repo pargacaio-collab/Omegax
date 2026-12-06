@@ -1,0 +1,4 @@
+iniciar_ponte.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.ttf binary
