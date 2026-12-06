@@ -1,0 +1,68 @@
+# Exporta o APK de debug da Build 1 (sem Gradle) e publica como artefato do workflow.
+# Rode em: Actions > "Exportar APK (Build 1)" > Run workflow. Depois baixe o artefato SunTime-apk.
+name: Exportar APK (Build 1)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths-ignore: ["**.md"]
+
+env:
+  GODOT_VERSAO: "4.7.2"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Instalar build-tools e platform-tools
+        run: sdkmanager "platform-tools" "build-tools;34.0.0"
+
+      - name: Baixar Godot e o template Android
+        run: |
+          V=${GODOT_VERSAO}-stable
+          wget -q https://github.com/godotengine/godot/releases/download/$V/Godot_v${V}_linux.x86_64.zip
+          unzip -q Godot_v${V}_linux.x86_64.zip
+          mv Godot_v${V}_linux.x86_64 godot
+          wget -q https://github.com/godotengine/godot/releases/download/$V/Godot_v${V}_export_templates.tpz
+          unzip -q Godot_v${V}_export_templates.tpz "templates/android_debug.apk" "templates/version.txt"
+          D=~/.local/share/godot/export_templates/${GODOT_VERSAO}.stable
+          mkdir -p $D && cp templates/* $D/
+
+      - name: Configurar editor (SDK e keystore de debug)
+        run: |
+          keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey \
+            -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          ./godot --headless --quit || true
+          F=$(ls ~/.config/godot/editor_settings-4*.tres | head -1)
+          sed -i '/export\/android\/android_sdk_path/d;/export\/android\/java_sdk_path/d' "$F"
+          echo "export/android/android_sdk_path = \"$ANDROID_SDK_ROOT\"" >> "$F"
+          echo "export/android/java_sdk_path = \"$JAVA_HOME\"" >> "$F"
+
+      - name: Testes
+        run: GODOT=./godot sh tests/rodar_testes.sh
+
+      - name: Exportar APK de debug
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          mkdir -p builds
+          ./godot --headless --import || true
+          ./godot --headless --export-debug "Android" builds/SunTime-debug.apk
+          ls -la builds
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SunTime-apk
+          path: builds/SunTime-debug.apk
