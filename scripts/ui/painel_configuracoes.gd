@@ -49,7 +49,7 @@ func _ready() -> void:
 		_opt_fonte.add_item("PC (ponte serial HTTP)")
 		_fontes.append(Configuracoes.FONTE_HTTP)
 	v.add_child(_opt_fonte)
-	_lbl_usb = UI.label("USB indisponível nesta build. Veja a Build 2 no README.", "Pequeno", 0, Color("#FFD600"))
+	_lbl_usb = UI.label("USB indisponível nesta build: o plugin SunTimeUsb não está no APK.\n" + _diagnostico(), "Pequeno", 0, Color("#FFD600"))
 	_lbl_usb.visible = not FonteDeDados.usb_disponivel()
 	v.add_child(_lbl_usb)
 	_lbl_disp = UI.label("", "Pequeno")
@@ -98,6 +98,17 @@ func _ready() -> void:
 	salvar.pressed.connect(_salvar)
 	hb.add_child(salvar)
 	visible = false
+
+
+## Lista os plugins Android que o app encontrou (ajuda a ver se o plugin entrou no APK).
+func _diagnostico() -> String:
+	var plugins: PackedStringArray = []
+	for nome in Engine.get_singleton_list():
+		if not ClassDB.class_exists(nome) and not nome in ["GodotSharp"]:
+			plugins.append(nome)
+	var gradle := "sim" if OS.has_feature("android") and plugins.size() > 0 else "?"
+	return "Diagnóstico: plugins encontrados nesta build: %s (Gradle: %s)" % [
+		", ".join(plugins) if not plugins.is_empty() else "nenhum", gradle]
 
 
 func abrir() -> void:

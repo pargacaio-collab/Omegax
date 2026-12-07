@@ -18,3 +18,8 @@ func _run() -> void:
 			push_warning("[Sun Time] " + m)
 	if not r["ok"]:
 		printerr("[Sun Time] Plugin USB NÃO aplicado. Siga a Build 1 (sem Gradle) ou instale o template.")
+		return
+	print("[Sun Time] Verificação:")
+	for linha in Instalador.verificar():
+		print("[Sun Time]   ", linha)
+	print("[Sun Time] Se tudo estiver OK: ligue \"Use Gradle Build\", exporte de novo e reinstale o APK.")

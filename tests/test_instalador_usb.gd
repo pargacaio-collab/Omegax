@@ -25,5 +25,7 @@ func _init() -> void:
 		if g1.count("jitpack.io") != 1 or g1.count("usb-serial-for-android") != 1: falhas += 1; printerr("FALHOU: gradle")
 		if m1.count("plugin.v2.SunTimeUsb") != 1 or m1.count("usb.host") != 1: falhas += 1; printerr("FALHOU: manifesto")
 		if not FileAccess.file_exists(raiz.path_join("src/main/java/com/suntime/usb/SunTimeUsbPlugin.java")): falhas += 1; printerr("FALHOU: cópia")
+		for linha in I.verificar(raiz):
+			if not linha.begins_with("OK"): falhas += 1; printerr("FALHOU verificar: ", linha)
 	print("test_instalador_usb: ", "ok" if falhas == 0 else "%d falhas" % falhas)
 	quit(1 if falhas else 0)

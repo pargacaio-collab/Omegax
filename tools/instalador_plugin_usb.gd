@@ -123,3 +123,18 @@ static func _salvar(caminho: String, texto: String) -> void:
 	var f := FileAccess.open(caminho, FileAccess.WRITE)
 	f.store_string(texto)
 	f.close()
+
+
+## Confere se o plugin está aplicado no template. Retorna linhas "OK ..." / "FALTA ...".
+static func verificar(raiz: String = "res://android/build") -> Array[String]:
+	var r: Array[String] = []
+	var java := raiz.path_join("src/main/java/com/suntime/usb/SunTimeUsbPlugin.java")
+	r.append(("OK " if FileAccess.file_exists(java) else "FALTA ") + "código do plugin em " + java)
+	var gradle := raiz.path_join("build.gradle")
+	var g := FileAccess.get_file_as_string(gradle) if FileAccess.file_exists(gradle) else ""
+	r.append(("OK " if "usb-serial-for-android" in g else "FALTA ") + "dependência usb-serial-for-android no build.gradle")
+	r.append(("OK " if "jitpack.io" in g else "FALTA ") + "repositório JitPack no build.gradle")
+	var manifesto := raiz.path_join("src/main/AndroidManifest.xml")
+	var m := FileAccess.get_file_as_string(manifesto) if FileAccess.file_exists(manifesto) else ""
+	r.append(("OK " if "org.godotengine.plugin.v2.SunTimeUsb" in m else "FALTA ") + "registro do plugin no AndroidManifest")
+	return r
