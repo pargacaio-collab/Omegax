@@ -1,6 +1,8 @@
-# Exporta o APK de debug da Build 1 (sem Gradle) e publica como artefato do workflow.
-# Rode em: Actions > "Exportar APK (Build 1)" > Run workflow. Depois baixe o artefato SunTime-apk.
-name: Exportar APK (Build 1)
+# Exporta os APKs de debug e publica como artefatos do workflow:
+#   SunTime-apk            Build 1 (sem Gradle, sem USB)
+#   SunTime-build2-usb-apk Build 2 (Gradle + plugin USB serial), conferido dentro do APK
+# Rode em: Actions > "Exportar APK" > Run workflow, ou só faça push.
+name: Exportar APK
 
 on:
   workflow_dispatch:
@@ -37,7 +39,7 @@ jobs:
           unzip -q Godot_v${V}_linux.x86_64.zip
           mv Godot_v${V}_linux.x86_64 godot
           wget -q https://github.com/godotengine/godot/releases/download/$V/Godot_v${V}_export_templates.tpz
-          unzip -q Godot_v${V}_export_templates.tpz "templates/android_debug.apk" "templates/version.txt"
+          unzip -q Godot_v${V}_export_templates.tpz "templates/android_debug.apk" "templates/android_source.zip" "templates/version.txt"
           D=~/.local/share/godot/export_templates/${GODOT_VERSAO}.stable
           mkdir -p $D && cp templates/* $D/
 
@@ -69,3 +71,41 @@ jobs:
         with:
           name: SunTime-apk
           path: builds/SunTime-debug.apk
+
+      # ---------------- Build 2: Gradle + plugin USB ----------------
+      - name: "Build 2: instalar template Gradle e plugin USB"
+        run: |
+          mkdir -p android/build
+          unzip -q -o templates/android_source.zip -d android/build
+          touch android/build/.gdignore
+          printf '%s' "${GODOT_VERSAO}.stable" > android/.build_version
+          chmod +x android/build/gradlew
+          ./godot --headless -s res://tools/ci_aplicar_plugin_usb.gd
+          sed -i 's/^gradle_build\/use_gradle_build=false/gradle_build\/use_gradle_build=true/' export_presets.cfg
+          grep -n use_gradle_build export_presets.cfg
+
+      - name: "Build 2: exportar APK com Gradle"
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          ./godot --headless --export-debug "Android" builds/SunTime-build2-usb-debug.apk
+          ls -la builds
+
+      - name: "Build 2: conferir plugin USB dentro do APK"
+        run: |
+          APK=builds/SunTime-build2-usb-debug.apk
+          AAPT2=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2
+          "$AAPT2" dump xmltree --file AndroidManifest.xml "$APK" > manifesto.txt
+          grep -q "org.godotengine.plugin.v2.SunTimeUsb" manifesto.txt
+          grep -q "android.hardware.usb.host" manifesto.txt
+          unzip -o -q "$APK" 'classes*.dex' -d dex
+          grep -l -a "SunTimeUsbPlugin" dex/*.dex
+          grep -l -a "usbserial" dex/*.dex
+          echo "OK: plugin SunTimeUsb no manifesto e no código do APK"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SunTime-build2-usb-apk
+          path: builds/SunTime-build2-usb-debug.apk
