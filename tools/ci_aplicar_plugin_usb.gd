@@ -9,7 +9,7 @@ func _initialize() -> void:
 	var r: Dictionary = Instalador.aplicar()
 	for m in r["mensagens"]:
 		print("[Sun Time] ", m)
-	var falta := not r["ok"]
+	var falta: bool = not r["ok"]
 	for linha in Instalador.verificar():
 		print("[Sun Time]   ", linha)
 		if String(linha).begins_with("FALTA"):
