@@ -555,6 +555,10 @@ func _finish_cell_data(job: Dictionary) -> Dictionary:
 	return {"buffer":job.buffer,"bounds":bounds.grow(0.20) if bool(job.has_bounds) else AABB(Vector3.ZERO,Vector3(_chunk_size,0.1,_chunk_size)),"visible":bool(job.has_bounds)}
 
 
+func tuft_blade_count() -> int:
+	return 9 if _quality_level >= 2 else 6
+
+
 func _build_tuft_mesh() -> ArrayMesh:
 	# 0.1.9: touceira cheia de nove lâminas largas espalhadas num raio de ~16 cm.
 	# Tufos vizinhos se sobrepõem e formam um tapete contínuo, sem o chão liso
@@ -566,7 +570,11 @@ func _build_tuft_mesh() -> ArrayMesh:
 	var indices := PackedInt32Array()
 	var heights := [0.40, 0.33, 0.36, 0.27, 0.30, 0.24, 0.29, 0.22, 0.26]
 	var radii := [0.02, 0.07, 0.08, 0.12, 0.11, 0.15, 0.13, 0.17, 0.16]
-	for blade in 9:
+	# Mínimo/Equilibrado: 6 lâminas (1/3 menos triângulos), um pouco mais largas
+	# para manter a cobertura; Alto/Ultra mantêm as 9.
+	var blade_count := tuft_blade_count()
+	var width_scale := 1.0 if blade_count >= 9 else 1.22
+	for blade in blade_count:
 		var around: float = float(blade) * 2.39996
 		var height: float = heights[blade]
 		var radius: float = radii[blade]
@@ -574,7 +582,7 @@ func _build_tuft_mesh() -> ArrayMesh:
 		var offset := Vector3(radius * cos(around), 0.0, radius * sin(around))
 		# A lâmina olha para fora da touceira e se curva para longe do centro.
 		var rotation := Basis(Vector3.UP, -around + PI * 0.5 + 0.35 * float(blade % 3 - 1))
-		var width: float = 0.052 if blade % 2 == 0 else 0.044
+		var width: float = (0.052 if blade % 2 == 0 else 0.044) * width_scale
 		var points: Array[Vector3] = [
 			Vector3(-width, 0.0, 0.0),
 			Vector3(width, 0.0, 0.0),
