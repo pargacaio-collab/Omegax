@@ -1,5 +1,5 @@
 extends Control
-## Lobby Project X, Alpha 0.1.6. Todos os cliques de toque são tratados sem emulação global.
+## Lobby Project X, Alpha 0.1.7 Rebirth. Todos os cliques de toque são tratados sem emulação global.
 
 const OnlinePanel016 = preload("res://scripts/lobby.gd")
 const TimeSettings = preload("res://scripts/time_settings_016.gd")
@@ -282,7 +282,7 @@ func _build_menu() -> void:
 	_build_online(_pages.online)
 	var footer := HBoxContainer.new()
 	column.add_child(footer)
-	var version := _label(str(ProjectSettings.get_setting("application/config/version", "ALPHA 0.1.6")) + " · Project X", 11, Color(0.85, 0.78, 1.0, 0.38))
+	var version := _label(str(ProjectSettings.get_setting("application/config/version", "ALPHA 0.1.7 REBIRTH")) + " · Project X", 11, Color(0.85, 0.78, 1.0, 0.38))
 	version.name = "GameVersion"
 	version.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(version)
