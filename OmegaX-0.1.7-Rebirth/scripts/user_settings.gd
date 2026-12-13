@@ -9,7 +9,7 @@ const DEFAULTS := {"language": "pt", "camera_sensitivity": 1.0, "aim_sensitivity
 	"camera_sensitivity_x": 1.0, "camera_sensitivity_y": 1.0, "aim_sensitivity_x": 0.65, "aim_sensitivity_y": 0.65,
 	"aim_mode": "hold", "auto_run_enabled": true, "auto_pickup_ammo": true, "slide_enabled": true, "hit_markers": true,
 	"zombie_detection_radius": 80.0, "high_contrast_hud": false,
-	"marker_height": 30.0, "marker_width": 1.2}
+	"marker_height": 30.0, "marker_width": 1.2, "diagnostics_overlay": false}
 static var _cache: Dictionary = {}
 static var _revision := 0
 

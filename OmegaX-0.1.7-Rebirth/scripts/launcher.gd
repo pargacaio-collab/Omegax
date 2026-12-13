@@ -835,6 +835,7 @@ func _build_settings(parent: Control) -> void:
 	fps_limit.select(maxi(0, Settings.FPS_LIMITS.find(int(Settings.get_value("fps_limit", 60)))))
 	fps_limit.selection_changed.connect(func(index: int): Settings.set_value("fps_limit", Settings.FPS_LIMITS[index]))
 	_setting_toggle(column, _tr("Sincronização vertical (VSync)", "Vertical synchronization (VSync)"), "vsync")
+	_setting_toggle(column, _tr("Central de diagnóstico (FPS, rede, erros, relatório de bug)", "Diagnostics hub (FPS, network, errors, bug report)"), "diagnostics_overlay")
 	_setting_slider(column, _tr("Volume da música", "Music volume"), "music_volume", 0.0, 1.0, 0.05)
 	_setting_slider(column, _tr("Volume dos efeitos", "Sound effects volume"), "sfx_volume", 0.0, 1.0, 0.05)
 	column.add_child(_label(_tr("GRÁFICOS E AMBIENTE", "GRAPHICS AND ENVIRONMENT"), 20))

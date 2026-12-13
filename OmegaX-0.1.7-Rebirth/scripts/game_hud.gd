@@ -467,9 +467,12 @@ func configure_room(code: String, count: int) -> void:
 	var capacity := 2 if session != null and str(session.get("game_mode")) == "pvp" else RoomRegistry.MAX_PLAYERS
 	_room_label.text = ("IP/VPN · host :%d" % _direct_port if _direct_host else _t("IP/VPN · conectado", "IP/VPN · connected")) if _connection_mode == "direct" else ((_t("Rede local · host", "LAN · host") if _direct_host else _t("Rede local", "LAN")) if _connection_mode == "lan" else (_t("Sala pública", "Public room") if code == "PUBLIC" else _t("Sala %s", "Room %s") % code))
 	_count_label.text = _t("Jogadores: %d / %d", "Players: %d / %d") % [clampi(count, 0, capacity), capacity]
+	_count_base_text = _count_label.text
 	if code.is_empty():
 		_room_label.text = _t("Modo solo", "Solo mode")
 		_count_label.text = ""
+		_count_base_text = ""
+	_apply_connection_suffix()
 	_apply_layout()
 	if code.is_empty():
 		_cancel_touch()
@@ -1294,3 +1297,29 @@ func set_spectator_state(info: Dictionary) -> void:
 	_apply_layout()
 	visible = _observed_actor > 0 and str(info.get("phase","spectating")) != "death"
 	queue_redraw()
+
+
+# --- 0.1.7 Rebirth: indicador de ping e qualidade da conexão ---
+const QUALITY_COLORS := [Color(0.95, 0.32, 0.32), Color(1.0, 0.62, 0.25), Color(1.0, 0.86, 0.35), Color(0.45, 0.95, 0.55)]
+var _count_base_text := ""
+var _connection_suffix := ""
+var _connection_quality := 3
+
+
+func set_connection_quality(stats: Dictionary) -> void:
+	var quality := clampi(int(stats.get("quality", 0)), 0, 3)
+	var label := str(stats.get("label", ""))
+	var loss := float(stats.get("loss", 0.0))
+	var suffix := "" if label.is_empty() else "  ·  ● " + label + ("  %d%% perda" % int(round(loss * 100.0)) if loss >= 0.01 else "")
+	if suffix == _connection_suffix and quality == _connection_quality:
+		return
+	_connection_suffix = suffix
+	_connection_quality = quality
+	_apply_connection_suffix()
+
+
+func _apply_connection_suffix() -> void:
+	if not is_instance_valid(_count_label) or _count_base_text.is_empty():
+		return
+	_count_label.text = _count_base_text + _connection_suffix
+	_count_label.add_theme_color_override("font_color", QUALITY_COLORS[_connection_quality] if not _connection_suffix.is_empty() else Color(1, 1, 1))

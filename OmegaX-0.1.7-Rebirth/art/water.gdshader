@@ -3,8 +3,8 @@ render_mode unshaded, cull_back;
 
 // Reflexo solar analítico e normais animadas; superfície física mantém seu nível.
 // Não usa SSR, depth texture nem refração, mantendo OpenGL ES3 compatível.
-uniform vec4 shallow_color : source_color = vec4(0.11, 0.46, 0.53, 1.0);
-uniform vec4 deep_color : source_color = vec4(0.035, 0.23, 0.37, 1.0);
+uniform vec4 shallow_color : source_color = vec4(0.20, 0.72, 0.74, 1.0);
+uniform vec4 deep_color : source_color = vec4(0.05, 0.40, 0.62, 1.0);
 uniform vec4 foam_color : source_color = vec4(0.83, 0.96, 0.94, 1.0);
 uniform vec3 sun_direction = vec3(0.4, 0.7, -0.38);
 uniform vec3 sunlight_color = vec3(1.0, 0.94, 0.79);

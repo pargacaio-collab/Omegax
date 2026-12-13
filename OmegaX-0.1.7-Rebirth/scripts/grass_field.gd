@@ -554,27 +554,34 @@ func _finish_cell_data(job: Dictionary) -> Dictionary:
 
 
 func _build_tuft_mesh() -> ArrayMesh:
-	# Três lâminas de três triângulos: 9 triângulos por tufo, sem alpha cards.
+	# 0.1.7: tufo cheio de cinco lâminas curvas com inclinações diferentes
+	# (5 triângulos cada). Mantém o mesmo número de instâncias por célula.
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var indices := PackedInt32Array()
-	for blade in 3:
-		var rotation := Basis(Vector3.UP, float(blade) * TAU / 3.0)
-		var height: float = 0.25 + float(blade) * 0.025
+	var heights := [0.30, 0.24, 0.34, 0.21, 0.27]
+	var leans := [0.10, -0.06, 0.04, 0.13, -0.11]
+	for blade in 5:
+		var rotation := Basis(Vector3.UP, float(blade) * TAU / 5.0 + 0.3 * float(blade % 2))
+		var height: float = heights[blade]
+		var lean: float = leans[blade]
+		var offset := Vector3(0.025 * cos(float(blade) * 2.1), 0.0, 0.025 * sin(float(blade) * 2.1))
 		var points: Array[Vector3] = [
-			Vector3(-0.045, 0.0, 0.0),
-			Vector3(0.045, 0.0, 0.0),
-			Vector3(-0.018, height * 0.57, -0.015),
-			Vector3(0.041, height * 0.57, -0.015),
-			Vector3(0.075, height, -0.045)]
-		var blade_uvs: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(0.1, 0.57), Vector2(0.9, 0.57), Vector2(0.5, 1)]
+			Vector3(-0.05, 0.0, 0.0),
+			Vector3(0.05, 0.0, 0.0),
+			Vector3(-0.034, height * 0.45, -lean * 0.35),
+			Vector3(0.036, height * 0.45, -lean * 0.35),
+			Vector3(-0.012, height * 0.80, -lean * 0.8),
+			Vector3(0.018, height * 0.80, -lean * 0.8),
+			Vector3(0.006, height, -lean * 1.25)]
+		var blade_uvs: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(0.1, 0.45), Vector2(0.9, 0.45), Vector2(0.3, 0.8), Vector2(0.7, 0.8), Vector2(0.5, 1)]
 		var base: int = vertices.size()
 		for vertex in points.size():
-			vertices.append(rotation * points[vertex])
-			normals.append(rotation * Vector3(0.0, 0.92, 0.39).normalized())
+			vertices.append(rotation * points[vertex] + offset)
+			normals.append(rotation * Vector3(0.0, 0.85, 0.52).normalized())
 			uvs.append(blade_uvs[vertex])
-		for triangle_index in [0, 1, 2, 1, 3, 2, 2, 3, 4]:
+		for triangle_index in [0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6]:
 			indices.append(base + triangle_index)
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)

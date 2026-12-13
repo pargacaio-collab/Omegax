@@ -8,10 +8,10 @@ uniform sampler2D foliage_normal : hint_normal, filter_linear_mipmap, repeat_ena
 uniform float quality_level : hint_range(0.0, 3.0) = 1.0;
 uniform float wind_strength : hint_range(0.0, 0.4) = 0.12;
 uniform vec2 wind_direction = vec2(0.88, 0.48);
-uniform vec4 trunk_base : source_color = vec4(0.67, 0.54, 0.39, 1.0);
-uniform vec4 trunk_top : source_color = vec4(0.94, 0.82, 0.61, 1.0);
-uniform vec4 leaf_base : source_color = vec4(0.50, 0.73, 0.23, 1.0);
-uniform vec4 leaf_top : source_color = vec4(0.98, 1.0, 0.66, 1.0);
+uniform vec4 trunk_base : source_color = vec4(0.42, 0.29, 0.19, 1.0);
+uniform vec4 trunk_top : source_color = vec4(0.62, 0.46, 0.30, 1.0);
+uniform vec4 leaf_base : source_color = vec4(0.17, 0.44, 0.13, 1.0);
+uniform vec4 leaf_top : source_color = vec4(0.52, 0.78, 0.24, 1.0);
 
 varying vec3 painted_color;
 varying float leaf_surface;

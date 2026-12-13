@@ -200,7 +200,7 @@ func _configure_environment() -> void:
 	_environment.adjustment_enabled = true
 	_environment.adjustment_brightness = 1.0
 	_environment.adjustment_contrast = 1.06
-	_environment.adjustment_saturation = 1.12 if _quality_level >= 1 else 1.08
+	_environment.adjustment_saturation = 1.06
 	_environment.glow_enabled = _quality_level >= 2
 	_environment.glow_intensity = 0.35
 	_environment.glow_strength = 0.9

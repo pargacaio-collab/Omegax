@@ -21,6 +21,7 @@ window/vsync/vsync_mode=1
 
 [autoload]
 Session="*res://network/session.gd"
+Diagnostics="*res://scripts/rebirth/diagnostics_017.gd"
 
 [input]
 crouch={

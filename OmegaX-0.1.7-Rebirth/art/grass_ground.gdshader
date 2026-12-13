@@ -17,9 +17,9 @@ uniform vec4 cliff_color : source_color = vec4(0.72, 0.67, 0.52, 1.0);
 uniform vec3 sun_direction = vec3(0.4, 0.7, 0.4);
 uniform float daylight = 1.0;
 // Paleta (sRGB) — ajustável no inspetor.
-uniform vec4 grass_light : source_color = vec4(0.42, 0.68, 0.19, 1.0);
-uniform vec4 grass_dark : source_color = vec4(0.19, 0.46, 0.13, 1.0);
-uniform vec4 grass_warm : source_color = vec4(0.58, 0.66, 0.22, 1.0);
+uniform vec4 grass_light : source_color = vec4(0.36, 0.60, 0.17, 1.0);
+uniform vec4 grass_dark : source_color = vec4(0.16, 0.40, 0.12, 1.0);
+uniform vec4 grass_warm : source_color = vec4(0.52, 0.60, 0.20, 1.0);
 uniform vec4 dirt_color : source_color = vec4(0.62, 0.47, 0.30, 1.0);
 uniform vec4 rock_light : source_color = vec4(0.56, 0.55, 0.53, 1.0);
 uniform vec4 rock_dark : source_color = vec4(0.30, 0.31, 0.34, 1.0);
@@ -75,10 +75,12 @@ void fragment() {
 	// Rocha: encostas íngremes. Estratos horizontais e ruído quebram o cone liso
 	// das montanhas; o topo plano das montanhas continua gramado.
 	float ridge = fbm(vec2(world_xz.x + world_xz.y, world_height * 3.0) / 9.0);
-	float rock_amount = smoothstep(0.17 + ridge * 0.10, 0.30 + ridge * 0.12, slope);
+	float rock_amount = smoothstep(0.30 + ridge * 0.10, 0.42 + ridge * 0.12, slope);
 	// Encostas médias recebem afloramentos esparsos em vez de rocha contínua.
-	rock_amount = max(rock_amount, smoothstep(0.62, 0.78, fbm(world_xz / 11.0 + world_height * 0.05)) * smoothstep(0.08, 0.16, slope));
-	rock_amount = max(rock_amount, smoothstep(40.0, 54.0, world_height) * smoothstep(0.05, 0.12, slope));
+	rock_amount = max(rock_amount, smoothstep(0.60, 0.74, fbm(world_xz / 13.0 + world_height * 0.04)) * smoothstep(0.10, 0.20, slope));
+	rock_amount = max(rock_amount, smoothstep(44.0, 58.0, world_height) * smoothstep(0.12, 0.22, slope) * 0.8);
+	// Encostas gramadas mais escuras e frias que o vale dão volume às montanhas.
+	ground *= mix(1.0, 0.82, smoothstep(0.06, 0.25, slope));
 	vec2 rock_uv = world_xz / 7.5;
 	vec2 rock_uv_dx = dFdx(rock_uv);
 	vec2 rock_uv_dy = dFdy(rock_uv);
@@ -87,11 +89,11 @@ void fragment() {
 	if (rock_amount > 0.0) {
 		vec3 rock_tex = textureGrad(rock_texture, strata_uv, dFdx(strata_uv), dFdy(strata_uv)).rgb;
 		float rock_lum = dot(rock_tex, vec3(0.33));
-		float band = fract(world_height / 3.6 + fbm(world_xz / 30.0) * 0.9);
+		float band = fract(world_height / 4.4 + fbm(world_xz / 18.0) * 1.6);
 		float strata = smoothstep(0.0, 0.18, band) * (1.0 - smoothstep(0.82, 1.0, band));
 		vec3 rock = mix(rock_dark.rgb, rock_light.rgb, clamp(rock_lum * 1.4 * (0.75 + strata * 0.35), 0.0, 1.0));
 		// Fendas escuras entre camadas dão leitura de "penhasco" a distância.
-		rock *= mix(0.72, 1.0, strata);
+		rock *= mix(0.84, 1.0, strata);
 		albedo = mix(ground, rock, rock_amount);
 	}
 	// Praia: areia clara e areia molhada junto da água.

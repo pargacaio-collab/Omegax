@@ -9,8 +9,8 @@ uniform float fade_end = 16.0;
 uniform float wind_strength : hint_range(0.0, 0.2) = 0.055;
 uniform float quality_level : hint_range(0.0, 3.0) = 1.0;
 uniform vec2 wind_direction = vec2(0.88, 0.48);
-uniform vec4 root_color : source_color = vec4(0.20, 0.37, 0.075, 1.0);
-uniform vec4 tip_color : source_color = vec4(0.48, 0.72, 0.17, 1.0);
+uniform vec4 root_color : source_color = vec4(0.14, 0.34, 0.09, 1.0);
+uniform vec4 tip_color : source_color = vec4(0.38, 0.62, 0.18, 1.0);
 
 varying float color_variation;
 varying float tip_amount;

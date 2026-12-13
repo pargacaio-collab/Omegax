@@ -422,6 +422,11 @@ func _build_oak(far_lod: bool) -> ArrayMesh:
 		_append_cloud(Vector3(0.2, 6.7, 0.15), Vector3(1.7, 1.65, 1.65), false)
 		_append_cloud(Vector3(-0.8, 5.3, -1.45), Vector3(1.75, 1.50, 1.65), false)
 		_append_cloud(Vector3(0.9, 5.7, 1.3), Vector3(1.85, 1.55, 1.70), false)
+		# 0.1.7: copa mais volumosa e arredondada, com tufos laterais e inferiores.
+		_append_cloud(Vector3(-1.9, 4.4, -0.6), Vector3(1.35, 1.15, 1.3), false)
+		_append_cloud(Vector3(1.8, 4.5, 0.9), Vector3(1.4, 1.2, 1.3), false)
+		_append_cloud(Vector3(0.1, 4.6, 1.8), Vector3(1.3, 1.1, 1.2), false)
+		_append_cloud(Vector3(-0.6, 7.3, -0.4), Vector3(1.2, 1.1, 1.2), false)
 	return _finish_mesh()
 
 

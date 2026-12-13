@@ -366,6 +366,10 @@ func _process(delta: float) -> void:
 	_update_ammo_hud()
 	if not Session.is_in_room():
 		return
+	_quality_clock += delta
+	if _quality_clock >= 1.0:
+		_quality_clock = 0.0
+		if _hud.has_method("set_connection_quality"): _hud.set_connection_quality(Session.get_connection_quality())
 	_send_clock += delta
 	if _alive and _send_clock >= MOVE_SEND_INTERVAL:
 		_send_clock = fmod(_send_clock, MOVE_SEND_INTERVAL)
@@ -1241,6 +1245,7 @@ func set_match_finished(result: Dictionary) -> void:
 # --- 0.1.7 Rebirth: rede ---
 const MOVE_SEND_INTERVAL := 0.05
 const SAFETY_RESYNC_DISTANCE := 25.0
+var _quality_clock := 0.0
 
 
 func _on_poses(poses: Dictionary) -> void:

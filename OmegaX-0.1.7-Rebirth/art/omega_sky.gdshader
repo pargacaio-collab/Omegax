@@ -88,9 +88,11 @@ void sky() {
 	if (direction.y < 0.0) {
 		// Sky beyond the visual sea continues the marine horizon at every time
 		// of day. It must never paint an artificial green landmass around the island.
-		vec3 sea_distance = mix(vec3(0.009, 0.025, 0.060), vec3(0.025, 0.18, 0.34), daylight);
+		// 0.1.7: mesmo azul do oceano distante (sRGB 0.04,0.27,0.62 → linear),
+		// com o horizonte claro do fresnel, sem a faixa escura entre mar e céu.
+		vec3 sea_distance = mix(vec3(0.009, 0.025, 0.060), vec3(0.06, 0.24, 0.52), daylight);
 		color = mix(horizon + vec3(0.12, 0.15, 0.16) * daylight,
-			sea_distance, smoothstep(0.0, 0.16, -direction.y));
+			sea_distance, smoothstep(0.0, 0.35, -direction.y));
 	}
 	COLOR = max(color, vec3(0.0));
 }
