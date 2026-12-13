@@ -16,12 +16,14 @@ func run()->void:
  var world:Node3D=load("res://scenes/main.tscn").instantiate();root.add_child(world);current_scene=world
  await process_frame
  var bridge:Node=world.battle
- bridge.set_process(false);world.player.set_physics_process(false)
+ bridge.set_process(false);bridge.set_physics_process(false);world.player.set_physics_process(false)
  world.flight.set_process(false);world.flight.set_physics_process(false)
  world.set_meta("loading_visuals",true)
  var origin:Vector3=bridge.rules.route.start
  for frame in 2400:world.flight._process(1.0/60.0)
- check(world.flight._render_server_time<0.02,"Carregamento simulado40s não avança relógio visual da autoridade parada")
+ # A autoridade roda um tick antes de o teste congelá-la; o relógio visual
+ # fica preso ao último carimbo dela durante todo o carregamento.
+ check(world.flight._render_server_time<=world.flight._last_server_time+0.02 and world.flight._last_server_time<0.2,"Carregamento simulado40s não avança relógio visual da autoridade parada")
  check(world.flight.ship.global_position.distance_to(origin)<.01,"Nave continua na entrada mesmo após carregamento longo")
  world.set_meta("loading_visuals",false)
  world.flight._process(1.0/60.0)
@@ -44,6 +46,8 @@ func run()->void:
     automatic_count+=1;auto_point=Vector3(event.position[0],event.position[1],event.position[2])
   world.flight.apply_snapshot(rules.snapshot(now,2))
   for frame in 6:
+   # Offline, o relógio nativo da nave avança no passo físico (como no jogo).
+   world.flight._physics_process(1.0/60.0)
    world.flight._process(1.0/60.0)
    var point:Vector3=world.flight.ship.global_position
    largest_ship_step=maxf(largest_ship_step,point.distance_to(previous));previous=point
