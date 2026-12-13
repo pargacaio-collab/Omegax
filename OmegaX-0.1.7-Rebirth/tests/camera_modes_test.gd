@@ -133,7 +133,9 @@ func run() -> void:
 	rig.configure(player)
 	check(rig.is_first_person() and rig.is_aiming(), "Reconfigurar após respawn preserva os modos selecionados.")
 	check(absf(rig.global_position.y - 4.67) < 0.001 and absf(rig.camera.fov - 45.0) < 0.001, "Respawn reposiciona a lente nos olhos sem atravessar o mapa.")
-	check(is_equal_approx(rig.camera.far, 220.0), "Troca de câmera, ADS e respawn preservam a distância de renderização do menu.")
+	# 0.1.5: plano de corte fixo (OrbitCamera.WORLD_CLIP_FAR) para nuvens/tempestade não serem cortadas;
+	# a distância do menu controla só o orçamento de LOD. O contrato é o plano ficar estável.
+	check(is_equal_approx(rig.camera.far, OrbitCamera.WORLD_CLIP_FAR), "Troca de câmera, ADS e respawn preservam a distância de renderização do menu.")
 	check(events["view"] >= 5 and events["aim"] >= 5, "Mudanças reais notificam interface e modelo pelos sinais.")
 	var before: int = events["view"]
 	rig.set_first_person(true)

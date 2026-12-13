@@ -163,7 +163,9 @@ func _test_views_and_aim() -> void:
 	steps()
 	check(not game.controls.aim_held and not camera_rig.is_aiming(), "Troca de arma remove mira presa anterior.")
 	world._on_aim_mode_changed(false)
-	check(absf(camera_rig.camera.far - 220.0) < 0.01, "Armas e zoom preservam distância de renderização escolhida.")
+	# 0.1.5: plano de corte fixo (OrbitCamera.WORLD_CLIP_FAR) para nuvens/tempestade não serem cortadas;
+	# a distância do menu controla só o orçamento de LOD. O contrato é o plano ficar estável.
+	check(absf(camera_rig.camera.far - OrbitCamera.WORLD_CLIP_FAR) < 0.01, "Armas e zoom preservam distância de renderização escolhida.")
 	check(game.find_children("*", "Camera3D", true, false).size() == 1, "Troca de perspectivas não cria câmera adicional.")
 
 
@@ -171,12 +173,17 @@ func _test_melee_and_effects() -> void:
 	world._fire_clock = 0.0
 	var sequence: int = world._sequence
 	world.request_melee()
+	# Desde a faca da 0.1.6 o corte aparece na hora, mas o golpe (sequência/dano) só é
+	# pedido no quadro de contato KnifeMotion.IMPACT (0,13 s).
+	world._tick_knife_contact(0.2)
 	check(world._weapon_id == "melee" and world._sequence == sequence + 1, "Botão melee equipa e ataca com um toque em solo.")
 	check(world._ammo == 0 and not world._reloading and not world._try_fire(), "Melee não utiliza balas nem recarga.")
 	world.request_melee()
+	world._tick_knife_contact(0.2)
 	check(world._sequence == sequence + 1, "Botão melee respeita sua cadência local.")
 	world._process(0.8)
 	world.request_melee()
+	world._tick_knife_contact(0.2)
 	check(world._sequence == sequence + 2, "Novo melee fica disponível após cooldown.")
 	var effects: Node3D = world._effects
 	var node_count: int = effects.get_child_count()
@@ -234,6 +241,7 @@ func _test_online_guards() -> void:
 	session.local_weapon_id = "melee"
 	session.local_equip_revision = world._equip_request_revision
 	world._on_weapon_state(0, false, 0.0)
+	world._tick_knife_contact(0.2)
 	check(not world._melee_queued and world._sequence == sequence + 1,
 			"ACK correto executa exatamente um melee que estava aguardando equipamento.")
 	world._on_weapon_state(0, false, 0.0)
@@ -290,4 +298,6 @@ func _test_respawn_equipment_rejection() -> void:
 		"origin": [at.x, at.y + 1.35, at.z], "end": [at.x, at.y + 1.35, at.z - 3.0]}}
 	session._handle_message(JSON.parse_string(JSON.stringify(multi_hit)))
 	check(world._hud._hit_time > 0.0, "Acerto de escopeta confirma dano de qualquer alvo mesmo com primeiro alvo protegido.")
-	check(world._effects.is_processing(), "Dano online confirmado mostra impacto local além do rastro previsto.")
+	# Contrato mais novo (water_impacts_008): a confirmação do próprio tiro repete só marcador e
+	# números de dano; o impacto visual já foi previsto no disparo local e não é duplicado.
+	check(not world._effects.is_processing(), "Dano online confirmado mostra impacto local além do rastro previsto.")

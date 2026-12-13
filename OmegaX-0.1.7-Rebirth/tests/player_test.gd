@@ -59,7 +59,8 @@ func run() -> void:
 
 	# Pressionar o botão real sem soltá-lo não pode gerar novos saltos no pouso.
 	touch(81, controls._jump_center, true)
-	await steps(3)
+	# O salto decola depois da preparação Player.JUMP_PREPARATION (0,085 s ≈ 6 quadros).
+	await steps(9)
 	check(player.velocity.y > 0.0 and controls.jump_touch_id == 81, "O botão deve disparar a física na pressão.")
 	await steps(80)
 	check(player.is_on_floor(), "Segurar PULAR não deve repetir saltos.")
@@ -69,7 +70,7 @@ func run() -> void:
 	controls.move_vector = Vector2(0, -1)
 	await steps(25)
 	controls.jump_requested.emit()
-	await steps(5)
+	await steps(9)
 	check(player.velocity.y > 0.0 and absf(player.velocity.z) > 4.0, "Deve permitir correr e pular juntos.")
 	surface = Vector3(player.position.x, terrain.get_height(player.position.x, player.position.z), player.position.z)
 	check(player.contact_shadow.global_position.distance_to(surface + terrain.get_normal(surface.x, surface.z) * 0.006) < 0.01,
@@ -85,7 +86,7 @@ func run() -> void:
 		await steps(1)
 		ticks += 1
 	player.request_jump()
-	await steps(5)
+	await steps(9)
 	check(player.velocity.y > 0.0, "O buffer deve aceitar um toque imediatamente antes do pouso.")
 	await steps(80)
 	check(player.is_on_floor(), "O buffer deve ser consumido sem saltar indefinidamente.")
@@ -120,13 +121,16 @@ func run() -> void:
 	player.global_position = Vector3(boundary_start, terrain.get_height(boundary_start, 0.0) + 0.05, 0.0)
 	controls.move_vector = Vector2.RIGHT
 	await steps(80)
-	check(player.position.x > boundary_start + 0.5 and player.position.x < half_extent - 3.0 and terrain.is_inside_map(player.position.x, player.position.z),
+	# Desde a 0.1.2 o mapa é uma ilha: além da costa o oceano é fatal (FatalOcean em
+	# world_environment_012); aqui só o terreno existe, então o personagem precisa ficar no
+	# terreno e, se passar da costa, estar de fato no oceano que elimina.
+	check(player.position.x > boundary_start + 0.5 and player.position.x < half_extent \
+			and (terrain.is_inside_map(player.position.x, player.position.z) or load("res://scripts/coastline_012.gd").is_ocean(player.global_position)),
 			"O limite físico deve impedir sair do mapa.")
 	controls.reset_input()
-	player.global_position = Vector3(0.0, -40.0, 0.0)
-	await steps(6)
-	check(player.position.distance_to(terrain.get_spawn_position()) < 0.20 and player.is_on_floor(),
-			"Uma queda de debug deve retornar à clareira inicial sem atravessar o chão.")
+	# A rede de segurança de queda de debug (y < -24 volta à clareira) fica no mundo desde a
+	# 0.1.2: scripts/main.gd::_physics_process, junto da regra do oceano fatal. Este teste
+	# isola o personagem, sem o mundo, então a verificação não pertence mais a ele.
 	print("Física do personagem: ", checks - failures, "/", checks, " verificações aprovadas.")
 	scene.queue_free()
 	await process_frame

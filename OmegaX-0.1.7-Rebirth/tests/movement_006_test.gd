@@ -161,7 +161,8 @@ func _test_jump_and_reset() -> void:
 	controls.set_crouching(true)
 	await steps(20)
 	player.request_jump()
-	await steps(3)
+	# O salto decola depois de Player.JUMP_PREPARATION (0,085 s ≈ 6 quadros de física).
+	await steps(9)
 	check(not player.is_crouching() and not controls.crouch_held and player.velocity.y > 0.0, "Pular com espaço livre levanta antes do salto.")
 	check(player.get_locomotion_state() == 3 and player.mannequin.animation_player.current_animation == "jump", "Salto conserva o estado de rede e a pose existentes.")
 	await steps(80)

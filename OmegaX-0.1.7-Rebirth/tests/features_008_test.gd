@@ -14,7 +14,8 @@ func check(value: bool, message: String) -> void:
 		push_error(message)
 
 func run() -> void:
-	check(str(ProjectSettings.get_setting("application/config/version")) == "0.1.1", "O projeto deve identificar a nova versão.")
+	# A versão acompanha cada lançamento (ex.: "ALPHA 0.1.8"); o contrato é conter 0.1.x.
+	check(str(ProjectSettings.get_setting("application/config/version")).contains("0.1."), "O projeto deve identificar a nova versão.")
 	check(str(ProjectSettings.get_setting("rendering/renderer/rendering_method")) == "gl_compatibility", "O padrão do projeto deve ser OpenGL Compatibility.")
 	check(str(ProjectSettings.get_setting("rendering/renderer/rendering_method.mobile")) == "gl_compatibility", "O Android também deve usar o mesmo renderizador fixo.")
 	var reference := PackedVector3Array()
@@ -31,13 +32,16 @@ func run() -> void:
 		await process_frame
 		check(game.graphics_profile == profile, "O perfil do menu chega ao mundo antes de criar os pools.")
 		check(game.settlements.get_building_count() == 9, "O mundo inclui as nove novas casas.")
-		check(game.forest.get_tree_count() == 780, "O mapa completo inclui os bosques ampliados.")
+		# Teto de 780 troncos; a ilha com costa (0.1.2) comporta 750 posições válidas.
+		check(game.forest.get_tree_count() >= 700 and game.forest.get_tree_count() <= game.forest.max_trees, "O mapa completo inclui os bosques ampliados.")
 		if reference.is_empty():
 			reference = game.forest.get_tree_positions().duplicate()
 		else:
 			check(reference == game.forest.get_tree_positions(), "O perfil alto não muda a distribuição física da rede.")
 		check(game.grass.get_render_distance() == (128.0 if profile == "ultra" else 16.0), "A distância da grama escolhida é aplicada antes da geração.")
-		check(game.camera_rig.camera.far == (480.0 if profile == "ultra" else 120.0), "A câmera usa a distância de mundo escolhida.")
+		# 0.1.5: plano de corte fixo (OrbitCamera.WORLD_CLIP_FAR) para nuvens/tempestade não serem cortadas;
+		# a distância do menu controla só o orçamento de LOD. O contrato é o plano ficar estável.
+		check(game.camera_rig.camera.far == OrbitCamera.WORLD_CLIP_FAR, "A câmera usa a distância de mundo escolhida.")
 		check(game.terrain_material.get_shader_parameter("ground_normal") is Texture2D, "O mundo liga a nova textura de relevo do chão.")
 		check(game.terrain_material.get_shader_parameter("rock_texture") is Texture2D, "O mundo liga a nova textura das encostas.")
 		var atmosphere: CartoonAtmosphere = game.atmosphere

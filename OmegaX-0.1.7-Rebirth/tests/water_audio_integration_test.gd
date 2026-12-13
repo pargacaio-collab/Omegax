@@ -32,7 +32,9 @@ func run() -> void:
 	var terrain: CartoonTerrain = scene.terrain
 	var sounds: MovementAudio = scene.movement_audio
 	await steps(6)
-	check(Engine.max_fps == 30 and scene.grass.get_total_instance_count() == 400,
+	# Desde a 0.1.5 o limite de FPS é uma preferência própria (UserSettings.fps_limit) e
+	# nunca deriva da qualidade gráfica; a economia continua reduzindo o pool de grama.
+	check(Engine.max_fps == int(load("res://scripts/user_settings.gd").get_value("fps_limit")) and scene.grass.get_total_instance_count() == 400,
 			"Economia deve ser aplicada antes de alocar o pool de grama.")
 	var reference := CartoonForest.new()
 	reference.trunk_collisions = false
@@ -66,7 +68,8 @@ func run() -> void:
 	await steps(12)
 	check(sounds.get_sound_count(&"run_water") == step_count, "Ficar parado não deve produzir passos.")
 	player.request_jump()
-	await steps(3)
+	# O salto decola depois de Player.JUMP_PREPARATION (0,085 s ≈ 6 quadros de física).
+	await steps(9)
 	check(sounds.get_sound_count(&"jump") == 1 and sounds.get_sound_count(&"jump_water") == 1,
 			"Um salto na água deve emitir pulo e saída da água uma vez.")
 	await steps(75)

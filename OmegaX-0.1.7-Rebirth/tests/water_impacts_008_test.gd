@@ -75,13 +75,25 @@ func run() -> void:
 	blocker.queue_free()
 	await physics_frame
 	await physics_frame
-	game.player.global_position = Vector3(-95.0, terrain.get_height(-95.0, 75.0) + 0.05, 75.0)
+	# O leito do rio mudou desde a 0.0.8: procura a margem seca mais próxima ao sul da água,
+	# para a boca da arma em 3ª pessoa não começar submersa.
+	var bank_z := 75.0
+	for offset in range(4, 160):
+		var found := false
+		for side in [1.0, -1.0]:
+			var z: float = 75.0 + side * offset * 0.5
+			if not terrain.is_water(-95.0, z) and terrain.get_height(-95.0, z) > CartoonTerrain.WATER_LEVEL - 0.3:
+				bank_z = z
+				found = true
+				break
+		if found: break
+	game.player.global_position = Vector3(-95.0, terrain.get_height(-95.0, bank_z) + 0.05, bank_z)
 	for first_person in [false, true]:
 		game.camera_rig.set_first_person(first_person)
 		for frame in 80:
 			game.camera_rig._process(1.0 / 60.0)
 		game.camera_rig.camera.global_position = game.player.global_position + Vector3(0, 3.0, 4.0)
-		game.camera_rig.camera.look_at(surface + Vector3(0, 0, -8))
+		game.camera_rig.camera.look_at(surface)
 		before = effects.get_water_impact_count()
 		game.online_world._ammo = 20
 		game.online_world._reloading = false
@@ -98,7 +110,8 @@ func run() -> void:
 	# Confirmação local repete apenas o marcador de dano, sem duplicar splash.
 	before = effects.get_water_impact_count()
 	var session: Node = root.get_node("Session")
-	game.online_world._on_shot({"shooter": session.peer_id, "origin": above, "end": bottom,
+	# Fora de sala o ator local é 1 (OnlineWorld.local_actor_id), não Session.peer_id (0).
+	game.online_world._on_shot({"shooter": game.online_world.local_actor_id(), "origin": above, "end": bottom,
 			"weapon_id": "rifle", "hit": true, "damage": 0})
 	check(effects.get_water_impact_count() == before,
 			"A confirmação online do próprio tiro não pode duplicar o efeito previsto.")

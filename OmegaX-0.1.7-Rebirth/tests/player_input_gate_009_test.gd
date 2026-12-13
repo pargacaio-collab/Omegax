@@ -139,7 +139,8 @@ func run() -> void:
 	player.stop()
 	await frames(8)
 	player.request_jump()
-	await frames(2)
+	# O salto decola depois de Player.JUMP_PREPARATION (0,085 s ≈ 6 quadros de física).
+	await frames(9)
 	check(jump_count == 1 and player.velocity.y > 0.0, "Um salto novo funciona depois de liberar a entrada.")
 	# A rocha inclinada continua deslizando mesmo com a entrada bloqueada.
 	var rocky := RockyTerrain.new()

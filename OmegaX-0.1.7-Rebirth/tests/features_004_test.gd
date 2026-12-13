@@ -71,8 +71,11 @@ func run() -> void:
 	check(camera_rig.spring_arm.position.x > 0.49, "ADS de terceira pessoa alcança o ombro direito.")
 	game.controls.aim_held = false
 	step_views()
-	check(absf(camera_rig.camera.fov - 64.0) < 0.02 and absf(camera_rig.spring_arm.position.x) < 0.01, "Soltar Mira recupera a órbita central.")
-	check(is_equal_approx(camera_rig.camera.far, 120.0), "Visões e mira preservam a distância de renderização escolhida no menu.")
+	# Desde a 0.1.6 a câmera de quadril fica sobre o ombro (HIP_SHOULDER_OFFSET 0,5 m), não no centro.
+	check(absf(camera_rig.camera.fov - 64.0) < 0.02 and absf(camera_rig.spring_arm.position.x - OrbitCamera.HIP_SHOULDER_OFFSET) < 0.01, "Soltar Mira recupera a órbita central.")
+	# 0.1.5: plano de corte fixo (OrbitCamera.WORLD_CLIP_FAR) para nuvens/tempestade não serem cortadas;
+	# a distância do menu controla só o orçamento de LOD. O contrato é o plano ficar estável.
+	check(is_equal_approx(camera_rig.camera.far, OrbitCamera.WORLD_CLIP_FAR), "Visões e mira preservam a distância de renderização escolhida no menu.")
 
 	for shot in range(5):
 		check(world._try_fire(), "Tiro solo com munição deve disparar.")
@@ -162,7 +165,9 @@ func run() -> void:
 	game.player.set_physics_process(false)
 	check(world._alive and world._generation == 1 and world._ammo == 30 and not world._reloading, "Respawn renova geração e carregador, sem recarga pendente.")
 	check(camera_rig.is_first_person() and world._view_gun.visible and not game.player.mannequin.visible, "Respawn preserva primeira pessoa e recupera sua arma.")
-	check(is_equal_approx(camera_rig.camera.far, 120.0) and game.find_children("*", "Camera3D", true, false).size() == 1, "Respawn preserva distância de renderização e a única câmera.")
+	# 0.1.5: plano de corte fixo (OrbitCamera.WORLD_CLIP_FAR) para nuvens/tempestade não serem cortadas;
+	# a distância do menu controla só o orçamento de LOD. O contrato é o plano ficar estável.
+	check(is_equal_approx(camera_rig.camera.far, OrbitCamera.WORLD_CLIP_FAR) and game.find_children("*", "Camera3D", true, false).size() == 1, "Respawn preserva distância de renderização e a única câmera.")
 	session._apply_weapon(Fixture.weapon(0, true, 1.0, 0, 999))
 	check(world._ammo == 30 and not world._reloading, "Estado atrasado da geração anterior não altera a arma após respawn.")
 	world._leaving = true

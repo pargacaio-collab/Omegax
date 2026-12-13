@@ -78,7 +78,8 @@ func run() -> void:
  check(glider.get_child_count()==2,"Planador reutiliza dois lotes sem partículas excessivas.")
  var normal:=Models.fig_tree(false);var burned:=Models.fig_tree(true)
  scene.add_child(normal);scene.add_child(burned)
- check(normal.get_child(0).mesh!=burned.get_child(0).mesh,"Figueira carbonizada tem geometria/material próprios.")
+ # 0.1.5: a figueira esculpida reaproveita a malha do tronco; a carbonizada tem material próprio e não tem copa.
+ check(normal.get_child(0).material_override!=burned.get_child(0).material_override and normal.get_node_or_null("FigLeafCanopy")!=null and burned.get_node_or_null("FigLeafCanopy")==null,"Figueira carbonizada tem geometria/material próprios.")
  var b:Node3D=load("res://scripts/battle_presentation_012.gd").new();scene.add_child(b);b.configure(terrain,2)
  b.apply_snapshot({"participants":[{"id":100001,"position":[12,0,0],"skin":"kuro","bot":true,"flight_state":"glide","alive":true}]})
  check(b.actors.size()==1 and b.actors[100001].mannequin.get_skin_id()=="kuro","Réplica de bot usa uma das cinco skins, sem genérico adicional.")
@@ -87,7 +88,8 @@ func run() -> void:
  var world:=WorldStub.new();root.add_child(world);world.terrain=terrain;world.player=player
  var visual:=WorldVisual.new();world.add_child(visual);visual.configure(world)
  check(visual.get_node_or_null("HorizonOcean")!=null,"Oceano usa malha compartilhada no horizonte sem substituir rio.")
- check(visual.get_children().filter(func(n):return n is Area3D).size()==4,"Quatro áreas do oceano cercam os limites sem cobrir a ilha.")
+ # 0.1.5: um único oceano fatal (a regra da linha da costa decide) e quatro paredes técnicas distantes.
+ check(visual.get_children().filter(func(n):return n is Area3D).size()==1 and visual.get_node_or_null("FatalOcean")!=null and visual.get_children().filter(func(n):return n is StaticBody3D and str(n.name).begins_with("TechnicalFarBoundary")).size()==4,"Quatro áreas do oceano cercam os limites sem cobrir a ilha.")
  visual.apply_state([{"id":1,"position":[16,0,3],"state":"healthy"}])
  check(visual._figs.size()==1 and visual._figs[1].healthy.visible,"Figueira saudável usa estado autoritativo e raiz única.")
  visual.apply_state([{"id":1,"position":[16,0,3],"state":"burning"}])
