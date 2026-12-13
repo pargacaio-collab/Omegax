@@ -190,17 +190,20 @@ func test_offline_time() -> void:
 			"O Modo Zumbi offline permite alterar o horário da iluminação existente.")
 	world._open_pause()
 	check(paused, "O modo offline conserva a pausa real permitida.")
-	var selector := world._pause_menu.find_child("ZombieTime011", true, false) as HSlider
+	# 0.1.6+: o seletor contínuo virou TimeSettings016 (predefinições de horário
+	# + ciclo), compartilhado entre lobby e pausa.
+	var selector := world._pause_menu.find_child("WorldTimePreset016", true, false) as Control
 	check(selector != null, "As configurações da partida Zumbi exibem o seletor funcional.")
 	if selector != null:
-		selector.value = 2.25
-	check(is_equal_approx(world.atmosphere.get_time_of_day(), 2.25),
+		var settings: Node = selector.get_parent().get_parent()
+		settings._select_hour(settings.HOURS.find(2.0))
+	check(is_equal_approx(world.atmosphere.get_time_of_day(), 2.0),
 			"O seletor altera de fato o horário, mesmo com a simulação offline pausada.")
 	world._close_pause()
 	check(not paused and not world.controls.input_blocked, "Fechar o menu restaura a simulação e os controles.")
 	var config := ConfigFile.new()
 	config.load("user://graphics.cfg")
-	check(is_equal_approx(float(config.get_value("world", "zombie_time_of_day", -1)), 2.25),
+	check(is_equal_approx(float(config.get_value("world", "zombies_time_of_day", -1)), 2.0),
 			"A preferência de horário Zumbi é salva separadamente.")
 
 
@@ -208,10 +211,13 @@ func test_automatic_time() -> void:
 	remove_meta("time_of_day")
 	session.set_game_mode("zombies")
 	await spawn_world()
-	check(is_equal_approx(world.atmosphere.get_time_of_day(), 2.25),
+	# O ciclo continua rodando durante os quadros de criação do mundo.
+	check(absf(world.atmosphere.get_time_of_day() - 2.0) < 0.05,
 			"Uma nova partida Zumbi recupera a preferência salva de horário.")
 	await dispose_world()
-	session.set_game_mode("pvp")
+	# Explorar, Zumbi e PVP offline escolhem horário; o competitivo automático
+	# hoje é o Battle Royale.
+	session.set_game_mode("battle_royale")
 	set_meta("time_of_day", 2.25)
 	await spawn_world()
 	var actual := float(world.atmosphere.get_time_of_day())
@@ -253,6 +259,12 @@ func test_online_overlays() -> void:
 	session.start_match()
 	await frames(3)
 	await spawn_world()
+	# 0.1.7: a partida só começa quando todos confirmam o mapa (barreira de
+	# carregamento). Sem tela desenhada, o teste confirma por conta própria.
+	session.notify_world_ready()
+	for _frame in 120:
+		if not session.is_loading_match(): break
+		await process_frame
 	check(world.stage_one.authority == null and not session.get_stage_state().is_empty(),
 			"Online, o cliente usa snapshots da autoridade ENet e não cria uma segunda simulação de loot.")
 	var server: Node = session._direct
@@ -261,8 +273,13 @@ func test_online_overlays() -> void:
 	var protection := maxf(0.0, float(state.protected_until) - server._now())
 	if protection > 0:
 		await create_timer(protection + 0.05, true).timeout
+	# 0.1.6+: na sala, só o anfitrião muda o horário, e sempre pelo relógio da
+	# autoridade (que é replicado a todos); convidados não podem.
 	var before_manual := float(world.atmosphere.get_time_of_day())
-	check(not world.set_manual_time(2.25) and absf(wrapf(float(world.atmosphere.get_time_of_day()) - before_manual, -12, 12)) < 0.01,
+	var host_changed: bool = world.set_manual_time(2.25)
+	await frames(3)
+	check(not TimeRules.can_choose_time("zombies", true, false) and host_changed
+			and absf(wrapf(float(session.get_match_clock().hours) - 2.25, -12, 12)) < 0.05,
 			"Mesmo no modo Zumbi, uma sala online impede alterações locais de horário.")
 	var body := RigidBody3D.new()
 	var collider := CollisionShape3D.new()

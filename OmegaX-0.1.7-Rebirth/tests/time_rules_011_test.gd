@@ -22,7 +22,7 @@ func run() -> void:
 	for mode in ["explore", "zombies", "pvp", "battle_royale", "br"]:
 		check(not Rules.can_choose_time(mode, true), "Nenhuma sala aceita alteração manual: " + mode)
 		check(not Rules.can_pause_simulation(mode, true), "Menus não pausam salas: " + mode)
-		check(Rules.can_choose_time(mode, false) == (mode == "zombies"), "Somente Zumbi offline oferece o seletor: " + mode)
+		check(Rules.can_choose_time(mode, false) == (mode in ["explore", "zombies", "pvp"]), "Somente modos casuais offline oferecem o seletor: " + mode)
 	check(not Rules.can_pause_simulation("battle_royale", false), "A política futura de BR não permite pausa real.")
 	check(Rules.can_pause_simulation("zombies", false), "Pausa offline permanece disponível.")
 	check(is_equal_approx(Rules.initial_hours("zombies", false, 22.0), 22.0), "Preferência manual do Zumbi preservada.")
