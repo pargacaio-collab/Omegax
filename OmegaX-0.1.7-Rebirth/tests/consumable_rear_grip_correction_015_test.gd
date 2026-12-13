@@ -13,7 +13,8 @@ func boxes(phase:float)->Array:
  var result=[]
  for spec in [[Vector3(0,.038,0),Vector3(.36,.036,.22)],[Vector3(0,.032,0),Vector3(.37,.024,.23)],[Vector3(0,.061,0),Vector3(.318,.012,.178)],[Vector3(0,.123,-.101),Vector3(.324,.17,.018)],[Vector3(0,.123,.101),Vector3(.324,.17,.018)],[Vector3(-.171,.123,0),Vector3(.018,.17,.22)],[Vector3(.171,.123,0),Vector3(.018,.17,.22)]]:
   result.append({"box":AABB(spec[0]-spec[1]*.5,spec[1]),"inverse":Transform3D.IDENTITY,"name":"body"})
- var angle:float=Models.medkit_choreography(phase).lid
+ # Em terceira pessoa a maleta fica fechada (SkinAvatar.get_consumable_choreography -> closed_prop).
+ var angle:float=0.0
  var hinge=Transform3D(Basis(Vector3.RIGHT,angle),Vector3(0,.20,.11))
  for spec in [[Vector3(0,.009,-.11),Vector3(.37,.03,.23)],[Vector3(0,-.009,-.11),Vector3(.332,.009,.192)]]:
   result.append({"box":AABB(spec[0]-spec[1]*.5,spec[1]),"inverse":hinge.affine_inverse(),"name":"lid"})

@@ -152,6 +152,8 @@ func run() -> void:
 	check(stage.actions.has(bot), "Safe bot starts its owned medical consumable")
 	rules.storm.state = "SHRINKING"; rules.storm.current_radius = 30.0; rules.storm.center = Vector2.ZERO
 	rules.storm.next_radius = 20.0; rules.storm.next_center = Vector2.ZERO
+	# A zona só existe depois de formada (fase>0, iniciada): sem isso o raio é só o relógio inicial.
+	rules.storm.started = true; rules.storm.phase = 1
 	rooms.get_state(bot).position = Vector3(60, 0.05, 0)
 	var before: Vector3 = rooms.get_state(bot).position
 	think(10.3)

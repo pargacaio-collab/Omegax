@@ -435,8 +435,71 @@ func get_action_item_transform(item: String) -> Transform3D:
 	if item not in ["consume", "mini_shield", "big_shield", "large_shield", "medkit"]:
 		return get_hand_transform("Right")
 	var size := 0.72 if item == "mini_shield" else 1.0
+	# O encaixe é o pulso. A palma e os dedos de cada skin têm volumes
+	# diferentes: o objeto encosta na superfície real da mão, sem atravessá-la.
+	var hand := _right_hand_extent()
 	var grip := Vector3(0, 0.266, 0) if item == "medkit" else Vector3(0, 0.205 * size, 0.105 * size)
+	if hand.size != Vector3.ZERO:
+		if item == "medkit":
+			# Tampa fechada termina em y=.224; a alça fica entre os dedos.
+			grip.y = maxf(grip.y, 0.229 - hand.position.y)
+		else:
+			grip.z = maxf(grip.z, 0.105 * size - hand.position.z + 0.003)
 	return get_hand_transform("Right") * Transform3D(Basis.IDENTITY, -grip)
+
+
+var _hand_extents: Dictionary = {}
+
+
+func _right_hand_extent() -> AABB:
+	if _hand_extents.has(skin_id): return _hand_extents[skin_id]
+	var box := AABB()
+	if not is_instance_valid(_model) or not is_instance_valid(_skeleton) or _last_poses.is_empty():
+		return box
+	var hand_index := int(_bone_ids.get("RightHand", -1))
+	if hand_index < 0 or hand_index >= _last_poses.size(): return box
+	var to_hand: Transform3D = get_hand_transform("Right").affine_inverse() * _skeleton.global_transform
+	var wrist: Vector3 = to_hand * _last_poses[hand_index].origin
+	var first := true
+	for mi in _model.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := mi as MeshInstance3D
+		if mesh_instance.skin == null or mesh_instance.mesh == null: continue
+		var bind_map: Array[int] = []
+		var right_side: Array[bool] = []
+		for b in mesh_instance.skin.get_bind_count():
+			var bone := mesh_instance.skin.get_bind_bone(b)
+			if bone < 0: bone = _skeleton.find_bone(mesh_instance.skin.get_bind_name(b))
+			bind_map.append(bone)
+			var bone_name := str(_skeleton.get_bone_name(bone)) if bone >= 0 else ""
+			right_side.append(("Hand" in bone_name or "Finger" in bone_name))
+		for surface in mesh_instance.mesh.get_surface_count():
+			var arrays := mesh_instance.mesh.surface_get_arrays(surface)
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var ids = arrays[Mesh.ARRAY_BONES]
+			var weights = arrays[Mesh.ARRAY_WEIGHTS]
+			if verts.is_empty() or ids == null or weights == null: continue
+			var n := int(weights.size() / verts.size())
+			for i in verts.size():
+				var hand_weight := 0.0
+				for j in n:
+					if right_side[int(ids[i*n + j])]: hand_weight += weights[i*n + j]
+				if hand_weight < 0.5: continue
+				var point := Vector3.ZERO
+				for j in n:
+					var w: float = weights[i*n + j]
+					if w <= 0.0001: continue
+					var idx := int(ids[i*n + j])
+					if bind_map[idx] < 0 or bind_map[idx] >= _last_poses.size(): continue
+					point += (_last_poses[bind_map[idx]] * mesh_instance.skin.get_bind_pose(idx)) * verts[i] * w
+				var local: Vector3 = to_hand * point
+				# Só a mão direita: a esquerda fica a mais de 30 cm do pulso.
+				if local.distance_to(wrist) > 0.3: continue
+				if first: box = AABB(local, Vector3.ZERO); first = false
+				else: box = box.expand(local)
+	if not first:
+		box = box.grow(0.002)
+		_hand_extents[skin_id] = box
+	return box
 
 
 func get_consumable_choreography(_item: String, _progress: float) -> Dictionary:
