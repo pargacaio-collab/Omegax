@@ -124,7 +124,9 @@ func _run() -> void:
 	for node in _world.find_children("*", "", true, false):
 		if node is AudioStreamPlayer or node is AudioStreamPlayer3D:
 			voice_count += 1
-			if str(node.get("bus")) != "SFX":
+			# 0.1.9: vento, mar, fogo e rangidos das casas usam o canal "Ambient"
+			# (volume do ambiente); os demais efeitos continuam no "SFX".
+			if str(node.get("bus")) not in ["SFX", "Ambient"]:
 				wrong_routes.append(str(node.get_path()))
 	_check(voice_count >= 8 and wrong_routes.is_empty(), "As vozes reais de passos, armas, casas e combate obedecem ao volume de efeitos: %s" % ", ".join(wrong_routes))
 	Settings.set_value("sfx_volume", 0.8)
@@ -187,7 +189,8 @@ func _run() -> void:
 	_check(is_instance_valid(_world._pause_menu) and paused and controls.input_blocked, "Voltar no Android abre a pausa sem sair da cena.")
 	var pause_menu = _world._pause_menu
 	var sliders: Array[Node] = pause_menu.find_children("*", "HSlider", true, false)
-	_check(sliders.size() == 6, "A mini tela oferece eixos separados de câmera/mira, música e efeitos.")
+	# 0.1.9: 4 eixos + assistência de mira + música, efeitos, interface e ambiente.
+	_check(sliders.size() == 9, "A mini tela oferece eixos separados de câmera/mira, assistência de mira e os quatro volumes.")
 	var slider: HSlider = sliders[0]
 	pause_menu._scroll.ensure_control_visible(slider)
 	await _frames()

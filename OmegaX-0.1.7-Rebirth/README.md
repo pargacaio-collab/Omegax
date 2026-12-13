@@ -1,8 +1,25 @@
-# Omega X — ALPHA 0.1.8
+# Omega X — ALPHA 0.1.9
 
-Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.1.8, código 38. Abra `project.godot` e aguarde a importação.
+Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.1.9, código 39. Abra `project.godot` e aguarde a importação.
 
 Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
+
+## Novidades da 0.1.9
+
+- **Personagens:** luz corrigida (fim do interior do cabelo branco e do brilho exagerado). Bots e outros jogadores usam uma malha leve.
+- **Desempenho:** ruído do terreno pré-calculado, um passe de tela cheia a menos e grama mais leve no Mínimo/Equilibrado. Novas opções gráficas individuais: sombras, resolução 3D, antisserrilhado, efeitos e água.
+- **Grama nova:** tufos cheios, com a cor do chão.
+- **Sons reais CC0:** 88 sons trocados por gravações de domínio público. Licenças em `audio/LICENSES.txt`.
+- **Itens do prompt original que faltavam:**
+  - volumes de interface e ambiente;
+  - indicador de direção do dano e de tiros por perto;
+  - dano de queda;
+  - assistência de mira configurável;
+  - estatísticas, histórico e missões diárias/semanais;
+  - partículas de vento;
+  - escalada de obstáculos pequenos.
+- **Ainda pendentes:** armas novas, novos locais do mapa, reconexão e escalada de janelas.
+- Detalhes em `docs/RELATORIO-0.1.9.md`.
 
 ## Novidades da 0.1.8
 
