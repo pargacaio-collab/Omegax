@@ -28,7 +28,8 @@ func run() -> void:
 	check(terrain.get_mesh_triangle_count() == 32768, "O terreno deve manter o orçamento de 32.768 triângulos.")
 	check(not terrain.is_processing() and not terrain.is_physics_processing(), "O terreno deve ficar estático após a geração.")
 	check(terrain.get_spawn_position().distance_to(Vector3(0, 0.05, 0)) < 0.001, "O ponto inicial deve ficar na clareira plana.")
-	check(terrain.is_inside_map(282.0, -282.0) and not terrain.is_inside_map(290.0, 0.0), "Os limites devem corresponder ao mapa ampliado de 576 m.")
+	# Ilha (0.1.2+): 576 m de lado, mas os cantos do quadrado são oceano.
+	check(is_equal_approx(terrain.get_map_half_extent(), 288.0) and terrain.is_inside_map(0.0, 0.0) and not terrain.is_inside_map(282.0, -282.0) and not terrain.is_inside_map(290.0, 0.0), "Os limites devem corresponder ao mapa ampliado de 576 m.")
 	check(not terrain.is_inside_map(282.0, 0.0, 8.0), "A margem deve restringir o limite de colocação.")
 	check(is_finite(terrain.get_height(10000.0, -10000.0)), "Consultar altura fora do mapa deve ser seguro.")
 	var rng := RandomNumberGenerator.new()

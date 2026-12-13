@@ -31,7 +31,14 @@ func run() -> void:
 			"A malha de água deve existir dentro de um orçamento pequeno.")
 	check(not water.is_processing() and not water.is_physics_processing(), "A água não deve gerar geometria continuamente.")
 	check(not terrain.is_water(0.0, 0.0) and not is_finite(terrain.get_water_level(0.0, 0.0)), "O início deve permanecer seco.")
-	check(not water.is_in_water(250.0, 250.0) and water.get_water_depth(250.0, 250.0) == 0.0,
+	# 0.1.2+: (250, 250) virou oceano da ilha; o contrato vale para terra seca
+	# fora dos lagos/rio.
+	var dry := Vector2.INF
+	for candidate in [Vector2(40, -40), Vector2(-60, 30), Vector2(80, 80), Vector2(-90, -90)]:
+		if terrain.is_inside_map(candidate.x, candidate.y, 20.0) and not terrain.is_water(candidate.x, candidate.y):
+			dry = candidate
+			break
+	check(dry.is_finite() and not water.is_in_water(dry.x, dry.y) and water.get_water_depth(dry.x, dry.y) == 0.0,
 			"Consultar água fora das regiões deve ser seguro.")
 	var centers_wet: bool = true
 	for center in CartoonTerrain.LAKE_CENTERS:

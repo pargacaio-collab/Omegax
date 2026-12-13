@@ -24,7 +24,8 @@ func _run() -> void:
 	terrain.setup(StandardMaterial3D.new())
 	_check(is_equal_approx(terrain.get_map_half_extent(), 288.0), "O mapa mede 576 m e preserva a escala de metros do personagem.")
 	_check(terrain.get_chunk_count() == 64 and terrain.get_mesh_triangle_count() == 32768, "O mapa maior mantém o custo de geometria/física do terreno anterior.")
-	_check(terrain.is_inside_map(280, -280) and not terrain.is_inside_map(290, 0), "Os limites correspondem à área ampliada.")
+	# Desde 0.1.2 o mapa é uma ilha (coastline_012): os cantos do quadrado são oceano.
+	_check(terrain.is_inside_map(0, 0) and terrain.is_inside_map(150, 0) and not terrain.is_inside_map(280, -280) and not terrain.is_inside_map(290, 0), "Os limites correspondem à área ampliada.")
 	var houses := Houses.new()
 	root.add_child(houses)
 	houses.setup(terrain)
@@ -40,9 +41,12 @@ func _run() -> void:
 	props.configure_quality("high")
 	props.setup(terrain, houses)
 	var counts: Dictionary = props.get_counts()
-	_check(counts.bush == 360 and counts.rock == 64 and counts.car == 18, "O mapa contém 360 arbustos, 64 afloramentos e 18 carros abandonados.")
-	_check(props._bodies.size() == 82 and props.get_obstacle_boxes().size() == 36 and props.get_convex_obstacles().size() == 64, "Carros e rochas usam corpos estáticos e colisões simplificadas compartilhadas com a autoridade.")
-	_check(props.get_exclusion_regions().size() == 82, "Grama pode excluir carrocerias e afloramentos sem remover folhagem dos arbustos.")
+	# O sorteio continua com 360 arbustos, 64 afloramentos e 18 carros; a ilha
+	# remove só o que cairia na praia esculpida, sem mover os demais.
+	var removed: Dictionary = props.get_coastal_removals()
+	_check(counts.bush + int(removed.get("bush", 0)) == 360 and counts.rock + int(removed.get("rock", 0)) == 64 and counts.car == 18 and counts.bush > 250 and counts.rock > 40, "O mapa contém 360 arbustos, 64 afloramentos e 18 carros abandonados.")
+	_check(props._bodies.size() == counts.car + counts.rock and props.get_obstacle_boxes().size() == counts.car * 2 and props.get_convex_obstacles().size() == counts.rock, "Carros e rochas usam corpos estáticos e colisões simplificadas compartilhadas com a autoridade.")
+	_check(props.get_exclusion_regions().size() == counts.car + counts.rock, "Grama pode excluir carrocerias e afloramentos sem remover folhagem dos arbustos.")
 	_check(not props.is_processing() and not props.is_physics_processing(), "Cenário não reconstrói geometria nem física por quadro.")
 	var valid := true
 	var outer := 0
@@ -51,7 +55,7 @@ func _run() -> void:
 	for record in props.get_prop_records():
 		var at: Vector3 = record.position
 		valid = valid and terrain.is_inside_map(at.x, at.z, 8.0) and not terrain.is_water(at.x, at.z) and houses.is_spawn_clear(at.x, at.z)
-		if maxf(absf(at.x), absf(at.z)) > 256:
+		if Vector2(at.x, at.z).length() > 200.0:
 			outer += 1
 		if record.type == "rock":
 			rocks += int(terrain.is_rocky_surface(at.x, at.z))
@@ -59,7 +63,7 @@ func _run() -> void:
 			car_variants[record.variant] = true
 	_check(valid, "Props ficam em terreno seco, fora das entradas, casas e limites.")
 	_check(outer > 10, "A faixa nova do mapa possui cenário, em vez de ser uma borda vazia.")
-	_check(rocks >= 8 and car_variants.size() == 4, "Montanhas recebem afloramentos e os carros possuem quatro paletas.")
+	_check(rocks * 8 >= counts.rock and car_variants.size() == 4, "Montanhas recebem afloramentos e os carros possuem quatro paletas.")
 	var records: Array = props.get_prop_records()
 	var bodies_before := props._bodies.size()
 	props.configure_quality("economy")
