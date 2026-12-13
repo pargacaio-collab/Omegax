@@ -86,22 +86,24 @@ class PatcherTests(unittest.TestCase):
         self.assertEqual(len(game.findall("intent-filter")), 0)
         self.assertEqual(len(selector.findall("intent-filter")), 1)
 
-    def test_godot_47_launcher_alias_opens_the_opengl_activity(self):
+    def test_godot_47_launcher_alias_keeps_godot_target_and_forces_opengl(self):
         project, source, manifest = self.fixture(modern=True)
         manifest.write_text(MANIFEST_ALIAS)
         for _run in range(2):
-            PATCHER.patch(project)
+            changed = PATCHER.patch(project)
+            self.assertEqual(len(changed), 2)
             application = ET.parse(manifest).getroot().find("application")
-            names = [child.get(A + "name") for child in application]
-            self.assertEqual(names, ["com.godot.game.GodotApp", "com.godot.game.RendererSelectionActivity", ".GodotAppLauncher"])
-            game, selector = application.findall("activity")
+            self.assertEqual([child.get(A + "name") for child in application], ["com.godot.game.GodotApp", ".GodotAppLauncher"])
             alias = application.find("activity-alias")
-            self.assertEqual(alias.get(A + "targetActivity"), "com.godot.game.RendererSelectionActivity")
+            self.assertEqual(alias.get(A + "targetActivity"), ".GodotApp")
             self.assertEqual(len(alias.findall("intent-filter")), 1)
-            self.assertEqual(len(selector.findall("intent-filter")), 0)
+            game = application.find("activity")
             self.assertEqual(len(game.findall("intent-filter")), 0)
             self.assertEqual(game.get(A + "process"), ":plano_game")
-        self.assertIn("--rendering-method", source.read_text())
+            self.assertFalse(source.with_name("RendererSelectionActivity.java").exists())
+        text = source.read_text()
+        self.assertIn('renderer = "gl_compatibility"', text)
+        self.assertEqual(text.count("BEGIN PLANO RENDERER LAUNCHER"), 1)
 
     def test_repeated_patch_is_idempotent_and_preserves_first_backups(self):
         project, source, manifest = self.fixture()

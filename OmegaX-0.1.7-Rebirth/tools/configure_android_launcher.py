@@ -82,26 +82,20 @@ def patch(project: Path, build: Path | None = None) -> list[Path]:
             serialized = ET.tostring(intent)
             if not any(ET.tostring(existing) == serialized for existing in selector.findall("intent-filter")):
                 selector.append(copy.deepcopy(intent))
-    # Godot 4.7+: o template abre o jogo por um <activity-alias> (.GodotAppLauncher) com o filtro
-    # LAUNCHER. O alias passa a apontar para a Activity OpenGL, que precisa vir antes dele.
-    retargeted = False
-    for alias in application.findall("activity-alias"):
-        target = alias.get(A + "targetActivity", "")
-        if not (target.endswith("GodotApp") or target == launcher_name or target.endswith(".RendererSelectionActivity")):
-            continue
-        categories = {category.get(A + "name") for intent in alias.findall("intent-filter") for category in intent.findall("category")}
-        if "android.intent.category.LAUNCHER" not in categories and "android.intent.category.LEANBACK_LAUNCHER" not in categories:
-            continue
-        alias.set(A + "targetActivity", launcher_name)
-        children = list(application)
-        if children.index(selector) > children.index(alias):
-            application.remove(selector)
-            application.insert(list(application).index(alias), selector)
-        retargeted = True
-    if retargeted:
+    # Godot 4.7+: o ícone abre por um <activity-alias> (.GodotAppLauncher) que o exportador
+    # regenera em src/debug|release apontando para GodotApp; redirecioná-lo quebra o merge do
+    # manifesto. Nesse template o alias fica como está: o OpenGL continua garantido pelo
+    # getCommandLine() injetado no próprio GodotApp e a Activity de entrada não é criada.
+    alias_launcher = any(
+        alias.get(A + "targetActivity", "").endswith("GodotApp") and any(
+            category.get(A + "name") in ("android.intent.category.LAUNCHER", "android.intent.category.LEANBACK_LAUNCHER")
+            for intent in alias.findall("intent-filter") for category in intent.findall("category"))
+        for alias in application.findall("activity-alias"))
+    if alias_launcher:
         for intent in list(selector.findall("intent-filter")):
             selector.remove(intent)
-    if not selector.findall("intent-filter") and not retargeted:
+        application.remove(selector)
+    elif not selector.findall("intent-filter"):
         raise ValueError("Não há intent-filter de abertura reconhecido; nada foi alterado.")
     game.set(A + "exported", "false")
     game.set(A + "process", ":plano_game")
@@ -119,10 +113,14 @@ def patch(project: Path, build: Path | None = None) -> list[Path]:
         if not backup.exists():
             shutil.copyfile(path, backup)
     source_path.write_text(patched_source, encoding="utf-8")
-    launcher_path.write_text(launcher_source, encoding="utf-8")
+    if alias_launcher:
+        if launcher_path.exists():
+            launcher_path.unlink()
+    else:
+        launcher_path.write_text(launcher_source, encoding="utf-8")
     ET.indent(tree, space="    ")
     tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
-    return [source_path, launcher_path, manifest_path]
+    return [source_path, manifest_path] if alias_launcher else [source_path, launcher_path, manifest_path]
 
 
 def main() -> None:

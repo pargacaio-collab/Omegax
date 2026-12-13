@@ -1,5 +1,5 @@
 # Omega X — compila os APKs de debug do jogo (pasta OmegaX-0.1.7-Rebirth) e publica como artefatos:
-#   OmegaX-0.1.8-apk-gradle   preset "Omega X Seletor (Gradle)": template Gradle + abertura direta em OpenGL
+#   OmegaX-0.1.8-apk-gradle   preset "Omega X Seletor (Gradle)": template Gradle, OpenGL forçado no GodotApp
 #   OmegaX-0.1.8-apk-padrao   preset "Omega X Android Debug": exportação padrão, sem Gradle
 # Os dois são conferidos por dentro (versão, permissão INTERNET, scripts de rede no pacote).
 # Rode em: Actions > "Omega X APK" > Run workflow, ou faça push em OmegaX-0.1.7-Rebirth/.
@@ -113,8 +113,11 @@ jobs:
             python3 tools/inspect_android_apk.py "$APK" --json | python3 -c 'import json,sys; r=json.load(sys.stdin); assert r["network_manifest_ok"] and not r["problems"], r["problems"]; assert r["version_name"]=="0.1.8", r["version_name"]'
             "$AAPT2" dump badging "$APK" | grep -E "^package:|sdkVersion|targetSdkVersion|native-code"
           done
-          "$AAPT2" dump xmltree --file AndroidManifest.xml builds/OmegaX-0.1.8-gradle-debug.apk | grep -q "RendererSelectionActivity"
-          echo "OK: APK Gradle abre pela Activity OpenGL do projeto"
+          "$AAPT2" dump badging builds/OmegaX-0.1.8-gradle-debug.apk | grep "launchable-activity"
+          "$AAPT2" dump xmltree --file AndroidManifest.xml builds/OmegaX-0.1.8-gradle-debug.apk | grep -q ":plano_game"
+          unzip -o -q builds/OmegaX-0.1.8-gradle-debug.apk 'classes*.dex' -d dex
+          grep -l -a "plano-native-selector" dex/*.dex
+          echo "OK: APK Gradle abre o jogo em OpenGL pelo GodotApp do projeto, em processo próprio"
 
       - uses: actions/upload-artifact@v4
         with:
