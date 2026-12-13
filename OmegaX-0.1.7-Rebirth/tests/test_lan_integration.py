@@ -85,17 +85,35 @@ def main():
             wait(lambda: read("host").get("count") == 6 and all(read("member" + str(n)).get("count") == 6 for n in range(1, 6)),
                  "cinco convidados descobrem a sala automaticamente e entram por ENet", 18)
             for index in range(1, 6):
+                wait(lambda: bool(read("member" + str(index)).get("selected_server")), "convidado %d registra o servidor escolhido" % index, 3)
                 chosen = read("member" + str(index))["selected_server"]
                 assert chosen["name"] == room_name and chosen["ip"] and 1 <= int(chosen["port"]) <= 65535
             spawn("overflow", "browse")
-            wait(lambda: "cheia" in read("overflow").get("reason", "").lower(), "sétimo jogador recebe aviso de sala cheia")
+            # 0.1.8: a sala LAN aceita até Rules.MAX_PLAYERS=32 (era 6); recusa de sala cheia por modo fica
+            # coberta em tests/direct_peer_test.gd e no servidor Node.
+            wait(lambda: read("overflow").get("count") == 7 and read("host").get("count") == 7, "sétimo jogador entra (capacidade 32)", 18)
+            command("overflow", {"serial": 1, "op": "leave"})
+            wait(lambda: read("host").get("count") == 6, "sétimo jogador sai e a sala volta a seis")
 
+            # 0.1.8: movimento/combate só valem com a partida iniciada e todos com o mapa carregado.
+            command("host", {"serial": 10, "op": "start"})
+            ready = lambda name: read(name).get("started") and read(name).get("loading") is False
+            wait(lambda: ready("host") and all(ready("member" + str(n)) for n in range(1, 6)),
+                 "barreira de carregamento libera a partida para host e convidados", 30)
             moving = read("member2")
             moving_id = str(moving["id"])
             before_x = moving["players"][moving_id]["position"][0]
-            command("member2", {"serial": 1, "op": "move", "dx": 0.3})
-            wait(lambda: read("host").get("players", {}).get(moving_id, {}).get("position", [before_x])[0] > before_x + 0.20,
-                 "movimento de cliente percorre UDP e aparece no host")
+            # 0.1.8: o passo vai por canal não confiável e só sai quando o cliente já tem o próprio estado;
+            # reenvia (novo serial) a cada 0,6 s até o host observar, como a entrada contínua do jogo faria.
+            resend = {"serial": 0, "at": 0.0}
+
+            def moved():
+                if time.monotonic() >= resend["at"]:
+                    resend["serial"] += 1
+                    resend["at"] = time.monotonic() + 0.6
+                    command("member2", {"serial": resend["serial"], "op": "move", "dx": 0.3})
+                return read("host").get("players", {}).get(moving_id, {}).get("position", [before_x])[0] > before_x + 0.20
+            wait(moved, "movimento de cliente percorre UDP e aparece no host")
 
             victim = str(read("member1")["id"])
             protection_deadline = time.monotonic() + 1.7
@@ -103,9 +121,18 @@ def main():
             command("host", {"serial": 2, "op": "shoot", "target": int(victim), "shots": 4})
             wait(lambda: read("member1").get("players", {}).get(victim, {}).get("health") == 0,
                  "quatro tiros do host causam morte autoritativa observada pelo cliente", 5)
-            wait(lambda: read("member1").get("players", {}).get(victim, {}).get("generation") == 1 and
-                 read("member1")["players"][victim]["health"] == 100,
-                 "cliente observa respawn na mesma conexão", 5)
+            # 0.1.8: desde a 0.0.9 o respawn espera o clique do jogador (sem renascer sozinho).
+            # O botão só aparece após a espera de respawn; o teste toca de novo a cada 0,6 s.
+            tap = {"serial": 0, "at": 0.0}
+
+            def respawned():
+                if time.monotonic() >= tap["at"]:
+                    tap["serial"] += 1
+                    tap["at"] = time.monotonic() + 0.6
+                    command("member1", {"serial": tap["serial"], "op": "respawn"})
+                state = read("member1").get("players", {}).get(victim, {})
+                return state.get("generation") == 1 and state.get("health") == 100
+            wait(respawned, "cliente pede respawn e o observa na mesma conexão", 12)
             command("member5", {"serial": 3, "op": "leave"})
             wait(lambda: read("host").get("count") == 5, "saída do convidado libera vaga")
             command("host", {"serial": 4, "op": "leave"})

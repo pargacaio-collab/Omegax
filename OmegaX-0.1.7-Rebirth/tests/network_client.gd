@@ -14,6 +14,7 @@ var sequence := 0
 var shot_clock := 0.0
 var write_clock := 0.0
 var session: Node
+var started := false
 
 
 func _initialize() -> void:
@@ -27,8 +28,12 @@ func run() -> void:
 		elif arg.begins_with("--role="): role = arg.trim_prefix("--role=")
 		elif arg.begins_with("--room="): code = arg.trim_prefix("--room=")
 	session = root.get_node("Session")
+	# 0.1.8: o servidor exige nick válido (3-20) desde a 0.0.9; cada processo usa um perfil QA único.
+	var qa_nick := ("Qa_" + role + "_" + str(OS.get_process_id() % 100000)).left(20)
+	session.set_local_profile({"nick": qa_nick, "profile_id": "qa_ws_" + str(OS.get_process_id()), "skin": "maino"})
 	session.room_joined.connect(func(_code: String): status = "joined")
 	session.room_left.connect(func(message: String): status = "left"; reason = message)
+	session.match_started.connect(func(): started = true)
 	var error: Error = session.connect_and_create() if role == "create" else (session.connect_public() if role == "public" else session.connect_and_join(code))
 	if error != OK:
 		status = "error"
@@ -38,6 +43,8 @@ func run() -> void:
 func _process(delta: float) -> bool:
 	if session == null:
 		return false
+	# 0.1.8: barreira de carregamento — sem cena, o cliente confirma o mapa como o loading_overlay real.
+	session.notify_world_ready()
 	write_clock += delta
 	shot_clock -= delta
 	if shots_left > 0 and shot_clock <= 0.0 and session.last_states.has(target) and session.last_states.has(session.peer_id):
@@ -57,6 +64,10 @@ func _process(delta: float) -> bool:
 			if command.op == "shoot":
 				target = int(command.target)
 				shots_left = int(command.shots)
+			elif command.op == "start":
+				session.start_match()
+			elif command.op == "respawn":
+				session.request_respawn()
 			elif command.op == "leave":
 				session.leave_room("Teste de saída")
 	var players: Dictionary = {}
@@ -66,5 +77,5 @@ func _process(delta: float) -> bool:
 	var file := FileAccess.open(state_path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify({"status": status, "reason": reason, "code": session.room_code,
-				"id": session.peer_id, "count": session.player_count, "players": players}))
+				"id": session.peer_id, "count": session.player_count, "started": started, "loading": session.is_loading_match(), "players": players}))
 	return false

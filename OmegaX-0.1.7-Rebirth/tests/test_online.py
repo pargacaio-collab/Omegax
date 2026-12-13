@@ -68,16 +68,35 @@ def main():
                 client("member" + str(number), "join", code)
             wait(lambda: read("creator").get("count") == 6 and all(read("member" + str(n)).get("count") == 6 for n in range(1, 6)), "seis clientes recebem somente a sala correta")
             client("seventh", "join", code)
-            wait(lambda: "cheia" in read("seventh").get("reason", ""), "sétimo jogador recebe sala cheia")
+            # 0.1.8: a sala de exploração aceita até MAX_PLAYERS=32 (era 6 até a 0.0.x); a recusa de sala
+            # cheia é coberta em server_backend/features009.test.mjs e game.test.mjs.
+            wait(lambda: read("seventh").get("count") == 7 and read("creator").get("count") == 7, "sétimo jogador entra (capacidade 32)")
+            command("seventh", {"serial": 1, "op": "leave"})
+            wait(lambda: read("creator").get("count") == 6, "sétimo jogador sai e a sala volta a seis")
             client("other")
             wait(lambda: read("other").get("count") == 1 and read("other").get("code") != code, "outra sala permanece isolada")
+            # 0.1.8: combate só vale com a partida iniciada e todos com o mapa confirmado (barreira 0.1.6).
+            command("creator", {"serial": 10, "op": "start"})
+            ready = lambda name: read(name).get("started") and read(name).get("loading") is False
+            wait(lambda: ready("creator") and all(ready("member" + str(n)) for n in range(1, 6)),
+                 "barreira de carregamento libera a partida para todos", 20)
             victim = str(read("member1")["id"])
             protected_until = time.monotonic() + 1.6
             wait(lambda: time.monotonic() >= protected_until, "proteção inicial de spawn expira", 3)
             command("creator", {"serial": 1, "op": "shoot", "target": int(victim), "shots": 4})
             wait(lambda: read("member1").get("players", {}).get(victim, {}).get("health") == 0, "quatro tiros causam morte validada pelo servidor")
             assert all(p["health"] == 100 for p in read("other")["players"].values())
-            wait(lambda: read("member1").get("players", {}).get(victim, {}).get("generation") == 1 and read("member1")["players"][victim]["health"] == 100, "respawn restaura vida sem trocar a conexão", 5)
+            # Desde a 0.0.9 o respawn espera o clique; o teste toca de novo até a espera acabar.
+            tap = {"serial": 0, "at": 0.0}
+
+            def respawned():
+                if time.monotonic() >= tap["at"]:
+                    tap["serial"] += 1
+                    tap["at"] = time.monotonic() + 0.6
+                    command("member1", {"serial": tap["serial"], "op": "respawn"})
+                state = read("member1").get("players", {}).get(victim, {})
+                return state.get("generation") == 1 and state.get("health") == 100
+            wait(respawned, "respawn restaura vida sem trocar a conexão", 12)
             command("member5", {"serial": 1, "op": "leave"})
             wait(lambda: read("creator").get("count") == 5, "saída atualiza contagem dos amigos")
             server.terminate()

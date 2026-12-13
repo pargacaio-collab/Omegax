@@ -19,6 +19,7 @@ var discovered: Array = []
 var selected_server: Dictionary = {}
 var session: Node
 var host_world: Node
+var started := false
 
 
 func _initialize() -> void:
@@ -33,9 +34,12 @@ func run() -> void:
 		elif argument.begins_with("--state="): state_path = argument.trim_prefix("--state=")
 		elif argument.begins_with("--command="): command_path = argument.trim_prefix("--command=")
 	session = root.get_node("Session")
+	# 0.1.8: nick válido obrigatório (perfil QA único por processo).
+	session.set_local_profile({"nick": ("Lan_" + role + "_" + str(OS.get_process_id() % 100000)).left(20), "profile_id": "qa_lan_" + str(OS.get_process_id()), "skin": "maino"})
 	session.room_joined.connect(_joined)
 	session.room_left.connect(_left)
 	session.lan_servers_changed.connect(_servers_changed)
+	session.match_started.connect(func(): started = true)
 	status = "hosting" if role == "host" else "searching"
 	var error: Error = session.host_lan(room_name) if role == "host" else session.start_lan_browser()
 	if error != OK:
@@ -88,6 +92,9 @@ func _process(delta: float) -> bool:
 		session.leave_room("Tempo do processo de teste esgotado.")
 		quit(2)
 		return false
+	# 0.1.8: barreira de carregamento — convidados sem cena confirmam o mapa como o loading_overlay real.
+	# O host já instanciou main.tscn em _load_host_world; confirma depois que a cena existe.
+	if role != "host" or (is_instance_valid(host_world) and status == "joined"): session.notify_world_ready()
 	shot_clock -= delta
 	if shots_left > 0 and shot_clock <= 0.0 and session.last_states.has(target) and session.last_states.has(session.peer_id):
 		var origin: Vector3 = session.last_states[session.peer_id].position
@@ -120,7 +127,16 @@ func _execute(command: Dictionary) -> void:
 			if session.last_states.has(session.peer_id):
 				var position: Vector3 = session.last_states[session.peer_id].position
 				position.x += float(command.get("dx", 0.3))
+				# 0.1.8: a autoridade valida a altura contra o terreno real (ilha); o cliente de teste não tem
+				# física, então apoia o passo no mesmo relevo que o jogo usa.
+				var terrain: Node = load("res://scripts/terrain.gd").new()
+				position.y = float(terrain.get_height(position.x, position.z)) + 0.05
+				terrain.free()
 				session.send_movement(position, 0.2, 1, session.local_generation, 0.1, false)
+		"start":
+			session.start_match()
+		"respawn":
+			session.request_respawn()
 		"leave":
 			session.leave_room("Saída solicitada pelo teste de rede local.")
 
@@ -137,5 +153,5 @@ func _write_state() -> void:
 	var file := FileAccess.open(state_path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify({"status": status, "reason": reason, "id": session.peer_id,
-			"count": session.player_count, "players": players, "ammo": session.local_ammo,
+			"count": session.player_count, "started": started, "loading": session.is_loading_match(), "players": players, "ammo": session.local_ammo,
 			"selected_server": selected_server, "discovered": discovered}))
