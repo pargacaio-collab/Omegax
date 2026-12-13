@@ -7,6 +7,17 @@ const Ui = preload("res://scripts/match_ui_009.gd")
 var checks := 0
 var failures := 0
 func _initialize() -> void: call_deferred("run")
+func visual_bottom(node: Node3D) -> float:
+ var lowest:=INF
+ var meshes:Array=node.find_children("*","MeshInstance3D",true,false)
+ if node is MeshInstance3D:meshes.append(node)
+ for mesh_node in meshes:
+  var mesh_instance:MeshInstance3D=mesh_node
+  if mesh_instance.mesh==null or not mesh_instance.is_visible_in_tree():continue
+  var box:=mesh_instance.get_aabb()
+  for corner in 8:
+   lowest=minf(lowest,(mesh_instance.global_transform*box.get_endpoint(corner)).y)
+ return lowest
 func check(ok: bool,label: String) -> void:
  checks+=1
  if not ok: failures+=1;push_error(label)
@@ -45,8 +56,9 @@ func run() -> void:
  presentation.apply_state({"now":10,"drops":stage.snapshot(0).drops})
  presentation._refresh_details()
  for id in presentation._drops:
-  var model:MeshInstance3D=presentation._drops[id]
-  check(absf(model.position.y+model.mesh.get_aabb().position.y-10.025)<.002,"A base visível do item repousa no chão: "+str(model.name))
+  # 0.1.5+: armas no chão são modelos com várias peças; mede a base visível de todas.
+  var model:Node3D=presentation._drops[id]
+  check(absf(visual_bottom(model)-10.025)<.002,"A base visível do item repousa no chão: "+str(model.name))
   var prior:=model.position
   presentation._time+=3.75;presentation._refresh_details()
   check(model.position.is_equal_approx(prior),"Loot assentado não continua flutuando/balançando verticalmente")

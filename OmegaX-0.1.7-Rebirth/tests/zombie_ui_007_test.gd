@@ -131,6 +131,8 @@ func run() -> void:
 	root.add_child(fake)
 	lobby = TestLobby.new()
 	lobby.mock = fake
+	# 0.1.6+: o painel online vive embutido no launcher.
+	lobby.embedded = true
 	root.add_child(lobby)
 	await process_frame
 	check(lobby.network_diagnostics_button.is_visible_in_tree() and not lobby.network_diagnostics_label.visible,
@@ -165,17 +167,22 @@ func run() -> void:
 	check(not lobby._busy and not lobby.zombie_mode_button.disabled,
 			"Cancelar devolve a seleção de modo ao usuário.")
 	lobby._select_mode("online")
+	# 0.1.6+: as salas do serviço exigem servidor verificado antes.
+	lobby._external_available = true
 	lobby.code_input.text = "AB1234"
 	lobby._create_room()
 	fake.room_left.emit("Criar validado sem servidor real")
+	lobby._external_available = true
 	lobby._join_room()
 	fake.room_left.emit("Entrar validado sem servidor real")
+	lobby._external_available = true
 	lobby._public_room()
 	check(fake.external_calls == 3 and fake.external_modes == ["zombies", "zombies", "zombies"],
 			"O serviço 0.0.9 recebe o modo de ondas nos fluxos Criar, Entrar e Sala Pública.")
 	check(lobby._busy, "Um pedido público de zumbis aguarda confirmação real da sessão.")
 	fake.room_left.emit("Sem servidor neste teste")
 	lobby._select_game_mode("explore")
+	lobby._external_available = true
 	lobby._create_room()
 	check(fake.external_calls == 4 and fake.external_modes.back() == "explore", "Exploração mantém o fluxo do serviço público atualizado.")
 	fake.room_left.emit("Sem servidor neste teste")
@@ -219,6 +226,9 @@ func run() -> void:
 
 
 func _test_launcher() -> void:
+	# A partida online simulada acima marca o retorno para a aba Online (correto
+	# no jogo); aqui o launcher deve abrir na tela inicial.
+	if get_meta_list().has(&"omega_return_tab"): remove_meta("omega_return_tab")
 	var menu := TestLauncher.new()
 	root.add_child(menu)
 	await process_frame
@@ -263,10 +273,11 @@ func _test_hud() -> void:
 	hud.set_zombie_status(3, 7, 12, 0.0)
 	await process_frame
 	check(hud._zombie_label.size.y >= 14.0, "O texto ocupa altura legível dentro do painel compacto.")
-	check(hud._zombie_panel.visible and hud._zombie_label.text == "Onda 3 · 7 zumbis",
-			"O estado da horda começa no modo discreto com onda e vivos.")
+	# Formato do contador desde a 0.1.3 (ver zombie_wave_counter_013): onda / total.
+	check(hud._zombie_panel.visible and hud._zombie_label.text == "ONDA 3 / 10 · 12 restantes",
+			"O estado da horda começa no modo discreto com onda e restantes.")
 	hud.set_zombie_status(3, 0, 0, 4.2)
-	check(hud._zombie_label.text == "Onda 3 · 5 s · 0 zumbis", "Intervalo discreto arredonda a contagem para cima.")
+	check(hud._zombie_label.text == "ONDA 3 / 10 · 5s · 0 restantes", "Intervalo discreto arredonda a contagem para cima.")
 	hud.hud_layout.set_option("zombie_mode", 2)
 	check(hud._zombie_label.text.contains("ONDA 3") and hud._zombie_label.text.contains("Próxima em 5 s")
 			and hud._zombie_label.text.contains("Restantes: 0"), "O modo completo preserva contagem e inimigos restantes.")

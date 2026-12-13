@@ -90,7 +90,7 @@ func check(value: bool, message: String) -> void:
 		push_error(message)
 
 func server(ip: String = "192.168.1.30", port: int = 7000, count: int = 2, name: String = "Sala do amigo") -> Dictionary:
-	return {"name": name, "ip": ip, "port": port, "count": count, "max": 32, "max_players": 32, "version": "0.1.1"}
+	return {"name": name, "ip": ip, "port": port, "count": count, "max": 32, "max_players": 32, "version": lobby.LAN_VERSION}
 
 func unlock() -> void:
 	lobby._changing_scene = false
@@ -102,7 +102,11 @@ func run() -> void:
 	root.add_child(fake)
 	lobby = TestLobby.new()
 	lobby.mock = fake
+	# 0.1.6+: o painel online vive embutido no launcher.
+	lobby.embedded = true
 	root.add_child(lobby)
+	# O launcher ativa o painel quando a aba Online é aberta.
+	lobby.set_online_active(true)
 	await process_frame
 	await process_frame
 	check(lobby._mode == "lan" and lobby.lan_section.visible and not lobby.online_section.visible and not lobby.direct_section.visible,
@@ -120,6 +124,8 @@ func run() -> void:
 	check(visible_fields == 0, "Não é preciso preencher IP, porta ou código na aba local.")
 	var reads_before: int = fake.address_reads
 	fake.addresses = ["192.168.2.20"]
+	# Os quadros reais acima já somaram tempo; o teste mede a partir de zero.
+	lobby._lan_address_clock = 0.0
 	lobby._process(2.9)
 	check(fake.address_reads == reads_before, "As interfaces não são consultadas a cada quadro.")
 	lobby._process(0.2)
@@ -234,7 +240,7 @@ func run() -> void:
 		root.content_scale_size = resolution
 		await process_frame
 		await process_frame
-		var scroll: ScrollContainer = lobby.find_child("LobbyScroll", true, false)
+		var scroll: ScrollContainer = lobby.find_child("ConnectionOptionsScroll", true, false)
 		check(scroll.size.x <= root.get_visible_rect().size.x and lobby.lan_host_button.size.y >= 48,
 				"A lista cabe em %dx%d e mantém área de toque acessível." % [resolution.x, resolution.y])
 		check(lobby._lan_join_buttons[0].size.y >= 48, "O botão de entrada mantém altura confortável para toque.")

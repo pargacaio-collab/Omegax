@@ -327,6 +327,25 @@ func _build_interface() -> void:
 	status_label = _wrapped_label(right, "Escolha como conectar.", 12)
 	status_label.name = "ConnectionStatus"
 	status_label.custom_minimum_size.y = 42
+	# Diagnóstico de rede do aparelho (permissões do APK, IPs, serviço). Existia
+	# antes da integração 0.1.6 e voltou a ter botão e janela próprios.
+	network_diagnostics_button = _new_button("DIAGNÓSTICO DE REDE", _show_network_diagnostics)
+	network_diagnostics_button.name = "NetworkDiagnostics"
+	right.add_child(network_diagnostics_button)
+	_diagnostics_dialog = Dialog016.new()
+	_diagnostics_dialog.title = "DIAGNÓSTICO DE REDE"
+	add_child(_diagnostics_dialog)
+	var diagnostics_scroll := ScrollContainer.new()
+	diagnostics_scroll.custom_minimum_size = Vector2(570, 300)
+	diagnostics_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_diagnostics_dialog.body.add_child(diagnostics_scroll)
+	network_diagnostics_label = Label.new()
+	network_diagnostics_label.name = "NetworkDiagnosticsText"
+	network_diagnostics_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	network_diagnostics_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	network_diagnostics_label.add_theme_font_size_override("font_size", 13)
+	network_diagnostics_label.hide()
+	diagnostics_scroll.add_child(network_diagnostics_label)
 	back_button = _new_button("CANCELAR CONEXÃO", _cancel_pending)
 	right.add_child(back_button)
 	back_button.hide()
@@ -396,7 +415,7 @@ func _on_game_mode_changed(mode: String) -> void:
 	_sync_battle_options()
 	if is_instance_valid(_pvp_options):_pvp_options.set_mode(_game_mode)
 	if is_instance_valid(_pvp_open): _pvp_open.visible = _game_mode == "pvp"
-	mode_hint_label.text = "Sobreviva às ondas com seus aliados." if _game_mode == "zombies" \
+	mode_hint_label.text = "Modo cooperativo: sobreviva às ondas com seus aliados." if _game_mode == "zombies" \
 			else "Explore o mapa livremente."
 	if _game_mode == "battle_royale": mode_hint_label.text = "Configure antes de criar a sala. Limite total: 32 participantes."
 	if _game_mode == "pvp": mode_hint_label.text = "De 2 a 32 jogadores humanos. Sem bots."
@@ -853,6 +872,7 @@ func _show_network_diagnostics() -> void:
 		network_diagnostics_label.text = str(_session.network_diagnostics())
 	else:
 		network_diagnostics_label.text = "Diagnóstico detalhado indisponível nesta instalação."
+	network_diagnostics_label.show()
 	_diagnostics_dialog.popup_centered(Vector2i(610, 390))
 
 
