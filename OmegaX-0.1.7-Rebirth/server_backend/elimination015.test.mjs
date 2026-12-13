@@ -1,3 +1,4 @@
+import {startLoaded} from './test_helpers016.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -21,7 +22,7 @@ function signature(stacks){return stacks.map(s=>JSON.stringify({id:s.item??s.id,
 function setup(mode='explore',bots=0){
  const game=new GameService({weapons:data.weapons,world:flat}),out=new Map();let owner=0,code='';
  function join(nick,profile={}){const id=game.connect(m=>out.get(id)?.push(structuredClone(m)),0);out.set(id,[]);game.receive(id,{type:'hello',action:owner?'join':'create',code,version:VERSION,game_mode:mode,battle_options:{bot_count:bots},profile:{nick,...profile}},0);owner||=id;code=game.roomFor(owner).code;return id;}
- return {game,out,join,start(){game.receive(owner,{type:'start_match'},1);return game.roomFor(owner);}};
+ return {game,out,join,start(){startLoaded(game,owner,1);return game.roomFor(owner);}};
 }
 
 test('015 elimination conserves every exact slot and all reserves beyond the normal drop cap, once per generation',()=>{

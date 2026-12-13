@@ -43,7 +43,7 @@ test('frontão triangular bloqueia sua face e preserva os cantos vazios',()=>{
 
 test('exportação 0.0.9 conserva metros, relevo completo e props da partida',()=>{
   const data=JSON.parse(readFileSync(new URL('./world.json',import.meta.url),'utf8'));
-  assert.equal(data.version,'0.1.6-r1');
+  assert.equal(data.version,'0.1.8-r1');
   assert.equal(data.half_extent,288);
   assert.equal(data.step,4.5);
   assert.equal(data.samples,129);

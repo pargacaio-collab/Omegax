@@ -1,3 +1,4 @@
+import {startLoaded} from './test_helpers016.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -22,7 +23,7 @@ for(const mode of ['explore','zombies','pvp']){
   assert.equal(game.clock(room,6).hours,13.25);
   assert.equal(messages.get(owner).findLast(m=>m.type==='clock').data.hours,13.25);
   assert.deepEqual(messages.get(owner).findLast(m=>m.type==='clock'),messages.get(guest).findLast(m=>m.type==='clock'));
-  game.receive(owner,{type:'start_match'},10);
+  startLoaded(game,owner,10);
   assert.equal(room.started,true);
   const paused=game.clock(room,100);
   assert.equal(paused.hours,13.25);assert.equal(paused.cycle_enabled,false);assert.equal(paused.elapsed,90);
@@ -45,7 +46,7 @@ for(const mode of ['explore','zombies','pvp']){
 for(const mode of ['explore','zombies']){
  test(`016 ${mode}: late join receives paused and running authoritative time`,()=>{
   const s=create(mode),{game,room,owner,messages}=s;
-  game.receive(owner,{type:'start_match'},10);
+  startLoaded(game,owner,10);
   s.control(owner,{hours:6.5,cycle_enabled:false},20);
   const late=s.join('PausedArrival',100,room.code);
   assert.deepEqual(messages.get(late).findLast(m=>m.type==='joined').clock,game.clock(room,100));
@@ -61,7 +62,7 @@ test('016 Battle Royale: host and guest controls rejected, automatic randomized 
  const before=game.clock(room,0);
  s.control(owner,{hours:12,cycle_enabled:false},0);s.control(guest,{hours:12},0);
  assert.deepEqual(game.clock(room,0),before);
- game.receive(owner,{type:'start_match'},10);
+ startLoaded(game,owner,10);
  const started=game.clock(room,10);
  assert.equal(started.cycle_enabled,true);assert.equal(started.cycle_seconds,540);
  assert.ok([0,6.5,9,13.5,17.75,20.5].includes(started.hours));

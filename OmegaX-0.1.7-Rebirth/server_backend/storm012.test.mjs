@@ -1,3 +1,4 @@
+import {startLoaded} from './test_helpers016.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -75,7 +76,7 @@ test('production battle damage handoff protects the ship and restores exposure a
   const world={height:()=>2,halfExtent:288,block:(_o,_d,distance)=>({distance,hit:false,normal:[0,1,0]})};
   const game=new GameService({weapons:data.weapons,world}),human=game.connect(()=>{},0);
   game.receive(human,{type:'hello',action:'create',version:VERSION,game_mode:'battle_royale',battle_options:{bot_count:1},profile:{nick:'StormTransport',skin:'kuro'}},0);
-  const room=game.roomFor(human);game.receive(human,{type:'start_match'},1);
+  const room=game.roomFor(human);startLoaded(game,human,1);
   const battle=room.battle,passenger=room.members.get(human);
   battle.storm=new Storm012(1,{heightAt:()=>2,safeAt:()=>true,config:{grace_seconds:0,initial_radius:80,radii:[30],warnings:[30],damage:[7]}});battle.storm.start(1);
   for(const actor of battle.actors.values())actor.nextThink=Infinity;

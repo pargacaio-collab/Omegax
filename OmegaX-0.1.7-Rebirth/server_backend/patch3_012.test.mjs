@@ -1,3 +1,4 @@
+import {startLoaded} from './test_helpers016.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -11,7 +12,7 @@ const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
 function setup(world=flat){
  const game=new GameService({weapons:data.weapons,world});const human=game.connect(()=>{},0);
  game.receive(human,{type:'hello',action:'create',version:VERSION,game_mode:'battle_royale',battle_options:{bot_count:1},profile:{nick:'Patch3',skin:'kuro'}},0);
- const room=game.roomFor(human);game.receive(human,{type:'start_match'},1);
+ const room=game.roomFor(human);startLoaded(game,human,1);
  const bot=[...room.members.values()].find(a=>a.bot),actor=room.battle.actors.get(bot.id);
  actor.flight_state='ground';bot.position=[0,.05,0];bot.protectedUntil=0;
  return {game,room,bot,actor,human,battle:room.battle};

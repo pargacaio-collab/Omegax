@@ -66,7 +66,7 @@ func run() -> void:
 		push_error("Não foi possível gravar server_backend/world.json: " + str(FileAccess.get_open_error()))
 		quit(1)
 		return
-	file.store_string(JSON.stringify({"version": "0.1.5-p1", "coast": OmegaCoast012.serializable(), "step": CartoonTerrain.GRID_STEP,
+	file.store_string(JSON.stringify({"version": "0.1.8-r1", "coast": OmegaCoast012.serializable(), "step": CartoonTerrain.GRID_STEP,
 			"samples": CartoonTerrain.GRID_SAMPLES, "half_extent": CartoonTerrain.HALF_EXTENT, "heights": heights, "trees": trees,
 			"floors": floors, "obstacles": obstacles, "convexes": convexes, "props": scenery,
 			"zombie_spawns": zombie_spawns, "figs": figs, "loot_candidates": candidates, "weapons": WeaponCatalog.serializable()}))

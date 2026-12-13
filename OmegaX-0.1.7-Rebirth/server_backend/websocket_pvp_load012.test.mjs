@@ -1,3 +1,4 @@
+// 0.1.6+: clientes reais confirmam o mapa (world_ready) ao receber match_start.
 // Production Node process +32 actual WebSocket sockets; this does not simulate32 phones.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +8,7 @@ import net from 'node:net';
 import {setTimeout as delay} from 'node:timers/promises';
 import {WebSocket} from 'ws';
 class SocketClient {
-  constructor(url){this.messages=[];this.socket=new WebSocket(url);this.socket.on('message',bytes=>this.messages.push(JSON.parse(bytes.toString())));}
+  constructor(url){this.messages=[];this.socket=new WebSocket(url);this.socket.on('message',bytes=>{const m=JSON.parse(bytes.toString());this.messages.push(m);if(m&&m.type==='match_start'&&m.load_token)this.send({type:'world_ready',load_token:m.load_token});});}
   async open(){await once(this.socket,'open');return this;}
   send(message){this.socket.send(JSON.stringify(message));}
   async wait(predicate,timeout=8000,since=0){const end=Date.now()+timeout;while(Date.now()<end){const found=this.messages.slice(since).find(predicate);if(found)return found;await delay(15);}throw new Error(`Missing expected message; received ${this.messages.map(m=>m.type).slice(-15).join(',')}`);}
@@ -22,14 +23,14 @@ test('production WebSocket PVP:32 connected sockets,16 teams, safe spawns, capac
     let ready=false;
     for(let attempt=0;attempt<150;attempt++){
       if(server.exitCode!==null)throw new Error('Production server exited: '+output.join(''));
-      try{const health=await fetch(`http://127.0.0.1:${port}/health`);if(health.ok){const data=await health.json();assert.equal(data.version,'0.1.6-r1');assert.equal(data.max_players,32);ready=true;break;}}catch{}
+      try{const health=await fetch(`http://127.0.0.1:${port}/health`);if(health.ok){const data=await health.json();assert.equal(data.version,'0.1.6-r2');assert.equal(data.max_players,32);ready=true;break;}}catch{}
       await delay(20);
     }
     assert.ok(ready,'production server listened');
     const url=`ws://127.0.0.1:${port}/play`;
     async function join(index,code=''){
       const client=await new SocketClient(url).open();clients.push(client);
-      client.send({type:'hello',action:code?'join':'create',code,version:'0.1.6-r1',game_mode:'pvp',pvp_options:{max_players:32,team_mode:'auto',team_count:16},profile:{nick:`Socket_${index.toString().padStart(3,'0')}`}});
+      client.send({type:'hello',action:code?'join':'create',code,version:'0.1.6-r2',game_mode:'pvp',pvp_options:{max_players:32,team_mode:'auto',team_count:16},profile:{nick:`Socket_${index.toString().padStart(3,'0')}`}});
       return client;
     }
     const host=await join(0);host.joined=await host.wait(m=>m.type==='joined');const code=host.joined.room_code;

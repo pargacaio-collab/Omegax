@@ -1,3 +1,4 @@
+import {startLoaded} from './test_helpers016.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -9,7 +10,7 @@ function fixture(mode='battle_royale',bots=3){
  const game=new GameService({weapons:data.weapons,world:flat}),out=new Map();let owner=0,code='';
  const join=nick=>{const id=game.connect(message=>out.get(id)?.push(structuredClone(message)),0);out.set(id,[]);game.receive(id,{type:'hello',action:owner?'join':'create',code,version:VERSION,game_mode:mode,battle_options:{bot_count:bots},profile:{nick}},0);owner||=id;code=game.roomFor(owner).code;return id;};
  const humans=[join('FirstHuman'),join('SecondHuman'),join('ThirdHuman')];
- game.receive(owner,{type:'start_match'},1);const room=game.roomFor(owner);
+ startLoaded(game,owner,1);const room=game.roomFor(owner);
  if(room.battle){room.battle.phase='active';for(const actor of room.battle.actors.values())actor.flight_state='ground';}
  for(const actor of room.members.values()){
   actor.position=[(actor.id%11)*3,0,0];actor.protectedUntil=0;actor.weapon_id='rifle';actor.magazines.rifle=17;

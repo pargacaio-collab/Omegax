@@ -1,3 +1,4 @@
+import {startLoaded} from './test_helpers016.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -10,7 +11,7 @@ function create(mode='battle_royale') {
  const game=new GameService({weapons:data.weapons,world:flat}),out=[];
  const id=game.connect(message=>out.push(structuredClone(message)),0);
  game.receive(id,{type:'hello',action:'create',version:VERSION,game_mode:mode,battle_options:{bot_count:1},profile:{nick:'ClockUser'}},0);
- game.receive(id,{type:'start_match'},10);
+ startLoaded(game,id,10);
  return {game,id,room:game.roomFor(id),out};
 }
 test('Patch4 BR starts once at varied periods, progresses in9min and stays shared on menu/snapshots',()=>{
@@ -59,7 +60,7 @@ test('Patch4 two joined players receive the same liveauthoritativeclock and cann
  game.receive(a,{type:'hello',action:'create',version:VERSION,game_mode:'battle_royale',battle_options:{bot_count:0},profile:{nick:'DawnA'}},0);
  const room=game.roomFor(a),b=game.connect(m=>messages[1].push(structuredClone(m)),0);
  game.receive(b,{type:'hello',action:'join',code:room.code,version:VERSION,profile:{nick:'DawnB'}},0);
- game.receive(a,{type:'start_match'},10);
+ startLoaded(game,a,10);
  assert.deepEqual(messages[0].findLast(m=>m.type==='match_start').clock,messages[1].findLast(m=>m.type==='match_start').clock);
  game.tick(145);
  const before=messages[0].findLast(m=>m.type==='clock').data;

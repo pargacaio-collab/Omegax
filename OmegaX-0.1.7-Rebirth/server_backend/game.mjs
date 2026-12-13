@@ -516,6 +516,8 @@ export class GameService {
     const humans=[...room.members.values()].filter(a=>!a.bot);
     if(room.game_mode==='pvp'&&humans.length<2)return this.error(id,'PvP exige pelo menos dois jogadores.');
     if(room.game_mode==='battle_royale'&&humans.length<2&&!(room.battleOptions.bot_count>0))return this.error(id,'Battle Royale exige adversários ou bots.');
+    // Valida equipes antes de todos carregarem o mapa (0.1.8): uma sala só de aliados recusava apenas após o carregamento.
+    if(room.battle&&!room.battle.canStart())return this.error(id,'Battle Royale exige pelo menos duas equipes adversárias ou bots.');
     room.loading=true;room.loadSince=now;room.loadToken=`load_${room.seed}_${Math.round(now*1000)}`;
     room.loadPending=new Set(humans.map(a=>a.id));
     this.sendRoom(room,{type:'match_start',load_token:room.loadToken,clock:this.clock(room,now)});return true;

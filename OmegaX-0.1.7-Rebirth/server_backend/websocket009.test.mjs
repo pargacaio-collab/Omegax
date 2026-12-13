@@ -1,3 +1,4 @@
+// 0.1.6+: clientes reais confirmam o mapa (world_ready) ao receber match_start.
 // Integração HTTP + WebSocket reais, sem chamar GameService diretamente.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +19,7 @@ const isType=type=>message=>message.type===type;
 class Client {
   constructor(label){this.label=label;this.messages=[];this.waiters=[];this.ws=new WebSocket(URL_WS);
     this.ws.addEventListener('message',event=>{
-      const message=JSON.parse(event.data),index=this.messages.length;this.messages.push(message);
+      const message=JSON.parse(event.data),index=this.messages.length;this.messages.push(message);if(message&&message.type==='match_start'&&message.load_token)this.send({type:'world_ready',load_token:message.load_token});
       if(['joined','error','match_start','feed','chat','marker','squad_invite','shot'].includes(message.type))entry(this.label,message);
       for(const waiter of [...this.waiters])if(index>=waiter.since&&waiter.check(message)){clearTimeout(waiter.timer);this.waiters.splice(this.waiters.indexOf(waiter),1);waiter.resolve(message);}
     });
@@ -56,31 +57,31 @@ test('WebSocket 0.0.9: lobby, combate e esquadrão pela rede real',{timeout:2400
         if(exited)throw new Error('Servidor encerrou antes do /health.');
         try{const response=await fetch(`${ORIGIN}/health`);health=await response.json();break;}catch{await delay(35);}
       }
-      assert.equal(health?.version,'0.1.6-r1');assert.equal(health.max_players,32);assert.ok(health.game_modes.includes('pvp'));
+      assert.equal(health?.version,'0.1.6-r2');assert.equal(health.max_players,32);assert.ok(health.game_modes.includes('pvp'));
       entry('HEALTH',health);
       const missing=await connect('missing');
-      missing.send({type:'hello',action:'create',version:'0.1.6-r1',game_mode:'pvp'});
+      missing.send({type:'hello',action:'create',version:'0.1.6-r2',game_mode:'pvp'});
       const error=await missing.wait(m=>m.type==='error'||m.type==='joined');assert.equal(error.type,'error','Um cliente sem nick não pode entrar.');
       await missing.close();
-      const invalid=await connect('invalid');invalid.send({type:'hello',action:'create',version:'0.1.6-r1',profile:profile('x')});
+      const invalid=await connect('invalid');invalid.send({type:'hello',action:'create',version:'0.1.6-r2',profile:profile('x')});
       assert.match((await invalid.wait(isType('error'))).message,/nick/i);await invalid.close();
     });
     await t.test('PVP configurado com dois humanos rejeita terceiro e permanece sem zumbis',async()=>{
-      const host=await connect('pvp_host');host.send({type:'hello',action:'create',version:'0.1.6-r1',game_mode:'pvp',pvp_options:{max_players:2},profile:profile('PvpHost')});
+      const host=await connect('pvp_host');host.send({type:'hello',action:'create',version:'0.1.6-r2',game_mode:'pvp',pvp_options:{max_players:2},profile:profile('PvpHost')});
       const joined=await host.wait(isType('joined'));assert.equal(joined.capacity,2);assert.equal(joined.zombie_snapshot.enemies.length,0);
-      const guest=await connect('pvp_guest');guest.send({type:'hello',action:'join',version:'0.1.6-r1',code:joined.room_code,profile:profile('PvpGuest')});await guest.wait(isType('joined'));
-      const overflow=await connect('pvp_overflow');overflow.send({type:'hello',action:'join',version:'0.1.6-r1',code:joined.room_code,profile:profile('PvpOverflow')});
+      const guest=await connect('pvp_guest');guest.send({type:'hello',action:'join',version:'0.1.6-r2',code:joined.room_code,profile:profile('PvpGuest')});await guest.wait(isType('joined'));
+      const overflow=await connect('pvp_overflow');overflow.send({type:'hello',action:'join',version:'0.1.6-r2',code:joined.room_code,profile:profile('PvpOverflow')});
       assert.match((await overflow.wait(isType('error'))).message,/máximo de 2/i);
       await Promise.all([host.close(),guest.close(),overflow.close()]);
     });
     await t.test('exploração replica skins, rejeita nick duplicado e só dono inicia',async()=>{
-      alpha=await connect('alpha');alpha.send({type:'hello',action:'create',version:'0.1.6-r1',game_mode:'explore',profile:profile('QaAlpha','martin')});
+      alpha=await connect('alpha');alpha.send({type:'hello',action:'create',version:'0.1.6-r2',game_mode:'explore',profile:profile('QaAlpha','martin')});
       const joined=await alpha.wait(isType('joined'));room=joined.room_code;aid=joined.peer_id;
       assert.equal(joined.match_started,false);assert.equal(joined.game_mode,'explore');assert.equal(joined.owner,aid);
       assert.equal(joined.social.profiles[0].skin,'martin');
-      gamma=await connect('gamma');gamma.send({type:'hello',action:'join',version:'0.1.6-r1',code:room,profile:profile('qaalpha')});
+      gamma=await connect('gamma');gamma.send({type:'hello',action:'join',version:'0.1.6-r2',code:room,profile:profile('qaalpha')});
       assert.match((await gamma.wait(isType('error'))).message,/nick.*uso/i);
-      beta=await connect('beta');beta.send({type:'hello',action:'join',version:'0.1.6-r1',code:room,profile:profile('QaBeta','tuneco')});
+      beta=await connect('beta');beta.send({type:'hello',action:'join',version:'0.1.6-r2',code:room,profile:profile('QaBeta','tuneco')});
       const other=await beta.wait(isType('joined'));bid=other.peer_id;
       assert.equal(other.count,2);assert.equal(other.social.profiles.find(p=>p.id===bid).skin,'tuneco');
       await alpha.wait(m=>m.type==='snapshot'&&m.count===2);
@@ -125,7 +126,7 @@ test('WebSocket 0.0.9: lobby, combate e esquadrão pela rede real',{timeout:2400
     });
     await t.test('saída e entrada tardia atualizam peers e preservam partida iniciada',async()=>{
       const am=alpha.mark();await beta.close();await alpha.wait(m=>m.type==='snapshot'&&m.count===1,am);
-      gamma=await connect('late_gamma');gamma.send({type:'hello',action:'join',version:'0.1.6-r1',code:room,profile:profile('QaGamma')});
+      gamma=await connect('late_gamma');gamma.send({type:'hello',action:'join',version:'0.1.6-r2',code:room,profile:profile('QaGamma')});
       const joined=await gamma.wait(isType('joined'));assert.equal(joined.match_started,true);assert.equal(joined.count,2);
       assert.ok(joined.states.some(s=>s.id===aid&&s.profile.kills===1));
       await alpha.wait(m=>m.type==='snapshot'&&m.count===2&&m.states.some(s=>s.id===joined.peer_id),am);
@@ -133,9 +134,9 @@ test('WebSocket 0.0.9: lobby, combate e esquadrão pela rede real',{timeout:2400
     });
     await t.test('exploração exige aceitar convite; aliados recebem marca e não recebem dano',async()=>{
       const delta=await connect('delta'),epsilon=await connect('epsilon');
-      delta.send({type:'hello',action:'create',version:'0.1.6-r1',game_mode:'explore',profile:profile('QaDelta')});
+      delta.send({type:'hello',action:'create',version:'0.1.6-r2',game_mode:'explore',profile:profile('QaDelta')});
       const dj=await delta.wait(isType('joined'));
-      epsilon.send({type:'hello',action:'join',version:'0.1.6-r1',code:dj.room_code,profile:profile('QaEpsilon')});
+      epsilon.send({type:'hello',action:'join',version:'0.1.6-r2',code:dj.room_code,profile:profile('QaEpsilon')});
       const ej=await epsilon.wait(isType('joined')),started=Date.now();
       delta.send({type:'start_match'});await epsilon.wait(isType('match_start'));
       delta.send({type:'squad_invite',target:ej.peer_id});

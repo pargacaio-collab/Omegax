@@ -1,3 +1,4 @@
+import {startLoaded} from './test_helpers016.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -8,7 +9,7 @@ const flat={height:()=>0,halfExtent:288,block:(_o,_d,distance)=>({distance,hit:f
 function setup(){
  const game=new GameService({weapons:data.weapons,world:flat});const human=game.connect(()=>{},0);
  game.receive(human,{type:'hello',action:'create',version:VERSION,game_mode:'battle_royale',battle_options:{bot_count:1},profile:{nick:'ShipPatch4',skin:'kuro'}},0);
- const room=game.roomFor(human);game.receive(human,{type:'start_match'},1);
+ const room=game.roomFor(human);startLoaded(game,human,1);
  room.battle.storm.stop(1);room.battle.initialFactions=0; // This fixture tests transport, not victory.
  for(const a of room.battle.actors.values())a.nextThink=Infinity;
  return {game,human,room,battle:room.battle};

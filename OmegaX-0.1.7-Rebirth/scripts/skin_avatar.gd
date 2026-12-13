@@ -434,6 +434,11 @@ func get_action_item_transform(item: String) -> Transform3D:
 	# Locomotion/crouching retain every bone, with no drink or healing pose.
 	if item not in ["consume", "mini_shield", "big_shield", "large_shield", "medkit"]:
 		return get_hand_transform("Right")
+	return get_hand_transform("Right") * Transform3D(Basis.IDENTITY, -get_action_item_grip(item))
+
+
+## Ponto do item (espaço do item) que fica no pulso direito.
+func get_action_item_grip(item: String) -> Vector3:
 	var size := 0.72 if item == "mini_shield" else 1.0
 	# O encaixe é o pulso. A palma e os dedos de cada skin têm volumes
 	# diferentes: o objeto encosta na superfície real da mão, sem atravessá-la.
@@ -445,7 +450,7 @@ func get_action_item_transform(item: String) -> Transform3D:
 			grip.y = maxf(grip.y, 0.229 - hand.position.y)
 		else:
 			grip.z = maxf(grip.z, 0.105 * size - hand.position.z + 0.003)
-	return get_hand_transform("Right") * Transform3D(Basis.IDENTITY, -grip)
+	return grip
 
 
 var _hand_extents: Dictionary = {}

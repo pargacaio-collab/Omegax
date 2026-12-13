@@ -10,3 +10,4 @@ export_credentials.cfg
 android/build/
 *.plano-launcher.bak
 __pycache__/
+server_backend/node_modules/

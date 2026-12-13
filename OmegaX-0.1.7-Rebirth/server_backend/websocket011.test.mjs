@@ -1,3 +1,4 @@
+// 0.1.6+: clientes reais confirmam o mapa (world_ready) ao receber match_start.
 // Actual WebSocket transport with the production GameService and controlled starting loot.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +10,7 @@ import {GameService,VERSION} from './game.mjs';
 const weapons=JSON.parse(readFileSync(new URL('./world.json',import.meta.url))).weapons;
 const world={height:()=>0,halfExtent:288,block:(_a,_b,distance)=>({distance,hit:false,normal:[0,1,0]})};
 class Client {
-  constructor(url){this.messages=[];this.waiters=[];this.socket=new WebSocket(url);this.socket.addEventListener('message',event=>{const data=JSON.parse(event.data),index=this.messages.length;this.messages.push(data);for(const waiter of [...this.waiters])if(index>=waiter.since&&waiter.check(data)){clearTimeout(waiter.timer);this.waiters.splice(this.waiters.indexOf(waiter),1);waiter.resolve(data);}});}
+  constructor(url){this.messages=[];this.waiters=[];this.socket=new WebSocket(url);this.socket.addEventListener('message',event=>{const data=JSON.parse(event.data),index=this.messages.length;this.messages.push(data);if(data&&data.type==='match_start'&&data.load_token)this.send({type:'world_ready',load_token:data.load_token});for(const waiter of [...this.waiters])if(index>=waiter.since&&waiter.check(data)){clearTimeout(waiter.timer);this.waiters.splice(this.waiters.indexOf(waiter),1);waiter.resolve(data);}});}
   async open(){await once(this.socket,'open');return this;}
   mark(){return this.messages.length;}
   send(data){this.socket.send(JSON.stringify(data));}
@@ -28,7 +29,7 @@ test('WebSocket 011: authoritative Stage 1 packets',{timeout:30000},async t=>{
   try {
     await t.test('capabilities, shared clock, late join and manual-time rejection',async()=>{
       alpha=await connect('QaAlpha');aid=alpha.joined.peer_id;beta=await connect('QaBeta',alpha.joined.room_code);bid=beta.joined.peer_id;room=game.roomFor(aid);room.zombies.mode='pvp';
-      assert.equal(alpha.joined.features_011,true);assert.equal(alpha.joined.version,'0.1.6-r1');assert.equal(alpha.joined.social.profiles[0].skin,'kuro');
+      assert.equal(alpha.joined.features_011,true);assert.equal(alpha.joined.version,'0.1.6-r2');assert.equal(alpha.joined.social.profiles[0].skin,'kuro');
       alpha.send({type:'start_match'});const start=await beta.wait(m=>m.type==='match_start');assert.ok(start.clock.started);
       await delay(550);gamma=await connect('QaGamma',room.code);assert.ok(gamma.joined.clock.elapsed>.4);assert.ok(gamma.joined.match_started);
       const original=room.clock.initial_hours;alpha.send({type:'set_time',hours:3});await delay(40);assert.equal(room.clock.initial_hours,original);

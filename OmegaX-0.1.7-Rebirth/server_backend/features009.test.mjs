@@ -1,3 +1,4 @@
+import {startLoaded} from './test_helpers016.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -13,7 +14,7 @@ function setup(mode='pvp') {
     if(!owner){owner=id;code=game.peers.get(id).room;}const room=game.roomFor(id);if(room){room.stage.inventories.get(id).slots=Object.keys(weapons).map(weapon=>room.stage.stack(weapon));room.stage.inventories.get(id).selected=room.stage.inventories.get(id).slots.findIndex(stack=>stack.id==='rifle');}
     return id;
   };
-  return {game,output,join,start(id){game.receive(id,{type:'start_match'},1);},send(id,message,time=2){game.receive(id,message,time);}};
+  return {game,output,join,start(id){startLoaded(game,id,1);},send(id,message,time=2){game.receive(id,message,time);}};
 }
 test('009 anuncia recursos, espera host e X1 limita a dois jogadores',()=>{
   const s=setup(),a=s.join('Alice'),b=s.join('Bruno'),c=s.join('Carlos');

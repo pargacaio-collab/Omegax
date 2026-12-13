@@ -118,7 +118,7 @@ test('proteção de respawn termina ao atacar e protege vítima por1.5s',()=>{
 });
 test('mapa exportado corresponde à malha129² e cápsulas',()=>{
   const world=createWorld(data);assert.equal(data.heights.length,129*129);assert.ok(data.trees.length>120);
-  assert.equal(data.version,'0.1.5-p1');assert.equal(data.floors.length,9);
+  assert.equal(data.version,'0.1.8-r1');assert.equal(data.floors.length,9);
   // A floresta densa pode cobrir as antigas amostras. Confira primeiro a malha
   // isolada e depois os obstáculos do mapa completo, sem confundir copa e chão.
   const terrain=createWorld({...data,trees:[],floors:[],obstacles:[],convexes:[]});

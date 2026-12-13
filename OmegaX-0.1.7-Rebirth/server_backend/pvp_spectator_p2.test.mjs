@@ -1,3 +1,4 @@
+import {startLoaded} from './test_helpers016.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -11,7 +12,7 @@ function fixture(){
   game.receive(id,{type:'hello',action:i?'join':'create',code,version:VERSION,game_mode:'pvp',pvp_options:{max_players:8,team_mode:'ffa'},profile:{nick:'Pvp'+i}},0);
   ids.push(id);code=game.roomFor(ids[0]).code;
  }
- game.receive(ids[0],{type:'start_match'},1);const room=game.roomFor(ids[0]);assert.equal(room.pvp.phase,'active');
+ startLoaded(game,ids[0],1);const room=game.roomFor(ids[0]);assert.equal(room.pvp.phase,'active');
  for(const actor of room.members.values()){
   actor.protectedUntil=0;actor.weapon_id='sniper';actor.magazines.sniper=3;
   const inv=room.stage.inventories.get(actor.id);

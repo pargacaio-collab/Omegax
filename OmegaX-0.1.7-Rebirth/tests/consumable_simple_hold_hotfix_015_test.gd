@@ -29,8 +29,8 @@ func run():
      for bone in base.size():unchanged=unchanged and (a._last_poses[bone] as Transform3D).is_equal_approx(base[bone])
      check(unchanged,skin+" "+mode+" "+item+": no consumption bone layer")
      prop.global_transform=a.get_action_item_transform(item)
-     var size:=.72 if item=="mini_shield" else 1.0
-     var grip:=Vector3(0,.266,0) if item=="medkit" else Vector3(0,.205*size,.105*size)
+     # 0.1.8: o ponto de encaixe considera o volume real da mão de cada skin.
+     var grip:Vector3=a.get_action_item_grip(item)
      check((prop.global_transform*grip).distance_to(hand.origin)<.0001,"Closed prop follows actual hand socket, not a scripted use path")
      Models.set_consumption_progress(prop,item,.6)
      Models.set_held_item_closed(prop,item)

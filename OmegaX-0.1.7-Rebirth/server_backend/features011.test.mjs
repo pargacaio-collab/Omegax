@@ -1,3 +1,4 @@
+import {startLoaded} from './test_helpers016.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -8,7 +9,7 @@ const flat={height:()=>0,halfExtent:288,block:(_o,_d,distance)=>({distance,hit:f
 function setup(mode='explore',world=flat){
   const game=new GameService({weapons,world}),out=new Map();let owner=0,code='';
   function join(nick,now=0,profile={}){const id=game.connect(message=>out.get(id)?.push(message),now);out.set(id,[]);game.receive(id,{type:'hello',action:owner?'join':'create',code,version:VERSION,game_mode:mode,profile:{nick,...profile}},now);if(!owner){owner=id;code=game.roomFor(id).code;}return id;}
-  return {game,out,join,send(id,m,now){game.receive(id,m,now);},start(id,now=1){game.receive(id,{type:'start_match'},now);}};
+  return {game,out,join,send(id,m,now){game.receive(id,m,now);},start(id,now=1){startLoaded(game,id,now);}};
 }
 function grant(s,id,item,count=1,slot=2){const room=s.game.roomFor(id);room.stage.inventories.get(id).slots[slot]=room.stage.stack(item,count);return room.stage.inventories.get(id);}
 function action(s,id,type,data={},now=2){s.send(id,{type:'stage_action',action:{type,...data}},now);}
@@ -16,7 +17,7 @@ function last(s,id,type){return s.out.get(id).findLast(m=>m.type===type);}
 
 test('011 handshake, five skin IDs and replacement emotes are validated by authority',()=>{
   const s=setup(),a=s.join('Alice',0,{skin:'kuro',emote:'shuffle_011'}),b=s.join('Bruno',0,{skin:'maino'});s.start(a);
-  assert.equal(last(s,a,'joined').features_011,true);assert.equal(last(s,a,'joined').version,'0.1.6-r1');
+  assert.equal(last(s,a,'joined').features_011,true);assert.equal(last(s,a,'joined').version,'0.1.6-r2');
   assert.equal(s.game.actor(a).profile.skin,'kuro');assert.equal(s.game.actor(b).profile.skin,'maino');
   s.send(a,{type:'profile',profile:{skin:'injected_model'}},2);assert.equal(s.game.actor(a).profile.skin,'kuro');
   s.send(a,{type:'emote',emote:'disco_011'},2.4);assert.equal(s.game.actor(a).emote,'disco_011');
