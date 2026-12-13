@@ -48,7 +48,8 @@ func _finite_poses(avatar: SkinAvatar) -> bool:
 	return true
 
 func _run() -> void:
-	_check(Catalog.SKINS.size() == 5, "There are exactly five playable skins.")
+	# 0.1.7 added void, zero, raven and vex to the original five.
+	_check(Catalog.SKINS.size() == 9, "There are exactly nine playable skins.")
 	var identifiers := []
 	for item in Catalog.SKINS:
 		identifiers.append(str(item.id))
@@ -144,7 +145,11 @@ func _run() -> void:
 		for _step in 5:
 			avatar._process(0.1)
 		var bottle_cap: Vector3 = avatar.get_action_item_transform("mini_shield") * Vector3(0, 0.43 * 0.72, 0)
-		_check(bottle_cap.distance_to(Vector3(0.04, 1.655, -0.124)) < 0.05, id + ": consume animation places the actual bottle neck at the mouth.")
+		# Since 0.1.6 third-person consumables keep the ordinary body pose and a
+		# closed prop held by the real right hand (no drink-to-mouth clip).
+		var hand_at: Vector3 = avatar.get_hand_transform("Right").origin
+		var item_at: Vector3 = avatar.get_action_item_transform("mini_shield").origin
+		_check(bottle_cap.is_finite() and bottle_cap.y > hand_at.y and item_at.distance_to(hand_at) < 0.3, id + ": consume animation keeps the closed bottle in the actual right hand.")
 		avatar.play_action("", 0)
 		_check(avatar._action.is_empty() and avatar._action_remaining == 0, id + ": cancellation immediately releases the action controller.")
 		var actions_good := true
@@ -173,7 +178,7 @@ func _run() -> void:
 		avatar._process(0.1)
 		_check(avatar._clock == clock, id + ": hidden actors skip secondary simulation.")
 		avatar.free()
-	_check(Avatar._skin_scenes.size() <= 5 and Avatar._toon_materials.size() == 1, "Mesh and cel material caches stay bounded to this five-skin collection.")
+	_check(Avatar._skin_scenes.size() <= Catalog.SKINS.size() and Avatar._toon_materials.size() == 1, "Mesh and cel material caches stay bounded to the skin collection.")
 	await process_frame
 	print("Modelos 0.1.1: ", _checks - _failures, "/", _checks, " verificações aprovadas.")
 	quit(1 if _failures else 0)

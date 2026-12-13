@@ -66,20 +66,31 @@ func _check_face(mesh: MeshInstance3D, id: String) -> void:
 	var eye_vertices := 0
 	var eye_gap := 0.0
 	var nose_gap := 0.0
+	var nose_tip := INF
+	var cheek := INF
 	for index in vertices.size():
 		var at := vertices[index] - origin
 		var color := colors[index]
-		# Sclera uses ivory, while Martin's white hair has cooler/different values.
-		var is_eye := color.r > 0.77 and color.r < 0.83 and color.g > 0.80 and color.g < 0.87 and color.b > 0.88 and color.b < 0.95
+		# 0.1.7 (personagens refeitos no Blender): esclera marfim D6D0CA, mais
+		# quente que o cabelo branco do Martin.
+		var is_eye := absf(color.r - 0.839) < 0.02 and absf(color.g - 0.816) < 0.02 and absf(color.b - 0.792) < 0.02
 		if absf(at.x) > 0.012 and absf(at.x) < 0.073 and at.y >= -0.014 and at.y <= 0.022 and at.z < -0.04 and is_eye:
 			var depth := _face_depth(at, head_triangles)
 			if is_finite(depth):
 				eye_gap = maxf(eye_gap, absf(depth - at.z)); eye_vertices += 1
-		if absf(at.x) < 0.012 and at.y >= -0.052 and at.y <= 0.022 and at.z < -0.04 and color.to_rgba32() == skin_key:
-			var depth := _face_depth(at, skull_triangles)
-			if is_finite(depth): nose_gap = maxf(nose_gap, depth - at.z)
+		# 0.1.7: o nariz é um volume próprio, pintado com a pele; mede-se sua
+		# projeção à frente da face logo ao lado (bochecha interna).
+		if color.to_rgba32() == skin_key and at.y >= -0.052 and at.y <= -0.02 and at.z < -0.04:
+			if absf(at.x) < 0.006: nose_tip = minf(nose_tip, at.z)
+			elif absf(at.x) > 0.026 and absf(at.x) < 0.034: cheek = minf(cheek, at.z)
+	if is_finite(nose_tip) and is_finite(cheek): nose_gap = cheek - nose_tip
+	if id in ["void", "zero"]:
+		# Máscara (void) e capacete com viseira (zero) cobrem o rosto inteiro.
+		_check(eye_vertices == 0, "Rosto coberto por máscara/viseira não expõe olhos soltos: " + id)
+		return
 	_check(eye_vertices > 20 and eye_gap < 0.006, "Olhos acompanham a superfície real da face: " + id)
-	_check(nose_gap > 0.006 and nose_gap <= 0.012, "Nariz integrado tem projeção anatômica limitada: " + id)
+	# Nariz pequeno de cartum da 0.1.7: projeção visível, mas limitada.
+	_check(nose_gap > 0.002 and nose_gap <= 0.012, "Nariz integrado tem projeção anatômica limitada: " + id)
 
 
 func _run() -> void:
@@ -105,7 +116,8 @@ func _run() -> void:
 				if cached_material == null:
 					cached_material = material
 				_check(material == cached_material, "Todas as skins compartilham o mesmo material de iluminação.")
-		var expected_surfaces := 2 if str(skin.id) == "mr_shadow" else 1
+		# 0.1.7: todos os personagens (inclusive Shadow) são uma única superfície ponderada.
+		var expected_surfaces := 1
 		_check(surfaces == expected_surfaces and meshes.size() == expected_surfaces and meshes[0].skin != null, "Corpo ponderado e carta independente de Shadow respeitam orçamento de superfícies: " + skin.id)
 		_check(parameters_valid, "Cor e parâmetros físicos permanecem nos vértices: " + skin.id)
 		if str(skin.id) != "mr_shadow":
@@ -127,6 +139,7 @@ func _run() -> void:
 		avatar.stop_emote()
 		avatar.animation_player.advance(0.4)
 		_check(hand.rotation.length() < 0.001, "Parar a dança restaura a rotação natural do punho.")
+	_finished = 0
 	avatar.play_emote("disco_011")
 	avatar.animation_player.advance(4.3)
 	await process_frame
@@ -135,7 +148,7 @@ func _run() -> void:
 	_check(not avatar.is_emoting(), "Parar libera as mãos sem depender do fim do loop.")
 	for index in 30:
 		avatar.set_skin(str(Catalog.SKINS[index % Catalog.SKINS.size()].id))
-	_check(AvatarScript._skin_scenes.size() == 5 and AvatarScript._toon_materials.size() == 1, "Trocas repetidas mantêm cinco cenas e um material, sem cache crescente.")
+	_check(AvatarScript._skin_scenes.size() == Catalog.SKINS.size() and AvatarScript._toon_materials.size() == 1, "Trocas repetidas mantêm uma cena por personagem e um material, sem cache crescente.")
 	avatar.set_motion(0, false, true)
 	avatar.animation_player.advance(0.8)
 	avatar.animation_player.advance(0.0)
