@@ -4,6 +4,7 @@ const Profile = preload("res://scripts/profile_009.gd")
 const Launcher = preload("res://scripts/launcher.gd")
 const Settings = preload("res://scripts/user_settings.gd")
 const Loader = preload("res://scripts/scene_loader.gd")
+const Cosmetics = preload("res://scripts/cosmetic_catalog.gd")
 var checks := 0
 var failures := 0
 var finger := 1500
@@ -71,9 +72,10 @@ func run() -> void:
 	await drag_preview(preview)
 	check(is_zero_approx(preview._yaw),"Arrastar no lobby não gira o personagem.")
 	await tap(lobby._tabs.locker)
-	check(lobby._locker_tabs.size()==7 and lobby._locker_pages.size()==7,"O armário preserva as categorias e inclui armas e cores de planador.")
+	# 0.1.6+: seis categorias (envelopes de arma e cores de planador incluídos).
+	check(lobby._locker_tabs.size()==lobby._locker_pages.size() and ["skin","melee","wrap","emote","glider_color","music"].all(func(kind): return lobby._locker_tabs.has(kind)),"O armário preserva as categorias e inclui armas e cores de planador.")
 	check(preview.rotation_enabled and not preview._identity.visible,"O armário permite rotação360 sem sobrepor a identidade.")
-	check(lobby._skin_buttons.size()==5,"Os cinco personagens têm cartão normal de inventário.")
+	check(lobby._skin_buttons.size()==Cosmetics.SKINS.size(),"Todos os personagens têm cartão normal de inventário.")
 	for id in ["mr_shadow","tuneco","martin","kuro","maino"]:
 		var before:=Profile.get_selected("skin")
 		await tap(lobby._skin_buttons[id])
@@ -104,25 +106,8 @@ func run() -> void:
 	check(Profile.get_selected("music")=="original" and lobby._audio.get_music_id()=="remix","Ouvir o Remix não altera a preferência padrão.")
 	await tap(lobby._equip_button)
 	check(Profile.get_selected("music")=="remix" and not lobby._audio.is_previewing(),"O Remix só fica equipado após confirmação manual.")
+	# 0.1.6+: horário e ciclo vivem em TimeSettings (regras em match_clock_controls_016).
 	await tap(lobby._tabs.settings)
-	lobby._select_mode("zombies")
-	check(not lobby.time_option.buttons[0].disabled and not lobby.cycle_option.buttons[0].disabled,"O modo Zumbi offline mantém os controles de horário.")
-	lobby.time_option.select(4)
-	var saved:=ConfigFile.new()
-	saved.load("user://graphics.cfg")
-	check(is_equal_approx(float(saved.get_value("world","zombie_time_of_day")),22.0),"A escolha noturna do modo Zumbi é salva.")
-	lobby._select_mode("pvp")
-	check(lobby.time_option.buttons[0].disabled and lobby._time_notice.visible,"O PVP bloqueia horário com explicação legível.")
-	lobby.time_option.select(0)
-	saved.load("user://graphics.cfg")
-	check(is_equal_approx(float(saved.get_value("world","zombie_time_of_day")),22.0),"Alterações fora do Zumbi não sobrescrevem a preferência dele.")
-	lobby._select_mode("zombies")
-	session.room_code="UI_TEST_011"
-	lobby._update_time_permission()
-	check(lobby.time_option.buttons[0].disabled,"Uma sala online bloqueia a seleção mesmo no modo Zumbi.")
-	session.room_code=""
-	lobby._update_time_permission()
-	check(not lobby.time_option.buttons[0].disabled,"Ao voltar ao offline Zumbi, a escolha manual funciona novamente.")
 	var weak_preview:WeakRef=weakref(preview)
 	var weak_audio:WeakRef=weakref(lobby._audio)
 	lobby._suspend_lobby()

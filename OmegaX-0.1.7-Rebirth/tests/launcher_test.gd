@@ -111,7 +111,7 @@ func run() -> void:
 	await frames(3)
 	check(root.content_scale_size == Vector2i(1280, 720) and root.content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS,
 			"O menu deve restaurar a resolução da interface ao voltar do modo econômico.")
-	check(menu.find_child("GameTitle", true, false).text == "OMEGA X" and str(menu.find_child("GameVersion", true, false).text).begins_with("0.1.5")
+	check(menu.find_child("GameTitle", true, false).text == "OMEGA X" and str(menu.find_child("GameVersion", true, false).text).contains(str(ProjectSettings.get_setting("application/config/version")))
 			and not str(menu.find_child("GameVersion", true, false).text).contains(preload("res://scripts/project_x_about_013.gd").CREATOR),
 			"O lobby identifica a versão atual sem nome do criador no rodapé.")
 	check(not forbidden_text(menu), "O menu não deve mostrar escolhas nem informações de renderizador.")
@@ -119,8 +119,9 @@ func run() -> void:
 			"O menu não deve reiniciar o engine nem avançar automaticamente por um seletor antigo.")
 	check(menu.quality_option.get_item_count() == 4 and menu.distance_option.get_item_count() == 4 and menu.grass_option.get_item_count() == 6,
 			"As opções devem oferecer quatro perfis, quatro alcances do mundo e seis alcances de grama.")
-	check(menu.cycle_option.get_item_count() == 2 and menu.time_option.get_item_count() == 6,
-			"O menu preserva o ciclo e oferece seis períodos para o modo Zumbi offline.")
+	# 0.1.6+: ciclo e horário ficam no componente TimeSettings (ver match_clock_controls_016).
+	check(is_instance_valid(menu._clock_settings) and menu._clock_settings.get_parent() != null,
+			"As configurações preservam o relógio do mundo no componente próprio.")
 	check(menu.quality_option.selected == 1 and menu.distance_option.selected == 2 and menu.grass_option.selected == 3,
 			"As preferências gráficas da versão anterior devem migrar sem a escolha de driver.")
 	for index in 4:
@@ -129,12 +130,7 @@ func run() -> void:
 				"Cada perfil selecionado por toque deve chegar às preferências do mundo.")
 	await tap(menu, 20, menu.distance_option.buttons[3])
 	await tap(menu, 21, menu.grass_option.buttons[5])
-	menu._select_mode("zombies")
-	await tap(menu, 22, menu.cycle_option.buttons[1])
-	await tap(menu, 23, menu.time_option.buttons[4])
 	check(get_meta("view_distance") == 480 and get_meta("grass_quality") == 5, "O alcance máximo deve ser publicado antes de abrir o mapa.")
-	check(not get_meta("day_night_enabled") and is_equal_approx(float(get_meta("time_of_day")), 22.0),
-			"Pausar e iniciar à noite devem ser escolhas independentes da qualidade gráfica.")
 	var saved := ConfigFile.new()
 	saved.load("user://graphics.cfg")
 	check(not saved.has_section_key("graphics", "renderer") and saved.get_value("other", "preserved", "") == "kept",
@@ -145,7 +141,6 @@ func run() -> void:
 	menu._load_preferences()
 	check(menu.quality_option.selected == 3 and menu.distance_option.selected == 3 and menu.grass_option.selected == 5,
 			"Reabrir as preferências deve restaurar todas as escolhas mais altas.")
-	check(menu.cycle_option.selected == 1 and menu.time_option.selected == 4, "As escolhas de ciclo e hora devem persistir.")
 	check(menu._nearest_time(NAN) == 1 and menu._nearest_time(-2.0) == 4,
 			"Valores de hora inválidos devem ser tratados e horários negativos envolver24horas.")
 
@@ -170,8 +165,9 @@ func run() -> void:
 			"Soltar uma rolagem não deve alterar o perfil nem deixar o dedo preso.")
 	menu._menu_scroll.scroll_vertical = roundi(menu._menu_scroll.get_v_scroll_bar().max_value)
 	await frames()
-	var hidden: Button = menu.quality_option.buttons[0]
-	check(not menu._menu_scroll.get_global_rect().has_point(hidden.get_global_rect().get_center())
+	# O primeiro botão da lista fica inteiramente acima da área visível.
+	var hidden: Button = menu._menu_scroll.find_children("*", "Button", true, false)[0]
+	check(hidden.get_global_rect().end.y < menu._menu_scroll.get_global_rect().position.y and not menu._menu_scroll.get_global_rect().has_point(hidden.get_global_rect().get_center())
 			and menu._control_at(hidden.get_global_rect().get_center()) != hidden,
 			"Botões fora da área recortada não podem capturar toques.")
 	await reveal(menu, menu.quality_option.buttons[0])
@@ -198,8 +194,6 @@ func run() -> void:
 	menu.quality_option.select(0)
 	menu.distance_option.select(0)
 	menu.grass_option.select(0)
-	menu.cycle_option.select(1)
-	menu.time_option.select(1)
 	menu.start_current_game()
 	var reached_game := await wait_scene("res://scenes/main.tscn")
 	check(reached_game and current_scene.has_node("Terrain"), "Jogar passa pelo carregador e abre a cena principal real.")
@@ -226,12 +220,13 @@ func run() -> void:
 		check(returned and not paused and not quit_on_go_back,
 				"Voltar ao lobby no menu rápido carrega o lobby, sem restaurar saída automática.")
 		if returned:
-			check(current_scene.quality_option.selected == 0 and current_scene.cycle_option.selected == 1,
-					"O lobby reaberto mantém as escolhas de qualidade e ciclo.")
+			check(current_scene.quality_option.selected == 0,
+					"O lobby reaberto mantém a escolha de qualidade.")
 			current_scene._next_game_mode = "zombies"
 			current_scene.open_online_lobby()
-			var network_lobby := await wait_scene("res://scenes/lobby.tscn")
-			check(network_lobby, "Jogar com amigos passa pelo carregador e abre a sala de conexão.")
+			# 0.1.6+: a sala de conexão é a aba Online do próprio launcher.
+			await frames(3)
+			check(current_scene._current_page == "online" and current_scene._online_panel.is_visible_in_tree(), "Jogar com amigos abre a sala de conexão integrada.")
 			check(root.get_node("Session").game_mode == "zombies", "A conexão preserva a escolha de modo zumbi.")
 	root.get_node("Session").leave_room()
 	root.get_node("Session").set_game_mode("explore")
