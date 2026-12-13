@@ -1,3 +1,54 @@
+OMEGA X — ÁUDIO 0.1.9 — LICENÇAS E ORIGEM
+
+O banco tem 134 efeitos WAV PCM16 mono 44,1 kHz (manifesto: audio/SFX_018.json,
+campo "origin" em cada arquivo).
+
+88 efeitos são feitos a partir de gravações reais com licença CC0 1.0 (Creative
+Commons Zero) ou domínio público: armas (disparos, recargas, sem munição, sacar),
+passos, impactos, portas e rangidos das casas, interface, itens, explosão, motor da nave,
+fogo e vozes dos zumbis. CC0 / domínio público dispensa crédito e permite uso comercial,
+modificação e redistribuição. Os créditos abaixo são cortesia, não obrigação.
+
+Fontes (obtidas pela coleção pública github.com/Robj1925/free-sfx-library, que guarda a
+licença de cada pacote; cada arquivo é conferido por SHA-256 em
+tools/rebirth/audio019/sources_019.py):
+
+  * Ben Burnes — Bottle Plops. Domínio público (CC0). (1 arquivo)
+  * Ben Burnes — Fans and Drones. Domínio público (CC0). (2 arquivos)
+  * Ben Burnes — Micro Pack Organic Wooshes. Domínio público (CC0). (2 arquivos)
+  * Ben Burnes — Pill Bottles. Domínio público (CC0). (2 arquivos)
+  * Ben Burnes — Smol Mechanisms. Domínio público (CC0). (6 arquivos)
+  * Kenney — Impact Sounds (kenney.nl). CC0 1.0. (27 arquivos)
+  * Kenney — Interface Sounds (kenney.nl). CC0 1.0. (11 arquivos)
+  * Kenney — RPG Audio (kenney.nl). CC0 1.0. (19 arquivos)
+  * Pacote "100 CC0 SFX #2". CC0 1.0. (7 arquivos)
+  * Pacote "100 CC0 SFX". CC0 1.0. (3 arquivos)
+  * Pacote "25 CC0 bang/firework SFX". CC0 1.0. (6 arquivos)
+  * Pacote "40 CC0 water/splash/slime SFX". CC0 1.0. (15 arquivos)
+  * Pacote "50 CC0 sci-fi SFX". CC0 1.0. (1 arquivo)
+  * Pacote "80 CC0 creature SFX #2". CC0 1.0. (2 arquivos)
+  * Pacote "80 CC0 creature SFX". CC0 1.0. (4 arquivos)
+  * Red Eclipse — ambiências CC0. CC0 1.0. (1 arquivo)
+  * Team Forbidden — sons CC0 do jogo livre Warfork. CC0 1.0. (4 arquivos)
+
+As gravações foram cortadas, mudadas de tom, combinadas em camadas, comprimidas e
+niveladas pelo gerador tools/rebirth/audio019/build.py (recriável: baixa as fontes,
+confere os hashes e gera os mesmos arquivos).
+
+Os outros 46 efeitos continuam com a síntese original do projeto
+(tools/rebirth/audio018): marcadores de acerto, confirmações de eliminação, eventos de
+partida, tempestade, vento, oceano, pássaros, insetos, deslizes, consumíveis de escudo e
+cura, XP. Nenhum som de outro jogo comercial foi usado.
+
+A música Clássica é composição original do projeto; o MP3 Omega X Remix foi fornecido
+pelo criador. Ambos estão preservados byte a byte (audio/menu/MUSICAS_011.json).
+
+A verificação automática (tests/test_audio_018.py) confere formato, hashes, níveis, finais
+sem corte e loops sem emenda. Ela não substitui ouvir no celular.
+
+----------------------------------------------------------------------
+HISTÓRICO (texto das versões 0.1.5–0.1.8, mantido como registro):
+
 OMEGA X — AUDIO 0.1.5
 
 Copyright (c) 2026 Project X. Todos os direitos reservados.

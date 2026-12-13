@@ -90,9 +90,12 @@ class Audio018(unittest.TestCase):
                 self.assertLess(abs(head - tail), 4.5, "volume salta na volta do loop")
 
     def test_categories_have_consistent_loudness(self):
+        # 0.1.9: compara o RMS das partes audíveis (active_rms_dbfs). Gravações reais curtas
+        # (um passo em pedra de 0,1 s num arquivo de 0,26 s) teriam o RMS do arquivo inteiro
+        # puxado para baixo pelo silêncio final, sem soar mais baixas no jogo.
         groups = {}
         for entry in self.entries:
-            groups.setdefault(entry["category"], []).append(entry["rms_dbfs"])
+            groups.setdefault(entry["category"], []).append(entry.get("active_rms_dbfs", entry["rms_dbfs"]))
         for category, values in groups.items():
             with self.subTest(category=category):
                 self.assertLess(max(values) - min(values), 9.0)
