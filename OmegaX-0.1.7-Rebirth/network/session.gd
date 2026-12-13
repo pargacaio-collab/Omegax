@@ -2,6 +2,9 @@ extends Node
 ## Fachada de rede: serviço público WebSocket TLS ou conexão direta ENet por IP/VPN.
 ## A entrada na sala depende da confirmação recebida do serviço.
 
+## Revisão do protocolo do serviço online (WebSocket); salas IP/LAN usam DirectPeer.VERSION.
+const ONLINE_PROTOCOL := "0.1.6-r2"
+
 signal connection_status(message: String)
 signal room_joined(code: String)
 signal room_updated(code: String, count: int)
@@ -680,7 +683,7 @@ func _process(delta: float) -> void:
 	if state == WebSocketPeer.STATE_OPEN:
 		if not _hello_sent:
 			_hello_sent = true
-			_send({"type": "hello", "action": _pending_action, "code": _pending_code, "version": "0.1.6-r2", "profile": _outgoing_profile(), "game_mode": game_mode, "battle_options": _battle_options.duplicate(true), "pvp_options": _pvp_options.duplicate(true)})
+			_send({"type": "hello", "action": _pending_action, "code": _pending_code, "version": ONLINE_PROTOCOL, "profile": _outgoing_profile(), "game_mode": game_mode, "battle_options": _battle_options.duplicate(true), "pvp_options": _pvp_options.duplicate(true)})
 			connection_status.emit("Conectado. Preparando sala…")
 		# Limite por quadro protege contra um backend defeituoso/inundação.
 		var budget := 24
@@ -771,7 +774,7 @@ func _handle_message(message: Dictionary) -> void:
 		return
 	match str(message.get("type", "")):
 		"joined":
-			if _initial_connecting and _connection_mode == "online" and (not bool(message.get("features_012", false)) or str(message.get("version", "")) != "0.1.6-r2"):
+			if _initial_connecting and _connection_mode == "online" and (not bool(message.get("features_012", false)) or str(message.get("version", "")) != ONLINE_PROTOCOL):
 				_close_client("O servidor online ainda precisa receber a atualização 0.1.6. Use Rede local ou IP / VPN enquanto o serviço é atualizado.")
 				return
 			_awarded_room_xp = 0

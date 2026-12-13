@@ -129,6 +129,12 @@ func run() -> void:
 	peer._receive_action(1, {"type": "start_match"})
 	check(peer.match_started and has_packet(peer, 42, "match_start"), "O anfitrião inicia a partida para todos.")
 	peer._world_ready = true
+	# 0.1.7: barreira de carregamento — o jogo só roda depois que todos
+	# confirmam o mapa e a autoridade do estágio existe.
+	peer._zombie_height = func(_x: float, _z: float): return 0.0
+	peer.configure_stage_world(16, [])
+	for member in peer._loading_peers.keys():
+		peer._receive_action(int(member), {"type": "world_ready", "load_token": peer._match_id})
 	peer._receive_action(42, {"type": "emote", "emote": "fusion_011"})
 	check(str(peer._social.profiles[42].active_emote) == "fusion_011", "Emote ativo é replicado separadamente da seleção do armário.")
 	var state: Dictionary = peer._rules.get_state(int(peer._peer_to_actor[42]))

@@ -49,7 +49,7 @@ func session() -> RetrySession:
 
 
 func joined(client: RetrySession) -> void:
-	client._handle_message({"type": "joined", "peer_id": 8, "room_code": "PUBLIC", "count": 1, "features_009": true, "features_011": true, "version": "0.1.1",
+	client._handle_message({"type": "joined", "peer_id": 8, "room_code": "PUBLIC", "count": 1, "features_009": true, "features_011": true, "features_012": true, "version": client.ONLINE_PROTOCOL,
 			"states": [{"id": 8, "position": [0.0, 0.05, 0.0], "yaw": 0.0,
 			"pitch": 0.0, "health": 100, "alive": true, "generation": 0,
 			"motion": 0, "weapon_id": "rifle", "aiming": false}]})
