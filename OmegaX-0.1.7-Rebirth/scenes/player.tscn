@@ -26,6 +26,7 @@ shape = SubResource("Capsule")
 
 [node name="Mannequin" type="Node3D" parent="."]
 script = ExtResource("2_avatar")
+lite_on_economy = true
 
 [node name="ContactShadow" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.006, 0)

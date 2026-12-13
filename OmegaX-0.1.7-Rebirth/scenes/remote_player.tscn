@@ -21,6 +21,7 @@ script = ExtResource("1_remote")
 
 [node name="Mannequin" type="Node3D" parent="."]
 script = ExtResource("2_avatar")
+lite_model = true
 
 [node name="Gun" type="Node3D" parent="Mannequin"]
 script = ExtResource("3_gun")

@@ -1,6 +1,8 @@
 """Omega X 0.1.7 Rebirth: personagens reconstruídos do zero.
 
-Uso:  /opt/bpyenv/bin/python tools/rebirth/build_characters_017.py [--model=tuneco,martin]
+Uso:  /opt/bpyenv/bin/python tools/rebirth/build_characters_017.py [--model=tuneco,martin] [--lite]
+      --lite (0.1.9): versão leve sem o nível de subdivisão, gravada como <skin>_lite.glb,
+      usada por bots e outros jogadores (e pelo jogador no preset Economia).
 Saída: art/models/<id>.glb (mesmo esqueleto/nomes de ossos das versões anteriores),
        art/models/skin_stats_017.json.
 Estilo: proporções robustas de battle royale cartoon (cabeça um pouco maior,
@@ -738,7 +740,7 @@ def export(character, kind):
         if not part.faces:
             continue
         pverts, pfaces, ppaints = part.verts, part.faces, part.paints
-        character.kit.levels = SUBDIV
+        character.kit.levels = 0 if LITE else SUBDIV
         character.kit.subdivide(part)
         pverts, pfaces, ppaints = part.verts, part.faces, part.paints
         offset = len(verts)
@@ -789,7 +791,7 @@ def export(character, kind):
     mod = obj.modifiers.new('HumanoidSkinning', 'ARMATURE')
     mod.object = rig
     OUT.mkdir(parents=True, exist_ok=True)
-    path = OUT / (kind + '.glb')
+    path = OUT / (kind + ('_lite' if LITE else '') + '.glb')
     kwargs = dict(filepath=str(path), export_format='GLB', export_yup=True, export_cameras=False, export_lights=False,
                   export_apply=False, export_skins=True, export_def_bones=True, export_materials='EXPORT',
                   export_animations=False)
@@ -806,15 +808,20 @@ def export(character, kind):
 from characters_017 import SKINS  # noqa: E402
 
 
+LITE = '--lite' in sys.argv
+
+
 def main():
     requested = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--model=')), '')
     selected = [k for k in requested.split(',') if k] or list(SKINS)
-    stats_path = OUT / 'skin_stats_017.json'
+    stats_path = OUT / ('skin_stats_lite_019.json' if LITE else 'skin_stats_017.json')
     stats = json.loads(stats_path.read_text()) if stats_path.exists() else {}
     for kind in selected:
         spec = SKINS[kind]()
         ch = Character(spec)
         ch.kit.res = RES
+        if LITE:
+            ch.kit.levels = 0
         spec['build'](ch)
         stats[kind] = export(ch, kind)
         print('OMEGA_SKIN_017', kind, json.dumps(stats[kind]), flush=True)

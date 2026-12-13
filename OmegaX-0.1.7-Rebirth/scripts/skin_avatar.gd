@@ -20,6 +20,12 @@ signal skin_changed(id: String)
 signal emote_changed(id: String)
 signal emote_finished(id: String)
 var skin_id := "mr_shadow"
+## 0.1.9: malha leve (<skin>_lite.glb, sem o nível de subdivisão, ~1/3 dos vértices) para bots e
+## outros jogadores. No Android (renderizador GL) a pele é animada em todos os vértices a cada
+## quadro, mesmo de longe; 26 personagens completos custavam ~3x a animação da 0.1.6.
+@export var lite_model := false
+## Jogador local: usa a malha leve só no preset Economia.
+@export var lite_on_economy := false
 var emote_id := ""
 var _accessories: Array[Dictionary] = []
 var _clock := 0.0
@@ -187,8 +193,29 @@ func get_skin_id() -> String:
 	return skin_id
 
 
-func _apply_skin_model() -> void:
+func set_lite_model(enabled: bool) -> void:
+	if lite_model == enabled: return
+	lite_model = enabled
+	if is_node_ready() and _model_loaded:
+		_apply_skin_model()
+		_sync_skeleton()
+
+
+func uses_lite_model() -> bool:
+	if lite_model: return true
+	return lite_on_economy and is_inside_tree() and str(get_tree().get_meta("graphics_quality", "balanced")) == "economy"
+
+
+func get_model_path() -> String:
 	var path: String = Catalog.get_skin(skin_id).model
+	if uses_lite_model():
+		var lite := path.trim_suffix(".glb") + "_lite.glb"
+		if ResourceLoader.exists(lite): return lite
+	return path
+
+
+func _apply_skin_model() -> void:
+	var path: String = get_model_path()
 	if not _skin_scenes.has(path):
 		_skin_scenes[path] = load(path) as PackedScene
 	var scene := _skin_scenes[path] as PackedScene
@@ -457,7 +484,8 @@ var _hand_extents: Dictionary = {}
 
 
 func _right_hand_extent() -> AABB:
-	if _hand_extents.has(skin_id): return _hand_extents[skin_id]
+	var extent_key := get_model_path()
+	if _hand_extents.has(extent_key): return _hand_extents[extent_key]
 	var box := AABB()
 	if not is_instance_valid(_model) or not is_instance_valid(_skeleton) or _last_poses.is_empty():
 		return box
@@ -503,7 +531,7 @@ func _right_hand_extent() -> AABB:
 				else: box = box.expand(local)
 	if not first:
 		box = box.grow(0.002)
-		_hand_extents[skin_id] = box
+		_hand_extents[extent_key] = box
 	return box
 
 
