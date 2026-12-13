@@ -67,6 +67,12 @@ var _wall_shoulder := 0.0
 var _shoulder_min := 0.0
 var _shoulder_max := SHOULDER_OFFSET
 var _shoulder_query: PhysicsRayQueryParameters3D
+# 0.1.7: em corredores e cantos sem espaço lateral a lente sobe por cima da
+# cabeça, em vez de cair dentro do corpo ("primeira pessoa" involuntária).
+const OVERHEAD_LIFT_MAX := 0.95
+const OVERHEAD_TILT := 0.42
+var _lift_target := 0.0
+var _view_lift := 0.0
 var _physics_ready := false
 var _spectator_touch := -1
 var _spectator_mouse := false
@@ -190,6 +196,7 @@ func _physics_process(_delta: float) -> void:
 	if not is_instance_valid(player) or _first_person or is_spectating():
 		_lateral_clearance = SHOULDER_OFFSET
 		_wall_near = false
+		_lift_target = 0.0
 		return
 	if _shoulder_query == null:
 		return
@@ -214,6 +221,14 @@ func _physics_process(_delta: float) -> void:
 		hit = space.intersect_ray(_shoulder_query)
 		_shoulder_min = -maxf(0.0, origin.distance_to(hit.position) - 0.24) if not hit.is_empty() else -0.8
 	_wall_shoulder = _shoulder_min if -_shoulder_min > _shoulder_max else _shoulder_max
+	_lift_target = 0.0
+	var compression := 1.0 - clampf(spring_arm.get_hit_length() / 1.25, 0.0, 1.0)
+	var lateral := maxf(_shoulder_max, -_shoulder_min)
+	if grounded and compression > 0.0 and lateral < 0.5:
+		_shoulder_query.to = origin + Vector3.UP * (OVERHEAD_LIFT_MAX + 0.3)
+		hit = space.intersect_ray(_shoulder_query)
+		var headroom := OVERHEAD_LIFT_MAX if hit.is_empty() else maxf(0.0, origin.distance_to(hit.position) - 0.3)
+		_lift_target = minf(OVERHEAD_LIFT_MAX * smoothstep(0.0, 0.6, compression), headroom)
 
 
 func set_spectator_target(target: Node3D) -> void:
@@ -331,6 +346,9 @@ func _process(delta: float) -> void:
 	_first_person_blend = lerpf(_first_person_blend, 1.0 if _first_person else 0.0, transition)
 	spring_arm.spring_length = _view_distance
 	spring_arm.position.x = _view_shoulder
+	# Sobe rápido quando a parede encosta; desce suave ao sair do aperto.
+	_view_lift = lerpf(_view_lift, _lift_target, 1.0 - exp(-(14.0 if _lift_target > _view_lift else 5.0) * delta))
+	spring_arm.position.y = _view_lift
 	camera.fov = lerpf(camera.fov, _desired_fov(), transition)
 	# The lens follows the same interpolated transform Godot renders for the
 	# physical actor; render frames never sample a staircase of 60 Hz poses.
@@ -351,6 +369,9 @@ func _process(delta: float) -> void:
 	_lens_distance = safe_distance if _lens_distance < 0.0 or safe_distance < _lens_distance else lerpf(_lens_distance, safe_distance, 1.0 - exp(-8.0 * delta))
 	camera.position.z = minf(_lens_distance, safe_distance)
 	_keep_lens_above_ground()
+	if not _corrected_view:
+		camera.rotation.x = -OVERHEAD_TILT * (_view_lift / OVERHEAD_LIFT_MAX)
+	_update_close_fade()
 
 
 func _process_spectator(delta: float) -> void:
@@ -364,6 +385,9 @@ func _process_spectator(delta: float) -> void:
 	_view_shoulder = lerpf(_view_shoulder, 0.0, transition)
 	spring_arm.spring_length = _view_distance
 	spring_arm.position.x = _view_shoulder
+	_view_lift = 0.0
+	spring_arm.position.y = 0.0
+	if not _corrected_view: camera.rotation.x = 0.0
 	camera.fov = lerpf(camera.fov, THIRD_PERSON_FOV, transition)
 	_first_person_blend = lerpf(_first_person_blend, 0.0, transition)
 	_yaw = lerp_angle(_yaw, _target_yaw, 1.0 - exp(-rotation_response * delta))
@@ -389,6 +413,9 @@ func _process_transport(delta: float) -> void:
 	_first_person_blend = lerpf(_first_person_blend, 0.0, blend)
 	spring_arm.spring_length = _view_distance
 	spring_arm.position.x = _view_shoulder
+	_view_lift = 0.0
+	spring_arm.position.y = 0.0
+	if not _corrected_view: camera.rotation.x = 0.0
 	camera.fov = lerpf(camera.fov, TRANSPORT_FOV, blend)
 	camera.rotation = Vector3.ZERO
 	global_position = global_position.lerp(_transport_target.global_position + Vector3.UP * _view_height, 1.0 - exp(-follow_response * delta))
@@ -464,3 +491,37 @@ func _keep_lens_above_ground() -> void:
 		if direction.length_squared() > 0.01 and absf(direction.normalized().dot(Vector3.UP)) < 0.999:
 			camera.look_at(target, Vector3.UP)
 			_corrected_view = true
+
+
+var _close_fade := 0.0
+var _fade_meshes: Array[GeometryInstance3D] = []
+var _fade_owner: Node = null
+
+
+## Esmaece o próprio personagem quando a lente encosta nele (paredes, cantos),
+## para nunca encher a tela com a cabeça/orelhas do avatar.
+func _update_close_fade() -> void:
+	var fade := 0.0
+	if not _first_person and is_instance_valid(player):
+		var head := player.get_global_transform_interpolated().origin + Vector3.UP * 1.62
+		fade = 1.0 - smoothstep(0.45, 0.95, camera.global_position.distance_to(head))
+	fade = snappedf(minf(fade, 0.82), 0.02)
+	if is_equal_approx(fade, _close_fade):
+		return
+	_close_fade = fade
+	var avatar: Node = player.get("mannequin") if is_instance_valid(player) else null
+	if avatar == null:
+		return
+	if avatar != _fade_owner or _fade_meshes.any(func(m): return not is_instance_valid(m)):
+		_fade_owner = avatar
+		_fade_meshes.clear()
+		for node in avatar.find_children("*", "MeshInstance3D", true, false):
+			var material: Material = (node as MeshInstance3D).material_override
+			if material is ShaderMaterial and (material as ShaderMaterial).shader != null and (material as ShaderMaterial).shader.resource_path.ends_with("skin_surface_017.gdshader"):
+				_fade_meshes.append(node)
+	for mesh in _fade_meshes:
+		mesh.set_instance_shader_parameter("close_fade", fade)
+
+
+func get_close_fade() -> float:
+	return _close_fade
