@@ -82,6 +82,11 @@ func _run() -> void:
  _check(_lobby._current_page==old_page,"O diálogo de nick impede acionar abas ao fundo.")
  _lobby._nick_input.text="João_009"
  await _tap(_button("CONFIRMAR NICK PERMANENTE"))
+ # 0.1.7: a criação mostra uma camada "CARREGANDO" de ~0,6 s que segura o toque.
+ for _wait in 240:
+  if not _lobby._nick_loading:break
+  await process_frame
+ await _frames()
  _check(Profile.has_nick() and Profile.get_nick()=="João_009" and _lobby._modal==null,"Um toque confirma e salva o nick permanente.")
  _check(not Profile.create_nick("OutroNick").ok,"O nick não pode ser alterado depois da criação.")
  Profile.reload()

@@ -25,8 +25,10 @@ func run() -> void:
 	check(Profile.get_nick()=="Migracao_011" and Profile.get_user_id()=="local_migration011" and Profile.get_level()==4,"A migração conserva identidade, XP e nível.")
 	check(Profile.get_selected("skin")=="tuneco","A skin antiga equipada é preservada.")
 	var skins:=Profile.get_owned("skin")
-	check(skins.size()==5 and skins.has("kuro") and skins.has("maino") and skins.has("mr_shadow") and skins.has("martin"),"As duas skins gratuitas são acrescentadas às três antigas.")
-	check(Cosmetics.SKINS.size()==5,"Há exatamente cinco personagens no catálogo.")
+	# 0.1.7 acrescentou quatro personagens gratuitos (void, zero, raven, vex):
+	# todo o catálogo é concedido, inclusive as duas skins da 0.1.1.
+	check(skins.size()==Cosmetics.SKINS.size() and skins.has("kuro") and skins.has("maino") and skins.has("mr_shadow") and skins.has("martin"),"As duas skins gratuitas são acrescentadas às três antigas.")
+	check(Cosmetics.SKINS.size()==9,"Há exatamente nove personagens no catálogo.")
 	for id in ["mr_shadow","tuneco","martin","kuro","maino"]:
 		check(Cosmetics.get_skin(id).rarity=="legendary","Raridade original/solicitada de "+id)
 	check(Profile.get_selected("emote")=="fusion_011","A seleção de emote é migrada para a nova coleção.")
@@ -77,7 +79,9 @@ func run() -> void:
 	await create_timer(0.55,true).timeout
 	check(sound.get_music_id()=="remix" and sound.is_previewing() and sound._music.playing and sound._music.stream is AudioStreamMP3 and sound._music.stream.loop,"A prévia reproduz o MP3 fornecido em loop.")
 	check(Profile.get_selected("music")=="original","A prévia não equipa o Remix automaticamente.")
-	check(sound.get_children().size()==2 and sound._music.max_polyphony==1,"Existe um único leitor de música.")
+	# 0.1.5+: a música vive no MusicDirector, um serviço único entre cenas.
+	var music_players:=sound._director.find_children("*","AudioStreamPlayer",true,false).filter(func(p):return p.bus==&"Music")
+	check(music_players.size()==1 and music_players[0]==sound._music and sound._music.max_polyphony==1,"Existe um único leitor de música.")
 	sound.play_selected_music()
 	await create_timer(0.55,true).timeout
 	check(sound.get_music_id()=="original" and not sound.is_previewing(),"Sair da prévia restaura a faixa equipada.")

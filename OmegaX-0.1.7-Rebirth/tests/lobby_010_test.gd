@@ -66,11 +66,12 @@ func _run() -> void:
 	_check(Profile.get_selected("emote") == "sync_011" and Profile.get_owned("emote").size() == 8,
 			"O perfil antigo migra a saudação retirada e concede a nova coleção de oito danças.")
 	var owned := Profile.get_owned("skin")
+	var owned_count := owned.size()
 	owned.clear()
 	var snapshot := Profile.data()
 	snapshot.inventory.skin.clear()
 	snapshot.nick = "Alterado"
-	_check(Profile.get_owned("skin").size() == 5 and Profile.get_nick() == "Lobby_010",
+	_check(owned_count >= 5 and Profile.get_owned("skin").size() == owned_count and Profile.get_nick() == "Lobby_010",
 			"Consultas públicas não expõem o inventário ou o perfil para mutação externa.")
 	_check(Profile.set_selected("emote", "nao_adquirido") == ERR_INVALID_PARAMETER,
 			"Cosméticos ausentes do inventário não podem ser equipados.")
@@ -96,7 +97,8 @@ func _run() -> void:
 			and not labels.contains("EMOTE  ·  PRÉVIA") and not labels.contains("CRÉDITOS"),
 			"O lobby não contém slogans, seção de créditos ou o botão antigo de Emote Prévia.")
 	await _tap(_lobby._tabs.locker)
-	_check(_lobby._locker_tabs.size() == 5 and _lobby._locker_pages.size() == 5,
+	# 0.1.6+ acrescentou a aba de cor do planador.
+	_check(_lobby._locker_tabs.size() == 6 and _lobby._locker_pages.size() == 6 and _lobby._locker_tabs.has("glider_color"),
 			"O armário possui abas de personagens, ferramentas, envelopes, emotes e músicas.")
 	_check(_lobby._cosmetic_buttons.skin.size() == Profile.get_owned("skin").size(),
 			"As cinco skins são entradas do inventário adquirido.")
@@ -118,8 +120,14 @@ func _run() -> void:
 	await _tap(_lobby._tabs.play)
 	var emotes_button := _lobby.find_child("OpenEmotes", true, false) as Button
 	await _tap(emotes_button)
-	_check(_lobby._current_page == "locker" and _lobby._locker_tab == "emote",
+	# 0.1.6+: EMOTES abre a roda de emotes no próprio lobby; a escolha
+	# permanente continua na aba Emotes do armário.
+	_check(is_instance_valid(_lobby._emote_selector) and _lobby._emote_selector.visible and _lobby._lobby_emote_wheel.is_visible_in_tree(),
 			"O botão próprio EMOTES abre a aba com todos os itens adquiridos.")
+	_lobby._emote_selector.hide()
+	await _frames()
+	await _tap(_lobby._tabs.locker)
+	await _tap(_lobby._locker_tabs.emote)
 	for id in Profile.get_owned("emote"):
 		await _tap(_lobby._cosmetic_buttons.emote[id])
 		if Profile.get_selected("emote") != id:
