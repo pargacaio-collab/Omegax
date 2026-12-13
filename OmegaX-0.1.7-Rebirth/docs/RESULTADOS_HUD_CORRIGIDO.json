@@ -1,0 +1,92 @@
+[
+  {
+    "name": "hud_004_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "summary": [
+      "HUD 0.0.4: 19 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "hud_customization_008_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "summary": [
+      "HUD 0.0.8: 59/59 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "mobile_controls_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "summary": [
+      "Controles móveis: 117 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "hud_touch_hotfix_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "summary": [
+      "HUD touch hotfix: 41/41 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "hud_drag_visibility_fix_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "summary": [
+      "HUD drag and visibility: 49/49 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "inventory_005_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "summary": [
+      "Inventário/controles 0.0.5: 61 verificações, 0 falhas."
+    ]
+  },
+  {
+    "name": "zombie_ui_007_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "summary": [
+      "UI zumbis 0.0.7: 36/36 verificações aprovadas (sem sockets)."
+    ]
+  },
+  {
+    "name": "online_world_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "summary": [
+      "Mundo online e UI: 15/15 verificações aprovadas (sem UDP)."
+    ]
+  },
+  {
+    "name": "features_007_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "summary": [
+      "Integração 0.0.7: 31/31 verificações aprovadas (cena real; sem sockets)."
+    ]
+  },
+  {
+    "name": "features_008_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "summary": [
+      "Integração 0.0.8: 40/40 verificações aprovadas."
+    ]
+  }
+]

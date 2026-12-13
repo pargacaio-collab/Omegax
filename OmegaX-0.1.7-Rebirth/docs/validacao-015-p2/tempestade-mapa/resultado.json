@@ -1,0 +1,9 @@
+{
+	"actual_gpu_pixel_checks": true,
+	"checks": 28,
+	"engine": "4.7.2-stable (official)",
+	"max_storm_seconds": 461.0,
+	"mobile_device": false,
+	"passed": 28,
+	"renderer": "gl_compatibility"
+}

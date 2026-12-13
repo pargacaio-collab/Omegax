@@ -1,0 +1,365 @@
+{
+  "base": "Omega-X-0.1.2-Patch",
+  "files": [
+    {
+      "path": "README.md",
+      "change": "modified",
+      "sha256": "e826e83d46ef7b4675cb24fc168e797fa0eb3421b3a32ad80a4c0fa9d8f0ccf9"
+    },
+    {
+      "path": "docs/PATCH2_0.1.2.md",
+      "change": "added",
+      "sha256": "ead3b40246932f8b9f7532e7d88cd70dfa2095fc43c909b0c7edd697a5392ca3"
+    },
+    {
+      "path": "docs/validacao-patch2-012/audio-orbit.log",
+      "change": "added",
+      "sha256": "7d159bcfd56073a348318e4d5529313986e956258f5676ae086e23237d57d539"
+    },
+    {
+      "path": "docs/validacao-patch2-012/bot-nav-final.log",
+      "change": "added",
+      "sha256": "5defa80285698044cdfe00b06204b602e10b9c74764e46e620a96991ac6caea4"
+    },
+    {
+      "path": "docs/validacao-patch2-012/bot-runtime.log",
+      "change": "added",
+      "sha256": "acff590078d369ad8a87408690a3c9a6b71c8c564c002a767c92bb4774c4e024"
+    },
+    {
+      "path": "docs/validacao-patch2-012/chain.log",
+      "change": "added",
+      "sha256": "29c5383f86c45bd8523eea6e578c54de3e63768bd4f2a57c63d403b62d42185a"
+    },
+    {
+      "path": "docs/validacao-patch2-012/enet-final.log",
+      "change": "added",
+      "sha256": "5e74acd4bef069ae87ae4a75361074c82aae098b847615b39cdbf02cac59aacc"
+    },
+    {
+      "path": "docs/validacao-patch2-012/final-flight.log",
+      "change": "added",
+      "sha256": "0e115bf334dc0f3ab69c524cc16d80f26fb4a76c1a2d95d49b3b53ae19c0863a"
+    },
+    {
+      "path": "docs/validacao-patch2-012/final-main.log",
+      "change": "added",
+      "sha256": "5f0cc503c9f8eaaf1131a83601781a0a5be46b2fb56a0f42ef43ffd368f02cdc"
+    },
+    {
+      "path": "docs/validacao-patch2-012/final-spec.log",
+      "change": "added",
+      "sha256": "7d159bcfd56073a348318e4d5529313986e956258f5676ae086e23237d57d539"
+    },
+    {
+      "path": "docs/validacao-patch2-012/flight-new.log",
+      "change": "added",
+      "sha256": "7455ac12a3afcdc577915b79bc01199639d13b2f7dcc16e7458793537d3affab"
+    },
+    {
+      "path": "docs/validacao-patch2-012/motion.log",
+      "change": "added",
+      "sha256": "7455ac12a3afcdc577915b79bc01199639d13b2f7dcc16e7458793537d3affab"
+    },
+    {
+      "path": "docs/validacao-patch2-012/node-full-final.log",
+      "change": "added",
+      "sha256": "4b2e468f29c4800546953add8aecf42ff0fca42b60758484952ac816d5970888"
+    },
+    {
+      "path": "docs/validacao-patch2-012/node-targeted-final.log",
+      "change": "added",
+      "sha256": "90b8b6aec8a59ea4111dc9a242b9a3ca6ebdae52580ffd89d37860501c583f20"
+    },
+    {
+      "path": "docs/validacao-patch2-012/pvp.log",
+      "change": "added",
+      "sha256": "280e43a379f96a9ae0284ab754f466898c09925ac92e5b8a03e65b33adf28ad6"
+    },
+    {
+      "path": "docs/validacao-patch2-012/skins-preservadas.json",
+      "change": "added",
+      "sha256": "811ee27f9aaf7fbc03ab539d1d80e499f6b19d9da3b41c4ea1fa44c31afd1ab5"
+    },
+    {
+      "path": "docs/validacao-patch2-012/ui.log",
+      "change": "added",
+      "sha256": "9e6685c514a8adc1d847abb5c66a5a69c96aa72ee49ec1ca18318e09dc960981"
+    },
+    {
+      "path": "docs/validacao-patch2-012/visual-flight-final.log",
+      "change": "added",
+      "sha256": "e4220d9362ff9b24513e2079d99637cbbc5d627ee1369ddbfe35afd4fdf4815c"
+    },
+    {
+      "path": "docs/validacao-patch2-012/visual-flight.log",
+      "change": "added",
+      "sha256": "e4220d9362ff9b24513e2079d99637cbbc5d627ee1369ddbfe35afd4fdf4815c"
+    },
+    {
+      "path": "docs/validacao-patch2-012/visual-spectator-final.log",
+      "change": "added",
+      "sha256": "70bf3674795266b0d3f6955c20fdedcacfdff122c70fcc0bfd1d6c31f13d2b18"
+    },
+    {
+      "path": "docs/validacao-patch2-012/visual-spectator.log",
+      "change": "added",
+      "sha256": "70bf3674795266b0d3f6955c20fdedcacfdff122c70fcc0bfd1d6c31f13d2b18"
+    },
+    {
+      "path": "docs/validacao-patch2-012/visual-world.log",
+      "change": "added",
+      "sha256": "cf718555adb2fe5f842a59225e940aa47075b706dd8e5bf40749a1ae97e27659"
+    },
+    {
+      "path": "docs/validacao-patch2-012/world-export.log",
+      "change": "added",
+      "sha256": "2440298f5954a1cd0399951fb688b9e40b568f8afa12fbc12d62ac930d0dc1bd"
+    },
+    {
+      "path": "docs/validacao-patch2-012/world-test.log",
+      "change": "added",
+      "sha256": "fba710f2f1ee8afb4e3debfebf121bfe782ad3d4bb70798cc69b9a64889d4568"
+    },
+    {
+      "path": "export_presets.cfg",
+      "change": "modified",
+      "sha256": "94382490226faf87cbca6967ac9757b53c0c512989747bbaaf374945060e9a00"
+    },
+    {
+      "path": "network/battle_royale_rules_012.gd",
+      "change": "modified",
+      "sha256": "44302e3ae227c6c7b73be31baeddb1826f1fc4304fb529f035f24c2dfb0fab84"
+    },
+    {
+      "path": "network/direct_peer.gd",
+      "change": "modified",
+      "sha256": "29c50146dc99417128b3612c2d66d07e22da3559eac88c58f83cb20a2494cbba"
+    },
+    {
+      "path": "project.godot",
+      "change": "modified",
+      "sha256": "b952b6ac6ff490fe4d418e92bb845738dbd5e4e6d741b06eb33f13a15c8b6826"
+    },
+    {
+      "path": "scripts/controlled_layout_012.gd",
+      "change": "modified",
+      "sha256": "b13aee4e6de960dd79b562d6d4570e1e925eecf85fbd4673db9ef7b1b1d6b2b0"
+    },
+    {
+      "path": "scripts/flight_motion_012.gd",
+      "change": "added",
+      "sha256": "b1412cd040ea9ab56e2f3018b8bb63cb5c0896c99f2f0000b2251027980953a3"
+    },
+    {
+      "path": "scripts/flight_motion_012.gd.uid",
+      "change": "added",
+      "sha256": "5b8f1dc0d2d79d3ae94815535101b4259c69bee2c5d07ad8ca53a295a563d7ae"
+    },
+    {
+      "path": "scripts/flight_presentation_012.gd",
+      "change": "modified",
+      "sha256": "da28ce7c2d5444c0a0fbe9a7a27e1017d645e2d59013abe192a1c6ffc13257df"
+    },
+    {
+      "path": "scripts/forest.gd",
+      "change": "modified",
+      "sha256": "4a3ea4e7af0c980b230046175c8d24fedfaf970dfbbf443daeae84343e21328f"
+    },
+    {
+      "path": "scripts/loot_world_011.gd",
+      "change": "modified",
+      "sha256": "63f7f0dd7c10a127a08ed59994969e53e2ff4d017e55cb061b56713abf7e087a"
+    },
+    {
+      "path": "scripts/main.gd",
+      "change": "modified",
+      "sha256": "d85a5430607592c2aa3534a3468ec3f1aac9423c032770f7d1b5aa6b18416f18"
+    },
+    {
+      "path": "scripts/match_ui_009.gd",
+      "change": "modified",
+      "sha256": "bfbdcaee414e8dadf1b63e4f9d43975f196a0e61da37f7338261321c9df9d7d8"
+    },
+    {
+      "path": "scripts/online_world.gd",
+      "change": "modified",
+      "sha256": "c78cae16bf00eb3605d089a7f9fe9e97ec3df2df3b6f41f3c79504e9c2aef47b"
+    },
+    {
+      "path": "scripts/orbit_camera.gd",
+      "change": "modified",
+      "sha256": "b3ba6281075287efa3a232dc2b4173e929c0ad627324c8f4929b2c50d20cc35c"
+    },
+    {
+      "path": "scripts/player.gd",
+      "change": "modified",
+      "sha256": "6c5398c605333a909ce375513dc1ac67f66bfcc89673a6128ea52e7036c636fc"
+    },
+    {
+      "path": "scripts/remote_player.gd",
+      "change": "modified",
+      "sha256": "a993f6b763be0879047ebe1d86c4e06c901968743c4670301ce11eb8e9da165e"
+    },
+    {
+      "path": "scripts/skin_avatar.gd",
+      "change": "modified",
+      "sha256": "2e137fd0d866cfa6bdcadd760a0d1770e7104c8127490e6919d1946d0c3b37d9"
+    },
+    {
+      "path": "scripts/world_audio_012.gd",
+      "change": "added",
+      "sha256": "c7eebaaf2926355220e7c7d269e64fe1138a8d38ba022845e0f308901ba2e381"
+    },
+    {
+      "path": "scripts/world_audio_012.gd.uid",
+      "change": "added",
+      "sha256": "844e153196ef241cf00e5e0c7d211ec1a69cfff1a00051b786edd49011328bc4"
+    },
+    {
+      "path": "scripts/world_environment_012.gd",
+      "change": "modified",
+      "sha256": "af3b40da8fad4cf0ba5077f4e40a0b0d2707430fbd20f3af521ac0830045c11e"
+    },
+    {
+      "path": "scripts/world_layout.gd",
+      "change": "modified",
+      "sha256": "1a7532ef724776574eb1f779a6d71afef12cd00de16b0737d51f8edaba6201fe"
+    },
+    {
+      "path": "scripts/world_rules_012.gd",
+      "change": "modified",
+      "sha256": "6160c4182b8a939af2e357b138c59ea3ab0fe07f346bc7d39305a076df9ff8a5"
+    },
+    {
+      "path": "server_backend/battle012.mjs",
+      "change": "modified",
+      "sha256": "7fa8487b28103f314d6f9a934b009adaee971931b40cfdd0b64d0e45795e7b4b"
+    },
+    {
+      "path": "server_backend/bot_navigation012.mjs",
+      "change": "added",
+      "sha256": "c7fc46251cd9cd9be8890bd36aef56aa091c0a05f211b6171af1972b349f0cc9"
+    },
+    {
+      "path": "server_backend/chest_points_012.json",
+      "change": "modified",
+      "sha256": "d50ee37ae3aa3184468db42de6be957850067cfbd8942cc598ba1f011cb7735a"
+    },
+    {
+      "path": "server_backend/export_world.gd",
+      "change": "modified",
+      "sha256": "c76e5fa586205f417e2479d08a0dbf1d4121ac8b3483e759a3f71bc614a4703b"
+    },
+    {
+      "path": "server_backend/features012.test.mjs",
+      "change": "modified",
+      "sha256": "da6a62d221171c8b889e2e84b9ba65eb9466885c59d1646191087e5a37e9dd02"
+    },
+    {
+      "path": "server_backend/game.mjs",
+      "change": "modified",
+      "sha256": "230e09ff4b7a89aca803ad2c53a0b24ed37b468d2bb4e8cbcd6fe140fcaad59e"
+    },
+    {
+      "path": "server_backend/houses.test.mjs",
+      "change": "modified",
+      "sha256": "364d34e44a764037fb7c0ba0e46fbe9c9e32fe2d370d4e6c8ebb36583c44ec53"
+    },
+    {
+      "path": "server_backend/package.json",
+      "change": "modified",
+      "sha256": "c69d063b07a36a64de6a8b29d3474f095bd76755793fd82d2bf40d970b351d22"
+    },
+    {
+      "path": "server_backend/patch2_012.test.mjs",
+      "change": "added",
+      "sha256": "fa4a092ffb70a544c0fcb4eee65b8424ac8594f3e225ad5d2024829831d9739e"
+    },
+    {
+      "path": "server_backend/storm012.mjs",
+      "change": "modified",
+      "sha256": "d81aedfdb1cfc194752a00ed1b75ad124c13458f0d1f445534f5b8c4cb782611"
+    },
+    {
+      "path": "server_backend/world.json",
+      "change": "modified",
+      "sha256": "756e4026fed68e85dbd6972f273b11994168be935967d434e4c1a32f824d3a17"
+    },
+    {
+      "path": "server_backend/world012.mjs",
+      "change": "modified",
+      "sha256": "68892cfcead06f7028b3ecf724314b7b919e638fe138c9a809687921f917d212"
+    },
+    {
+      "path": "tests/bot_navigation_patch2_test.gd",
+      "change": "added",
+      "sha256": "496775b8f448f97a9285f215125cee0d960b23048a41ea46c9434a24c2f7afe8"
+    },
+    {
+      "path": "tests/bot_navigation_patch2_test.gd.uid",
+      "change": "added",
+      "sha256": "9d3cb910c472f9b1025577381a88ec3c0d55f2a875f4049796e9996441700519"
+    },
+    {
+      "path": "tests/enet_012_client.gd",
+      "change": "modified",
+      "sha256": "519419c2763b60f64abd3aff62291b864b5f19f05e8eaa20b7b15ba7ffaecd3e"
+    },
+    {
+      "path": "tests/enet_pvp_012_client.gd.uid",
+      "change": "added",
+      "sha256": "b62b5495aa002775107ecaad9665e529188966abc5e8593e50b6101b944c2601"
+    },
+    {
+      "path": "tests/flight_patch2_test.gd",
+      "change": "added",
+      "sha256": "a4883df4787b5de0289e8583cb49d69f4c94ad0a0a8d42ab7e68e7bd3cf023d2"
+    },
+    {
+      "path": "tests/flight_world_012_test.gd",
+      "change": "modified",
+      "sha256": "52a30b30055552a5a70db4ce9fc590a9d773190d1e6543bdefad3c67e456a95a"
+    },
+    {
+      "path": "tests/spectator_audio_orbit_patch2_test.gd",
+      "change": "added",
+      "sha256": "ee17c0be39f963cb9c17197a05c47707f2cccf62fbd4d1e385f570417e38c58d"
+    },
+    {
+      "path": "tests/ui_patch_012_test.gd.uid",
+      "change": "added",
+      "sha256": "eaefd901ec5050403607fa5213687926ec4e4f4e52539fdf247a7b164f8be9d0"
+    },
+    {
+      "path": "tests/world_layout_012_test.gd",
+      "change": "modified",
+      "sha256": "6898b1f08fcea156875e523d4c9fea9352304142f36225ce5857a2b96cc2e251"
+    },
+    {
+      "path": "tools/capture_patch2_012.gd",
+      "change": "added",
+      "sha256": "d859646cd0fe6e90981e70150467cbabf273e417d33eab03edd2a783d927b2e6"
+    },
+    {
+      "path": "tools/capture_patch2_012.gd.uid",
+      "change": "added",
+      "sha256": "eb3a90b044869ded5a7c30eea47b6b8c18a0efc13106c170a2148ae54dd5341a"
+    },
+    {
+      "path": "tools/capture_patch_main_012.gd.uid",
+      "change": "added",
+      "sha256": "8bcb8adea3fd7642a6b770ff19cf2d62cadad2e48907e695f03bcb449e2ad822"
+    },
+    {
+      "path": "tools/capture_world_patch_012.gd.uid",
+      "change": "added",
+      "sha256": "bae592edf4e56f75843c83f7b6f27fa862d00dd6baeed398f4026467b3247180"
+    },
+    {
+      "path": "tools/package_012.py",
+      "change": "modified",
+      "sha256": "f74b5a4ff8144d1642f99dbbdfca59d8f088571360461a7a76f421cf478ee17a"
+    }
+  ]
+}

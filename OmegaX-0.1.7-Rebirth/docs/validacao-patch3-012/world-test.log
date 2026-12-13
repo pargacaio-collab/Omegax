@@ -1,0 +1,8 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+ERROR: Nove setores mantêm pelo menos três candidatos exteriores válidos.
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/world_layout_012_test.gd:16)
+       [1] run (res://tests/world_layout_012_test.gd:88)
+WORLD_LAYOUT_012 checks=47 failures=1 figs=6 candidates=79 indoor=25 sectors={ "0_1": 12, "0_0": 8, "1_1": 8, "1_2": 8, "1_0": 8, "2_1": 8, "2_2": 2 } active=29..40 aerial_triangles=57007

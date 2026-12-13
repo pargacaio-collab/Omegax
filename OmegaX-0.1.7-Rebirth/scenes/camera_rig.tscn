@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/orbit_camera.gd" id="1_camera"]
+
+[sub_resource type="SphereShape3D" id="CameraClearance"]
+radius = 0.22
+
+[node name="CameraRig" type="Node3D"]
+script = ExtResource("1_camera")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="."]
+collision_mask = 1
+shape = SubResource("CameraClearance")
+spring_length = 4.8
+margin = 0.15
+
+[node name="Camera3D" type="Camera3D" parent="SpringArm3D"]
+current = true
+fov = 64.0
+near = 0.04
+far = 400.0

@@ -1,0 +1,4 @@
+Logo roxo com X recebido nesta revisão: 1000310094.jpg.
+O original foi preservado. A cópia PNG em art/icon.png é o ícone oficial do
+projeto Godot e de todos os presets de exportação Android fornecidos.
+A conversão JPEG → PNG preserva composição, resolução e cores da imagem decodificada.

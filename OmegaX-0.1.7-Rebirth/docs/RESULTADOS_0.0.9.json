@@ -1,0 +1,662 @@
+[
+  {
+    "name": "account_adapter_009_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.48,
+    "summary": [
+      "Account adapter 0.0.9: 19/19 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "ammo_server_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.37,
+    "summary": [
+      "Munição autoritativa: 78/78 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "android_network_guard_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.48,
+    "summary": [
+      "APK/rede e política de exportação: 18/18 verificações aprovadas (sem sockets)."
+    ]
+  },
+  {
+    "name": "atmosphere_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.4,
+    "summary": [
+      "Atmosfera e ciclo 0.0.8: 26/26 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "audio_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 14.57,
+    "summary": [
+      "Áudio de movimento: 20/20 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "boot_loading_009_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 3.94,
+    "summary": [
+      "Boot/loading 0.0.9: 5/5 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "camera_modes_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.55,
+    "summary": [
+      "Câmeras 0.0.4: 36/36 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "combat_009_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.55,
+    "summary": [
+      "Combate 0.0.9: 55/55 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "cosmetics_009_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.36,
+    "summary": [
+      "Cosméticos 0.0.9: 63/63 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "direct_peer_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.45,
+    "summary": [
+      "IP/VPN ENet: 64/64 verificações aprovadas (sem sockets)."
+    ]
+  },
+  {
+    "name": "direct_session_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.26,
+    "summary": [
+      "Fachada IP/VPN: 62/62 verificações aprovadas (sem sockets)."
+    ]
+  },
+  {
+    "name": "direct_zombies_007_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.36,
+    "summary": [
+      "Coop zumbis 0.0.9: 24/24 verificações aprovadas (sem sockets)."
+    ]
+  },
+  {
+    "name": "features_004_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 1.57,
+    "summary": [
+      "Integração 0.0.4: 79/79 verificações aprovadas (sem sockets; headless)."
+    ]
+  },
+  {
+    "name": "features_005_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 1.57,
+    "summary": [
+      "Integração 0.0.5: 73/73 verificações aprovadas (cena real; sem sockets)."
+    ]
+  },
+  {
+    "name": "features_006_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 5.86,
+    "summary": [
+      "Integração 0.0.6: 16/16 verificações aprovadas (física real; sem sockets)."
+    ]
+  },
+  {
+    "name": "features_007_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 1.66,
+    "summary": [
+      "Integração 0.0.7: 36/36 verificações aprovadas (cena real; sem sockets)."
+    ]
+  },
+  {
+    "name": "features_008_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 1.85,
+    "summary": [
+      "Integração 0.0.8: 40/40 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "grass_distance_008_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 1.76,
+    "summary": [
+      "Alcance da grama 0.0.9: 75/75 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "grass_field_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.63,
+    "summary": [
+      "Campo de grama: 27/27 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "houses_008_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 18.63,
+    "summary": [
+      "Casas novas 0.0.8: 45/45 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "hud_004_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.44,
+    "summary": [
+      "HUD 0.0.4: 19 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "hud_customization_008_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.54,
+    "summary": [
+      "HUD 0.0.8: 59/59 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "hud_drag_visibility_fix_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.82,
+    "summary": [
+      "HUD drag and visibility: 49/49 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "hud_touch_hotfix_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.93,
+    "summary": [
+      "HUD touch hotfix: 41/41 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "integration_009_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 5.43,
+    "summary": [
+      "Integração real 0.0.9: 43/43 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "inventory_005_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.86,
+    "summary": [
+      "Inventário/controles 0.0.5: 61 verificações, 0 falhas."
+    ]
+  },
+  {
+    "name": "lan_discovery_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 1.06,
+    "summary": [
+      "Descoberta LAN: 52/52 verificações aprovadas (sem sockets)."
+    ]
+  },
+  {
+    "name": "lan_lobby_006_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.81,
+    "summary": [
+      "Lobby rede local 0.0.9: 46/46 verificações aprovadas (sem sockets)."
+    ]
+  },
+  {
+    "name": "lan_session_006_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.58,
+    "summary": [
+      "Fachada LAN 0.0.6: 58/58 verificações aprovadas (sem sockets)."
+    ]
+  },
+  {
+    "name": "landscape_008_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 1.32,
+    "summary": [
+      "Paisagem 0.0.8: 162/162 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "launcher_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 3.76,
+    "summary": [
+      "Lobby/gráficos 0.0.9: 35/35 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "lobby_009_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 1.55,
+    "summary": [
+      "Lobby 0.0.9: 33/33 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "locomotion_controls_006_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.36,
+    "summary": [
+      "Controles de locomoção 0.0.6: 72/72 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "match_ui_009_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 1.11,
+    "summary": [
+      "Partida/minimapa 0.0.9: 50/50 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "materials_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.35,
+    "summary": [
+      "Materiais: 74/74 verificações aprovadas (dados; sem validação visual de GPU)."
+    ]
+  },
+  {
+    "name": "mobile_controls_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.46,
+    "summary": [
+      "Controles móveis: 117 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "movement_006_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 8.75,
+    "summary": [
+      "Locomoção 0.0.6: 32/32 verificações aprovadas (física real; sem sockets)."
+    ]
+  },
+  {
+    "name": "movement_surfaces_008_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 5.03,
+    "summary": [
+      "Superfícies de movimento 0.0.8: 10/10 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "network_movement_006_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.26,
+    "summary": [
+      "Rede/movimento006: 12/12 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "network_social_009_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.36,
+    "summary": [
+      "Rede/social 0.0.9: 72/72 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "online_world_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 2.78,
+    "summary": [
+      "Mundo online e UI: 18/18 verificações aprovadas (sem UDP)."
+    ]
+  },
+  {
+    "name": "player_input_gate_009_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 5.04,
+    "summary": [
+      "Entrada e física 0.0.9: 17/17 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "player_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 9.59,
+    "summary": [
+      "Física do personagem: 21/21 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "remote_player_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 2.3,
+    "summary": [
+      "Avatar remoto e arma: 36/36 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "room_registry_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.26,
+    "summary": [
+      "Salas e combate: 56/56 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "session_005_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.46,
+    "summary": [
+      "Protocolo online 0.0.9: 21/21 verificações aprovadas (sem rede)."
+    ]
+  },
+  {
+    "name": "session_retry_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.26,
+    "summary": [
+      "Reconexão inicial: 47/47 verificações aprovadas (sem sockets)."
+    ]
+  },
+  {
+    "name": "settlements_007_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 5.29,
+    "summary": [
+      "Construções 0.0.8: 122/122 verificações aprovadas; 9 abrigos, 16224 triângulos."
+    ]
+  },
+  {
+    "name": "terrain_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 1.85,
+    "summary": [
+      "Terreno: 15/15 verificações aprovadas; 256 raios, erro máximo 0.00001502963682 m."
+    ]
+  },
+  {
+    "name": "vpn_lobby_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.55,
+    "summary": [
+      "Lobby IP/VPN e diagnóstico público 0.0.9: 56/56 verificações aprovadas (sem sockets)."
+    ]
+  },
+  {
+    "name": "water_audio_integration_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 4.75,
+    "summary": [
+      "Integração água/áudio: 12/12 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "water_impacts_008_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 1.39,
+    "summary": [
+      "Impactos na água 0.0.8: 20/20 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "water_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.46,
+    "summary": [
+      "Água e leito: 16/16 verificações aprovadas; 1244 triângulos; menor normal da margem 0.85421949625015."
+    ]
+  },
+  {
+    "name": "weapon_cover_008_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 1.77,
+    "summary": [
+      "Cobertura das armas 0.0.8: 8/8 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "weapon_effects_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.36,
+    "summary": [
+      "Efeitos 0.0.5: 120/120 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "weapon_locomotion_006_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.81,
+    "summary": [
+      "Balanço e postura 0.0.6: 37/37 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "weapon_model_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 1.32,
+    "summary": [
+      "Modelos 0.0.5: 145/145 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "weapon_polish_008_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 1.41,
+    "summary": [
+      "Armas 0.0.8: 12138/12138 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "weapons_005_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.48,
+    "summary": [
+      "Armas e melee 0.0.5: 79/79 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "world_009_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.98,
+    "summary": [
+      "Mundo 0.0.9: 118/118 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "world_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 5.78,
+    "summary": [
+      "Integração do mapa: 18/18 verificações aprovadas."
+    ]
+  },
+  {
+    "name": "zombie_audio_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.39,
+    "summary": [
+      "Áudio zumbi: 25/25 verificações aprovadas (driver dummy; sem avaliação auditiva)."
+    ]
+  },
+  {
+    "name": "zombie_presentation_007_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.7,
+    "summary": [
+      "Zumbis e sangue 0.0.7: 32/32 verificações aprovadas (sem GPU/rede)."
+    ]
+  },
+  {
+    "name": "zombie_rules_007_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.39,
+    "summary": [
+      "Zumbis 0.0.7: 50/50 verificações aprovadas (sem sockets)."
+    ]
+  },
+  {
+    "name": "zombie_ui_007_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 1.09,
+    "summary": [
+      "UI zumbis 0.0.9: 39/39 verificações aprovadas (sem sockets)."
+    ]
+  },
+  {
+    "name": "zombie_world_007_test",
+    "passed": true,
+    "returncode": 0,
+    "errors": [],
+    "seconds": 0.9,
+    "summary": [
+      "Mundo zumbi 0.0.7: 27/27 verificações aprovadas (regras/apresentação reais; sem sockets)."
+    ]
+  }
+]

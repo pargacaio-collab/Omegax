@@ -1,0 +1,33 @@
+{
+  "files": [
+    "scripts/minimap_009.gd",
+    "scripts/navigation_compass_011.gd",
+    "scripts/storm_map_foreground_015.gd",
+    "scripts/storm_presentation_012.gd",
+    "network/storm_rules_012.gd",
+    "server_backend/storm012.mjs",
+    "shaders/storm_map_015.gdshader",
+    "shaders/storm_wall_012.gdshader"
+  ],
+  "causes": [
+    "The dark mask used 40 horizontal strips, separately from the circle outline. Their edges could not coincide.",
+    "WAITING was rendered because active remained true during initial formation.",
+    "The arrow read character rotation, which stays locked in transport, while the compass read camera direction."
+  ],
+  "fixes": [
+    "One analytic signed distance generates the mask edge and purple outline in the same shader.",
+    "Both authorities use 65 seconds for initial formation and a 0.8 second visual reveal. Eight phases close within 461 seconds; damage and radii are unchanged.",
+    "Guidance is one straight clipped line ending at the nearest point of the next safe disk.",
+    "Map arrow and compass read the same camera bearing after OrbitCamera updates. The ship marker reads the actual ship transform."
+  ],
+  "checks": {
+    "native_shader_and_orientation": 28,
+    "projection_and_wall_regression": 1752,
+    "godot_authority_balance": 29,
+    "node_authority_and_nested_circles": 8
+  },
+  "limitations": [
+    "Actual OpenGL llvmpipe pixels were checked; this is not a mobile GPU or FPS measurement.",
+    "The wall fixture and legacy wall test report two RefCounted cleanup warnings at process exit; no script or rendering error occurred."
+  ]
+}

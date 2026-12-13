@@ -1,0 +1,27 @@
+[
+  {
+    "path": "art/models/kuro.glb",
+    "sha256": "e4bbae7a5da551095a2ce29ad41be4089cbf56c28a367a3de8a82e37dc9520b0",
+    "unchanged": true
+  },
+  {
+    "path": "art/models/maino.glb",
+    "sha256": "480ef1c7596a0c8a107f37e5c7154382171a3866338dce0f86c418493230263c",
+    "unchanged": true
+  },
+  {
+    "path": "art/models/martin.glb",
+    "sha256": "406f29dc2f26238bf92763325156264ae18a232c4917aed5bb8a6163d10e0cb0",
+    "unchanged": true
+  },
+  {
+    "path": "art/models/mr_shadow.glb",
+    "sha256": "4f4ba402ce20fee617893af269c956bf42022b62094a33c5cf94b4ee79eb8270",
+    "unchanged": true
+  },
+  {
+    "path": "art/models/tuneco.glb",
+    "sha256": "9664d5cb7c40c9a36023ce13fc3e1a3377f3ef28b10fc21c0d2a8037ffec9b0c",
+    "unchanged": true
+  }
+]

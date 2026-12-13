@@ -1,0 +1,25 @@
+{
+	"actual_models_and_view_hands": true,
+	"adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+	"engine": "4.7.2-stable (official)",
+	"existing_passed_checks_repeated": false,
+	"items": [
+		"mini_shield",
+		"big_shield",
+		"medkit"
+	],
+	"mobile_device_tested": false,
+	"phases": [
+		0.13,
+		0.5,
+		0.92
+	],
+	"renderer": "gl_compatibility",
+	"skins": [
+		"tuneco",
+		"mr_shadow",
+		"martin",
+		"maino",
+		"kuro"
+	]
+}

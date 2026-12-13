@@ -1,0 +1,3 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+BOT_BUDGET015 {"bots":25,"cache":true,"chests":41,"drops":68,"heights_max":119,"heights_p95":84,"max_ms":7.129,"max_nav_jobs":5,"max_nav_samples":77,"max_step":0.548100888729095,"mean_ms":2.9082,"moved_bots":25,"nav_jobs_finished":72,"nav_max_wait":0.700000000000003,"nav_work_max_usec":2032,"nav_work_p95_usec":1269,"navigation_queries":73,"p50_ms":2.62,"p95_ms":4.877,"p99_ms":6.687,"rays_max":343,"rays_p95":236,"room_p95":0.05,"rules_p95":4.834,"safe_p95":60,"stage_p95":0.058,"ticks":200,"wall_crossings":0}

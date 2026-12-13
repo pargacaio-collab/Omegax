@@ -1,0 +1,6 @@
+{
+  "sampled_shore_points": 7200,
+  "terrain_ocean_min_height_difference_m": 2.456698958042125e-06,
+  "points_with_under_1cm_depth_separation": 403,
+  "exclusive_render_mask": "Terrain rejects distance>=0; Ocean rejects distance<0. Both include exactly the same non-time-dependent shader function."
+}

@@ -1,0 +1,4 @@
+{"chat": 4, "checks": 12, "dead": false, "downed": false, "emote": true, "failures": 0, "feed": 8, "markers": 1, "revived": false, "role": "host", "returncode": 0, "errors": []}
+{"chat": 3, "checks": 7, "dead": false, "downed": true, "emote": true, "failures": 0, "feed": 6, "markers": 1, "revived": true, "role": "alpha", "returncode": 0, "errors": []}
+{"chat": 4, "checks": 8, "dead": true, "downed": false, "emote": true, "failures": 0, "feed": 5, "markers": 0, "revived": false, "role": "bravo", "returncode": 0, "errors": []}
+Logs: /tmp/omega-x-enet-009-u8tl_zqm

@@ -1,0 +1,13 @@
+{
+  "source_removed": {
+    "name": "ShadowAceCard",
+    "vertices": 87,
+    "triangles": 129
+  },
+  "all_other_objects_exact": true,
+  "retained_objects": 2,
+  "armatures": {
+    "OmegaRig": 28
+  },
+  "signature": "77d44cd416636dfe3aaef9222c804f05240c2a0d15d205f2948809e32477a387"
+}

@@ -1,0 +1,22 @@
+{
+  "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
+  "first_person_camera_geometry": {
+    "passed": 60,
+    "total": 60
+  },
+  "affected_hands_regression": {
+    "passed": 90,
+    "total": 90
+  },
+  "previous_stage_result_not_repeated": {
+    "passed": 30,
+    "total": 30
+  },
+  "visual_review": "Native OpenGL captures: five skin palettes, three actual consumables, preparation/use/end phases. Corrected positive-X drinking tilt combined with Y≈PI, which put bottle body behind camera. Negative-X drinking tilt keeps actual prop vertices in front of camera, hands stay attached and cap is removed only while consuming. Original purpleX design contains no beverage/grape logo.",
+  "files_changed_this_resume": [
+    "scripts/consumable_hands_015.gd",
+    "tools/capture_consumables_p2.gd",
+    "tests/consumable_camera_p2_test.gd"
+  ],
+  "mobile_devices_tested": false
+}

@@ -1,0 +1,777 @@
+[
+  {
+    "arquivo": "README.md",
+    "alteracao": "modificado",
+    "bytes": 3185
+  },
+  {
+    "arquivo": "art/fig_energy_012.gdshader",
+    "alteracao": "adicionado",
+    "bytes": 390
+  },
+  {
+    "arquivo": "art/fig_energy_012.gdshader.uid",
+    "alteracao": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "art/fig_fire_012.gdshader",
+    "alteracao": "adicionado",
+    "bytes": 425
+  },
+  {
+    "arquivo": "art/fig_fire_012.gdshader.uid",
+    "alteracao": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "art/ocean_012.gdshader",
+    "alteracao": "adicionado",
+    "bytes": 795
+  },
+  {
+    "arquivo": "art/ocean_012.gdshader.uid",
+    "alteracao": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "audio/match_012/ORIGINAL.json",
+    "alteracao": "adicionado",
+    "bytes": 313
+  },
+  {
+    "arquivo": "audio/match_012/victory.wav",
+    "alteracao": "adicionado",
+    "bytes": 105884
+  },
+  {
+    "arquivo": "audio/match_012/victory.wav.import",
+    "alteracao": "adicionado",
+    "bytes": 494
+  },
+  {
+    "arquivo": "audio/world_012/ORIGINAL.json",
+    "alteracao": "adicionado",
+    "bytes": 1275
+  },
+  {
+    "arquivo": "audio/world_012/air_wind.wav",
+    "alteracao": "adicionado",
+    "bytes": 88244
+  },
+  {
+    "arquivo": "audio/world_012/air_wind.wav.import",
+    "alteracao": "adicionado",
+    "bytes": 497
+  },
+  {
+    "arquivo": "audio/world_012/fig_fire.wav",
+    "alteracao": "adicionado",
+    "bytes": 88244
+  },
+  {
+    "arquivo": "audio/world_012/fig_fire.wav.import",
+    "alteracao": "adicionado",
+    "bytes": 497
+  },
+  {
+    "arquivo": "audio/world_012/glider_deploy.wav",
+    "alteracao": "adicionado",
+    "bytes": 28708
+  },
+  {
+    "arquivo": "audio/world_012/glider_deploy.wav.import",
+    "alteracao": "adicionado",
+    "bytes": 513
+  },
+  {
+    "arquivo": "audio/world_012/ocean_waves.wav",
+    "alteracao": "adicionado",
+    "bytes": 176444
+  },
+  {
+    "arquivo": "audio/world_012/ocean_waves.wav.import",
+    "alteracao": "adicionado",
+    "bytes": 507
+  },
+  {
+    "arquivo": "audio/world_012/rock_step.wav",
+    "alteracao": "adicionado",
+    "bytes": 10628
+  },
+  {
+    "arquivo": "audio/world_012/rock_step.wav.import",
+    "alteracao": "adicionado",
+    "bytes": 501
+  },
+  {
+    "arquivo": "audio/world_012/ship_engine.wav",
+    "alteracao": "adicionado",
+    "bytes": 88244
+  },
+  {
+    "arquivo": "audio/world_012/ship_engine.wav.import",
+    "alteracao": "adicionado",
+    "bytes": 507
+  },
+  {
+    "arquivo": "docs/ATUALIZACAO_ATUAL.md",
+    "alteracao": "modificado",
+    "bytes": 502
+  },
+  {
+    "arquivo": "docs/REVISAO_0.1.2.md",
+    "alteracao": "adicionado",
+    "bytes": 6908
+  },
+  {
+    "arquivo": "docs/SKINS_PRESERVADAS_0.1.2.json",
+    "alteracao": "adicionado",
+    "bytes": 823
+  },
+  {
+    "arquivo": "docs/SOBREVIVENCIA_XP_0.1.2.md",
+    "alteracao": "adicionado",
+    "bytes": 5183
+  },
+  {
+    "arquivo": "docs/UI_0.1.2.md",
+    "alteracao": "adicionado",
+    "bytes": 3318
+  },
+  {
+    "arquivo": "docs/VOO_MUNDO_0.1.2.md",
+    "alteracao": "adicionado",
+    "bytes": 5879
+  },
+  {
+    "arquivo": "docs/previas/012-voo-mundo/01-nave-planador-oceano-figueiras-dia.png",
+    "alteracao": "adicionado",
+    "bytes": 281887
+  },
+  {
+    "arquivo": "docs/previas/012-voo-mundo/02-oceano-figueiras-noite.png",
+    "alteracao": "adicionado",
+    "bytes": 245918
+  },
+  {
+    "arquivo": "docs/previas/012-voo-mundo/03-cinco-skins-queda-livre.png",
+    "alteracao": "adicionado",
+    "bytes": 299699
+  },
+  {
+    "arquivo": "docs/previas/012-voo-mundo/04-cinco-skins-planagem.png",
+    "alteracao": "adicionado",
+    "bytes": 302665
+  },
+  {
+    "arquivo": "docs/previas/death-012-1280.png",
+    "alteracao": "adicionado",
+    "bytes": 940228
+  },
+  {
+    "arquivo": "docs/previas/death-012-960.png",
+    "alteracao": "adicionado",
+    "bytes": 527381
+  },
+  {
+    "arquivo": "docs/previas/main-br-glider-012.png",
+    "alteracao": "adicionado",
+    "bytes": 699990
+  },
+  {
+    "arquivo": "docs/previas/main-br-landed-012.png",
+    "alteracao": "adicionado",
+    "bytes": 1070469
+  },
+  {
+    "arquivo": "docs/previas/main-br-ship-012.png",
+    "alteracao": "adicionado",
+    "bytes": 204859
+  },
+  {
+    "arquivo": "docs/previas/main-explore-death-012.png",
+    "alteracao": "adicionado",
+    "bytes": 967738
+  },
+  {
+    "arquivo": "docs/previas/main-victory-012.png",
+    "alteracao": "adicionado",
+    "bytes": 277514
+  },
+  {
+    "arquivo": "docs/previas/victory-012-1280.png",
+    "alteracao": "adicionado",
+    "bytes": 259851
+  },
+  {
+    "arquivo": "docs/previas/victory-012-960.png",
+    "alteracao": "adicionado",
+    "bytes": 132427
+  },
+  {
+    "arquivo": "docs/validacao-012/android-exportacao-padrao.log",
+    "alteracao": "adicionado",
+    "bytes": 410
+  },
+  {
+    "arquivo": "docs/validacao-012/android-politica.log",
+    "alteracao": "adicionado",
+    "bytes": 198
+  },
+  {
+    "arquivo": "docs/validacao-012/backend-node.log",
+    "alteracao": "adicionado",
+    "bytes": 8522
+  },
+  {
+    "arquivo": "docs/validacao-012/battle-dominio.log",
+    "alteracao": "adicionado",
+    "bytes": 125
+  },
+  {
+    "arquivo": "docs/validacao-012/battle-partida-completa.log",
+    "alteracao": "adicionado",
+    "bytes": 14054
+  },
+  {
+    "arquivo": "docs/validacao-012/battle-partida-resumo.json",
+    "alteracao": "adicionado",
+    "bytes": 926
+  },
+  {
+    "arquivo": "docs/validacao-012/enet-012-alpha.json",
+    "alteracao": "adicionado",
+    "bytes": 65
+  },
+  {
+    "arquivo": "docs/validacao-012/enet-012-bravo.json",
+    "alteracao": "adicionado",
+    "bytes": 64
+  },
+  {
+    "arquivo": "docs/validacao-012/enet-012-host.json",
+    "alteracao": "adicionado",
+    "bytes": 64
+  },
+  {
+    "arquivo": "docs/validacao-012/enet-012-results.json",
+    "alteracao": "adicionado",
+    "bytes": 423
+  },
+  {
+    "arquivo": "docs/validacao-012/integracao-cena.log",
+    "alteracao": "adicionado",
+    "bytes": 152
+  },
+  {
+    "arquivo": "docs/validacao-012/interface.log",
+    "alteracao": "adicionado",
+    "bytes": 113
+  },
+  {
+    "arquivo": "docs/validacao-012/regressao-integracao-011.log",
+    "alteracao": "adicionado",
+    "bytes": 155
+  },
+  {
+    "arquivo": "docs/validacao-012/voo-mundo.log",
+    "alteracao": "adicionado",
+    "bytes": 121
+  },
+  {
+    "arquivo": "docs/validacao-012/zumbi-conclusao.log",
+    "alteracao": "adicionado",
+    "bytes": 127
+  },
+  {
+    "arquivo": "docs/validacao-012/zumbi-recompensas.log",
+    "alteracao": "adicionado",
+    "bytes": 195
+  },
+  {
+    "arquivo": "docs/validacao-012/zumbi-recursos.log",
+    "alteracao": "adicionado",
+    "bytes": 127
+  },
+  {
+    "arquivo": "export_presets.cfg",
+    "alteracao": "modificado",
+    "bytes": 4731
+  },
+  {
+    "arquivo": "network/VALIDACAO_012.md",
+    "alteracao": "adicionado",
+    "bytes": 2863
+  },
+  {
+    "arquivo": "network/battle_royale_rules_012.gd",
+    "alteracao": "adicionado",
+    "bytes": 40681
+  },
+  {
+    "arquivo": "network/battle_royale_rules_012.gd.uid",
+    "alteracao": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "network/direct_peer.gd",
+    "alteracao": "modificado",
+    "bytes": 53246
+  },
+  {
+    "arquivo": "network/lan_discovery.gd",
+    "alteracao": "modificado",
+    "bytes": 11398
+  },
+  {
+    "arquivo": "network/room_registry.gd",
+    "alteracao": "modificado",
+    "bytes": 23646
+  },
+  {
+    "arquivo": "network/session.gd",
+    "alteracao": "modificado",
+    "bytes": 37614
+  },
+  {
+    "arquivo": "network/zombie_rules.gd",
+    "alteracao": "modificado",
+    "bytes": 15041
+  },
+  {
+    "arquivo": "project.godot",
+    "alteracao": "modificado",
+    "bytes": 3003
+  },
+  {
+    "arquivo": "scripts/abandoned_settlements.gd",
+    "alteracao": "modificado",
+    "bytes": 34499
+  },
+  {
+    "arquivo": "scripts/battle_local_012.gd",
+    "alteracao": "adicionado",
+    "bytes": 11625
+  },
+  {
+    "arquivo": "scripts/battle_local_012.gd.uid",
+    "alteracao": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "scripts/battle_presentation_012.gd",
+    "alteracao": "adicionado",
+    "bytes": 2976
+  },
+  {
+    "arquivo": "scripts/battle_presentation_012.gd.uid",
+    "alteracao": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "scripts/emote_button_011.gd.uid",
+    "alteracao": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "scripts/flight_models_012.gd",
+    "alteracao": "adicionado",
+    "bytes": 6537
+  },
+  {
+    "arquivo": "scripts/flight_models_012.gd.uid",
+    "alteracao": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "scripts/flight_presentation_012.gd",
+    "alteracao": "adicionado",
+    "bytes": 6389
+  },
+  {
+    "arquivo": "scripts/flight_presentation_012.gd.uid",
+    "alteracao": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "scripts/game_hud.gd",
+    "alteracao": "modificado",
+    "bytes": 52158
+  },
+  {
+    "arquivo": "scripts/inventory_011.gd",
+    "alteracao": "modificado",
+    "bytes": 4326
+  },
+  {
+    "arquivo": "scripts/item_catalog_011.gd",
+    "alteracao": "modificado",
+    "bytes": 4233
+  },
+  {
+    "arquivo": "scripts/launcher.gd",
+    "alteracao": "modificado",
+    "bytes": 66666
+  },
+  {
+    "arquivo": "scripts/lobby.gd",
+    "alteracao": "modificado",
+    "bytes": 38212
+  },
+  {
+    "arquivo": "scripts/loot_layout_012.gd",
+    "alteracao": "adicionado",
+    "bytes": 2622
+  },
+  {
+    "arquivo": "scripts/loot_layout_012.gd.uid",
+    "alteracao": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "scripts/main.gd",
+    "alteracao": "modificado",
+    "bytes": 25563
+  },
+  {
+    "arquivo": "scripts/match_results_012.gd",
+    "alteracao": "adicionado",
+    "bytes": 11481
+  },
+  {
+    "arquivo": "scripts/match_results_012.gd.uid",
+    "alteracao": "adicionado",
+    "bytes": 19
+  },
+  {
+    "arquivo": "scripts/match_rewards_012.gd",
+    "alteracao": "adicionado",
+    "bytes": 2388
+  },
+  {
+    "arquivo": "scripts/match_rewards_012.gd.uid",
+    "alteracao": "adicionado",
+    "bytes": 19
+  },
+  {
+    "arquivo": "scripts/match_ui_009.gd",
+    "alteracao": "modificado",
+    "bytes": 40293
+  },
+  {
+    "arquivo": "scripts/mobile_controls.gd",
+    "alteracao": "modificado",
+    "bytes": 29352
+  },
+  {
+    "arquivo": "scripts/movement_audio.gd",
+    "alteracao": "modificado",
+    "bytes": 11300
+  },
+  {
+    "arquivo": "scripts/online_world.gd",
+    "alteracao": "modificado",
+    "bytes": 42715
+  },
+  {
+    "arquivo": "scripts/orbit_camera.gd",
+    "alteracao": "modificado",
+    "bytes": 11037
+  },
+  {
+    "arquivo": "scripts/player.gd",
+    "alteracao": "modificado",
+    "bytes": 24935
+  },
+  {
+    "arquivo": "scripts/profile_009.gd",
+    "alteracao": "modificado",
+    "bytes": 10146
+  },
+  {
+    "arquivo": "scripts/remote_player.gd",
+    "alteracao": "modificado",
+    "bytes": 9558
+  },
+  {
+    "arquivo": "scripts/skin_avatar.gd",
+    "alteracao": "modificado",
+    "bytes": 27819
+  },
+  {
+    "arquivo": "scripts/stage_authority_011.gd",
+    "alteracao": "modificado",
+    "bytes": 22464
+  },
+  {
+    "arquivo": "scripts/stage_one_011.gd",
+    "alteracao": "modificado",
+    "bytes": 17690
+  },
+  {
+    "arquivo": "scripts/terrain.gd",
+    "alteracao": "modificado",
+    "bytes": 13578
+  },
+  {
+    "arquivo": "scripts/time_rules_011.gd",
+    "alteracao": "modificado",
+    "bytes": 1016
+  },
+  {
+    "arquivo": "scripts/world_environment_012.gd",
+    "alteracao": "adicionado",
+    "bytes": 9508
+  },
+  {
+    "arquivo": "scripts/world_environment_012.gd.uid",
+    "alteracao": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "scripts/world_props_009.gd",
+    "alteracao": "modificado",
+    "bytes": 17516
+  },
+  {
+    "arquivo": "scripts/world_rules_012.gd",
+    "alteracao": "adicionado",
+    "bytes": 5503
+  },
+  {
+    "arquivo": "scripts/world_rules_012.gd.uid",
+    "alteracao": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "scripts/zombie_world.gd",
+    "alteracao": "modificado",
+    "bytes": 12700
+  },
+  {
+    "arquivo": "server_backend/README.md",
+    "alteracao": "modificado",
+    "bytes": 3635
+  },
+  {
+    "arquivo": "server_backend/battle012.mjs",
+    "alteracao": "adicionado",
+    "bytes": 17572
+  },
+  {
+    "arquivo": "server_backend/chest_points_012.json",
+    "alteracao": "adicionado",
+    "bytes": 14716
+  },
+  {
+    "arquivo": "server_backend/features011.test.mjs",
+    "alteracao": "modificado",
+    "bytes": 11294
+  },
+  {
+    "arquivo": "server_backend/features012.test.mjs",
+    "alteracao": "adicionado",
+    "bytes": 12384
+  },
+  {
+    "arquivo": "server_backend/game.mjs",
+    "alteracao": "modificado",
+    "bytes": 40919
+  },
+  {
+    "arquivo": "server_backend/package-lock.json",
+    "alteracao": "modificado",
+    "bytes": 893
+  },
+  {
+    "arquivo": "server_backend/package.json",
+    "alteracao": "modificado",
+    "bytes": 546
+  },
+  {
+    "arquivo": "server_backend/rewards012.mjs",
+    "alteracao": "adicionado",
+    "bytes": 1681
+  },
+  {
+    "arquivo": "server_backend/server.mjs",
+    "alteracao": "modificado",
+    "bytes": 3330
+  },
+  {
+    "arquivo": "server_backend/social009.mjs",
+    "alteracao": "modificado",
+    "bytes": 6633
+  },
+  {
+    "arquivo": "server_backend/stage011.mjs",
+    "alteracao": "modificado",
+    "bytes": 15979
+  },
+  {
+    "arquivo": "server_backend/websocket009.test.mjs",
+    "alteracao": "modificado",
+    "bytes": 12371
+  },
+  {
+    "arquivo": "server_backend/websocket011.test.mjs",
+    "alteracao": "modificado",
+    "bytes": 9378
+  },
+  {
+    "arquivo": "server_backend/websocket012.test.mjs",
+    "alteracao": "adicionado",
+    "bytes": 6684
+  },
+  {
+    "arquivo": "server_backend/world012.mjs",
+    "alteracao": "adicionado",
+    "bytes": 3287
+  },
+  {
+    "arquivo": "server_backend/zombies009.mjs",
+    "alteracao": "modificado",
+    "bytes": 11315
+  },
+  {
+    "arquivo": "shaders/victory_012.gdshader",
+    "alteracao": "adicionado",
+    "bytes": 632
+  },
+  {
+    "arquivo": "shaders/victory_012.gdshader.uid",
+    "alteracao": "adicionado",
+    "bytes": 19
+  },
+  {
+    "arquivo": "tests/battle_royale_012_test.gd",
+    "alteracao": "adicionado",
+    "bytes": 13089
+  },
+  {
+    "arquivo": "tests/battle_royale_012_test.gd.uid",
+    "alteracao": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "tests/battle_runtime_012_test.gd",
+    "alteracao": "adicionado",
+    "bytes": 5626
+  },
+  {
+    "arquivo": "tests/enet_012_client.gd",
+    "alteracao": "adicionado",
+    "bytes": 10174
+  },
+  {
+    "arquivo": "tests/flight_world_012_test.gd",
+    "alteracao": "adicionado",
+    "bytes": 7367
+  },
+  {
+    "arquivo": "tests/flight_world_012_test.gd.uid",
+    "alteracao": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "tests/integration_012_test.gd",
+    "alteracao": "adicionado",
+    "bytes": 7747
+  },
+  {
+    "arquivo": "tests/network_011_test.gd",
+    "alteracao": "modificado",
+    "bytes": 10167
+  },
+  {
+    "arquivo": "tests/network_012_test.gd",
+    "alteracao": "adicionado",
+    "bytes": 9895
+  },
+  {
+    "arquivo": "tests/network_012_test.gd.uid",
+    "alteracao": "adicionado",
+    "bytes": 19
+  },
+  {
+    "arquivo": "tests/ui_results_012_test.gd",
+    "alteracao": "adicionado",
+    "bytes": 7431
+  },
+  {
+    "arquivo": "tests/ui_results_012_test.gd.uid",
+    "alteracao": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "tests/websocket_012_client.gd",
+    "alteracao": "adicionado",
+    "bytes": 4009
+  },
+  {
+    "arquivo": "tests/zombie_completion_012_test.gd",
+    "alteracao": "adicionado",
+    "bytes": 4306
+  },
+  {
+    "arquivo": "tests/zombie_completion_012_test.gd.uid",
+    "alteracao": "adicionado",
+    "bytes": 19
+  },
+  {
+    "arquivo": "tests/zombie_resources_012_test.gd",
+    "alteracao": "adicionado",
+    "bytes": 3999
+  },
+  {
+    "arquivo": "tests/zombie_resources_012_test.gd.uid",
+    "alteracao": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "tests/zombies_rewards_012_test.gd",
+    "alteracao": "adicionado",
+    "bytes": 7165
+  },
+  {
+    "arquivo": "tests/zombies_rewards_012_test.gd.uid",
+    "alteracao": "adicionado",
+    "bytes": 19
+  },
+  {
+    "arquivo": "tools/capture_flight_world_012.gd",
+    "alteracao": "adicionado",
+    "bytes": 4796
+  },
+  {
+    "arquivo": "tools/capture_main_ui_012.gd",
+    "alteracao": "adicionado",
+    "bytes": 2845
+  },
+  {
+    "arquivo": "tools/generate_match_audio_012.py",
+    "alteracao": "adicionado",
+    "bytes": 1822
+  },
+  {
+    "arquivo": "tools/generate_world_audio_012.py",
+    "alteracao": "adicionado",
+    "bytes": 1602
+  },
+  {
+    "arquivo": "tools/package_012.py",
+    "alteracao": "adicionado",
+    "bytes": 13163
+  },
+  {
+    "arquivo": "tools/test_enet_012.py",
+    "alteracao": "adicionado",
+    "bytes": 2685
+  },
+  {
+    "arquivo": "tools/test_websocket_godot_012.py",
+    "alteracao": "adicionado",
+    "bytes": 2066
+  }
+]

@@ -1,0 +1,2 @@
+PASS: Android padrão sem Gradle/SDK imposto; alvo Gradle personalizado preservado; rede e registro de autoria incluídos.
+Limite: PCK exportado; não foi compilado ou instalado um APK neste teste.

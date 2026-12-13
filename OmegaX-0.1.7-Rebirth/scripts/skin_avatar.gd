@@ -1,0 +1,1299 @@
+class_name SkinAvatar
+extends WhiteMannequin
+## Cinco personagens originais com esqueleto humanoide e malha ponderada.
+## Os sockets virtuais preservam as armas/IK existentes; a geometria usa Skin.
+
+const KnifeMotion = preload("res://scripts/knife_motion_016.gd")
+const Catalog = preload("res://scripts/cosmetic_catalog.gd")
+const ConsumableModels = preload("res://scripts/item_models_011.gd")
+const EventAudio = preload("res://scripts/event_audio_014.gd")
+const SURFACE_SHADER = preload("res://art/skin_surface_010.gdshader")
+const RIG_POSITIONS := {
+	"Torso": Vector3(0, 1.25, 0), "Neck": Vector3(0, 1.54, 0),
+	"Head": Vector3(0, 1.71, -0.004),
+	"LeftShoulder": Vector3(-0.242, 1.45, 0), "RightShoulder": Vector3(0.242, 1.45, 0),
+	"LeftHip": Vector3(-0.105, 0.94, 0), "RightHip": Vector3(0.105, 0.94, 0)
+}
+const EMOTE_IDS := ["shuffle_011", "robot_011", "moonwalk_011", "disco_011", "sync_011", "hiphop_011", "festival_011", "fusion_011"]
+const ACTION_IDS := ["grenade", "consume", "mini_shield", "large_shield", "medkit", "reload", "recoil", "hit", "death", "land", "jump", "fall", "equip", "melee", "fire"]
+signal skin_changed(id: String)
+signal emote_changed(id: String)
+signal emote_finished(id: String)
+var skin_id := "mr_shadow"
+var emote_id := ""
+var _accessories: Array[Dictionary] = []
+var _clock := 0.0
+var _motion_speed := 0.0
+var _previous_speed := 0.0
+var _model_loaded := false
+var _spring_accumulator := 0.0
+var _visibility_clock := 0.0
+var _spring_tick := 1.0 / 30.0
+var _model: Node3D
+var _skeleton: Skeleton3D
+var _bindings: Array[Dictionary] = []
+var _bone_rests: Array[Transform3D] = []
+var _last_poses: Array[Transform3D] = []
+var _uploaded_poses: Array[Transform3D] = []
+var _bone_ids: Dictionary = {}
+var _bone_chains: Array[PackedInt32Array] = []
+var _bone_local_rests: Array[Transform3D] = []
+var _preview_pose := false
+var _ground_vertical := 0.0
+var _ground_clearance := -1.0
+var _ground_motion_known := false
+var _ground_motion_clock := 0.0
+var _landing_left := 0.0
+var _jump_prepare_left := 0.0
+var _jump_prepare_duration := 0.085
+var _glider_grips: Dictionary = {}
+var _ground_jump_active := false
+var _jump_phase := "ground"
+
+var _model_to_avatar := Transform3D.IDENTITY
+var _avatar_to_model := Transform3D.IDENTITY
+var _grounded := true
+var _air_clock := 0.0
+var _sliding := false
+var _weapon_held := false
+var _finger_curl := 0.0
+var _action := ""
+var _action_duration := 0.0
+var _action_remaining := 0.0
+var _consumable_progress := -1.0
+var _consumable_exit_left := 0.0
+var _consumable_exit_hands: Dictionary = {}
+var _air_pose := ""
+var _air_pose_weight := 0.0
+var _freefall_weight := 0.0
+var _gliding_weight := 0.0
+# AnimationPlayer owns the locomotion proxies; weapon IK owns armed hands.
+# The final skeletal compositor gives exclusive upper-body ownership to an
+# action, emote or flight pose. All transforms remain rigid and rest-relative.
+var _pose_owners: Dictionary = {}
+var _motion_local := Vector3.ZERO
+var _aiming := false
+var _aim_pitch := 0.0
+var _weapon_id := "rifle"
+var _knife_variant := 0
+var _emote_phase := ""
+var _emote_exit_left := 0.0
+var _crouching := false
+
+
+
+func set_air_pose(state: String) -> void:
+	var next := state if state in ["ship", "fall", "glide"] else ""
+	if next == _air_pose:
+		return
+	_air_pose = next
+	if not _air_pose.is_empty():
+		_jump_prepare_left = 0.0
+		_landing_left = 0.0
+		stop_emote(true)
+		play_action("", 0.0)
+		_grounded = false
+		_ground_motion_known = false
+		_ground_jump_active = false
+
+
+func set_motion_direction(local_velocity: Vector3) -> void:
+	_motion_local = local_velocity if local_velocity.is_finite() else Vector3.ZERO
+
+
+func set_weapon_context(aiming: bool, pitch: float, weapon: String = "rifle") -> void:
+	_aiming = aiming
+	_aim_pitch = clampf(pitch, -1.2, 1.2) if is_finite(pitch) else 0.0
+	_weapon_id = weapon
+
+static var _toon_materials: Dictionary = {}
+static var _skin_scenes: Dictionary = {}
+static var _shared_animation_library: AnimationLibrary
+
+
+func set_preview_pose(enabled: bool = true) -> void:
+	_preview_pose = enabled
+	if is_node_ready():
+		set_motion(_motion_speed, not _grounded, _crouching)
+		animation_player.advance(0.0)
+		_sync_skeleton()
+
+
+func prepare_ground_jump(duration: float = 0.085) -> void:
+	if _grounded and _air_pose.is_empty():
+		_jump_prepare_duration = clampf(duration, 0.04, 0.16)
+		_jump_prepare_left = _jump_prepare_duration
+		set_motion(_motion_speed, false, _crouching)
+
+
+func set_ground_motion(grounded: bool, vertical_velocity: float, clearance: float = -1.0) -> void:
+	if not _air_pose.is_empty():
+		_ground_motion_known = false
+		_ground_jump_active = false
+		return
+	_ground_motion_known = true
+	_ground_motion_clock = _clock
+	_ground_vertical = vertical_velocity if is_finite(vertical_velocity) else 0.0
+	_ground_clearance = clearance if is_finite(clearance) else -1.0
+	if not grounded and _grounded:
+		_air_clock = 0.0
+		_ground_jump_active = true
+	elif grounded and not _grounded:
+		_landing_left = 0.26 if _ground_jump_active else 0.0
+		_ground_jump_active = false
+	_grounded = grounded
+
+
+func get_ground_jump_phase() -> String:
+	return _jump_phase
+
+
+
+func _ready() -> void:
+	process_priority = 20
+	super._ready()
+	animation_player.animation_finished.connect(_on_animation_finished)
+	set_process(true)
+	_sync_skeleton()
+
+
+func _build_body() -> void:
+	var body := _pivot(self, "Body", Vector3.ZERO)
+	body.set_meta("skin_part", true)
+	for key in RIG_POSITIONS:
+		var joint := _pivot(body, str(key), RIG_POSITIONS[key])
+		joint.set_meta("skin_part", true)
+		if "Shoulder" in key or "Hip" in key:
+			var child := _pivot(joint, "Elbow" if "Shoulder" in key else "Knee", Vector3(0, -0.31 if "Shoulder" in key else -0.43, 0))
+			child.set_meta("skin_part", true)
+			var socket := _pivot(child, "Hand" if "Shoulder" in key else "Foot", Vector3(0, -0.305, -0.004) if "Shoulder" in key else Vector3(0, -0.465, -0.055))
+			socket.set_meta("skin_part", true)
+	_apply_skin_model()
+
+
+func set_skin(id: String) -> void:
+	var valid_id := str(Catalog.get_skin(id).id)
+	if skin_id == valid_id and _model_loaded:
+		return
+	skin_id = valid_id
+	if is_node_ready():
+		# Geometria nova mantém o controlador e os sockets na pose atual.
+		_apply_skin_model()
+		_sync_skeleton()
+		skin_changed.emit(skin_id)
+
+
+func get_skin_id() -> String:
+	return skin_id
+
+
+func _apply_skin_model() -> void:
+	var path: String = Catalog.get_skin(skin_id).model
+	if not _skin_scenes.has(path):
+		_skin_scenes[path] = load(path) as PackedScene
+	var scene := _skin_scenes[path] as PackedScene
+	if scene == null:
+		push_error("Não foi possível carregar a skin: " + path)
+		return
+	if is_instance_valid(_model):
+		_model.free()
+	for record in _accessories:
+		if is_instance_valid(record.node):
+			record.node.free()
+	_accessories.clear()
+	_model = scene.instantiate() as Node3D
+	_model.name = "SkinnedModel"
+	add_child(_model)
+	_skeleton = _find_skeleton(_model)
+	if _skeleton == null:
+		push_error("Skin sem esqueleto humanoide: " + path)
+		return
+	_model_to_avatar = global_transform.affine_inverse() * _skeleton.global_transform
+	_avatar_to_model = _model_to_avatar.affine_inverse()
+	_configure_materials(_model)
+	_bind_skeleton()
+	_model_loaded = true
+
+
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node
+	for child in node.get_children():
+		var result := _find_skeleton(child)
+		if result != null:
+			return result
+	return null
+
+
+func _configure_materials(node: Node) -> void:
+	if node is MeshInstance3D:
+		node.set_meta("skin_part", true)
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if str(get_tree().get_meta("graphics_quality", "balanced")) == "economy" else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		node.custom_aabb = AABB(Vector3(-1.0, -0.12, -1.3), Vector3(2.0, 2.50, 2.60))
+		if not _toon_materials.has("cel_vertex_011"):
+			var material := ShaderMaterial.new()
+			material.shader = SURFACE_SHADER
+			_toon_materials["cel_vertex_011"] = material
+		node.material_override = _toon_materials["cel_vertex_011"]
+	for child in node.get_children():
+		_configure_materials(child)
+
+
+func _bind_skeleton() -> void:
+	_bindings.clear()
+	_bone_rests.clear()
+	_last_poses.clear()
+	_uploaded_poses.clear()
+	_bone_ids.clear()
+	_bone_chains.clear()
+	_bone_local_rests.clear()
+	var paths := {"Hips": "Body", "Spine": "Body/Torso", "Neck": "Body/Neck", "Head": "Body/Head"}
+	var origins := {"Hips": Vector3.ZERO, "Spine": RIG_POSITIONS.Torso, "Neck": RIG_POSITIONS.Neck, "Head": RIG_POSITIONS.Head}
+	for side in ["Left", "Right"]:
+		var sign_x := -1.0 if side == "Left" else 1.0
+		for definition in [["UpperArm", "Shoulder", Vector3(sign_x * 0.242, 1.45, 0)],
+				["LowerArm", "Shoulder/Elbow", Vector3(sign_x * 0.242, 1.14, 0)],
+				["Hand", "Shoulder/Elbow/Hand", Vector3(sign_x * 0.242, 0.835, -0.004)],
+				["UpperLeg", "Hip", Vector3(sign_x * 0.105, 0.94, 0)],
+				["LowerLeg", "Hip/Knee", Vector3(sign_x * 0.105, 0.51, 0)],
+				["Foot", "Hip/Knee/Foot", Vector3(sign_x * 0.105, 0.045, -0.055)]]:
+			paths[side + str(definition[0])] = "Body/" + side + str(definition[1])
+			origins[side + str(definition[0])] = definition[2]
+	for index in _skeleton.get_bone_count():
+		var bone_name := _skeleton.get_bone_name(index)
+		var rest := _skeleton.get_bone_global_rest(index)
+		_bone_rests.append(rest)
+		_last_poses.append(rest)
+		_uploaded_poses.append(Transform3D(Basis.IDENTITY, Vector3.INF))
+		_bone_ids[bone_name] = index
+		var parent := _skeleton.get_bone_parent(index)
+		_bone_local_rests.append(_skeleton.get_bone_global_rest(parent).affine_inverse() * rest if parent >= 0 else rest)
+		var proxy: Node3D
+		var origin := Vector3.ZERO
+		if paths.has(bone_name):
+			proxy = get_node(paths[bone_name]) as Node3D
+			origin = origins[bone_name]
+		elif bone_name.begins_with("Hair") or bone_name.begins_with("Ear"):
+			origin = _model_to_avatar * rest.origin
+			proxy = Node3D.new()
+			proxy.name = bone_name
+			get_node("Body/Head").add_child(proxy)
+			proxy.position = origin - RIG_POSITIONS.Head
+			_accessories.append({"node": proxy, "base": Vector3.ZERO, "angle": Vector2.ZERO, "velocity": Vector2.ZERO,
+					"hair": bone_name.begins_with("Hair"), "seed": float(index) * 1.37, "name": bone_name})
+		var finger := bone_name.ends_with("Index") or bone_name.ends_with("Middle") or bone_name.ends_with("Ring") or bone_name.ends_with("Pinky") or bone_name.ends_with("Thumb")
+		var rest_inverse := Transform3D(Basis.IDENTITY, origin).affine_inverse()
+		_bindings.append({"id": index, "name": bone_name, "parent": parent, "proxy": proxy,
+			"foot": bone_name.ends_with("Foot"), "finger": (0.45 if bone_name.ends_with("Index") else (0.35 if bone_name.ends_with("Thumb") else 1.0)) if finger else 0.0,
+			"arm": "Arm" in bone_name or "Hand" in bone_name,
+			"rest_inverse": rest_inverse, "motion_rest": rest_inverse * _model_to_avatar * rest})
+	# Descendants and rest-relative transforms never change between poses.
+	for root_index in _bindings.size():
+		var chain := PackedInt32Array()
+		for index in _bindings.size():
+			var ancestor := index
+			while ancestor >= 0:
+				if ancestor == root_index:
+					chain.append(index)
+					break
+				ancestor = int(_bindings[ancestor].parent)
+		_bone_chains.append(chain)
+
+
+func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		_spring_accumulator = 0.0
+		_previous_speed = _motion_speed
+		return
+	delta = clampf(delta, 0, 0.1)
+	_clock += delta
+	# Remote modes without vertical-velocity snapshots retain the timed
+	# fallback rather than reusing a stale physical sample from an earlier mode.
+	if _ground_motion_known and _clock - _ground_motion_clock > 0.20:
+		_ground_motion_known = false
+	_landing_left = maxf(0.0, _landing_left - delta)
+	_jump_prepare_left = maxf(0.0, _jump_prepare_left - delta)
+	_air_pose_weight = move_toward(_air_pose_weight,0.0 if _air_pose.is_empty() else 1.0,delta*5.0)
+	_freefall_weight = move_toward(_freefall_weight,1.0 if _air_pose == "fall" else 0.0,delta*3.5)
+	_gliding_weight = move_toward(_gliding_weight,1.0 if _air_pose == "glide" else 0.0,delta*3.5)
+	_air_clock = 0.0 if _grounded else _air_clock + delta
+	_emote_exit_left = maxf(0.0, _emote_exit_left - delta)
+	_consumable_exit_left = maxf(0.0,_consumable_exit_left-delta)
+	_action_remaining = maxf(0, _action_remaining - delta)
+	if _action_remaining <= 0 and _action != "death":
+		_action = ""
+	var gripping := _weapon_held or _air_pose == "glide"
+	_finger_curl = lerpf(_finger_curl, 0.86 if gripping else (0.18 if emote_id.is_empty() else 0.3), 1.0 - exp(-delta * 14.0))
+	_visibility_clock += delta
+	if _visibility_clock >= 0.25:
+		_visibility_clock = 0
+		var camera := get_viewport().get_camera_3d()
+		var distance := global_position.distance_squared_to(camera.global_position) if camera != null else 0.0
+		_spring_tick = 1.0 / 30.0 if distance < 35.0 * 35.0 else 1.0 / 12.0
+	_spring_accumulator += delta
+	var secondary_tick := _spring_accumulator >= _spring_tick
+	if secondary_tick:
+		_tick_hair(minf(_spring_accumulator, 0.1))
+		_spring_accumulator = 0
+	# Near actors follow weapon IK every frame; distant actors update at12Hz.
+	if _spring_tick <= 1.0 / 30.0 or secondary_tick:
+		_sync_skeleton()
+
+
+func _tick_hair(elapsed: float) -> void:
+	var steps := maxi(1, ceili(elapsed / 0.02))
+	var step := elapsed / steps
+	var acceleration := clampf((_motion_speed - _previous_speed) / maxf(elapsed, 0.001), -18, 18)
+	_previous_speed = _motion_speed
+	var vertical := 0.0
+	if get_parent() is CharacterBody3D:
+		vertical = (get_parent() as CharacterBody3D).velocity.y
+	for record in _accessories:
+		var node: Node3D = record.node
+		var phase_offset: float = record.seed
+		var hair: bool = record.hair
+		var target := Vector2(sin(_clock * 2.2 + phase_offset) * 0.018 + sin(_clock * 8.0 + phase_offset) * _motion_speed * 0.007 + acceleration * 0.003 - clampf(vertical, -15, 8) * 0.003,
+				sin(_clock * 1.6 + phase_offset) * 0.020 + sin(_clock * 5.0 + phase_offset) * _motion_speed * 0.004)
+		if not _grounded:
+			target.x += 0.035 + sin(_clock * 4 + phase_offset) * 0.025
+		if not emote_id.is_empty():
+			target += Vector2(sin(_clock * 6 + phase_offset) * 0.07, cos(_clock * 4 + phase_offset) * 0.055)
+		if _action == "land":
+			target.x -= sin((1.0 - _action_remaining / maxf(_action_duration, 0.01)) * PI) * 0.12
+		if str(record.name) == "HairFront":
+			target *= 0.55
+		var angle: Vector2 = record.angle
+		var speed: Vector2 = record.velocity
+		for _index in steps:
+			speed += (target - angle) * (125.0 if hair else 75.0) * step
+			speed *= exp(-(15.0 if hair else 9.0) * step)
+			angle += speed * step
+		record.angle = angle.clamp(Vector2(-0.22, -0.20), Vector2(0.22, 0.20))
+		record.velocity = speed
+		node.rotation = Vector3(record.angle.x, 0, record.angle.y)
+
+
+func _sync_skeleton() -> void:
+	if not is_instance_valid(_skeleton) or _bindings.is_empty():
+		return
+	_pose_owners.clear()
+	# Godot already caches proxy global transforms. Keep that cache and only
+	# compose the immutable rest-space product once when binding the rig.
+	var to_avatar := global_transform.affine_inverse()
+	var base_owner := "emote" if not emote_id.is_empty() else ("presentation" if String(_state).begins_with("presentation_idle") else "locomotion")
+	var armed := _weapon_held and emote_id.is_empty()
+	for index in _bindings.size():
+		var record := _bindings[index]
+		var proxy: Node3D = record.proxy
+		if is_instance_valid(proxy):
+			var relative := to_avatar * proxy.global_transform
+			# Never inherit scale from animation tracks, a view model or a body type.
+			relative.basis = relative.basis.orthonormalized()
+			_pose_owners[record.name] = "weapon" if armed and record.arm else base_owner
+			_last_poses[index] = _avatar_to_model * relative * record.motion_rest
+			if record.foot and _grounded and emote_id.is_empty():
+				# Counter-rotate ankles to keep soles on the support plane through crouch/strides.
+				_last_poses[index].basis = _bone_rests[index].basis
+		else:
+			var parent: int = record.parent
+			_last_poses[index] = _last_poses[parent] * _bone_local_rests[index] if parent >= 0 else _bone_rests[index]
+	if _air_pose_weight > 0.001 or _freefall_weight > 0.001 or _gliding_weight > 0.001:
+		_apply_air_pose()
+	elif emote_id.is_empty():
+		_apply_ground_jump_pose()
+		_apply_action_pose()
+	var curl := _finger_curl
+	var thumb := Basis(Vector3.RIGHT, curl * 0.35)
+	var trigger := Basis(Vector3.RIGHT, curl * 0.45)
+	var fingers := Basis(Vector3.RIGHT, curl)
+	for index in _bindings.size():
+		var finger: float = _bindings[index].finger
+		if finger > 0.0:
+			_last_poses[index].basis = _last_poses[index].basis * (thumb if finger == 0.35 else (trigger if finger == 0.45 else fingers))
+		_last_poses[index].basis = _last_poses[index].basis.orthonormalized()
+		# Persistent overrides already contain unchanged bones. Avoid dirtying
+		# the render skeleton twice or forcing a synchronous complete rebuild.
+		if not _last_poses[index].is_equal_approx(_uploaded_poses[index]):
+			_skeleton.set_bone_global_pose_override(index, _last_poses[index], 1.0, true)
+			_uploaded_poses[index] = _last_poses[index]
+
+
+func get_hand_transform(side: String = "Right") -> Transform3D:
+	if is_instance_valid(_skeleton):
+		var index := int(_bone_ids.get(side + "Hand", -1))
+		if index >= 0 and index < _last_poses.size():
+			var pose := _skeleton.global_transform * _last_poses[index]
+			pose.basis = pose.basis * _bone_rests[index].basis.inverse()
+			return pose
+	return (get_node("Body/" + side + "Shoulder/Elbow/Hand") as Node3D).global_transform
+
+
+func get_action_item_transform(item: String) -> Transform3D:
+	# Only an item attached to the real hand. The static socket is its handle,
+	# not its bottom; the ordinary forearm must not pass through the case.
+	# Locomotion/crouching retain every bone, with no drink or healing pose.
+	if item not in ["consume", "mini_shield", "big_shield", "large_shield", "medkit"]:
+		return get_hand_transform("Right")
+	var size := 0.72 if item == "mini_shield" else 1.0
+	var grip := Vector3(0, 0.266, 0) if item == "medkit" else Vector3(0, 0.205 * size, 0.105 * size)
+	return get_hand_transform("Right") * Transform3D(Basis.IDENTITY, -grip)
+
+
+func get_consumable_choreography(_item: String, _progress: float) -> Dictionary:
+	# Retained for callers from older scenes; third-person props stay closed.
+	return {"closed_prop": true, "lid": 0.0, "dressing": Transform3D.IDENTITY, "fp_prop_only": true}
+
+
+func set_weapon_held(enabled: bool) -> void:
+	_weapon_held = enabled
+	# A restored weapon owns both wrists immediately. A cosmetic consumable
+	# exit must never override its grip or delay an interrupting shot.
+	if enabled and _action.is_empty():
+		_consumable_exit_left = 0.0
+		_consumable_exit_hands.clear()
+
+
+func set_sliding(enabled: bool) -> void:
+	_sliding = enabled
+
+
+func play_action(action: String, duration: float = 0.35) -> void:
+	if action.is_empty():
+		_consumable_exit_left = 0.0
+		_consumable_exit_hands.clear()
+		_action = ""
+		_action_remaining = 0.0
+		_consumable_progress = -1.0
+		# Rebuild immediately from the current locomotion/weapon proxies. A
+		# cancellation cannot leave a consumable hand or head pose behind.
+		_sync_skeleton()
+		return
+	action = {"hurt": "hit", "drink": "consume", "heal": "medkit", "big_shield": "large_shield", "fire": "recoil"}.get(action, action)
+	if action not in ACTION_IDS or not _air_pose.is_empty():
+		return
+	if _action == action and _action_remaining > 0.0 and action not in ["recoil", "hit"]:
+		return
+	if _action == "death" and action != "death":
+		return
+	if _action in ["consume", "mini_shield", "large_shield", "medkit"] and action in ["land", "jump", "fall", "equip"]:
+		return
+	stop_emote(true)
+	_action = action
+	_consumable_exit_left = 0.0
+	_consumable_exit_hands.clear()
+	_consumable_progress = -1.0
+	_action_duration = maxf(duration, 0.08)
+	_action_remaining = _action_duration
+
+
+func set_knife_attack(variant: int, seek: float = 0.0) -> void:
+	_knife_variant = posmod(variant, KnifeMotion.VARIANTS)
+	play_action("melee", KnifeMotion.DURATION)
+	if _action == "melee": _action_remaining = maxf(0.0, KnifeMotion.DURATION - seek)
+
+
+func set_consumable_visual_progress(item: String, progress: float) -> void:
+	var action: String = "large_shield" if item in ["big_shield", "large_shield"] else item
+	if action == _action and action in ["consume", "mini_shield", "large_shield", "medkit"]:
+		_consumable_progress = clampf(progress, 0.0, 1.0)
+
+
+func _action_progress() -> float:
+	if _consumable_progress >= 0.0 and _action in ["consume", "mini_shield", "large_shield", "medkit"]:
+		return _consumable_progress
+	return clampf(1.0-_action_remaining/maxf(_action_duration,0.01),0.0,1.0)
+
+
+func _rotate_bone_chain(bone_name: String, rotation_amount: Vector3) -> void:
+	var root_index := int(_bone_ids.get(bone_name, -1))
+	if root_index < 0:
+		return
+	var origin := _last_poses[root_index].origin
+	var rotation_basis := Basis.from_euler(rotation_amount)
+	var change := Transform3D(rotation_basis, origin - rotation_basis * origin)
+	var owner_label := "flight" if not _air_pose.is_empty() else "action:" + _action
+	for index in _bone_chains[root_index]:
+		_last_poses[index] = change * _last_poses[index]
+		_pose_owners[_bindings[index].name] = owner_label
+
+
+func _move_bone_chain(bone_name: String, destination: Transform3D, weight: float) -> void:
+	var root_index := int(_bone_ids.get(bone_name, -1))
+	if root_index < 0:
+		return
+	var original := _last_poses[root_index]
+	var blended := original.interpolate_with(destination, weight)
+	var change := blended * original.affine_inverse()
+	var owner_label := "flight" if not _air_pose.is_empty() else "action:" + _action
+	for index in _bone_chains[root_index]:
+		_last_poses[index] = change * _last_poses[index]
+		_pose_owners[_bindings[index].name] = owner_label
+
+
+func _pose_action_hand(side: String, at: Vector3, weight: float, palm_rotation: Vector3 = Vector3.INF, pose_owner: String = "") -> void:
+	var upper := int(_bone_ids.get(side + "UpperArm", -1))
+	var lower := int(_bone_ids.get(side + "LowerArm", -1))
+	var hand := int(_bone_ids.get(side + "Hand", -1))
+	if upper < 0 or lower < 0 or hand < 0 or weight <= 0.001:
+		return
+	var shoulder := _last_poses[upper].origin
+	var upper_length := _bone_rests[upper].origin.distance_to(_bone_rests[lower].origin)
+	var lower_length := _bone_rests[lower].origin.distance_to(_bone_rests[hand].origin)
+	# Blend the endpoint, then solve one complete rigid chain. Clamping only
+	# the cosine-law distance while leaving the hand at the requested point
+	# stretched the forearm whenever a crouched player drank a shield.
+	var requested := _last_poses[hand].origin.lerp(_avatar_to_model * at, clampf(weight, 0.0, 1.0))
+	var offset := requested - shoulder
+	var distance := clampf(offset.length(), absf(upper_length - lower_length) + 0.025, upper_length + lower_length - 0.006)
+	var direction := offset.normalized() if offset.length_squared() > 0.00001 else Vector3.DOWN
+	var target := shoulder + direction * distance
+	var along := (upper_length * upper_length - lower_length * lower_length + distance * distance) / (2.0 * distance)
+	var height := sqrt(maxf(0.0, upper_length * upper_length - along * along))
+	var hint := _avatar_to_model.basis * Vector3(-0.65 if side == "Left" else 0.65, -0.55, 0.45)
+	var bend := (hint - direction * hint.dot(direction)).normalized()
+	var elbow := shoulder + direction * along + bend * height
+	var upper_direction := (_last_poses[lower].origin - shoulder).normalized()
+	var upper_basis := Basis(Quaternion(upper_direction, (elbow - shoulder).normalized())) * _last_poses[upper].basis
+	_move_bone_chain(side + "UpperArm", Transform3D(upper_basis.orthonormalized(), shoulder), 1.0)
+	var lower_origin := _last_poses[lower].origin
+	var lower_direction := (_last_poses[hand].origin - lower_origin).normalized()
+	var lower_basis := Basis(Quaternion(lower_direction, (target - lower_origin).normalized())) * _last_poses[lower].basis
+	_move_bone_chain(side + "LowerArm", Transform3D(lower_basis.orthonormalized(), lower_origin), 1.0)
+	var drinking := _action in ["consume", "mini_shield", "large_shield"]
+	if not palm_rotation.is_finite():
+		palm_rotation = Vector3(0.80, 0, 0) if drinking else Vector3(-0.18, -0.12 if side == "Right" else 0.12, 0)
+	var palm := _avatar_to_model.basis * Basis.from_euler(palm_rotation) * _model_to_avatar.basis * _bone_rests[hand].basis
+	var palm_basis := _last_poses[hand].basis.get_rotation_quaternion().slerp(palm.get_rotation_quaternion(), weight)
+	_move_bone_chain(side + "Hand", Transform3D(Basis(palm_basis), _last_poses[hand].origin), 1.0)
+	for suffix in ["UpperArm", "LowerArm", "Hand"]:
+		_pose_owners[side + suffix] = pose_owner if not pose_owner.is_empty() else ("flight" if not _air_pose.is_empty() else "action:" + _action)
+
+
+func _posed_anchor(bone: String, fallback: Vector3) -> Vector3:
+	var index := int(_bone_ids.get(bone, -1))
+	return _model_to_avatar * _last_poses[index].origin if index >= 0 else fallback
+
+
+func _apply_action_pose() -> void:
+	if _action.is_empty() or (_action_remaining <= 0 and _action != "death"):
+		# Weapon IK owns both arms while aiming; the trunk follows the sight
+		# gently without rotating shoulders a second time.
+		if _weapon_held and _aiming:
+			_rotate_bone_chain("Head", Vector3(_aim_pitch * 0.12, 0, 0))
+
+		return
+	var progress := _action_progress()
+	var weight := smoothstep(0.0, 0.08, progress) * (1.0 - smoothstep(0.92, 1.0, progress))
+	var head := _posed_anchor("Head", RIG_POSITIONS.Head)
+	var chest := _posed_anchor("Spine", RIG_POSITIONS.Torso)
+	match _action:
+		"consume", "mini_shield", "large_shield", "medkit":
+			# Use timing remains authoritative, but the body uses its ordinary pose.
+			pass
+
+		"reload":
+			# The animated magazine and gun grips drive armed hands together.
+			if not _weapon_held:
+				_pose_action_hand("Left", chest + Vector3(-0.015, -0.055 + sin(progress * TAU) * 0.035, -0.30), weight)
+			_rotate_bone_chain("Head", Vector3(0.10, 0.05, 0) * weight)
+		"grenade":
+			var throw_phase := smoothstep(0.35, 0.75, progress)
+			_rotate_bone_chain("Spine", Vector3(0, (0.16 - throw_phase * 0.3) * weight, 0))
+			_pose_action_hand("Right", chest + Vector3(0.24, lerpf(0.55, 0.12, throw_phase), lerpf(0.14, -0.48, throw_phase)), weight)
+		"recoil":
+			# Gun IK already recoils both hands; add a short chest reaction only.
+			_rotate_bone_chain("Spine", Vector3(-0.045 * exp(-progress * 10), 0, 0))
+		"equip":
+			_rotate_bone_chain("Head", Vector3(0.08, -0.04, 0) * weight)
+		"melee":
+			# The weapon IK owns the wrists. Rotate the lower torso/head only:
+			# rotating Spine after IK also rotated the hand sockets off the knife.
+			var turn := KnifeMotion.torso(progress * KnifeMotion.DURATION, _knife_variant)
+			_rotate_bone_chain("Head", Vector3(turn.x, turn.y * .35, turn.z))
+		"hit":
+			_rotate_bone_chain("Spine", Vector3(0.10, 0.03, -0.025) * sin(progress * PI))
+			_rotate_bone_chain("Head", Vector3(-0.055, 0, 0.035) * sin(progress * PI))
+		"land":
+			if _landing_left <= 0.0:
+				_rotate_bone_chain("Spine", Vector3(-0.09, 0, 0) * sin(progress * PI))
+		"death":
+			_rotate_bone_chain("Spine", Vector3(0.65, 0.10, -0.23) * smoothstep(0.0, 0.8, progress))
+			_rotate_bone_chain("Head", Vector3(0.20, -0.10, 0.08) * smoothstep(0.0, 0.8, progress))
+		"jump", "fall":
+			if not _ground_jump_active and not _weapon_held:
+				_rotate_bone_chain("LeftUpperArm", Vector3(-0.06, 0, -0.08) * weight)
+				_rotate_bone_chain("RightUpperArm", Vector3(-0.06, 0, 0.08) * weight)
+
+
+func _apply_air_pose() -> void:
+	if _air_pose_weight <= 0.001 and _freefall_weight <= 0.001 and _gliding_weight <= 0.001: return
+	if _air_pose == "ship":
+		_rotate_bone_chain("Spine",Vector3(0.08,0,0)*_air_pose_weight)
+		for side in ["Left","Right"]:
+			_pose_action_hand(side,Vector3(-0.16 if side == "Left" else 0.16,1.23,-0.24),_air_pose_weight)
+	var fall := _freefall_weight
+	var glide := _gliding_weight
+	if fall > 0.001:
+		# Original spread-eagle skydiving: bend limbs first, then incline the
+		# whole rig around the pelvis. Bending only Spine left legs vertical.
+		var breathing := sin(_clock*2.6)*0.025
+		_rotate_bone_chain("LeftUpperArm",Vector3(-0.18,0,-1.0)*fall)
+		_rotate_bone_chain("RightUpperArm",Vector3(-0.18,0,1.0)*fall)
+		_rotate_bone_chain("LeftLowerArm",Vector3(-0.35,0,0)*fall)
+		_rotate_bone_chain("RightLowerArm",Vector3(-0.35,0,0)*fall)
+		_rotate_bone_chain("LeftUpperLeg",Vector3(0.12,0,-0.23)*fall)
+		_rotate_bone_chain("RightUpperLeg",Vector3(0.12,0,0.23)*fall)
+		_rotate_bone_chain("LeftLowerLeg",Vector3(-0.5,0,0)*fall)
+		_rotate_bone_chain("RightLowerLeg",Vector3(-0.5,0,0)*fall)
+		_rotate_bone_chain("Neck",Vector3(0.45,0,0)*fall)
+		var pivot := Vector3(0,0.94,0)
+		var tilt := Basis(Vector3.RIGHT,(-1.36+breathing)*fall)
+		var change := _avatar_to_model*Transform3D(tilt,pivot-tilt*pivot)*_model_to_avatar
+		for index in _last_poses.size(): _last_poses[index]=change*_last_poses[index]
+	if glide > 0.001:
+		for side in ["Left","Right"]:
+			_pose_action_hand(side, _glider_grip_target(side), glide, Vector3(1.12, -0.08 if side == "Left" else 0.08, -0.10 if side == "Left" else 0.10), "flight")
+		_rotate_bone_chain("LeftUpperLeg",Vector3(0.1,0,-0.04)*glide)
+		_rotate_bone_chain("RightUpperLeg",Vector3(0.14,0,0.04)*glide)
+
+
+func _glider_grip_target(side: String) -> Vector3:
+	var grip: Node3D = _glider_grips.get(side)
+	if not is_instance_valid(grip):
+		grip = get_node_or_null("OmegaGravityGlider/GliderCore/Grip" + side) as Node3D
+		if is_instance_valid(grip): _glider_grips[side] = grip
+	if is_instance_valid(grip):
+		return global_transform.affine_inverse() * grip.global_position
+	return Vector3(-0.32 if side == "Left" else 0.32, 2.03, -0.02)
+
+
+func set_motion(speed: float, in_air: bool = false, crouching: bool = false, sprinting: bool = false) -> void:
+	_motion_speed = maxf(0.0, speed) if is_finite(speed) else 0.0
+	_crouching = crouching
+	if animation_player == null:
+		return
+	if in_air and _grounded:
+		_air_clock = 0.0
+		_ground_jump_active = _air_pose.is_empty()
+	if not _ground_motion_known:
+		if not in_air and not _grounded and _ground_jump_active:
+			_landing_left = 0.26
+			_ground_jump_active = false
+	_grounded = not in_air
+	if not emote_id.is_empty():
+		if speed > 0.12 or in_air or crouching or sprinting:
+			stop_emote(true)
+		else:
+			return
+	if _emote_phase == "exit" and _emote_exit_left > 0.0 and speed < 0.08 and not in_air and not crouching:
+		return
+	var next: StringName = &"idle"
+	var rate := 1.0
+	var run_threshold := 2.85 if _state == &"run" else 3.15
+	if not _air_pose.is_empty():
+		next = &"air_neutral"
+	elif in_air:
+		next = &"jump"
+	elif _sliding:
+		next = &"slide"
+	elif crouching:
+		next = &"crouch_walk" if speed > 0.08 else &"crouch_idle"
+		rate = clampf(speed / 1.35, 0.4, 1.25) if speed > 0.08 else 1.0
+	elif _jump_prepare_left > 0.0:
+		next = &"jump_prepare"
+	elif _landing_left > 0.0:
+		next = &"jump_land"
+	elif _preview_pose and _action.is_empty() and not _weapon_held and _air_pose.is_empty() and speed < 0.08:
+		next = StringName("presentation_idle_" + skin_id)
+	elif sprinting and speed > 5.5:
+		next = &"sprint"
+		rate = clampf(speed / SPRINT_SPEED, 0.65, 1.2)
+	elif speed > 0.08:
+		next = &"run" if speed > run_threshold else &"walk"
+		rate = clampf(speed / RUN_SPEED, 0.65, 1.2) if next == &"run" else clampf(speed / WALK_SPEED, 0.35, 1.5)
+		# Local velocity comes from the owning player; this changes only the
+		# stride, never facing, position or the physics body's motion.
+		if _motion_local.length_squared() > 0.01:
+			if _motion_local.z > absf(_motion_local.x) * 0.75:
+				next = &"walk_back"
+			elif absf(_motion_local.x) > absf(_motion_local.z):
+				next = &"strafe_left" if _motion_local.x < 0.0 else &"strafe_right"
+			if next in [&"walk_back", &"strafe_left", &"strafe_right"]:
+				rate = clampf(speed / WALK_SPEED, 0.35, 1.8)
+	var held_jump := next == &"jump" and _state == next and animation_player.assigned_animation == "jump"
+	if next != _state or (animation_player.current_animation != str(next) and not held_jump):
+		var moving_states := [&"walk", &"walk_back", &"strafe_left", &"strafe_right", &"run", &"sprint", &"crouch_walk"]
+		var phase := -1.0
+		if _state in moving_states and next in moving_states:
+			phase = animation_player.current_animation_position / maxf(animation_player.current_animation_length, 0.001)
+		animation_player.play(next, 0.045 if next in [&"jump_prepare", &"jump", &"jump_land"] or _state in [&"jump_prepare", &"jump", &"jump_land"] else 0.16)
+		if phase >= 0.0:
+			animation_player.seek(fmod(phase, 1.0) * animation_player.get_animation(next).length)
+		_state = next
+	animation_player.speed_scale = rate
+
+
+func play_emote(id: String) -> void:
+	if id not in EMOTE_IDS or _air_pose != "" or _action == "death":
+		return
+	if emote_id == id:
+		return
+	emote_id = id
+	_emote_phase = "enter"
+	_emote_exit_left = 0.0
+	_action = ""
+	_action_remaining = 0
+	if animation_player != null:
+		animation_player.speed_scale = 1
+		animation_player.play(StringName("emote_enter_" + id), 0.12)
+		emote_changed.emit(id)
+		_play_emote_sound(&"emote_start")
+
+
+func _play_emote_sound(event: StringName) -> void:
+	var owner_node := get_parent()
+	# Preview viewports have their own silent choreography; only world actors
+	# emit spatial events once at an actual state transition.
+	if owner_node is CharacterBody3D or (is_instance_valid(owner_node) and owner_node.has_method("set_snapshot")):
+		EventAudio.play_at(self, event, global_position)
+
+
+func is_emoting() -> bool:
+	return not emote_id.is_empty()
+
+
+func _on_animation_finished(animation_name: StringName) -> void:
+	if not emote_id.is_empty() and str(animation_name) == "emote_enter_" + emote_id:
+		_emote_phase = "loop"
+		animation_player.play(StringName("emote_" + emote_id), 0.05)
+	elif _emote_phase == "exit" and str(animation_name).begins_with("emote_exit_"):
+		_emote_phase = ""
+		_state = &"idle"
+		animation_player.play(&"idle", 0.10)
+
+
+func stop_emote(interrupted: bool = false) -> void:
+	if emote_id.is_empty():
+		if interrupted:
+			_emote_phase = ""
+			_emote_exit_left = 0.0
+		return
+	var completed := emote_id
+	emote_id = ""
+	_state = &"idle"
+	_emote_phase = "" if interrupted else "exit"
+	_emote_exit_left = 0.0 if interrupted else 0.30
+	if animation_player != null:
+		animation_player.speed_scale = 1.0
+		animation_player.play(&"idle" if interrupted else StringName("emote_exit_" + completed), 0.14)
+	emote_changed.emit("")
+	emote_finished.emit(completed)
+	_play_emote_sound(&"emote_stop")
+
+
+func _build_animations() -> void:
+	if _shared_animation_library != null:
+		animation_player = AnimationPlayer.new()
+		animation_player.name = "AnimationPlayer"
+		add_child(animation_player)
+		animation_player.root_node = NodePath("..")
+		animation_player.add_animation_library(&"", _shared_animation_library)
+		return
+	super._build_animations()
+	var library := animation_player.get_animation_library(&"")
+	library.add_animation(&"presentation_idle", _make_presentation_idle("mr_shadow"))
+	for entry in Catalog.SKINS:
+		library.add_animation(StringName("presentation_idle_" + str(entry.id)), _make_presentation_idle(str(entry.id)))
+	library.add_animation(&"jump_prepare", _make_ground_contact_clip(true))
+	library.add_animation(&"jump_land", _make_ground_contact_clip(false))
+	library.add_animation(&"slide", _make_slide())
+	library.add_animation(&"fall", _make_fall())
+	library.add_animation(&"air_neutral", _make_air_base())
+	for kind in ["walk_back", "strafe_left", "strafe_right"]:
+		library.add_animation(StringName(kind), _make_animation(kind, WALK_CYCLE))
+	for id in EMOTE_IDS:
+		var choreography := _make_emote(id)
+		library.add_animation(StringName("emote_" + id), choreography)
+		library.add_animation(StringName("emote_enter_" + id), _make_emote_transition(choreography, true))
+		library.add_animation(StringName("emote_exit_" + id), _make_emote_transition(choreography, false))
+	_shared_animation_library = library
+
+
+func _upper_body_tracks(animation: Animation, crouch: bool, duration: float) -> void:
+	var offset := WhiteMannequin.CROUCH_UPPER_OFFSET if crouch else 0.0
+	for joint_name in ["Torso", "Neck", "Head"]:
+		_track(animation, "Body/" + joint_name + ":position", [RIG_POSITIONS[joint_name] + Vector3.UP * offset, RIG_POSITIONS[joint_name] + Vector3.UP * offset], duration)
+	for joint_name in ["Torso", "Neck", "Head"]:
+		_track(animation, "Body/" + joint_name + ":rotation", [Vector3.ZERO, Vector3.ZERO], duration)
+	_track(animation, "Body/Torso:scale", [Vector3.ONE, Vector3.ONE], duration)
+	for side in ["Left", "Right"]:
+		_track(animation, "Body/" + side + "Shoulder:position", [RIG_POSITIONS[side + "Shoulder"] + Vector3.UP * offset, RIG_POSITIONS[side + "Shoulder"] + Vector3.UP * offset], duration)
+		for joint in ["Shoulder/Elbow/Hand", "Hip/Knee/Foot"]:
+			_track(animation, "Body/" + side + joint + ":rotation", [Vector3.ZERO, Vector3.ZERO], duration)
+
+
+# Per-character idle choreography. Shared immutable clips are menu-only;
+# physics, gameplay idle and emote ownership remain separate.
+func _make_presentation_idle(character: String) -> Animation:
+	var animation := Animation.new()
+	animation.length = 7.2
+	animation.loop_mode = Animation.LOOP_LINEAR
+	_upper_body_tracks(animation, false, animation.length)
+	var poses := {}
+	for path in ["Body:position", "Body:rotation", "Body/Torso:rotation", "Body/Head:rotation"]:
+		poses[path] = []
+	for side in ["Left", "Right"]:
+		for joint in ["Hip", "Hip/Knee", "Hip/Knee/Foot", "Shoulder", "Shoulder/Elbow", "Shoulder/Elbow/Hand"]:
+			poses["Body/" + side + joint + ":rotation"] = []
+	for frame in 65:
+		var phase := float(frame) / 64.0 * TAU
+		var breath := sin(phase * 2.0)
+		var settle := sin(phase)
+		var body_at := Vector3(0, -0.025, 0)
+		var body_rot := Vector3.ZERO
+		var head := Vector3.ZERO
+		var left_shoulder := Vector3(0.02, 0, -0.08)
+		var right_shoulder := Vector3(0.02, 0, 0.08)
+		var left_elbow := Vector3(0.36, 0, 0)
+		var right_elbow := Vector3(0.36, 0, 0)
+		match character:
+			"tuneco":
+				body_at.x = 0.018 + settle * 0.009
+				body_rot = Vector3(-0.025, -0.055 + settle * 0.018, -0.018)
+				head = Vector3(-0.025, 0.07 + settle * 0.025, 0.015)
+				left_shoulder = Vector3(-0.08, 0.05, -0.17)
+				right_shoulder = Vector3(0.10, -0.05, 0.10)
+				left_elbow = Vector3(0.76 + breath * 0.025, 0, 0.10)
+				right_elbow = Vector3(0.40, 0, -0.05)
+			"mr_shadow":
+				body_rot = Vector3(-0.012, 0.035 + settle * 0.015, 0)
+				head = Vector3(-0.035, -0.04 + settle * 0.025, 0.015)
+				left_shoulder = Vector3(-0.22, -0.10, -0.12)
+				right_shoulder = Vector3(-0.22, 0.10, 0.12)
+				left_elbow = Vector3(1.16 + breath * 0.015, 0, 0.28)
+				right_elbow = Vector3(1.16 + breath * 0.015, 0, -0.28)
+			"martin":
+				body_at.x = -0.018 + settle * 0.007
+				body_rot = Vector3(-0.018, 0.045 + settle * 0.018, 0.018)
+				head = Vector3(-0.015, -0.065 + settle * 0.020, -0.012)
+				left_shoulder = Vector3(0.05, -0.04, -0.11)
+				right_shoulder = Vector3(-0.30, 0.18, 0.12)
+				left_elbow = Vector3(0.48, 0, 0.08)
+				right_elbow = Vector3(1.48 + breath * 0.025, 0, -0.16)
+			"kuro":
+				body_at.x = 0.025 + settle * 0.010
+				body_rot = Vector3(0.028, -0.055, -0.030 + settle * 0.008)
+				head = Vector3(0.055, 0.07 + settle * 0.028, 0.035)
+				left_shoulder = Vector3(0.04, 0, -0.12)
+				right_shoulder = Vector3(-0.13, -0.05, 0.17)
+				left_elbow = Vector3(0.44, 0, 0.05)
+				right_elbow = Vector3(0.90 + breath * 0.02, 0, -0.13)
+			"maino":
+				body_at.x = -0.025 + settle * 0.010
+				body_rot = Vector3(0.040, 0.05, 0.030 + settle * 0.008)
+				head = Vector3(0.07, -0.08 + settle * 0.025, -0.045)
+				left_shoulder = Vector3(-0.20, 0.05, -0.16)
+				right_shoulder = Vector3(0.02, 0, 0.09)
+				left_elbow = Vector3(1.02 + breath * 0.020, 0, 0.12)
+				right_elbow = Vector3(0.36, 0, -0.03)
+		poses["Body:position"].append(body_at)
+		poses["Body:rotation"].append(body_rot)
+		poses["Body/Torso:rotation"].append(Vector3(-0.015 + breath * 0.014, settle * 0.009, 0))
+		poses["Body/Head:rotation"].append(head + Vector3(breath * 0.006, 0, 0))
+		var body_frame := Transform3D(Basis.from_euler(body_rot), body_at)
+		for side in ["Left", "Right"]:
+			var sign_x := -1.0 if side == "Left" else 1.0
+			var foot := Vector3(sign_x * 0.12, 0.045, -0.075 if side == "Left" else -0.025)
+			var leg := _leg_frame(side, foot, body_frame)
+			poses["Body/" + side + "Hip:rotation"].append(leg.hip)
+			poses["Body/" + side + "Hip/Knee:rotation"].append(leg.knee)
+			poses["Body/" + side + "Hip/Knee/Foot:rotation"].append(leg.foot)
+			poses["Body/" + side + "Shoulder:rotation"].append((left_shoulder if side == "Left" else right_shoulder) + Vector3(breath * 0.012, 0, 0))
+			poses["Body/" + side + "Shoulder/Elbow:rotation"].append(left_elbow if side == "Left" else right_elbow)
+			poses["Body/" + side + "Shoulder/Elbow/Hand:rotation"].append(Vector3(0.04, sign_x * 0.08, sign_x * 0.04))
+	for path in poses: _replace_track(animation, path, poses[path], animation.length)
+	return animation
+
+func _make_animation(kind: String, duration: float) -> Animation:
+	if kind == "idle":
+		var idle_animation := super._make_animation(kind, duration)
+		_replace_track(idle_animation, "Body/Torso:scale", [Vector3.ONE, Vector3.ONE], duration)
+		_replace_track(idle_animation, "Body/Head:rotation", [Vector3.ZERO, Vector3(-0.008, 0.012, 0), Vector3(-0.012, 0, 0), Vector3(-0.006, -0.01, 0), Vector3.ZERO], duration)
+		_replace_track(idle_animation, "Body/Torso:rotation", [Vector3.ZERO, Vector3(-0.008, 0, 0), Vector3.ZERO], duration)
+		return idle_animation
+	var animation := Animation.new()
+	animation.length = duration
+	animation.loop_mode = Animation.LOOP_LINEAR
+	_upper_body_tracks(animation, false, duration)
+	var walking := kind in ["walk", "walk_back", "strafe_left", "strafe_right"]
+	var speed := SPRINT_SPEED if kind == "sprint" else (RUN_SPEED if kind == "run" else WALK_SPEED)
+	var duty := 0.38 if kind == "sprint" else (0.42 if kind == "run" else 0.60)
+	var span := minf(0.78, speed * duration * duty)
+	var drop := 0.13 if kind in ["run", "sprint"] else 0.075
+	var poses := {}
+	for path in ["Body:position", "Body:rotation"]:
+		poses[path] = []
+	for side in ["Left", "Right"]:
+		for suffix in ["Hip:rotation", "Hip/Knee:rotation", "Shoulder:rotation", "Shoulder/Elbow:rotation"]:
+			poses["Body/" + side + suffix] = []
+	for frame in 33:
+		var phase := float(frame) / 32.0
+		var bounce := sin(phase * TAU * 2.0) * 0.010 if walking else pow(absf(sin(phase * TAU)), 2) * 0.040
+		var body_y := -drop + bounce
+		var body_at := Vector3(0, body_y, 0)
+		var body_rot := Vector3(-0.12 if kind == "sprint" else (-0.065 if kind == "run" else -0.025), sin(phase * TAU) * 0.018, sin(phase * TAU) * 0.012)
+		var body_pose := Transform3D(Basis.from_euler(body_rot), body_at)
+		poses["Body:position"].append(body_at)
+		poses["Body:rotation"].append(body_rot)
+		for side in ["Left", "Right"]:
+			var leg_phase := fmod(phase + (0.5 if side == "Right" else 0.0), 1.0)
+			var z := 0.0
+			var lift := 0.0
+			if leg_phase <= duty:
+				z = lerpf(-span * 0.5, span * 0.5, leg_phase / duty)
+			else:
+				var swing := (leg_phase - duty) / (1.0 - duty)
+				z = lerpf(span * 0.5, -span * 0.5, smoothstep(0, 1, swing))
+				lift = sin(swing * PI) * (0.075 if walking else 0.18)
+			var sign_x := -1.0 if side == "Left" else 1.0
+			var foot := Vector3(sign_x * 0.105, 0.045 + lift, -0.055 + z)
+			if kind == "walk_back":
+				foot.z = -0.055 - z
+			elif kind in ["strafe_left", "strafe_right"]:
+				foot.x += z * (1.0 if kind == "strafe_right" else -1.0)
+				foot.z = -0.055
+			var leg := _leg_frame(side, foot, body_pose)
+			poses["Body/" + side + "Hip:rotation"].append(leg.hip)
+			poses["Body/" + side + "Hip/Knee:rotation"].append(leg.knee)
+			var wave := sin(phase * TAU) * sign_x
+			poses["Body/" + side + "Shoulder:rotation"].append(Vector3(-wave * (0.38 if walking else 0.65), 0, sign_x * 0.06))
+			poses["Body/" + side + "Shoulder/Elbow:rotation"].append(Vector3(0.24 if walking else 1.1, 0, 0))
+	for path in poses:
+		_replace_track(animation, path, poses[path], duration)
+	return animation
+
+
+func _replace_track(animation: Animation, path: String, values: Array, duration: float) -> void:
+	var old := animation.find_track(NodePath(path), Animation.TYPE_VALUE)
+	if old >= 0:
+		animation.remove_track(old)
+	_track(animation, path, values, duration)
+	animation.track_set_interpolation_type(animation.find_track(NodePath(path), Animation.TYPE_VALUE), Animation.INTERPOLATION_CUBIC)
+
+
+func _make_jump_animation() -> Animation:
+	var animation := Animation.new()
+	animation.length = 0.8
+	animation.loop_mode = Animation.LOOP_NONE
+	_upper_body_tracks(animation, false, animation.length)
+	# Translation belongs to physics. The small visual recoil is entirely local
+	# and is already composed before the weapon controller solves its hands.
+	_replace_track(animation, "Body:position", [Vector3(0,-0.065,0), Vector3(0,0.015,0), Vector3.ZERO, Vector3.ZERO, Vector3.ZERO], animation.length)
+	_replace_track(animation, "Body:rotation", [Vector3(0.04,0,0), Vector3(-0.025,0,0), Vector3.ZERO, Vector3(0.04,0,0), Vector3(0.055,0,0)], animation.length)
+	for side in ["Left", "Right"]:
+		for joint in ["Hip", "Hip/Knee", "Shoulder", "Shoulder/Elbow"]:
+			_track(animation, "Body/" + side + joint + ":rotation", [Vector3.ZERO, Vector3.ZERO], animation.length)
+	return animation
+
+
+func _make_air_base() -> Animation:
+	# Transport/freefall/gliding never inherit the finite ground-jump recoil.
+	var animation := Animation.new()
+	animation.length = 1.0
+	animation.loop_mode = Animation.LOOP_LINEAR
+	_upper_body_tracks(animation, false, animation.length)
+	_track(animation, "Body:position", [Vector3.ZERO, Vector3.ZERO], animation.length)
+	_track(animation, "Body:rotation", [Vector3.ZERO, Vector3.ZERO], animation.length)
+	for side in ["Left", "Right"]:
+		for joint in ["Hip", "Hip/Knee", "Shoulder", "Shoulder/Elbow"]:
+			_track(animation, "Body/" + side + joint + ":rotation", [Vector3.ZERO, Vector3.ZERO], animation.length)
+	return animation
+
+
+func _make_ground_contact_clip(preparing: bool) -> Animation:
+	var animation := Animation.new()
+	animation.length = 0.085 if preparing else 0.26
+	_upper_body_tracks(animation, false, animation.length)
+	var poses := {}
+	for path in ["Body:position", "Body:rotation"]: poses[path] = []
+	for side in ["Left", "Right"]:
+		for joint in ["Hip", "Hip/Knee", "Hip/Knee/Foot", "Shoulder", "Shoulder/Elbow"]:
+			poses["Body/" + side + joint + ":rotation"] = []
+	for frame in 17:
+		var progress := float(frame) / 16.0
+		var pressure := smoothstep(0.0, 1.0, progress) if preparing else sin(progress * PI) * (1.0 - progress * 0.30)
+		var body_at := Vector3(0, -pressure * (0.065 if preparing else 0.095), 0)
+		var body_rot := Vector3(pressure * 0.055, 0, 0)
+		poses["Body:position"].append(body_at)
+		poses["Body:rotation"].append(body_rot)
+		for side in ["Left", "Right"]:
+			var leg := _leg_frame(side, Vector3(-0.105 if side == "Left" else 0.105, 0.045, -0.055), Transform3D(Basis.from_euler(body_rot), body_at))
+			poses["Body/" + side + "Hip:rotation"].append(leg.hip)
+			poses["Body/" + side + "Hip/Knee:rotation"].append(leg.knee)
+			poses["Body/" + side + "Hip/Knee/Foot:rotation"].append(leg.foot)
+			poses["Body/" + side + "Shoulder:rotation"].append(Vector3(-0.16 * pressure, 0, -0.10 if side == "Left" else 0.10))
+			poses["Body/" + side + "Shoulder/Elbow:rotation"].append(Vector3(0.22 + pressure * 0.18, 0, 0))
+	for path in poses: _replace_track(animation, path, poses[path], animation.length)
+	return animation
+
+
+func _jump_keyframe(time: float) -> Dictionary:
+	# Entirely new asymmetrical jump phrase: drive knee, trail leg, gather at
+	# apex, extend for support. Values are radians on rest-relative rigid bones.
+	var frames := [
+		[0.00, Vector3(0.10, -0.18, -0.02), Vector3(0.10, -0.18, -0.02), Vector3(-0.30, 0.35, 0.00)],
+		[0.12, Vector3(0.82, -1.10, 0.16), Vector3(-0.12, -0.48, 0.05), Vector3(0.26, 0.78, 0.00)],
+		[0.34, Vector3(0.64, -1.02, 0.12), Vector3(0.30, -0.72, 0.10), Vector3(0.36, 0.92, 0.00)],
+		[0.52, Vector3(0.45, -0.82, 0.07), Vector3(0.42, -0.80, 0.08), Vector3(0.18, 0.70, 0.00)],
+		[0.76, Vector3(0.16, -0.34, -0.06), Vector3(0.13, -0.31, -0.04), Vector3(-0.10, 0.42, 0.00)],
+		[1.00, Vector3(0.05, -0.10, -0.04), Vector3(0.05, -0.10, -0.04), Vector3(-0.08, 0.28, 0.00)]
+	]
+	for index in range(1, frames.size()):
+		if time <= float(frames[index][0]):
+			var before: Array = frames[index - 1]
+			var after: Array = frames[index]
+			var weight := smoothstep(float(before[0]), float(after[0]), time)
+			return {"left": (before[1] as Vector3).lerp(after[1], weight), "right": (before[2] as Vector3).lerp(after[2], weight), "arms": (before[3] as Vector3).lerp(after[3], weight)}
+	return {"left": frames[-1][1], "right": frames[-1][2], "arms": frames[-1][3]}
+
+
+func _apply_ground_jump_pose() -> void:
+	_jump_phase = "ground"
+	if not _air_pose.is_empty() or _action == "death": return
+	if _grounded:
+		if _jump_prepare_left > 0.0: _jump_phase = "anticipation"
+		elif _landing_left > 0.0: _jump_phase = "contact" if _landing_left > 0.18 else "recovery"
+		return
+	if not _ground_jump_active: return
+	var vertical := _ground_vertical if _ground_motion_known else 7.2 - 18.0 * _air_clock
+	# Vertical velocity supplies phase, so a collision or remote interpolation
+	# never plays an unrelated loop. Clearance extends legs before actual contact.
+	var physical_phase := clampf((7.2 - vertical) / 14.4, 0.0, 1.0)
+	var phrase := _jump_keyframe(physical_phase)
+	var near_floor := (1.0 - smoothstep(0.12, 0.48, _ground_clearance)) if _ground_clearance >= 0.0 and vertical < 0.0 else 0.0
+	_jump_phase = "takeoff" if _air_clock < 0.09 else ("apex" if absf(vertical) < 1.1 else ("fall" if vertical < 0.0 else "tuck"))
+	for side in ["Left", "Right"]:
+		var pose: Vector3 = phrase.left if side == "Left" else phrase.right
+		pose = pose.lerp(Vector3(0.045, -0.08, -0.04), near_floor * 0.84)
+		_rotate_bone_chain(side + "UpperLeg", Vector3(pose.x, 0, -0.025 if side == "Left" else 0.025))
+		_rotate_bone_chain(side + "LowerLeg", Vector3(pose.y, 0, 0))
+		_rotate_bone_chain(side + "Foot", Vector3(pose.z, 0, 0))
+		if not _weapon_held and _action in ["", "jump", "fall", "land"]:
+			var arms: Vector3 = phrase.arms
+			_rotate_bone_chain(side + "UpperArm", Vector3(arms.x * (0.85 if side == "Right" else 1.0), 0, -0.17 if side == "Left" else 0.17))
+			_rotate_bone_chain(side + "LowerArm", Vector3(arms.y, 0, 0))
+	# Armed and consuming shoulders remain owned by the current grip/action.
+
+
+func _make_fall() -> Animation:
+	var animation := super._make_jump_animation()
+	for side in ["Left", "Right"]:
+		_replace_track(animation, "Body/" + side + "Hip:rotation", [Vector3(0.10, 0, 0), Vector3(0.10, 0, 0)], animation.length)
+		_replace_track(animation, "Body/" + side + "Hip/Knee:rotation", [Vector3(-0.27, 0, 0), Vector3(-0.27, 0, 0)], animation.length)
+	return animation
+
+
+func _make_slide() -> Animation:
+	var animation := Animation.new()
+	animation.length = 1.0
+	animation.loop_mode = Animation.LOOP_LINEAR
+	_upper_body_tracks(animation, true, animation.length)
+	_track(animation, "Body:position", [Vector3(0, -0.55, 0), Vector3(0, -0.55, 0)], animation.length)
+	_track(animation, "Body:rotation", [Vector3(-0.10, 0, 0.06), Vector3(-0.10, 0, 0.06)], animation.length)
+	for side in ["Left", "Right"]:
+		var angles := WhiteMannequin._crouch_leg_angles(Vector2(-0.345, -0.28 if side == "Left" else 0.13))
+		_track(animation, "Body/" + side + "Hip:rotation", [Vector3(angles.x, 0, 0), Vector3(angles.x, 0, 0)], animation.length)
+		_track(animation, "Body/" + side + "Hip/Knee:rotation", [Vector3(angles.y, 0, 0), Vector3(angles.y, 0, 0)], animation.length)
+	return animation
+
+
+func _make_emote_transition(choreography: Animation, entering: bool) -> Animation:
+	var animation := Animation.new()
+	animation.length = 0.34 if entering else 0.30
+	for old_track in choreography.get_track_count():
+		var path := str(choreography.track_get_path(old_track))
+		var choreography_pose = choreography.track_get_key_value(old_track, 0)
+		var neutral := Vector3.ONE if path.ends_with(":scale") else Vector3.ZERO
+		if path.ends_with(":position") and path != "Body:position":
+			var part := path.trim_prefix("Body/").trim_suffix(":position")
+			neutral = RIG_POSITIONS.get(part, Vector3.ZERO)
+		_track(animation, path, [neutral, choreography_pose] if entering else [choreography_pose, neutral], animation.length)
+	return animation
+
+
+# A full leg is solved from a requested foot contact in avatar coordinates.
+# This makes a planted foot stay planted while the trunk rocks or twists.
+func _leg_frame(side: String, foot: Vector3, body: Transform3D, toe_pitch: float = 0.0) -> Dictionary:
+	var hip_at: Vector3 = RIG_POSITIONS[side + "Hip"]
+	var offset := body.affine_inverse() * foot - hip_at
+	var distance := clampf(offset.length(), 0.08, 0.895)
+	var direction := offset.normalized()
+	var along := (0.43 * 0.43 - 0.4682413907 * 0.4682413907 + distance * distance) / (2.0 * distance)
+	var bend := Vector3.FORWARD - direction * Vector3.FORWARD.dot(direction)
+	if bend.length_squared() < 0.001:
+		bend = Vector3.DOWN.cross(direction)
+	var knee := direction * along + bend.normalized() * sqrt(maxf(0.0, 0.43 * 0.43 - along * along))
+	var upper := Basis(Quaternion(Vector3.DOWN, knee.normalized()))
+	var lower_direction := upper.inverse() * (direction * distance - knee).normalized()
+	var lower := Basis(Quaternion(Vector3(0, -0.465, -0.055).normalized(), lower_direction))
+	var ankle := (body.basis * upper * lower).inverse() * Basis(Vector3.RIGHT, toe_pitch)
+	return {"hip": upper.get_euler(), "knee": lower.get_euler(), "foot": ankle.get_euler()}
+
+
+func _make_emote(id: String) -> Animation:
+	var animation := Animation.new()
+	var duration: float = {"shuffle_011": 4.8, "robot_011": 6.4, "moonwalk_011": 6.4, "disco_011": 6.0, "sync_011": 5.6, "hiphop_011": 6.4, "festival_011": 4.8, "fusion_011": 8.0}.get(id, 6.4)
+	animation.length = duration
+	animation.loop_mode = Animation.LOOP_LINEAR
+	_upper_body_tracks(animation, false, duration)
+	var poses := {}
+	for path in ["Body:position", "Body:rotation", "Body/Torso:rotation", "Body/Neck:rotation", "Body/Head:rotation"]:
+		poses[path] = []
+	for side in ["Left", "Right"]:
+		for suffix in ["Hip:rotation", "Hip/Knee:rotation", "Hip/Knee/Foot:rotation", "Shoulder:rotation", "Shoulder/Elbow:rotation", "Shoulder/Elbow/Hand:rotation"]:
+			poses["Body/" + side + suffix] = []
+	for frame in 129:
+		var phase := float(frame) / 128.0 * TAU
+		var beat := sin(phase * 4.0)
+		var sway := sin(phase * 2.0)
+		var body_at := Vector3(0, -0.075, 0)
+		var body_rot := Vector3(-0.02, 0, 0)
+		var torso := Vector3.ZERO
+		var neck := Vector3.ZERO
+		var head := Vector3.ZERO
+		# Eight separate phrases: feet establish the rhythm, the torso leads
+		# each gesture and the head settles a fraction of a beat afterwards.
+		match id:
+			"shuffle_011":
+				body_at += Vector3(sway * 0.035, -absf(beat) * 0.025, 0)
+				body_rot = Vector3(-0.055, sin(phase * 4.0) * 0.11, sway * 0.035)
+				torso.y = -body_rot.y * 0.5
+				head = Vector3(0.025 * sin(phase * 4.0 - 0.4), -body_rot.y * 0.35, 0)
+			"robot_011":
+				var lock := snappedf(sin(phase * 2.0) * 0.18, 0.09)
+				body_at.y -= (1.0 - cos(phase * 8.0)) * 0.012
+				body_rot = Vector3(0, lock, snappedf(sin(phase * 4.0) * 0.05, 0.05))
+				torso.y = -lock * 0.25
+				head = Vector3(0, snappedf(sin(phase * 2.0 - 0.4) * 0.22, 0.11), 0)
+			"moonwalk_011":
+				body_at += Vector3(sway * 0.022, -0.012 + cos(phase * 4.0) * 0.009, 0)
+				body_rot = Vector3(0.06, sin(phase) * 0.10, sway * 0.035)
+				torso.x = -0.025
+				head = Vector3(-0.07, -sin(phase) * 0.12, -sway * 0.02)
+			"disco_011":
+				body_at += Vector3(sway * 0.045, -absf(beat) * 0.025, 0)
+				body_rot = Vector3(-0.025, sin(phase * 2.0) * 0.16, -sway * 0.065)
+				torso.y = sin(phase * 2.0) * 0.10
+				head = Vector3(-0.045, sin(phase * 2.0) * 0.18, sway * 0.045)
+			"sync_011":
+				body_at.y -= 0.025 + (1.0 - cos(phase * 4.0)) * 0.022
+				body_rot = Vector3(-0.025, sway * 0.045, 0)
+				torso = Vector3(0.035 * sin(phase * 2.0), -sway * 0.05, 0)
+				head = Vector3(0.025 * sin(phase * 4.0 - 0.3), sway * 0.07, 0)
+			"hiphop_011":
+				body_at += Vector3(sway * 0.06, -0.085 - (1.0 - cos(phase * 4.0)) * 0.035, 0)
+				body_rot = Vector3(-0.09, sway * 0.16, sin(phase * 2.0 - 0.3) * 0.075)
+				torso = Vector3(beat * 0.07, -sway * 0.10, -body_rot.z * 0.5)
+				head = Vector3(0.07 * sin(phase * 4.0 - 0.35), -sway * 0.10, -body_rot.z * 0.4)
+			"festival_011":
+				body_at += Vector3(sway * 0.055, -0.045 + maxf(0.0, beat) * 0.055, 0)
+				body_rot = Vector3(-0.035, sin(phase) * 0.08, -sway * 0.07)
+				torso.z = sway * 0.035
+				head = Vector3(-0.06 + beat * 0.025, sin(phase) * 0.08, sway * 0.045)
+			"fusion_011":
+				body_at += Vector3(sin(phase) * 0.045, -0.045 - absf(sin(phase * 2.0)) * 0.035, cos(phase) * 0.025)
+				body_rot = Vector3(-0.06 + cos(phase * 2.0) * 0.04, sin(phase) * 0.23, sin(phase * 2.0) * 0.06)
+				torso = Vector3(sin(phase * 2.0) * 0.06, -sin(phase) * 0.16, -body_rot.z * 0.5)
+				head = Vector3(-0.035, sin(phase + 0.4) * 0.18, -body_rot.z * 0.35)
+		poses["Body:position"].append(body_at)
+		poses["Body:rotation"].append(body_rot)
+		poses["Body/Torso:rotation"].append(torso)
+		poses["Body/Neck:rotation"].append(neck)
+		poses["Body/Head:rotation"].append(head)
+		var body_pose := Transform3D(Basis.from_euler(body_rot), body_at)
+		for side in ["Left", "Right"]:
+			var sign_x := -1.0 if side == "Left" else 1.0
+			var p := phase + (PI * 0.5 if side == "Right" else 0.0)
+			var wave := sin(p * 2.0)
+			var lift := 0.0
+			var toe := 0.0
+			var foot := Vector3(sign_x * 0.115, 0.045, -0.055)
+			var arm := Vector3.ZERO
+			var elbow := Vector3(0.4, 0, 0)
+			var hand := Vector3.ZERO
+			match id:
+				"shuffle_011":
+					var shuffle_phase := phase * 4.0 + (PI if side == "Right" else 0.0)
+					var stride := sin(shuffle_phase)
+					foot.z += stride * 0.17
+					lift = maxf(0.0, cos(shuffle_phase)) * 0.085
+					foot.x += sign_x * maxf(0.0, stride) * 0.035
+					toe = maxf(0.0, -cos(shuffle_phase)) * -0.12
+					arm = Vector3(-0.45 - stride * 0.42, sign_x * 0.12, sign_x * 0.22)
+					elbow = Vector3(1.05 + cos(shuffle_phase) * 0.25, 0, 0)
+					hand.z = sign_x * stride * 0.12
+				"robot_011":
+					var lock := smoothstep(-0.12, 0.12, sin(p * 2.0))
+					foot.z += snappedf(wave * 0.08, 0.04)
+					lift = maxf(0.0, cos(p * 2.0)) * 0.025
+					arm = Vector3(-0.55 - lock * 0.45, sign_x * (lock - 0.5) * 0.5, sign_x * 0.62)
+					elbow = Vector3(1.35, sign_x * (0.5 - lock) * 0.55, sign_x * (lock - 0.5) * 0.45)
+					hand = Vector3(snappedf(sin(p * 4.0) * 0.35, 0.175), 0, sign_x * (lock - 0.5) * 0.65)
+				"moonwalk_011":
+					foot.z += wave * 0.21
+					toe = maxf(0.0, cos(p * 2.0)) * -0.48
+					lift = maxf(0.0, cos(p * 2.0)) * 0.025
+					arm = Vector3(0.14 - wave * 0.22, 0, sign_x * 0.10)
+					elbow.x = 0.32 + wave * 0.1
+					hand.x = -0.12
+				"disco_011":
+					var point := (sin(phase * 2.0) + 1.0) * 0.5 if side == "Right" else (1.0 - sin(phase * 2.0)) * 0.5
+					foot.x += sign_x * maxf(0.0, wave) * 0.08
+					lift = maxf(0.0, -wave) * 0.035
+					arm = Vector3(-0.28, -sign_x * 0.20, sign_x * (0.28 + point * 2.10))
+					elbow.x = 0.12 + (1.0 - point) * 0.55
+					hand = Vector3(0, 0, sign_x * point * 0.18)
+				"sync_011":
+					foot.z += sin(p * 2.0) * 0.075
+					lift = maxf(0.0, cos(p * 2.0)) * 0.045
+					var open := (cos(phase * 2.0) + 1.0) * 0.5
+					arm = Vector3(-1.25 + sin(phase * 2.0) * 0.35, sign_x * (0.30 - open * 0.5), sign_x * (0.05 + open * 0.95))
+					elbow = Vector3(0.40 + (1.0 - open) * 0.95, 0, -sign_x * (1.0 - open) * 0.35)
+					hand = Vector3(sin(phase * 4.0) * 0.18, 0, sign_x * sin(phase * 2.0) * 0.25)
+				"hiphop_011":
+					foot.x += sign_x * 0.035 + wave * 0.045
+					foot.z += sin(p * 2.0) * 0.13
+					lift = maxf(0.0, cos(p * 2.0)) * 0.07
+					var cross_beat := (cos(phase * 2.0) + 1.0) * 0.5
+					arm = Vector3(-0.6 - beat * 0.28, -sign_x * 0.32, sign_x * (0.75 - cross_beat * 0.5))
+					elbow = Vector3(1.30, sign_x * cross_beat * 0.30, -sign_x * cross_beat * 0.65)
+					hand.z = sign_x * beat * 0.18
+				"festival_011":
+					foot.x += sign_x * maxf(0.0, wave) * 0.075
+					lift = maxf(0.0, -wave) * 0.07
+					arm = Vector3(-0.10 - beat * 0.15, sign_x * sin(phase * 2.0) * 0.15, sign_x * (2.20 + sway * 0.18))
+					elbow.x = 0.30 + (1.0 - cos(phase * 4.0)) * 0.30
+					hand = Vector3(beat * 0.12, sign_x * beat * 0.15, sign_x * sin(phase * 4.0) * 0.20)
+				"fusion_011":
+					foot.x += sign_x * maxf(0.0, sin(p * 2.0)) * 0.07
+					foot.z += sin(p * 2.0) * 0.13
+					lift = maxf(0.0, cos(p * 2.0)) * 0.055
+					var orbit := phase * 2.0 + (PI if side == "Right" else 0.0)
+					arm = Vector3(-0.90 + cos(orbit) * 0.65, sign_x * sin(orbit) * 0.45, sign_x * (0.70 + sin(orbit) * 0.55))
+					elbow = Vector3(0.80 + sin(orbit + 0.6) * 0.55, sign_x * cos(orbit) * 0.20, 0)
+					hand = Vector3(cos(orbit) * 0.2, sin(orbit) * 0.20, sign_x * cos(orbit) * 0.3)
+			foot.y += lift
+			var leg := _leg_frame(side, foot, body_pose, toe)
+			poses["Body/" + side + "Hip:rotation"].append(leg.hip)
+			poses["Body/" + side + "Hip/Knee:rotation"].append(leg.knee)
+			poses["Body/" + side + "Hip/Knee/Foot:rotation"].append(leg.foot)
+			# The rig faces -Z: a positive shoulder X reaches forwards.
+			# Keep the moonwalk's relaxed rearward arm trail as its own motif.
+			if id != "moonwalk_011":
+				arm.x = -arm.x
+			poses["Body/" + side + "Shoulder:rotation"].append(arm)
+			poses["Body/" + side + "Shoulder/Elbow:rotation"].append(elbow)
+			poses["Body/" + side + "Shoulder/Elbow/Hand:rotation"].append(hand)
+	for path in poses:
+		_replace_track(animation, path, poses[path], duration)
+	return animation

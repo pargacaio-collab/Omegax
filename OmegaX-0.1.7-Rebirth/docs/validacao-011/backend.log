@@ -1,0 +1,91 @@
+
+> omega-x-online@0.1.1 test
+> node --test --test-isolation=none game.test.mjs features009.test.mjs features011.test.mjs houses.test.mjs zombies009.test.mjs websocket009.test.mjs websocket011.test.mjs
+
+✔ 009 anuncia recursos, espera host e X1 limita a dois jogadores (7.924278ms)
+✔ nick duplicado na sala é rejeitado e o nick de perfil não pode mudar (1.116218ms)
+✔ emote selecionado não inicia dança; movimento cancela emote ativo replicado (2.223056ms)
+✔ chat é limpo, limitado e isolado; marcador chega apenas à equipe aceita (4.563497ms)
+✔ aliados aceitos não causam dano e reviver exige proximidade e quatro segundos (6.222561ms)
+✔ morte aguarda clique, feed e XP são autoritativos; headshot sniper é letal (1.881875ms)
+✔ dono que sai do lobby transfere permissão de iniciar ao jogador restante (0.905501ms)
+✔ 011 handshake, five skin IDs and replacement emotes are validated by authority (1.595857ms)
+✔ match clock is random per match, progresses continuously and is correct for late join (37.865055ms)
+✔ shield absorbs first and trusted sniper headshots can exceed the combined 200 resistance (0.845098ms)
+✔ mini/big/medkit apply only at completion, cap correctly and preserve the other vital (7.534804ms)
+✔ damage, movement and outgoing shot/reload/equip/emote interrupt consumption on authority (4.344494ms)
+✔ ammunition is finite, correct by caliber and unowned weapons cannot be equipped (3.092843ms)
+✔ two identical weapons retain independent magazines across selections, shooting and drops (1.989494ms)
+✔ chest races, pickup distance and explicit full-inventory swaps cannot duplicate loot (2.64487ms)
+✔ stage snapshots keep inventories private while exposing the same chest/drop state (4.294293ms)
+✔ grenades collide/bounce, detonate after the fuse and obey walls and allied damage rules (1.637808ms)
+✔ markers update in place, align to terrain, reach accepted allies only and cancel (0.956871ms)
+✔ item catalogue invariants preserve exact shield/cosmetic rarity distinctions (0.08404ms)
+✔ códigos curtos, sala particular, limite32 e isolação (17.979046ms)
+✔ sala pública permanece vazia e permite nova entrada (0.790642ms)
+✔ sala particular persiste sem criador e é removida só após último sair (0.754432ms)
+✔ versão, entrada inválida, duplicada e limite de serviço são recusados (4.52817ms)
+✔ movimento autoritativo aceita válido e recusa teleport, NaN, limite e geração antiga (0.778486ms)
+✔ mags separadas, recarga cancelada na troca e revisão monotônica (2.348128ms)
+✔ reserva inicial finita completa recarga por arma e auto recarga vazio (1.153807ms)
+✔ dano e morte são definidos no servidor, respawn preserva arma e renova geração (0.979976ms)
+✔ cadência global impede trocar sniper para arma rápida e repetir sequência (0.416358ms)
+✔ melee tem dano40, cone, alcance e cadência próprios (1.128451ms)
+✔ jogadores de outras salas não recebem tiros, snapshots ou dano (37.215502ms)
+✔ obstáculos bloqueiam tanto tiros quanto melee (0.596026ms)
+✔ proteção de respawn termina ao atacar e protege vítima por1.5s (3.422544ms)
+✔ mapa exportado corresponde à malha129² e cápsulas (23.099061ms)
+✔ clientes sem hello são removidos e mensagens excessivas são limitadas (0.603319ms)
+✔ raycast atravessa bordas e diagonais do relevo sem ignorar colina (0.678022ms)
+✔ arma desconhecida e recarga da geração anterior não mudam inventário (0.605695ms)
+✔ snapshot e ACK propagam pitch, mira, arma e revisão de equipamento (0.587686ms)
+✔ sala parada envia só heartbeat1Hz e movimento reaparece no próximo tick (1.144566ms)
+✔ recarga e contagem de respawn mantêm snapshots10Hz mesmo parados (1.226786ms)
+✔ locomoção006 mantém protocolo005 e sincroniza sprint/agachamento (0.458528ms)
+✔ agachar abaixa a origem e a cápsula de acerto no serviço compatível (0.5036ms)
+✔ casas rotacionadas sustentam jogadores e rampas sem alterar o chão externo (0.154771ms)
+✔ paredes orientadas bloqueiam tiros, sem fechar uma abertura que está livre (0.201894ms)
+✔ raio dentro da parede e raio paralelo mantêm resultados finitos (0.137654ms)
+✔ frontão triangular bloqueia sua face e preserva os cantos vazios (0.33496ms)
+✔ exportação 0.0.9 conserva metros, relevo completo e props da partida (222.794156ms)
+✔ pontos de zumbis exportados ficam fora dos interiores e dos props sólidos (43.889679ms)
+▶ WebSocket 0.0.9: lobby, combate e esquadrão pela rede real
+  ✔ health real e nick obrigatório rejeitam perfil ausente ou inválido (373.518476ms)
+  ✔ lobby replica skins, rejeita nick duplicado/terceiro PVP e só dono inicia (132.248933ms)
+  ✔ emote ativo cancela ao mover; chat é limitado; marcador não vaza; X1 recusa dupla (328.962388ms)
+  ✔ headshots da arma inicial geram kill feed/XP e morte aguarda clique de respawn (5774.826784ms)
+  ✔ saída e entrada tardia atualizam peers e preservam partida iniciada (10.29856ms)
+  ✔ exploração exige aceitar convite; aliados recebem marca e não recebem dano (1620.878683ms)
+✔ WebSocket 0.0.9: lobby, combate e esquadrão pela rede real (8268.796619ms)
+▶ WebSocket 011: authoritative Stage 1 packets
+  ✔ capabilities, shared clock, late join and manual-time rejection (605.238349ms)
+  ✔ consumable waits for completion and priority shooting cancels a later use (2007.906006ms)
+  ✔ shield hit confirmation and identical weapon magazines travel through JSON (424.211931ms)
+  ✔ chest opens once, ground item pickup is real, inventories remain private (404.528409ms)
+  ✔ grenade replica, fuse, detonation and removal are authoritative (3009.435666ms)
+  ✔ accepted allies share updated markers and cancellation; opponents receive none (474.55974ms)
+✔ WebSocket 011: authoritative Stage 1 packets (6945.672781ms)
+✔ exploração mantém oito zumbis ambientes com snapshot compatível e posições exteriores (1.002778ms)
+✔ PVP nunca cria zumbis e mudar de modo remove os inimigos existentes (0.390289ms)
+✔ spawn rejeita o centro de casas com telhado e procura um ponto livre (0.613089ms)
+✔ spawn recusa mapas sem solo válido e volumes completamente bloqueados (1.211829ms)
+✔ zumbis atacam apenas jogadores vivos próximos, respeitando cadência e obstáculos (0.7951ms)
+✔ movimento segue alvos próximos e permanece parado atrás de barreiras sem atravessá-las (0.70037ms)
+✔ dano é autoritativo, inclui headshot e conserva a morte para sua animação (1.058563ms)
+✔ ondas aguardam preparação, aumentam e não começam a próxima antes de eliminar a atual (9.805754ms)
+✔ uma sala cheia continua limitada a dezoito zumbis ativos e mantém a fila pendente (34.072354ms)
+✔ exploração repõe uma baixa após o intervalo, sem spawn próximo do jogador (0.938481ms)
+✔ entradas inválidas não causam dano nem geram valores não finitos no snapshot (0.301594ms)
+ℹ tests 72
+ℹ suites 0
+ℹ pass 72
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16235.569934
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+npm notice To update run: npm install -g npm@12.2.2
+npm notice

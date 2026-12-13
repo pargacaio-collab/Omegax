@@ -1,0 +1,38 @@
+{
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "prior_checks_preserved_without_rerun": {
+    "godot_spectator_inventory": 29,
+    "node_spectator_inventory_chain_headshot_cases": 3
+  },
+  "pending_fixture_corrected": {
+    "test": "Node knockdown and zombie real attack/feed path",
+    "passed": 1,
+    "total": 1,
+    "production_zombie_loot_modified": false
+  },
+  "new_consumable_presentation_checks": {
+    "godot_passed": 7,
+    "godot_total": 7,
+    "node_passed": 1,
+    "node_total": 1,
+    "privacy": true,
+    "deep_copy": true,
+    "cancellation": true,
+    "chain_transfer": true,
+    "enet_actor_id_adapter": true
+  },
+  "new_action_field": "Only the authority-approved target for an eliminated viewer; position and damage_revision omitted.",
+  "new_real_enet_socket_test_run": false,
+  "pvp_existing_stage_private_spectator": {
+    "godot_enet_domain_passed": 11,
+    "godot_enet_domain_total": 11,
+    "node_passed": 2,
+    "node_total": 2,
+    "authority_selected_chain": true,
+    "alive_viewer_private_inventory_leak": false,
+    "six_real_slots": true,
+    "loaded_ammo_and_consumption": true,
+    "terminal_clears": true,
+    "new_real_enet_socket_test_run": false
+  }
+}

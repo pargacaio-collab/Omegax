@@ -1,0 +1,171 @@
+{
+	"res://art/ui/wardrobe/melee_circuit.png": {
+		"native_model_render": true,
+		"pixels": [
+			412,
+			353
+		],
+		"visible_rect": [
+			67,
+			67,
+			406,
+			347
+		]
+	},
+	"res://art/ui/wardrobe/melee_classic.png": {
+		"native_model_render": true,
+		"pixels": [
+			416,
+			357
+		],
+		"visible_rect": [
+			65,
+			65,
+			410,
+			351
+		]
+	},
+	"res://art/ui/wardrobe/melee_solstice.png": {
+		"native_model_render": true,
+		"pixels": [
+			387,
+			332
+		],
+		"visible_rect": [
+			78,
+			79,
+			381,
+			326
+		]
+	},
+	"res://art/ui/wardrobe/weapon_heavy.png": {
+		"native_model_render": true,
+		"pixels": [
+			424,
+			240
+		],
+		"visible_rect": [
+			47,
+			120,
+			418,
+			234
+		]
+	},
+	"res://art/ui/wardrobe/weapon_melee.png": {
+		"native_model_render": true,
+		"pixels": [
+			416,
+			357
+		],
+		"visible_rect": [
+			65,
+			65,
+			410,
+			351
+		]
+	},
+	"res://art/ui/wardrobe/weapon_rifle.png": {
+		"native_model_render": true,
+		"pixels": [
+			431,
+			231
+		],
+		"visible_rect": [
+			41,
+			120,
+			425,
+			225
+		]
+	},
+	"res://art/ui/wardrobe/weapon_shotgun.png": {
+		"native_model_render": true,
+		"pixels": [
+			439,
+			188
+		],
+		"visible_rect": [
+			39,
+			139,
+			433,
+			182
+		]
+	},
+	"res://art/ui/wardrobe/weapon_smg.png": {
+		"native_model_render": true,
+		"pixels": [
+			417,
+			316
+		],
+		"visible_rect": [
+			46,
+			89,
+			411,
+			310
+		]
+	},
+	"res://art/ui/wardrobe/weapon_sniper.png": {
+		"native_model_render": true,
+		"pixels": [
+			437,
+			188
+		],
+		"visible_rect": [
+			44,
+			141,
+			431,
+			182
+		]
+	},
+	"res://art/ui/wardrobe/wrap_arctic.png": {
+		"native_model_render": true,
+		"pixels": [
+			431,
+			231
+		],
+		"visible_rect": [
+			41,
+			120,
+			425,
+			225
+		]
+	},
+	"res://art/ui/wardrobe/wrap_classic.png": {
+		"native_model_render": true,
+		"pixels": [
+			431,
+			231
+		],
+		"visible_rect": [
+			41,
+			120,
+			425,
+			225
+		]
+	},
+	"res://art/ui/wardrobe/wrap_ember.png": {
+		"native_model_render": true,
+		"pixels": [
+			431,
+			231
+		],
+		"visible_rect": [
+			41,
+			120,
+			425,
+			225
+		]
+	},
+	"res://art/ui/wardrobe/wrap_nebula.png": {
+		"native_model_render": true,
+		"pixels": [
+			431,
+			231
+		],
+		"visible_rect": [
+			41,
+			120,
+			425,
+			225
+		]
+	}
+}

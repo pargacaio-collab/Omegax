@@ -1,0 +1,3 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+WORLD_LAYOUT_012 checks=48 failures=0 figs=6 candidates=101 indoor=25 sectors={ "0_1": 8, "0_0": 8, "1_0": 8, "1_1": 12, "0_2": 8, "1_2": 8, "2_0": 8, "2_2": 8, "2_1": 8 } active=38..52 aerial_triangles=55583

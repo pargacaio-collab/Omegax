@@ -1,0 +1,40 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/remote_player.gd" id="1_remote"]
+[ext_resource type="Script" path="res://scripts/skin_avatar.gd" id="2_avatar"]
+[ext_resource type="Script" path="res://scripts/simple_gun.gd" id="3_gun"]
+[ext_resource type="Shader" path="res://art/contact_shadow.gdshader" id="4_shadow"]
+
+[sub_resource type="CapsuleShape3D" id="HitCapsule"]
+radius = 0.33
+height = 1.8
+
+[sub_resource type="ShaderMaterial" id="ContactMaterial"]
+shader = ExtResource("4_shadow")
+
+[sub_resource type="PlaneMesh" id="ContactPlane"]
+material = SubResource("ContactMaterial")
+size = Vector2(0.95, 0.75)
+
+[node name="RemotePlayer" type="Node3D"]
+script = ExtResource("1_remote")
+
+[node name="Mannequin" type="Node3D" parent="."]
+script = ExtResource("2_avatar")
+
+[node name="Gun" type="Node3D" parent="Mannequin"]
+script = ExtResource("3_gun")
+shot_volume_db = -28.0
+
+[node name="HitBody" type="StaticBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitBody"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("HitCapsule")
+
+[node name="ContactShadow" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.006, 0)
+cast_shadow = 0
+mesh = SubResource("ContactPlane")

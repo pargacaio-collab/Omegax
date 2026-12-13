@@ -1,0 +1,33 @@
+{
+  "license": "Original Omega X synthesis, freely usable with this project",
+  "files": [
+    {
+      "file": "audio/weapons/melee_shot.wav",
+      "sha256": "7a0f3dab4f506cfd88701f375aed755cd95e73c4a046ae9fb3653c9d2183bbd6",
+      "rate": 44100,
+      "seconds": 0.25501133786848074,
+      "bytes": 22536,
+      "layers": [
+        "compact single broad blade air displacement",
+        "quiet close grip and sleeve movement",
+        "soft grip tension, no metallic bell"
+      ],
+      "loop": false,
+      "source": "tools/build_knife_audio_016.py; original bandlimited aperiodic synthesis; no external samples"
+    },
+    {
+      "file": "audio/sfx/weapons/sfx_knife_impact_016.wav",
+      "sha256": "2458dfe18c69786c006bbc4669edbb38f5fe9c09e9275bc1328e09ef7f2bab3e",
+      "rate": 44100,
+      "seconds": 0.19,
+      "bytes": 16802,
+      "layers": [
+        "short damped physical contact body",
+        "dry defined edge contact",
+        "brief cloth/armour movement after contact"
+      ],
+      "loop": false,
+      "source": "tools/build_knife_audio_016.py; original bandlimited aperiodic synthesis; no external samples"
+    }
+  ]
+}

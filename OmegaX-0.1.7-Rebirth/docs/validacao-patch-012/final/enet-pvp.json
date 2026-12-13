@@ -1,0 +1,26 @@
+[
+  {
+    "checks": 8,
+    "failures": 0,
+    "results": 1,
+    "role": "host",
+    "returncode": 0,
+    "errors": []
+  },
+  {
+    "checks": 11,
+    "failures": 0,
+    "results": 1,
+    "role": "alpha",
+    "returncode": 0,
+    "errors": []
+  },
+  {
+    "checks": 6,
+    "failures": 0,
+    "results": 1,
+    "role": "bravo",
+    "returncode": 0,
+    "errors": []
+  }
+]

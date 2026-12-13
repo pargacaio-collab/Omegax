@@ -1,0 +1,35 @@
+    // BEGIN PLANO RENDERER LAUNCHER
+    @Override
+    public java.util.List<String> getCommandLine() {
+        java.util.ArrayList<String> arguments = new java.util.ArrayList<>(super.getCommandLine());
+        // Preserve all normal Godot arguments, replacing only renderer overrides.
+        for (int index = 0; index < arguments.size();) {
+            String argument = arguments.get(index);
+            if ("--rendering-method".equals(argument) || "--rendering-driver".equals(argument)) {
+                arguments.remove(index);
+                if (index < arguments.size()) arguments.remove(index);
+            } else if (argument.startsWith("--rendering-method=") || argument.startsWith("--rendering-driver=")) {
+                arguments.remove(index);
+            } else {
+                index++;
+            }
+        }
+        String renderer = getIntent().getStringExtra("plano_renderer");
+        if (!"mobile".equals(renderer)) renderer = "gl_compatibility";
+        // Insert engine options before any user-argument separator already present.
+        int separator = arguments.indexOf("--");
+        if (separator < 0) separator = arguments.size();
+        arguments.add(separator++, "--rendering-method");
+        arguments.add(separator++, renderer);
+        arguments.add(separator++, "--rendering-driver");
+        arguments.add(separator, "mobile".equals(renderer) ? "vulkan" : "opengl3");
+        if (!arguments.contains("--")) arguments.add("--");
+        if (!arguments.contains("--plano-native-selector")) arguments.add("--plano-native-selector");
+        String quality = getIntent().getStringExtra("plano_quality");
+        arguments.add("--plano-quality=" + ("balanced".equals(quality) ? "balanced" : "economy"));
+        int distance = getIntent().getIntExtra("omega_view_distance", "balanced".equals(quality) ? 220 : 120);
+        if (distance != 120 && distance != 220 && distance != 360) distance = 220;
+        arguments.add("--omega-view-distance=" + distance);
+        return arguments;
+    }
+    // END PLANO RENDERER LAUNCHER
