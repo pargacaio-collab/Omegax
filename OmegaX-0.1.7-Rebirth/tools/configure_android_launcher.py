@@ -82,7 +82,26 @@ def patch(project: Path, build: Path | None = None) -> list[Path]:
             serialized = ET.tostring(intent)
             if not any(ET.tostring(existing) == serialized for existing in selector.findall("intent-filter")):
                 selector.append(copy.deepcopy(intent))
-    if not selector.findall("intent-filter"):
+    # Godot 4.7+: o template abre o jogo por um <activity-alias> (.GodotAppLauncher) com o filtro
+    # LAUNCHER. O alias passa a apontar para a Activity OpenGL, que precisa vir antes dele.
+    retargeted = False
+    for alias in application.findall("activity-alias"):
+        target = alias.get(A + "targetActivity", "")
+        if not (target.endswith("GodotApp") or target == launcher_name or target.endswith(".RendererSelectionActivity")):
+            continue
+        categories = {category.get(A + "name") for intent in alias.findall("intent-filter") for category in intent.findall("category")}
+        if "android.intent.category.LAUNCHER" not in categories and "android.intent.category.LEANBACK_LAUNCHER" not in categories:
+            continue
+        alias.set(A + "targetActivity", launcher_name)
+        children = list(application)
+        if children.index(selector) > children.index(alias):
+            application.remove(selector)
+            application.insert(list(application).index(alias), selector)
+        retargeted = True
+    if retargeted:
+        for intent in list(selector.findall("intent-filter")):
+            selector.remove(intent)
+    if not selector.findall("intent-filter") and not retargeted:
         raise ValueError("Não há intent-filter de abertura reconhecido; nada foi alterado.")
     game.set(A + "exported", "false")
     game.set(A + "process", ":plano_game")

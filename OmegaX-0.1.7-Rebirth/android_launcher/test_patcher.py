@@ -28,6 +28,14 @@ android:exported="true" android:screenOrientation="landscape" android:theme="@st
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 </activity></application></manifest>"""
 
+# Godot 4.7: a Activity do jogo não é exportada e o ícone abre por um activity-alias.
+MANIFEST_ALIAS = """<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+<application android:label="@string/godot_project_name_string"><activity android:name=".GodotApp"
+android:exported="false" android:screenOrientation="landscape" android:theme="@style/GodotAppSplashTheme"/>
+<activity-alias android:name=".GodotAppLauncher" android:targetActivity=".GodotApp" android:exported="true">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+</activity-alias></application></manifest>"""
+
 
 class PatcherTests(unittest.TestCase):
     def fixture(self, modern=False):
@@ -77,6 +85,23 @@ class PatcherTests(unittest.TestCase):
         self.assertEqual(selector.get(A + "exported"), "true")
         self.assertEqual(len(game.findall("intent-filter")), 0)
         self.assertEqual(len(selector.findall("intent-filter")), 1)
+
+    def test_godot_47_launcher_alias_opens_the_opengl_activity(self):
+        project, source, manifest = self.fixture(modern=True)
+        manifest.write_text(MANIFEST_ALIAS)
+        for _run in range(2):
+            PATCHER.patch(project)
+            application = ET.parse(manifest).getroot().find("application")
+            names = [child.get(A + "name") for child in application]
+            self.assertEqual(names, ["com.godot.game.GodotApp", "com.godot.game.RendererSelectionActivity", ".GodotAppLauncher"])
+            game, selector = application.findall("activity")
+            alias = application.find("activity-alias")
+            self.assertEqual(alias.get(A + "targetActivity"), "com.godot.game.RendererSelectionActivity")
+            self.assertEqual(len(alias.findall("intent-filter")), 1)
+            self.assertEqual(len(selector.findall("intent-filter")), 0)
+            self.assertEqual(len(game.findall("intent-filter")), 0)
+            self.assertEqual(game.get(A + "process"), ":plano_game")
+        self.assertIn("--rendering-method", source.read_text())
 
     def test_repeated_patch_is_idempotent_and_preserves_first_backups(self):
         project, source, manifest = self.fixture()
