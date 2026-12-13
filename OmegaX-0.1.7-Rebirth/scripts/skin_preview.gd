@@ -76,11 +76,14 @@ func _ready() -> void:
 	settings.background_mode = Environment.BG_CLEAR_COLOR
 	settings.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	settings.ambient_light_color = Color(0.88, 0.91, 1.0)
-	settings.ambient_light_energy = 0.65
-	settings.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	settings.ambient_light_energy = 0.75
+	# Mesmo tonemap do mundo (Rebirth 0.1.7): o personagem tem a mesma aparência no lobby e na partida.
+	settings.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	settings.tonemap_exposure = 1.25
+	settings.tonemap_white = 5.0
 	environment.environment = settings
 	world.add_child(environment)
-	for spec in [[Vector3(-35, 145, 0), Color(1.0, 0.97, 0.94), 1.10],
+	for spec in [[Vector3(-35, 145, 0), Color(1.0, 0.97, 0.94), 1.45],
 			[Vector3(-20, -30, 0), Color(0.70, 0.77, 1.0), 0.65],
 			[Vector3(-15, 10, 0), Color(0.70, 0.45, 1.0), 0.35]]:
 		var light := DirectionalLight3D.new()

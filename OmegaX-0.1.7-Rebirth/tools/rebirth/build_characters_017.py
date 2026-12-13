@@ -33,9 +33,11 @@ def torso_rings(B, inflate=0.0, top=1.535, bottom=.83):
         (1.21, (B['waist'] + B['chest']) / 2 + .006, B['chest_f'] - .010, B['back'] - .002, 2.3, 0),
         (1.30, B['chest'], B['chest_f'], B['back'] + .004, 2.4, 0),
         (1.38, B['chest'] + .012, B['chest_f'] - .010, B['back'] + .004, 2.6, 0),
-        (1.44, B['shoulder'], .092, .098, 2.8, .002),
-        (1.49, B['shoulder'] * .72, .072, .086, 2.4, .006),
-        (top, B['neck'] * 1.35, .058, .066, 2.0, .010),
+        (1.43, B['shoulder'], .098, .102, 2.9, .002),
+        (1.47, B['shoulder'] * .94, .086, .094, 2.8, .004),
+        (1.505, B['shoulder'] * .66, .070, .082, 2.4, .008),
+        (1.538, B['neck'] * 1.30, .058, .066, 2.0, .010),
+        (1.575, B['neck'] * 1.12, .052, .058, 2.0, .012),
     ]
     out = []
     for y, rx, rf, rb, e, dz in rings:
@@ -72,13 +74,13 @@ def bust_shape(B, rings):
 
 def arm_points(side):
     x = side * SHOULDER_X
-    return [(side * .212, 1.452, .004), (side * .236, 1.42, .002), (x, 1.32, 0), (x, 1.22, 0), (x, 1.14, 0),
+    return [(side * .196, 1.432, .004), (side * .232, 1.405, .002), (x, 1.32, 0), (x, 1.22, 0), (x, 1.14, 0),
             (x, 1.04, -.002), (x, .94, -.003), (x, .853, -.004)]
 
 
 def arm_radii(B, inflate=0.0):
     # (lateral, frente, costas)
-    r = [B['delt'] * .78, B['delt'], B['bicep'] * 1.05, B['bicep'], B['elbow'], B['forearm'], B['forearm'] * .86,
+    r = [B['delt'] * .82, B['delt'], B['bicep'] * 1.05, B['bicep'], B['elbow'], B['forearm'], B['forearm'] * .86,
          B['wrist']]
     return [(v + inflate) for v in r]
 
@@ -87,7 +89,7 @@ def leg_points(side):
     x = side * .105
     def z(y):
         return -.055 * max(0.0, (.51 - y) / .465)
-    return [(side * .098, .99, .004), (side * .102, .86, -.002), (x, .70, -.004), (x, .57, -.004), (x, .50, z(.5)),
+    return [(side * .084, 1.015, .004), (side * .098, .87, -.002), (x, .70, -.004), (x, .57, -.004), (x, .50, z(.5)),
             (x, .40, z(.40) + .006), (x, .28, z(.28) + .004), (x, .16, z(.16)), (x, .11, z(.11))]
 
 
@@ -106,8 +108,8 @@ class Character:
         self.head_part = None
         self.extra_bones = spec.get('extra_bones', 'hair')
 
-    def p(self, name, cat, flat=False):
-        return self.kit.part(name, cat, flat)
+    def p(self, name, cat, flat=False, subdiv=True):
+        return self.kit.part(name, cat, flat, subdiv)
 
     # ------------------------------------------------------------------ tronco
     def torso(self, paint, inflate=0.0, top=1.535, bottom=.83, theta_range=None, sides=36, name='Torso', cat='torso'):
@@ -218,7 +220,7 @@ class Character:
         return part
 
     def pants_leg(self, side, paint, bag=1.0, hem_y=.10, cuff=None, name='PantsLeg', folds=.03, sides=24, top_y=.99,
-                  flare=0.0):
+                  flare=0.0, jogger=None):
         pts = leg_points(side)
         rad = leg_radii(self.B, .016)
         rings = []
@@ -228,18 +230,23 @@ class Character:
             y = c[1]
             loose = 1 + (bag - 1) * smooth((.95 - y) / .35)
             rings.append({'c': c, 'rx': r * loose, 'rf': r * loose, 'rb': r * loose * 1.04})
-        if hem_y > .12:
-            rings = [r for r in rings if r['c'][1] >= hem_y - 1e-6]
+        if jogger is None:
+            jogger = hem_y <= .12
+        if not jogger:
+            rings = [r for r in rings if r['c'][1] >= hem_y + .03]
             last = rings[-1]
             x = side * .105
             zz = -.055 * max(0.0, (.51 - hem_y) / .465)
             rings.append({'c': (x, hem_y, zz), 'rx': last['rx'] * (1 + flare), 'rf': last['rf'] * (1 + flare),
                           'rb': last['rb'] * (1 + flare)})
         else:
-            # Calça tipo jogger: punho preso acima do tênis, com volume empilhado.
-            rings[-1]['rx'] = rings[-1]['rf'] = self.B['ankle'] + .020
-            rings[-1]['rb'] = self.B['ankle'] + .024
-            rings[-2]['rx'] *= 1.05
+            # Calça tipo jogger: punho preso acima do cano do tênis, com volume empilhado.
+            rings = [r for r in rings if r['c'][1] > .20]
+            x = side * .105
+            rings.append({'c': (x, .175, -.042), 'rx': self.B['ankle'] + .016, 'rf': self.B['ankle'] + .016,
+                          'rb': self.B['ankle'] + .020})
+            rings[-2]['rx'] *= 1.08
+            rings[-2]['rf'] *= 1.08
         ymap = y_mapper(rings)
 
         def shape(u, theta):
@@ -249,7 +256,7 @@ class Character:
             return 1 + folds * (wrinkle + stack)
         part = self.p(name + ('L' if side < 0 else 'R'), 'leg_' + ('L' if side < 0 else 'R'))
         self.kit.loft(part, rings, sides, 3, paint, shape=shape)
-        if cuff and hem_y <= .12:
+        if cuff and jogger:  # punho do jogger
             last = rings[-1]
             c = Vector(last['c'])
             band_part = self.p('PantsCuff' + ('L' if side < 0 else 'R'), part.category)
@@ -277,7 +284,7 @@ class Character:
         k = self.kit
         sole_c = Vector((x, .022, -.062))
         # Sola grossa arredondada (2 tons: borda branca, solado escuro)
-        k.box(part, sole_c, (.120, .046, .306), lambda d: colors['outsole'] if d.y < -.012 else colors['sole'],
+        k.box(part, sole_c, (.128, .050, .320), lambda d: colors['outsole'] if d.y < -.012 else colors['sole'],
               bevel_e=3.2, rows=8, cols=24)
 
         def upper_paint(d):
@@ -295,7 +302,7 @@ class Character:
             front = smooth((-p.z) / .13)
             p = Vector((p.x * (1 - .10 * front), p.y * (1 - .52 * front) - .014 * front, p.z))
             return p
-        k.blob(part, Vector((x, .076, -.058)), (.054, .062, .136), upper_paint, 10, 22, deform=deform, e=2.4, e_vert=2.2)
+        k.blob(part, Vector((x, .080, -.060)), (.058, .066, .142), upper_paint, 10, 22, deform=deform, e=2.4, e_vert=2.2)
         if high:
             collar = self.p(name + 'Collar' + tag, 'foot_' + tag)
             k.loft(collar, [{'c': (x, .10, .006), 'rx': .050, 'rf': .046, 'rb': .054},
@@ -343,7 +350,7 @@ class Character:
         def deform(p):
             x, y, z = p.x, p.y, p.z
             low = smooth((-y - .005) / .105)
-            x *= 1 - (.24 * jaw) * low
+            x *= 1 - (.12 * jaw) * low
             front = smooth((-z - .02) / .08)
             y = y * (1 + .16 * front * smooth(-y / .08))
             z += -.010 * low * front
@@ -390,7 +397,7 @@ class Character:
         h = self.head_part
         dirv = Vector((0, 0, 1))
         ax_u, ax_v = Vector((1, 0, 0)), Vector((0, 1, 0))
-        deco = self.p('FaceDetails', 'head')
+        deco = self.p('FaceDetails', 'head', subdiv=False)
         hy = HEAD.y
         sc = self.B.get('head', 1.0)
 
@@ -464,7 +471,7 @@ class Character:
             tip, n = self.surface(0, hy + .024 + (-.040 - .024) * sc)
             if tip:
                 nz = self.p('Nose', 'head')
-                k.blob(nz, tip + Vector((0, .006, .001)), (.0115 * sc, .018 * sc, .0095 * sc), self.spec['skin_paint'], 6, 10)
+                k.blob(nz, tip + Vector((0, .008, .003)), (.0095 * sc, .013 * sc, .0065 * sc), self.spec['skin_paint'], 6, 10)
                 dec(band([(-.008, -.044), (-.003, -.047), (.003, -.047), (.008, -.044)],
                                         [.0012, .0016, .0016, .0012]), Vector((0, hy, -.2)), ax_u, ax_v, dirv, .0008,
                         P('B27E70', .8), subdiv=1)
@@ -515,11 +522,12 @@ class Character:
         r = (.095 + inflate, .118 + inflate, .106 + inflate)
         self.kit.blob(part, HEAD + Vector((0, .024, .004)), r, lambda d: paint if region(d) else None, 22, 32,
                       deform=deform, e=2.1)
-        part.faces, part.paints = zip(*[(f, c) for f, c in zip(part.faces, part.paints) if c is not None]) if part.faces else ([], [])
-        part.faces, part.paints = list(part.faces), list(part.paints)
+        kept = [(f, c) for f, c in zip(part.faces, part.paints) if c is not None]
+        part.faces = [f for f, c in kept]
+        part.paints = [c for f, c in kept]
         return part
 
-    def lock(self, root, path, width, paint, thick=.45, sides=6, bone=None, normal=None, steps=3):
+    def lock(self, root, path, width, paint, thick=.45, sides=6, bone=None, normal=None, steps=3, taper=.9):
         """Mecha: faixa curva e afunilada (cabelo em tufos)."""
         pts = [HEAD + Vector(root)] + [HEAD + Vector(q) for q in path]
         if bone is None:
@@ -537,7 +545,7 @@ class Character:
                 bone = 'HairBack' if d.z > 0 else 'HairFront'
         part = self.p('HairLock', 'hair:' + bone)
         n = len(pts)
-        widths = [width * (1.0 - .9 * smooth(i / (n - 1)) ** 1.3) if i else width * .85 for i in range(n)]
+        widths = [width * (1.0 - taper * smooth(i / (n - 1)) ** 1.3) if i else width * .85 for i in range(n)]
         if normal is None:
             mid = pts[n // 2] - HEAD - Vector((0, .02, 0))
             normal = -mid.normalized()
@@ -553,7 +561,7 @@ class Character:
         normal = Vector(normal).normalized()
         u = Vector(up).cross(normal).normalized()
         cat = targets[0].category
-        part = self.p('Emblem', cat)
+        part = self.p('Emblem', cat, subdiv=False)
         self.kit.decal(part, targets, outline, Vector(center), u, Vector(up), normal, offset, paint, subdiv, depth)
         return part
 
@@ -662,6 +670,44 @@ def to_blender(v):
     return (v[0], -v[2], v[1])
 
 
+SUBDIV = 1
+RES = .62
+
+
+def subdivide(part, paint_index, paint_list):
+    """Catmull-Clark (Blender) por peça, preservando a cor de cada face original."""
+    import bpy
+    mesh = bpy.data.meshes.new('tmp_' + part.name)
+    mesh.from_pydata([tuple(v) for v in part.verts], [], part.faces)
+    attr = mesh.attributes.new('paint_id', 'INT', 'FACE')
+    for i, paint in enumerate(part.paints):
+        key = id(paint)
+        if key not in paint_index:
+            paint_index[key] = len(paint_list)
+            paint_list.append(paint)
+        attr.data[i].value = paint_index[key]
+    obj = bpy.data.objects.new('tmp_' + part.name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    mod = obj.modifiers.new('sub', 'SUBSURF')
+    mod.levels = SUBDIV
+    mod.render_levels = SUBDIV
+    mod.boundary_smooth = 'PRESERVE_CORNERS'
+    mod.use_limit_surface = False
+    deps = bpy.context.evaluated_depsgraph_get()
+    ev = obj.evaluated_get(deps)
+    m = ev.to_mesh()
+    vs = [Vector(v.co) for v in m.vertices]
+    ids = m.attributes['paint_id'].data
+    fs, ps = [], []
+    for poly in m.polygons:
+        fs.append(tuple(poly.vertices))
+        ps.append(paint_list[ids[poly.index].value])
+    ev.to_mesh_clear()
+    bpy.data.objects.remove(obj)
+    bpy.data.meshes.remove(mesh)
+    return vs, fs, ps
+
+
 def export(character, kind):
     import bpy
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -686,11 +732,17 @@ def export(character, kind):
     bone_names = {b[0] for b in layout}
 
     verts, faces, colors, params, smooth_flags, vgroups = [], [], [], [], [], []
+    paint_index = {}
+    paint_list = []
     for part in character.kit.parts:
         if not part.faces:
             continue
+        pverts, pfaces, ppaints = part.verts, part.faces, part.paints
+        character.kit.levels = SUBDIV
+        character.kit.subdivide(part)
+        pverts, pfaces, ppaints = part.verts, part.faces, part.paints
         offset = len(verts)
-        for v in part.verts:
+        for v in pverts:
             verts.append(to_blender(v))
             w = weights(part.category, v, FINGER_Y)
             w = {k: val for k, val in w.items() if val > 1e-5 and k in bone_names}
@@ -698,7 +750,7 @@ def export(character, kind):
             if total <= 0:
                 raise ValueError((part.name, part.category))
             vgroups.append({k: val / total for k, val in w.items()})
-        for f, paint in zip(part.faces, part.paints):
+        for f, paint in zip(pfaces, ppaints):
             faces.append(tuple(i + offset for i in f))
             colors.append(paint)
             smooth_flags.append(not part.flat)
@@ -762,6 +814,7 @@ def main():
     for kind in selected:
         spec = SKINS[kind]()
         ch = Character(spec)
+        ch.kit.res = RES
         spec['build'](ch)
         stats[kind] = export(ch, kind)
         print('OMEGA_SKIN_017', kind, json.dumps(stats[kind]), flush=True)

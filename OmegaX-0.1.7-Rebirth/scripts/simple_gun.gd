@@ -19,11 +19,15 @@ const WrapShader = preload("res://art/weapon_wrap_009.gdshader")
 # Cores do mesmo palette() utilizado por tools/build_skins_011.py.
 # Materiais por instância evitam que trocar a skin recolora outros jogadores.
 const HAND_PALETTES := {
-	"mr_shadow":{"hand":Color(0.86,0.88,0.93),"arm":Color(0.018,0.020,0.026),"cuff":Color(0.86,0.88,0.93)},
-	"tuneco":{"hand":Color(0.79,0.68,0.63),"arm":Color(0.64,0.006,0.018),"cuff":Color(0.004,0.006,0.010)},
-	"martin":{"hand":Color(0.79,0.68,0.63),"arm":Color(0.018,0.020,0.026),"cuff":Color(0.004,0.006,0.010)},
-	"kuro":{"hand":Color(0.79,0.68,0.63),"arm":Color(0.79,0.68,0.63),"cuff":Color(0.79,0.68,0.63)},
-	"maino":{"hand":Color(0.79,0.68,0.63),"arm":Color(0.79,0.68,0.63),"cuff":Color(0.79,0.68,0.63)}}
+	"mr_shadow":{"hand":Color(0.89,0.89,0.91),"arm":Color(0.006,0.006,0.008),"cuff":Color(0.88,0.88,0.90)},
+	"tuneco":{"hand":Color(0.86,0.57,0.42),"arm":Color(0.55,0.007,0.024),"cuff":Color(0.008,0.008,0.010)},
+	"martin":{"hand":Color(0.89,0.61,0.48),"arm":Color(0.007,0.007,0.009),"cuff":Color(0.012,0.10,1.0)},
+	"kuro":{"hand":Color(0.90,0.65,0.56),"arm":Color(0.90,0.65,0.56),"cuff":Color(0.90,0.65,0.56)},
+	"maino":{"hand":Color(0.83,0.58,0.47),"arm":Color(0.83,0.58,0.47),"cuff":Color(0.83,0.58,0.47)},
+	"void":{"hand":Color(0.008,0.008,0.012),"arm":Color(0.011,0.007,0.022),"cuff":Color(0.38,0.073,1.0)},
+	"zero":{"hand":Color(0.027,0.034,0.052),"arm":Color(0.81,0.84,0.89),"cuff":Color(0.026,0.76,1.0)},
+	"raven":{"hand":Color(0.81,0.52,0.38),"arm":Color(0.010,0.014,0.033),"cuff":Color(0.27,0.10,1.0)},
+	"vex":{"hand":Color(0.67,0.36,0.22),"arm":Color(1.0,0.63,0.023),"cuff":Color(0.007,0.007,0.009)}}
 
 @export_range(-30.0, 0.0, 1.0) var shot_volume_db: float = -10.0
 var audio_enabled: bool = true

@@ -10,6 +10,10 @@ const SKINS := [
 	{"id": "martin", "name": "Martin", "rarity": "legendary", "portrait": "res://art/models/martin_portrait.png", "model": "res://art/models/martin.glb"},
 	{"id": "kuro", "name": "Kuro", "rarity": "legendary", "portrait": "res://art/models/kuro_portrait.png", "model": "res://art/models/kuro.glb"},
 	{"id": "maino", "name": "Maino", "rarity": "legendary", "portrait": "res://art/models/maino_portrait.png", "model": "res://art/models/maino.glb"},
+	{"id": "void", "name": "Void", "rarity": "legendary", "portrait": "res://art/models/void_portrait.png", "model": "res://art/models/void.glb"},
+	{"id": "zero", "name": "Zero", "rarity": "epic", "portrait": "res://art/models/zero_portrait.png", "model": "res://art/models/zero.glb"},
+	{"id": "raven", "name": "Raven", "rarity": "epic", "portrait": "res://art/models/raven_portrait.png", "model": "res://art/models/raven.glb"},
+	{"id": "vex", "name": "Vex", "rarity": "rare", "portrait": "res://art/models/vex_portrait.png", "model": "res://art/models/vex.glb"},
 ]
 const WRAPS := [
 	{"id": "classic", "name": "Original", "rarity": "common", "color": Color(0.26, 0.30, 0.36), "accent": Color(0.12, 0.15, 0.18)},

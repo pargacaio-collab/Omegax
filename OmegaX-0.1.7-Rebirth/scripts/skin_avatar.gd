@@ -7,7 +7,7 @@ const KnifeMotion = preload("res://scripts/knife_motion_016.gd")
 const Catalog = preload("res://scripts/cosmetic_catalog.gd")
 const ConsumableModels = preload("res://scripts/item_models_011.gd")
 const EventAudio = preload("res://scripts/event_audio_014.gd")
-const SURFACE_SHADER = preload("res://art/skin_surface_010.gdshader")
+const SURFACE_SHADER = preload("res://art/skin_surface_017.gdshader")
 const RIG_POSITIONS := {
 	"Torso": Vector3(0, 1.25, 0), "Neck": Vector3(0, 1.54, 0),
 	"Head": Vector3(0, 1.71, -0.004),

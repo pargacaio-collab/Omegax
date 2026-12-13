@@ -34,16 +34,19 @@ class Paint:
     __slots__ = ('color', 'rough', 'metal')
 
     def __init__(self, hex_color, rough=.85, metal=0.0):
-        self.color = srgb(hex_color) if isinstance(hex_color, str) else hex_color
+        c = srgb(hex_color) if isinstance(hex_color, str) else hex_color
+        # pretos absolutos viram silhuetas chapadas no jogo: piso de ~#1C1C1C
+        self.color = tuple(v * .90 + .026 for v in c)
         self.rough = rough
         self.metal = metal
 
 
 class Part:
-    def __init__(self, name, category, flat=False):
+    def __init__(self, name, category, flat=False, subdiv=True):
         self.name = name
         self.category = category
         self.flat = flat
+        self.subdiv = subdiv
         self.verts = []
         self.faces = []
         self.paints = []
@@ -67,8 +70,10 @@ class Kit:
     def __init__(self):
         self.parts = []
 
-    def part(self, name, category, flat=False):
-        p = Part(name, category, flat)
+    res = 1.0
+
+    def part(self, name, category, flat=False, subdiv=True):
+        p = Part(name, category, flat, subdiv)
         self.parts.append(p)
         return p
 
@@ -127,6 +132,7 @@ class Kit:
         ex = self.interp_values([r.get('e', 2.0) for r in rings], params)
         dz = self.interp_values([r.get('dz', 0.0) for r in rings], params)
         closed = theta_range is None
+        sides = max(5, int(round(sides * self.res)))
         count = sides if closed else sides + 1
         a0, a1 = (0.0, math.tau) if closed else theta_range
         base = len(part.verts)
@@ -210,6 +216,8 @@ class Kit:
     def blob(self, part, center, radii, paint, rows=10, cols=16, rotation=None, deform=None, e=2.0, e_vert=2.0):
         """Elipsoide (superelipsoide com e<2 fica mais quadrado). deform(p_local)->p_local."""
         center = Vector(center)
+        rows = max(4, int(round(rows * self.res)))
+        cols = max(6, int(round(cols * self.res)))
         base = len(part.verts)
         grid = []
         for i in range(rows + 1):
@@ -272,11 +280,49 @@ class Kit:
             part.face((front[i], back[i], back[j], front[j]), flat_side or paint)
 
     # ------------------------------------------------------------------ decalques
+    levels = 1
+
+    def subdivide(self, part):
+        """Catmull-Clark (Blender) na própria peça, preservando a cor de cada face."""
+        if not part.subdiv or self.levels <= 0 or not part.faces:
+            return
+        import bpy
+        paints = []
+        index = {}
+        mesh = bpy.data.meshes.new('tmp_' + part.name)
+        mesh.from_pydata([tuple(v) for v in part.verts], [], part.faces)
+        attr = mesh.attributes.new('paint_id', 'INT', 'FACE')
+        for i, paint in enumerate(part.paints):
+            if id(paint) not in index:
+                index[id(paint)] = len(paints)
+                paints.append(paint)
+            attr.data[i].value = index[id(paint)]
+        obj = bpy.data.objects.new('tmp_' + part.name, mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        mod = obj.modifiers.new('sub', 'SUBSURF')
+        mod.levels = self.levels
+        mod.render_levels = self.levels
+        mod.boundary_smooth = 'PRESERVE_CORNERS'
+        deps = bpy.context.evaluated_depsgraph_get()
+        ev = obj.evaluated_get(deps)
+        m = ev.to_mesh()
+        ids = m.attributes['paint_id'].data
+        part.verts = [Vector(v.co) for v in m.vertices]
+        part.faces = [tuple(poly.vertices) for poly in m.polygons]
+        part.paints = [paints[ids[poly.index].value] for poly in m.polygons]
+        ev.to_mesh_clear()
+        bpy.data.objects.remove(obj)
+        bpy.data.meshes.remove(mesh)
+        part.subdiv = False
+
     def decal(self, part, targets, outline, origin, axis_u, axis_v, direction, offset, paint, subdiv=2, max_dist=.25):
         """Projeta um contorno 2D sobre as peças-alvo (raycast) e cria uma película colada.
         outline: [(u,v)] em metros. direction: sentido do raio (em direção à superfície)."""
         if isinstance(targets, Part):
             targets = [targets]
+        for t in targets:
+            if t is not part:
+                self.subdivide(t)
         trees = [t.bvh() if not hasattr(t, '_bvh_cache') else t._bvh_cache for t in targets]
         origin, axis_u, axis_v, direction = Vector(origin), Vector(axis_u), Vector(axis_v), Vector(direction).normalized()
         if len(outline) < 3:

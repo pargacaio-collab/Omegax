@@ -3,7 +3,7 @@ extends RefCounted
 ## Perfil local permanente. Unicidade global depende do serviço de contas.
 
 const PATH := "user://omega_x_profile_009.cfg"
-const OWNED_DEFAULTS := {"skin": ["mr_shadow", "tuneco", "martin", "kuro", "maino"],
+const OWNED_DEFAULTS := {"skin": ["mr_shadow", "tuneco", "martin", "kuro", "maino", "void", "zero", "raven", "vex"],
 	"wrap": ["classic", "ember", "arctic", "nebula"], "melee": ["classic", "circuit", "solstice"],
 	"emote": ["shuffle_011", "robot_011", "moonwalk_011", "disco_011", "sync_011", "hiphop_011", "festival_011", "fusion_011"],
 	"music": ["original", "remix"],
@@ -53,7 +53,7 @@ static func _ensure_loaded() -> void:
 						owned.append(canonical)
 			# Esta coleção é gratuita. Os três personagens antigos mantêm o acesso
 			# previamente salvo; as duas novas skins são concedidas na migração.
-			for grant in (["kuro", "maino"] if kind == "skin" else OWNED_DEFAULTS[kind] if kind in ["emote", "music", "glider_color"] else []):
+			for grant in (["kuro", "maino", "void", "zero", "raven", "vex"] if kind == "skin" else OWNED_DEFAULTS[kind] if kind in ["emote", "music", "glider_color"] else []):
 				if not owned.has(grant):
 					owned.append(grant)
 			if owned.is_empty():
