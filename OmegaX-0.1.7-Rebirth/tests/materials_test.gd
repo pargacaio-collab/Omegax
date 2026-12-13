@@ -68,6 +68,21 @@ func run() -> void:
 	check_mesh(forest._build_pine(true), "Pinheiro distante", 60, true)
 	check_mesh(forest._build_birch(false), "Bétula próxima", 420, true)
 	check_mesh(forest._build_birch(true), "Bétula distante", 80, true)
+	# 0.1.7: modelos esculpidos (Equilibrado usa "near"; Alto/Ultra usam "hi").
+	for kind in ["oak", "pine", "birch"]:
+		for spec in [["near", 1000], ["far", 160], ["hi", 3000]]:
+			var scene := load("res://art/models/trees/tree_%s_%s.glb" % [kind, spec[0]]) as PackedScene
+			check(scene != null, "Árvore 0.1.7 %s/%s existe" % [kind, spec[0]])
+			if scene == null: continue
+			var node := scene.instantiate()
+			var found := node.find_children("*", "MeshInstance3D", true, false)
+			var mesh: Mesh = (found[0] as MeshInstance3D).mesh if not found.is_empty() else null
+			var tris := 0
+			if mesh != null:
+				for surface in mesh.get_surface_count():
+					tris += (mesh.surface_get_arrays(surface)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+			check(mesh != null and tris > 0 and tris <= int(spec[1]), "Árvore 0.1.7 %s/%s respeita o orçamento (%d triângulos)" % [kind, spec[0], tris])
+			node.free()
 	var atmosphere: CartoonAtmosphere = load("res://scripts/atmosphere.gd").new()
 	check_mesh(atmosphere._build_cloud_mesh(false), "Nuvem redonda", 6000, false)
 	check_mesh(atmosphere._build_cloud_mesh(true), "Nuvem longa", 6000, false)

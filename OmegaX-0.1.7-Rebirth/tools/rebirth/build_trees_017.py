@@ -191,7 +191,8 @@ def curve(a, b, bend, steps):
     return pts
 
 
-def build_oak(far):
+def build_oak(lod):
+    far = lod == "far"
     b = Builder("tree_oak")
     sides = 6 if far else 11
     trunk = [V(0, -0.25, 0), V(0.02, 0.35, 0), V(0.08, 1.4, 0.02), V(0.16, 2.5, 0.0), V(0.24, 3.5, -0.05), V(0.28, 4.3, -0.06)]
@@ -214,11 +215,12 @@ def build_oak(far):
             start = V(0.2, 3.1, 0)
             b.tube(curve(start, target, V(0, 0.35, 0), 4), [0.2, 0.16, 0.12, 0.09, 0.06], 6)
     for i, (c, s) in enumerate(crowns if not far else crowns[:6]):
-        b.clump(c, s, 2 if far else 3, seed=i + 1, lump=0.16 if far else 0.24)
+        b.clump(c, s, 1 if lod == "far" else (3 if lod == "hi" else 2), seed=i + 1, lump=0.16 if far else 0.24)
     return b
 
 
-def build_pine(far):
+def build_pine(lod):
+    far = lod == "far"
     b = Builder("tree_pine")
     trunk = [V(0, -0.22, 0), V(0.03, 1.2, 0), V(0.08, 3.0, 0), V(0.14, 5.5, 0), V(0.16, 7.4, 0)]
     radii = [0.42, 0.33, 0.26, 0.17, 0.08]
@@ -234,7 +236,8 @@ def build_pine(far):
     return b
 
 
-def build_birch(far):
+def build_birch(lod):
+    far = lod == "far"
     b = Builder("tree_birch")
     trunk = [V(0, -0.22, 0), V(0.05, 1.5, 0.02), V(0.15, 3.2, 0.08), V(0.22, 4.8, 0.14), V(0.2, 6.2, 0.12)]
     radii = [0.32, 0.26, 0.21, 0.16, 0.10]
@@ -252,7 +255,7 @@ def build_birch(far):
         (V(0.3, 8.6, 0.0), Vector((1.0, 0.95, 1.2))),
     ]
     for i, (c, s) in enumerate(crowns if not far else crowns[:3]):
-        b.clump(c, s, 2 if far else 3, seed=31 + i, lump=0.15 if far else 0.22)
+        b.clump(c, s, 1 if lod == "far" else (3 if lod == "hi" else 2), seed=31 + i, lump=0.15 if far else 0.22)
     return b
 
 
@@ -260,8 +263,8 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     stats = {}
     for kind, fn in [("oak", build_oak), ("pine", build_pine), ("birch", build_birch)]:
-        for lod in ["near", "far"]:
-            builder = fn(lod == "far")
+        for lod in ["hi", "near", "far"]:
+            builder = fn(lod)
             stats[f"{kind}_{lod}"] = builder.finish(os.path.join(OUT, f"tree_{kind}_{lod}.glb"))
     print(stats)
 

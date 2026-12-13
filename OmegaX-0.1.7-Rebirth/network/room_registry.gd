@@ -162,7 +162,8 @@ func movement(id: int, position: Vector3, yaw: float, motion: int, generation: i
 	if beyond_shore:
 		var vertical := position.y - float(state.position.y)
 		if vertical > elapsed * 12.0 + 1.5 or vertical < -elapsed * 65.0 - 3.0: return false
-	elif position.y < ground - 1.5 or position.y > ground + MAX_HEIGHT_ABOVE_GROUND:
+	# 0,6 m cobre o erro de amostragem em encostas sem permitir atravessar o chão.
+	elif position.y < ground - 0.6 or position.y > ground + MAX_HEIGHT_ABOVE_GROUND:
 		return false
 	# Horizontal: correr rápido cabe no limite sem tratar queda/rampa como teleporte.
 	# A altura continua limitada acima; o servidor tolera quantização e um passo de física.

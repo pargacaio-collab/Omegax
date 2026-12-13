@@ -408,7 +408,8 @@ func _append_cloud(at: Vector3, size: Vector3, far_lod: bool) -> void:
 
 func _tree_mesh(kind: String, far_lod: bool) -> ArrayMesh:
 	# No perfil Mínimo até a árvore próxima usa a malha leve.
-	var lod := "far" if far_lod or _quality_level == 0 else "near"
+	# Alto/Ultra: copa detalhada; Equilibrado: copa leve; Mínimo: malha distante.
+	var lod := "far" if far_lod or _quality_level == 0 else ("hi" if _quality_level >= 2 else "near")
 	var path := "res://art/models/trees/tree_%s_%s.glb" % [kind, lod]
 	if ResourceLoader.exists(path):
 		var scene := load(path) as PackedScene
@@ -443,11 +444,6 @@ func _build_oak(far_lod: bool) -> ArrayMesh:
 		_append_cloud(Vector3(0.2, 6.7, 0.15), Vector3(1.7, 1.65, 1.65), false)
 		_append_cloud(Vector3(-0.8, 5.3, -1.45), Vector3(1.75, 1.50, 1.65), false)
 		_append_cloud(Vector3(0.9, 5.7, 1.3), Vector3(1.85, 1.55, 1.70), false)
-		# 0.1.7: copa mais volumosa e arredondada, com tufos laterais e inferiores.
-		_append_cloud(Vector3(-1.9, 4.4, -0.6), Vector3(1.35, 1.15, 1.3), false)
-		_append_cloud(Vector3(1.8, 4.5, 0.9), Vector3(1.4, 1.2, 1.3), false)
-		_append_cloud(Vector3(0.1, 4.6, 1.8), Vector3(1.3, 1.1, 1.2), false)
-		_append_cloud(Vector3(-0.6, 7.3, -0.4), Vector3(1.2, 1.1, 1.2), false)
 	return _finish_mesh()
 
 
