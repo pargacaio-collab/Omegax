@@ -461,19 +461,18 @@ func _draw() -> void:
 	if size.x<32.0 or size.y<48.0: return
 	var font := ThemeDB.fallback_font
 	var rect := _map_rect()
-	draw_rect(Rect2(Vector2.ZERO,size),Color(0.025,0.035,0.065,0.84))
-	draw_rect(Rect2(Vector2.ZERO,size),Color(0.72,0.76,0.87,0.65),false,1)
-	draw_string(font,Vector2(8,_header_size()*0.66),_caption,HORIZONTAL_ALIGNMENT_LEFT,maxf(12,size.x-get_close_rect().size.x*(3 if expanded else 2)-10),11,Color.WHITE)
+	# Moldura de vidro arredondada; cabeçalho sem caixas, só texto e ícones redondos.
+	HudStyle.panel(self, Rect2(Vector2.ZERO,size), Color(0.03,0.04,0.065,0.62 if expanded else 0.42), 14.0, Color(1,1,1,0.16), 1)
+	var header := _header_size()
+	draw_string(font,Vector2(10,header*0.64),_caption,HORIZONTAL_ALIGNMENT_LEFT,maxf(12,size.x-get_close_rect().size.x*(3 if expanded else 2)-12),11 if not expanded else 13,HudStyle.TEXT_DIM)
 	if expanded:
 		var cancel := get_cancel_rect()
-		draw_rect(cancel.grow(-2),Color(0.06,0.23,0.34,0.92))
-		draw_string(font,cancel.get_center()+Vector2(-17,4),Settings.tr_text("LIMPAR","CLEAR"),HORIZONTAL_ALIGNMENT_LEFT,40,9,Color.WHITE)
+		HudStyle.pill(self, cancel.grow(-6), HudStyle.GLASS, HudStyle.EDGE)
+		HudStyle.text_centered(self, font, cancel.get_center(), Settings.tr_text("LIMPAR","CLEAR"), 9, HudStyle.TEXT, cancel.size.x - 14)
 	var close := get_close_rect()
-	draw_rect(close.grow(-2), Color(0.52,0.12,0.23,0.94))
-	draw_string(font, close.get_center() + Vector2(-7, 7), "X", HORIZONTAL_ALIGNMENT_LEFT, 20, 20, Color.WHITE)
+	_header_icon(font, close, "×", Color(1.0,0.36,0.34,0.30))
 	var expand := get_expand_rect()
-	draw_rect(expand.grow(-2), Color(0.13,0.16,0.24,0.94))
-	draw_string(font, expand.get_center() + Vector2(-6, 6), "−" if expanded else "+", HORIZONTAL_ALIGNMENT_LEFT, 20, 20, Color.WHITE)
+	_header_icon(font, expand, "−" if expanded else "+", Color(1,1,1,0.10))
 	if _texture != null:
 		var bounds := _visible_world()
 		var source := Rect2((bounds.position / (_half_extent * 2.0) + Vector2.ONE * 0.5) * _raster_size, bounds.size / (_half_extent * 2.0) * _raster_size)
@@ -485,6 +484,7 @@ func _draw() -> void:
 	else:
 		draw_rect(rect, WATER_COLOR)
 		draw_string(font, rect.get_center() + Vector2(-44, 0), _mapping_caption, HORIZONTAL_ALIGNMENT_LEFT, 100, 12)
+	draw_rect(rect, Color(1,1,1,0.18), false, 1)
 	if expanded:
 		for grid in range(1,5):
 			var amount := float(grid)/5.0
@@ -495,6 +495,14 @@ func _draw() -> void:
 			draw_string(font, rect.position + Vector2((index + 0.5) * rect.size.x / 5, 13), char(65 + index), HORIZONTAL_ALIGNMENT_CENTER, 20, 10, Color.WHITE)
 	_draw_storm(rect)
 	if is_instance_valid(_foreground): _foreground.queue_redraw()
+
+
+func _header_icon(font: Font, rect: Rect2, glyph: String, fill: Color) -> void:
+	var radius := minf(rect.size.x, rect.size.y) * 0.34
+	var center := rect.get_center()
+	draw_circle(center, radius, fill)
+	draw_arc(center, radius, 0, TAU, 32, Color(1,1,1,0.22), 1.0, true)
+	HudStyle.text_centered(self, font, center, glyph, maxi(10, roundi(radius * 1.25)), HudStyle.TEXT)
 
 
 func draw_map_symbols() -> void:

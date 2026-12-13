@@ -716,10 +716,14 @@ func _draw() -> void:
 		return
 	if _element_visible("joystick"):
 		var active := joystick_touch_id != NO_TOUCH
-		draw_circle(_joystick_origin, _radius, _element_color("joystick", Color(0.08, 0.15, 0.23, 0.3 if active else 0.16)))
-		draw_arc(_joystick_origin, _radius, 0, TAU, 48, _element_color("joystick", Color(0.9, 0.96, 1, 0.48)), 2, true)
-		draw_arc(_joystick_origin, _radius * 0.64, 0, TAU, 36, _element_color("joystick", Color(1, 1, 1, 0.13)), 1, true)
-		draw_circle(_joystick_origin + _knob_offset, _radius * 0.32, _element_color("joystick", Color(0.9, 0.96, 1, 0.65 if active else 0.4)))
+		draw_circle(_joystick_origin, _radius, _element_color("joystick", Color(0.03, 0.04, 0.07, 0.30 if active else 0.18)))
+		draw_arc(_joystick_origin, _radius, 0, TAU, 64, _element_color("joystick", Color(1, 1, 1, 0.30 if active else 0.18)), 1.5, true)
+		if active and _knob_offset.length() > 2.0:
+			var heading := _knob_offset.angle()
+			draw_arc(_joystick_origin, _radius - 3.0, heading - 0.45, heading + 0.45, 16, _element_color("joystick", Color(1, 1, 1, 0.75)), 3, true)
+		var knob := _joystick_origin + _knob_offset
+		draw_circle(knob + Vector2(0, 2), _radius * 0.30, _element_color("joystick", Color(0, 0, 0, 0.18)))
+		draw_circle(knob, _radius * 0.30, _element_color("joystick", Color(1, 1, 1, 0.78 if active else 0.42)))
 	_draw_control_circle(font, "sprint", _sprint_center, _sprint_radius, "CORRER", "»", sprint_held or _sprint_touch_id != NO_TOUCH)
 	_draw_control_circle(font, "auto_run", _auto_run_center, _auto_run_radius, "AUTO", "⇈", auto_run_enabled or _auto_run_touch_id != NO_TOUCH)
 	_draw_control_circle(font, "crouch", _crouch_center, _crouch_radius, "AGACHAR", "⌄", crouch_held or _crouch_touch_id != NO_TOUCH)
@@ -764,24 +768,31 @@ func _draw_control_circle(font: Font, id: String, center: Vector2, radius: float
 		label = str({"sprint": "SPRINT", "crouch": "CROUCH", "jump": "JUMP", "fire": "FIRE", "aim": "AIM", "reload": "RELOAD", "melee": "MELEE"}.get(id, label))
 	if not _element_visible(id):
 		return
-	var color := Color(0.26, 0.49, 0.72, 0.75) if active else Color(0.055, 0.13, 0.23, 0.37)
+	# Botão minimalista: disco de vidro, aro fino, ícone grande e legenda discreta.
+	var fill := Color(0.03, 0.04, 0.07, 0.34)
+	var ring := Color(1, 1, 1, 0.22)
+	var ink := Color(1, 1, 1, 0.92)
+	if active:
+		fill = Color(1, 1, 1, 0.82)
+		ring = Color(1, 1, 1, 0.95)
+		ink = Color(0.05, 0.06, 0.09, 0.95)
 	if id == "fire":
-		color = Color(0.7, 0.28, 0.16, 0.78 if active else 0.43)
-	draw_circle(center, radius, _element_color(id, color))
-	draw_arc(center, radius, 0, TAU, 40, _element_color(id, Color(0.9, 0.96, 1, 0.95 if active else 0.55)), 2, true)
-	var font_size := maxi(8, roundi(radius * 0.29))
-	var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	draw_string(font, center + Vector2(-width * 0.5, radius * 0.51), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, _element_color(id, Color.WHITE))
-	var glyph_size := maxi(14, roundi(radius * 0.7))
-	width = font.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, glyph_size).x
-	draw_string(font, center + Vector2(-width * 0.5, radius * 0.02), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, glyph_size, _element_color(id, Color.WHITE))
+		fill = Color(1.0, 0.32, 0.28, 0.88) if active else Color(0.06, 0.03, 0.04, 0.38)
+		ring = Color(1.0, 0.42, 0.38, 0.95 if active else 0.62)
+		ink = Color.WHITE
+	draw_circle(center + Vector2(0, 2), radius, _element_color(id, Color(0, 0, 0, 0.10)))
+	draw_circle(center, radius, _element_color(id, fill))
+	draw_arc(center, radius - 0.75, 0, TAU, 64, _element_color(id, ring), 1.5, true)
+	var glyph_size := maxi(14, roundi(radius * 0.74))
+	var width := font.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, glyph_size).x
+	draw_string(font, center + Vector2(-width * 0.5, glyph_size * 0.30 - radius * 0.10), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, glyph_size, _element_color(id, ink))
+	var font_size := maxi(7, roundi(radius * 0.21))
+	width = font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	draw_string(font, center + Vector2(-width * 0.5, radius * 0.58), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, _element_color(id, Color(ink, ink.a * 0.62)))
 
 
 func _draw_chip(font: Font, id: String, rect: Rect2, caption: String) -> void:
 	if not _element_visible(id):
 		return
-	draw_rect(rect, _element_color(id, Color(0.035, 0.09, 0.18, 0.64)))
-	draw_rect(rect, _element_color(id, Color(0.8, 0.9, 1, 0.4)), false, 1)
-	var font_size := maxi(8, roundi(rect.size.y * 0.35))
-	var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	draw_string(font, rect.get_center() + Vector2(-width * 0.5, font_size * 0.35), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, _element_color(id, Color.WHITE))
+	HudStyle.pill(self, rect, _element_color(id, HudStyle.GLASS), _element_color(id, HudStyle.EDGE))
+	HudStyle.text_centered(self, font, rect.get_center(), caption, maxi(8, roundi(rect.size.y * 0.33)), _element_color(id, HudStyle.TEXT), rect.size.x - 12)

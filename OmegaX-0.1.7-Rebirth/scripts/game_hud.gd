@@ -157,14 +157,11 @@ func _make_panel(panel_name: String, dimensions: Vector2) -> PanelContainer:
 	panel.name = panel_name
 	panel.size = dimensions
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.025, 0.08, 0.17, 0.72)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
+	var style := HudStyle.box(HudStyle.GLASS, 10, HudStyle.EDGE, 1).duplicate() as StyleBoxFlat
+	style.content_margin_left = 12
+	style.content_margin_right = 12
 	style.content_margin_top = 5
-	style.content_margin_bottom = 5
-	style.border_color = Color(0.48, 0.74, 1, 0.28)
-	style.border_width_bottom = 2
+	style.content_margin_bottom = 6
 	panel.add_theme_stylebox_override("panel", style)
 	add_child(panel)
 	return panel
@@ -199,28 +196,28 @@ func _build_interface() -> void:
 	add_child(_damage_overlay)
 	_health_panel = _make_panel("Health", Vector2(246, 44))
 	var health_column := _column(_health_panel)
-	_health_label = _label(health_column, 16)
+	_health_label = _label(health_column, 14)
 	_health_bar = ProgressBar.new()
-	_health_bar.custom_minimum_size = Vector2(226, 9)
+	_health_bar.custom_minimum_size = Vector2(222, 6)
 	_health_bar.max_value = 100
 	_health_bar.show_percentage = false
 	_health_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(0.32, 0.88, 0.41)
-	_health_bar.add_theme_stylebox_override("fill", fill)
+	var health_styles := HudStyle.bar_styles(HudStyle.HEALTH)
+	_health_bar.add_theme_stylebox_override("background", health_styles[0])
+	_health_bar.add_theme_stylebox_override("fill", health_styles[1])
 	health_column.add_child(_health_bar)
 	_shield_panel = _make_panel("Shield", Vector2(246, 44))
 	var shield_column := _column(_shield_panel)
-	_shield_label = _label(shield_column, 16)
+	_shield_label = _label(shield_column, 14)
 	_shield_label.text = _t("ESCUDO  0 / 100", "SHIELD  0 / 100")
 	_shield_bar = ProgressBar.new()
-	_shield_bar.custom_minimum_size = Vector2(226, 9)
+	_shield_bar.custom_minimum_size = Vector2(222, 6)
 	_shield_bar.max_value = 100
 	_shield_bar.show_percentage = false
 	_shield_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var purple := StyleBoxFlat.new()
-	purple.bg_color = Color("A335EE")
-	_shield_bar.add_theme_stylebox_override("fill", purple)
+	var shield_styles := HudStyle.bar_styles(HudStyle.SHIELD)
+	_shield_bar.add_theme_stylebox_override("background", shield_styles[0])
+	_shield_bar.add_theme_stylebox_override("fill", shield_styles[1])
 	shield_column.add_child(_shield_bar)
 	_room_panel = _make_panel("Room", Vector2(218, 52))
 	var room_column := _column(_room_panel)
@@ -230,7 +227,8 @@ func _build_interface() -> void:
 	_leave_button.name = "LeaveRoom"
 	_leave_button.text = _t("SAIR", "LEAVE")
 	_leave_button.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_leave_button.add_theme_font_size_override("font_size", 15)
+	_leave_button.add_theme_font_size_override("font_size", 14)
+	OmegaMatchUI._apply_glass_button(_leave_button)
 	add_child(_leave_button)
 	_respawn_label = _label(self, 29, true)
 	_respawn_label.text = ""
@@ -962,7 +960,7 @@ func _draw() -> void:
 			if id == "consume" and not _stage_action.is_empty():
 				var progress := 1.0 - float(_stage_action.get("remaining", 0.0)) / maxf(0.01, float(_stage_action.get("duration", 1.0)))
 				var action_rect: Rect2 = _action_rects[id]
-				draw_rect(Rect2(action_rect.position, Vector2(action_rect.size.x * clampf(progress, 0, 1), 4)), Color("A335EE"))
+				HudStyle.panel(self, Rect2(action_rect.position + Vector2(6, action_rect.size.y - 4), Vector2((action_rect.size.x - 12) * clampf(progress, 0, 1), 3)), HudStyle.ACCENT, 1.5, Color(0, 0, 0, 0), 0)
 	if not _interaction.is_empty() and not str(_interaction.get("label", "")).is_empty():
 		var notice := str(_interaction.get("notice", _interaction.get("label", "")))
 		var notice_rect := Rect2(Vector2(size.x * 0.5 - 180, size.y * 0.72), Vector2(360, 30))
@@ -980,10 +978,15 @@ func _draw_slot(font: Font, rect: Rect2, id: String, index: int, detailed: bool,
 	var color: Color = ItemCatalog.color(id) if not id.is_empty() else Color(0.25, 0.29, 0.35)
 	if index < _stage_slots.size() and not id.is_empty():
 		color = ItemCatalog.COLORS.get(str(_stage_slots[index].get("rarity",ItemCatalog.rarity(id))), color)
-	draw_rect(rect, Color(color.darkened(0.65), 0.95 * opacity))
-	draw_polygon(PackedVector2Array([rect.position, rect.position + Vector2(rect.size.x, 0), rect.end]), PackedColorArray([Color(color, 0.25 * opacity)]))
-	draw_rect(Rect2(rect.position, Vector2(rect.size.x, maxf(3, rect.size.y * 0.05))), Color(color, opacity))
-	draw_rect(rect, Color(1, 0.89, 0.33, opacity) if selected else Color(0.7, 0.84, 1, 0.35 * opacity), false, 3 if selected else 1)
+	var radius := minf(10.0, rect.size.y * 0.18)
+	var fill := HudStyle.GLASS_STRONG if selected else HudStyle.GLASS
+	if not id.is_empty():
+		fill = fill.lerp(Color(color.darkened(0.55), fill.a), 0.35)
+	HudStyle.panel(self, rect, HudStyle.fade(fill, opacity), radius, HudStyle.fade(HudStyle.ACCENT if selected else HudStyle.EDGE, opacity), 2 if selected else 1)
+	if not id.is_empty():
+		# Raridade: um traço discreto na base, no lugar do bloco colorido antigo.
+		var stripe := Rect2(rect.position + Vector2(rect.size.x * 0.22, rect.size.y - maxf(3, rect.size.y * 0.05) - 3), Vector2(rect.size.x * 0.56, maxf(3, rect.size.y * 0.05)))
+		HudStyle.panel(self, stripe, Color(color, 0.95 * opacity), 2, Color(0, 0, 0, 0), 0)
 	var icon_rect := Rect2(rect.position + Vector2(rect.size.x * 0.03, rect.size.y * 0.08), Vector2(rect.size.x * 0.94, rect.size.y * (0.72 if detailed else 0.84)))
 	if not id.is_empty():
 		if ItemCatalog.is_weapon(id):
@@ -995,7 +998,7 @@ func _draw_slot(font: Font, rect: Rect2, id: String, index: int, detailed: bool,
 			if count > 1:
 				draw_string(font, rect.end - Vector2(22, 7), "×%d" % count, HORIZONTAL_ALIGNMENT_LEFT, 40, 13, Color.WHITE)
 	var text_size := maxi(8, roundi(rect.size.y * (0.12 if detailed else 0.20)))
-	draw_string(font, rect.position + Vector2(5, text_size + 4), str(index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, Color(1, 1, 1, 0.8 * opacity))
+	draw_string(font, rect.position + Vector2(6, text_size + 4), str(index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, Color(1, 1, 1, 0.55 * opacity))
 	if detailed:
 		var caption := ItemCatalog.display_name(id) if not id.is_empty() else _t("Vazio", "Empty")
 		var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x
@@ -1003,13 +1006,10 @@ func _draw_slot(font: Font, rect: Rect2, id: String, index: int, detailed: bool,
 
 
 func _draw_small_button(font: Font, rect: Rect2, caption: String, active: bool, opacity: float = 1) -> void:
-	draw_rect(rect, Color(0.15, 0.36, 0.62, opacity * 0.95) if active else Color(0.025, 0.09, 0.20, opacity * 0.84))
-	draw_rect(rect, Color(0.7, 0.85, 1, opacity * 0.5), false, 1)
-	var font_size := maxi(8, mini(14, roundi(rect.size.y * 0.36)))
-	while font_size > 8 and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > rect.size.x - 8:
-		font_size -= 1
-	var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	draw_string(font, rect.get_center() + Vector2(-width * 0.5, font_size * 0.35), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1, 1, 1, opacity))
+	var fill := Color(HudStyle.ACTIVE, 0.72) if active else HudStyle.GLASS
+	HudStyle.pill(self, rect, HudStyle.fade(fill, opacity), HudStyle.fade(Color(1, 1, 1, 0.30) if active else HudStyle.EDGE, opacity))
+	var font_size := maxi(8, mini(13, roundi(rect.size.y * 0.34)))
+	HudStyle.text_centered(self, font, rect.get_center(), caption, font_size, HudStyle.fade(HudStyle.TEXT, opacity), rect.size.x - 14)
 
 
 func _modal_rect(rect: Rect2) -> Rect2:
@@ -1032,15 +1032,13 @@ func _draw_inventory(font: Font) -> void:
 	if is_instance_valid(_stage):
 		_draw_stage_inventory(font)
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.005, 0.018, 0.05, 0.88))
-	draw_rect(_inventory_panel_rect, Color(0.035, 0.12, 0.28, 0.98))
-	draw_rect(_modal_rect(Rect2(0, 0, 1000, 5)), Color(0.25, 0.65, 1))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.0, 0.005, 0.015, 0.72))
+	HudStyle.panel(self, _inventory_panel_rect, Color(0.045, 0.055, 0.085, 0.94), 18 * _modal_factor, Color(1, 1, 1, 0.12), 1)
 	_modal_text(font, Vector2(30, 45), _t("EQUIPAMENTO", "EQUIPMENT"), 27)
 	_modal_text(font, Vector2(30, 72), _t("Selecione uma arma · use as setas para organizar os atalhos", "Select a weapon · use the arrows to arrange slots"), 15, Color(0.65, 0.82, 1))
 	var data := get_inventory_details()
 	var color: Color = SLOT_COLORS[_selected_weapon]
-	draw_rect(_modal_rect(Rect2(30, 96, 418, 202)), Color(color.darkened(0.7), 0.95))
-	draw_rect(_modal_rect(Rect2(30, 96, 418, 5)), color)
+	HudStyle.panel(self, _modal_rect(Rect2(30, 96, 418, 202)), Color(color.darkened(0.72), 0.9), 14 * _modal_factor, Color(color, 0.45), 1)
 	Icons.draw_icon(self, _selected_weapon, _modal_rect(Rect2(52, 120, 370, 134)))
 	_modal_text(font, Vector2(52, 278), _weapon_name(_selected_weapon).to_upper(), 22)
 	_modal_text(font, Vector2(480, 124), _t("DADOS DA ARMA", "WEAPON STATS"), 19, Color(0.5, 0.78, 1))
@@ -1053,8 +1051,8 @@ func _draw_inventory(font: Font) -> void:
 		var top := 151 + index * 35
 		_modal_text(font, Vector2(480, top), str(row[0]), 15, Color(0.8, 0.89, 1))
 		_modal_text(font, Vector2(606, top), str(row[1]), 16)
-		draw_rect(_modal_rect(Rect2(760, top - 12, 195, 7)), Color(0.015, 0.05, 0.13))
-		draw_rect(_modal_rect(Rect2(760, top - 12, 195 * float(row[2]), 7)), color)
+		HudStyle.panel(self, _modal_rect(Rect2(760, top - 12, 195, 6)), Color(1, 1, 1, 0.10), 3, Color(0, 0, 0, 0), 0)
+		HudStyle.panel(self, _modal_rect(Rect2(760, top - 12, maxf(6, 195 * float(row[2])), 6)), color, 3, Color(0, 0, 0, 0), 0)
 	_modal_text(font, Vector2(480, 300), _t("Munição  %s  ·  Pente %d  ·  Reserva ∞", "Ammo  %s  ·  Magazine %d  ·  Reserve ∞") % ["∞" if _selected_weapon == "melee" else str(_ammo_current), int(data.capacity)], 16, Color(1, 0.9, 0.5))
 	for index in range(_slot_rects.size()):
 		_draw_slot(font, _slot_rects[index], str(_inventory[index]), index, true, 1)
@@ -1192,8 +1190,8 @@ func _move_inventory_slot(from: int, to: int) -> void:
 
 
 func _draw_stage_inventory(font: Font) -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.005, 0.012, 0.025, 0.88))
-	draw_rect(_inventory_panel_rect, Color(0.055, 0.035, 0.11, 0.98))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.0, 0.005, 0.015, 0.72))
+	HudStyle.panel(self, _inventory_panel_rect, Color(0.05, 0.045, 0.08, 0.94), 18 * _modal_factor, Color(1, 1, 1, 0.12), 1)
 	_modal_text(font, Vector2(30, 46), _t("INVENTÁRIO", "INVENTORY"), 27)
 	_modal_text(font, Vector2(30, 78), _t("Segure e arraste para trocar slots. Soltar fora não descarta.", "Hold and drag to swap slots. Releasing outside does not drop items."), 15, Color(0.8, 0.78, 0.9))
 	var item := _selected_stage_item()
@@ -1214,7 +1212,7 @@ func _draw_stage_inventory(font: Font) -> void:
 	if _dragging and _drag_from >= 0:
 		for index in range(_slot_rects.size()):
 			if _slot_rects[index].has_point(_drag_at) and index != _drag_from:
-				draw_rect(_slot_rects[index].grow(3), Color(1, 0.8, 0.2), false, 3)
+				HudStyle.panel(self, _slot_rects[index].grow(3), Color(0, 0, 0, 0), 12, HudStyle.ACCENT, 2)
 		_draw_slot(font, Rect2(_drag_at - Vector2(54, 36), Vector2(108, 72)), _slot_id(_drag_from), _drag_from, false, 0.8)
 	_draw_small_button(font, _edit_rect, _t("VOLTAR", "BACK"), false)
 	_draw_small_button(font, _left_rect, _t("← MOVER", "← MOVE"), false)

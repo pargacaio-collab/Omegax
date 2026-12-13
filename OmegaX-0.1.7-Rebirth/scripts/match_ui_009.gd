@@ -30,7 +30,7 @@ const Cosmetics = preload("res://scripts/cosmetic_catalog.gd")
 const EliminationNotice = preload("res://scripts/elimination_notification_015.gd")
 const SpectatorOverlay = preload("res://scripts/spectator_overlay_012.gd")
 const ResultPanel = preload("res://scripts/match_results_012.gd")
-const PANEL_COLOR := Color(0.045, 0.035, 0.11, 0.94)
+const PANEL_COLOR := Color(0.035, 0.045, 0.07, 0.58)
 const GOLD := Color(1.0, 0.72, 0.22)
 var minimap: Control
 var compass: Control
@@ -195,10 +195,7 @@ func _chat_enabled() -> bool:
 
 func _panel(parent: Node) -> PanelContainer:
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = PANEL_COLOR
-	style.border_color = Color(0.42, 0.35, 0.65, 0.7)
-	style.set_border_width_all(1)
+	var style := HudStyle.box(PANEL_COLOR, 12, HudStyle.EDGE, 1).duplicate() as StyleBoxFlat
 	style.set_content_margin_all(10)
 	panel.add_theme_stylebox_override("panel", style)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -210,7 +207,9 @@ func _button(parent: Node, caption: String, callback: Callable, round_emote: boo
 	var button: Button = EmoteButton.new() if round_emote else Button.new()
 	button.text = caption
 	button.custom_minimum_size.y = 42
-	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_font_size_override("font_size", 13)
+	if not round_emote:
+		_apply_glass_button(button)
 	button.mouse_entered.connect(func(): EventAudio.play_ui(self, &"ui_hover"))
 	button.pressed.connect(func():
 		EventAudio.play_ui(self, &"ui_confirm")
@@ -219,6 +218,24 @@ func _button(parent: Node, caption: String, callback: Callable, round_emote: boo
 	parent.add_child(button)
 	_interactive.append(button)
 	return button
+
+
+static func _apply_glass_button(button: Button) -> void:
+	# Pílula de vidro: mesmo visual do HUD 0.1.7 em todos os botões da partida.
+	var states := {"normal": HudStyle.box(HudStyle.GLASS, 21, HudStyle.EDGE, 1),
+		"hover": HudStyle.box(Color(0.08, 0.10, 0.15, 0.58), 21, Color(1, 1, 1, 0.26), 1),
+		"pressed": HudStyle.box(Color(1, 1, 1, 0.85), 21, Color(1, 1, 1, 0.95), 1),
+		"focus": StyleBoxEmpty.new(),
+		"disabled": HudStyle.box(Color(0.03, 0.04, 0.06, 0.25), 21, Color(1, 1, 1, 0.06), 1)}
+	for state in states:
+		var style: StyleBox = states[state].duplicate()
+		if style is StyleBoxFlat:
+			(style as StyleBoxFlat).content_margin_left = 14
+			(style as StyleBoxFlat).content_margin_right = 14
+		button.add_theme_stylebox_override(state, style)
+	button.add_theme_color_override("font_color", HudStyle.TEXT)
+	button.add_theme_color_override("font_hover_color", Color.WHITE)
+	button.add_theme_color_override("font_pressed_color", Color(0.05, 0.06, 0.09))
 
 
 func _label(parent: Node, caption: String, font_size: int = 14) -> Label:

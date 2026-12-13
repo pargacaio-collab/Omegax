@@ -38,17 +38,20 @@ func _draw() -> void:
 	var extent := size / maxf(0.01, scale_factor)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * scale_factor)
 	var font := ThemeDB.fallback_font
-	draw_rect(Rect2(Vector2.ZERO, extent), Color(0.02, 0.035, 0.065, 0.5))
+	HudStyle.panel(self, Rect2(Vector2.ZERO, extent), Color(0.03, 0.04, 0.065, 0.34), extent.y * 0.5, Color(1, 1, 1, 0.10), 1)
 	var directions := ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 	for angle in range(0, 360, 15):
 		var relative := wrapf(float(angle) - _heading, -180.0, 180.0)
 		if absf(relative) > 78.0:
 			continue
 		var x := extent.x * (0.5 + relative / 160.0)
-		draw_line(Vector2(x, 25), Vector2(x, 30), Color(1, 1, 1, 0.65), 1.0)
-		var caption: String = directions[int(angle / 45.0)] if angle % 45 == 0 else str(angle)
-		draw_string(font, Vector2(x - 12, 19), caption, HORIZONTAL_ALIGNMENT_LEFT, 32, 13 if angle % 45 == 0 else 9, Color.WHITE)
-	draw_colored_polygon(PackedVector2Array([Vector2(extent.x * 0.5 - 4, 1),Vector2(extent.x * 0.5 + 4, 1),Vector2(extent.x * 0.5, 6)]), Color.WHITE)
+		# Escala some nas bordas: bússola limpa, foco no centro.
+		var alpha := 1.0 - smoothstep(40.0, 78.0, absf(relative))
+		var cardinal := angle % 45 == 0
+		draw_line(Vector2(x, 28), Vector2(x, 32), Color(1, 1, 1, 0.45 * alpha), 1.0)
+		var caption: String = directions[int(angle / 45.0)] if cardinal else str(angle)
+		HudStyle.text_centered(self, font, Vector2(x, 17), caption, 13 if cardinal else 9, Color(1, 0.84, 0.32, alpha) if angle == 0 else Color(1, 1, 1, (0.95 if cardinal else 0.55) * alpha))
+	draw_colored_polygon(PackedVector2Array([Vector2(extent.x * 0.5 - 4, 1),Vector2(extent.x * 0.5 + 4, 1),Vector2(extent.x * 0.5, 6)]), HudStyle.ACCENT)
 	for angle in _points:
 		var relative := wrapf(float(angle) - _heading, -180.0, 180.0)
 		var x := extent.x * (0.5 + clampf(relative, -76.0, 76.0) / 160.0)

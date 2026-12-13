@@ -60,7 +60,9 @@ class InlineChoice extends HBoxContainer:
 				style.bg_color = Color(1.0, 0.82, 0.20)
 			style.border_color = Color(0.36, 0.24, 0.54)
 			style.set_border_width_all(1 if state != "focus" else 2)
-			style.set_corner_radius_all(4)
+			style.set_corner_radius_all(12)
+			style.corner_detail = 8
+			style.border_color = Color(1, 1, 1, 0.08) if state != "focus" else Color(1, 1, 1, 0.6)
 			style.content_margin_left = 9
 			style.content_margin_right = 9
 			item.add_theme_stylebox_override(state, style)
@@ -298,7 +300,7 @@ func _build_play(parent: Control) -> void:
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	row.add_theme_constant_override("separation", 18)
 	parent.add_child(row)
-	var left_panel := _panel(Color(0.055, 0.025, 0.13, 0.91), 16)
+	var left_panel := _panel(Color(0.05, 0.025, 0.12, 0.74), 16)
 	left_panel.name = "LobbyModesPanel"
 	left_panel.custom_minimum_size.x = 300
 	row.add_child(left_panel)
@@ -361,7 +363,7 @@ func _build_play(parent: Control) -> void:
 	emote.add_theme_font_size_override("font_size", 13)
 	emote.pressed.connect(_open_emote_wheel)
 	center.add_child(emote)
-	var right := _panel(Color(0.055, 0.025, 0.13, 0.91), 20)
+	var right := _panel(Color(0.05, 0.025, 0.12, 0.74), 20)
 	right.name = "LobbyQueuePanel"
 	right.custom_minimum_size.x = 300
 	row.add_child(right)
@@ -598,11 +600,12 @@ func _build_cosmetic_card(parent: GridContainer, kind: String, id: String) -> vo
 	card.set_meta("cosmetic_id", id)
 	for state in ["normal", "hover", "pressed", "focus"]:
 		var style := StyleBoxFlat.new()
-		style.bg_color = Color(0.075, 0.04, 0.14) if state == "normal" else color.darkened(0.75 if state == "hover" else 0.55)
+		style.bg_color = Color(0.075, 0.04, 0.14) if state == "normal" else color.darkened(0.78 if state == "hover" else 0.68)
 		style.border_color = color.darkened(0.5) if state == "normal" else color
 		style.set_border_width_all(1 if state == "normal" else 2)
 		style.border_width_bottom = 4
-		style.set_corner_radius_all(8)
+		style.set_corner_radius_all(14)
+		style.corner_detail = 8
 		card.add_theme_stylebox_override(state, style)
 	card.pressed.connect(func(): _select_cosmetic(kind, id))
 	parent.add_child(card)
@@ -839,7 +842,7 @@ func _build_settings(parent: Control) -> void:
 	_setting_slider(column, _tr("Volume da música", "Music volume"), "music_volume", 0.0, 1.0, 0.05)
 	_setting_slider(column, _tr("Volume dos efeitos", "Sound effects volume"), "sfx_volume", 0.0, 1.0, 0.05)
 	column.add_child(_label(_tr("GRÁFICOS E AMBIENTE", "GRAPHICS AND ENVIRONMENT"), 20))
-	quality_option = _choice(column, _tr("QUALIDADE VISUAL", "VISUAL QUALITY"), [_tr("ECONÔMICO", "LOW"), _tr("EQUILIBRADO", "BALANCED"), _tr("ALTO", "HIGH"), _tr("ÉPICO", "EPIC")])
+	quality_option = _choice(column, _tr("QUALIDADE VISUAL", "VISUAL QUALITY"), [_tr("MÍNIMO", "MINIMUM"), _tr("EQUILIBRADO", "BALANCED"), _tr("ALTO", "HIGH"), _tr("ULTRA", "ULTRA")])
 	status_label = _label("", 14, MUTED)
 	status_label.custom_minimum_size.y = 30
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1436,8 +1439,12 @@ func _panel(color: Color, padding: int = 20) -> PanelContainer:
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
-	style.border_color = Color(0.47, 0.29, 0.68, 0.35)
+	style.border_color = Color(1, 1, 1, 0.08)
 	style.set_border_width_all(1)
+	style.set_corner_radius_all(18)
+	style.corner_detail = 8
+	style.shadow_color = Color(0, 0, 0, 0.22)
+	style.shadow_size = 10
 	style.content_margin_left = padding
 	style.content_margin_right = padding
 	style.content_margin_top = padding
@@ -1456,17 +1463,19 @@ func _action(text_value: String, primary: bool = false) -> Button:
 	button.add_theme_color_override("font_pressed_color", INK if primary else Color.WHITE)
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var style := StyleBoxFlat.new()
-		style.bg_color = ACCENT if primary else Color(0.12, 0.068, 0.23, 0.96)
+		style.bg_color = ACCENT if primary else Color(0.13, 0.075, 0.25, 0.82)
 		if state in ["hover", "pressed"]:
 			style.bg_color = style.bg_color.lightened(0.09 if state == "hover" else 0.16)
 		if state == "disabled":
 			style.bg_color = Color(0.075, 0.04, 0.13, 0.55)
 		style.content_margin_left = 12
 		style.content_margin_right = 12
-		style.border_color = Color(0.47, 0.30, 0.68, 0.5) if not primary else Color(1, 0.91, 0.55)
+		style.border_color = Color(1, 1, 1, 0.10) if not primary else Color(1, 0.93, 0.62, 0.0)
 		style.set_border_width_all(1 if state != "focus" else 2)
+		style.set_corner_radius_all(14)
+		style.corner_detail = 8
 		if state == "focus":
-			style.border_color = Color.WHITE
+			style.border_color = Color(1, 1, 1, 0.75)
 		button.add_theme_stylebox_override(state, style)
 	button.mouse_entered.connect(func():
 		if not button.disabled:
