@@ -38,7 +38,8 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
 - Testes alterados por mudança intencional:
   - `cosmetics_009` e `presentation_idle_015`: 9 skins em vez de 5;
   - `storm_balance_012`: rodízio equilibrado de 25 bots entre 9 skins.
-- Novos testes: `camera_wall_017`, `rebirth_pose_codec_017` e `rebirth_diagnostics_017`.
+- Novos testes: `camera_wall_017`, `rebirth_pose_codec_017`, `rebirth_diagnostics_017` e `rebirth_diagnostics_toggle_017`.
+- Suíte completa (limite de 120 s por teste): na 0.1.6, 106 passam, 56 falham e 19 estouram o tempo (181 testes); na 0.1.7, 112 passam, 55 falham e 18 estouram o tempo (185 testes). Detalhes em `docs/RELATORIO-0.1.7.md`.
 
 ## Limites honestos
 

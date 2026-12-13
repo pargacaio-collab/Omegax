@@ -75,7 +75,7 @@ A suíte inteira rodou nas duas versões com o mesmo limite de 120 s por teste.
   - `battle_royale_012`;
   - `materials`;
   - `room_registry`;
-  - `audio_render_015`: o hub de diagnóstico tirava tempo do mixer durante a inicialização, e agora fica leve quando desligado.
+  - `audio_render_015`: o teste capturava a cauda do som anterior somada ao som medido. Na 0.1.6 ele já media 0,94 de pico, contra um limite de 0,95, para um arquivo de pico 0,68. Agora o teste espera o mixer silenciar antes de medir, com os mesmos limites por arquivo (6/6 execuções aprovadas). O hub de diagnóstico também passou a ficar leve quando desligado.
 
   Todas foram rodadas de novo depois da correção.
 - **Falhas que já existiam na 0.1.6 e continuam iguais:** a maioria verifica textos, números ou arquivos de versões antigas, não um defeito visível no jogo. Não foram mascaradas nem apagadas.

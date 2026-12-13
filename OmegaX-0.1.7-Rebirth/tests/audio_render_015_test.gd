@@ -43,6 +43,18 @@ func run() -> void:
 		# dummy driver's mixer runs on its own clock, independently of render FPS.
 		await create_timer(.045).timeout
 		capture.clear_buffer()
+		# 0.1.7: a fixed wait could still capture the previous stream's tail
+		# summed with this one (0.1.6 already measured 0.94 here for a 0.68 file).
+		# Wait until the bus is actually silent; the per-file thresholds are unchanged.
+		for _attempt in 20:
+			await create_timer(.03).timeout
+			var tail := capture.get_buffer(capture.get_frames_available())
+			var loud := 0.0
+			for frame in tail:
+				loud = maxf(loud, maxf(absf(frame.x), absf(frame.y)))
+			if loud < .001:
+				break
+		capture.clear_buffer()
 		player.stream = stream
 		player.play()
 		await create_timer(.21).timeout
