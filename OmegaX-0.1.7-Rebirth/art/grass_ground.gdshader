@@ -77,7 +77,7 @@ float fbm(vec2 p) {
 void fragment() {
 	// A borda submersa da malha continua física, mas o mar é o único dono
 	// visual fora da costa. Não há duas superfícies quase coplanares ali.
-	if (dot(world_xz, world_xz) > 235.0 * 235.0 && omega_coast_distance(world_xz) >= 0.0) discard;
+	if (dot(world_xz, world_xz) > 235.0 * 235.0 && omega_coast_distance(world_xz)>=0.0) discard;
 	vec2 base_uv = world_xz / tile_size;
 	// A textura original vira apenas detalhe de luminância: a cor vem da paleta.
 	vec3 tex = texture(grass_texture, base_uv).rgb;

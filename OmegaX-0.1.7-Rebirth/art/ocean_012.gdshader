@@ -30,7 +30,7 @@ void fragment() {
 	float coast = 1000.0;
 	if (length(p) < 420.0) coast = omega_coast_distance(p);
 	// Praia e oceano nunca disputam o mesmo fragmento de profundidade.
-	if (coast < 0.0) discard;
+	if(coast<0.0)discard;
 	float t = TIME;
 	// Ondas: duas direções largas + ruído animado para as normais.
 	vec2 flow = p * 0.06 + vec2(t * 0.05, t * 0.035);
