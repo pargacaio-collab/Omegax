@@ -65,15 +65,19 @@ def main():
         )
         source = addon / "export_policy.gd"
         original = source.read_text()
+        # 0.1.8: o comentário-âncora mudou na 0.1.5 e a injeção falhava em silêncio.
+        anchor = '\t# Preserve the original network config'
+        if anchor not in original:
+            raise AssertionError('Âncora do hook de exportação não encontrada em export_policy.gd.')
         source.write_text(original.replace(
-            '\t# .cfg não é um recurso importado:',
+            anchor,
             '\tvar actual: Object = get_export_preset()\n'
             '\tassert(actual.get("permissions/internet") == true)\n'
             '\tvar custom_gradle: bool = _path.get_file() == "custom.pck"\n'
             '\tassert(bool(actual.get("gradle_build/use_gradle_build")) == custom_gradle)\n'
             '\tassert(str(actual.get("gradle_build/target_sdk")) == ("35" if custom_gradle else ""))\n'
             '\tprint("OMEGA_NATIVE_POLICY_PASS ", "Android Gradle custom" if custom_gradle else "Android default", " internet=true gradle/sdk preserved")\n'
-            '\t# .cfg não é um recurso importado:',
+            + anchor,
         ))
         environment = dict(os.environ)
         for variable, suffix in (("XDG_DATA_HOME", "data"), ("XDG_CONFIG_HOME", "config"), ("XDG_CACHE_HOME", "cache")):
