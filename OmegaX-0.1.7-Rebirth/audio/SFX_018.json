@@ -1,7 +1,7 @@
 {
  "version": "0.1.9",
  "generator": "tools/rebirth/audio019/build.py",
- "source": "Gravações reais CC0/domínio público (Kenney, Warfork, Ben Burnes e pacotes CC0; fontes e SHA-256 em tools/rebirth/audio019/sources_019.py, licenças em audio/LICENSES.txt) para 88 efeitos; síntese original (tools/rebirth/audio018) para os demais.",
+ "source": "Gravações reais CC0/domínio público (Kenney, Warfork, Ben Burnes e pacotes CC0; fontes e SHA-256 em tools/rebirth/audio019/sources_019.py, licenças em audio/LICENSES.txt) para 86 efeitos; síntese original (tools/rebirth/audio018) para os demais.",
  "format": "PCM 16-bit mono 44100 Hz",
  "files": [
   {
@@ -1733,34 +1733,6 @@
    "file": "audio/houses/creak_2.wav",
    "bytes": 74132,
    "sha256": "e96f98e25a2a9c19be9dfdce80b50127cfd6cb0ccb67972b244605f248c87509",
-   "origin": "cc0"
-  },
-  {
-   "seconds": 0.84,
-   "rate": 44100,
-   "loop": false,
-   "category": "world",
-   "peak_dbfs": -3.356,
-   "rms_dbfs": -22.997,
-   "dc_offset": -1.97e-06,
-   "active_rms_dbfs": -18.939,
-   "file": "audio/omega_015/door_open.wav",
-   "bytes": 74132,
-   "sha256": "ae78ad9bd6264ffa6f524df0b496cec13efed64f8d1d1755a20321b131d51823",
-   "origin": "cc0"
-  },
-  {
-   "seconds": 0.45,
-   "rate": 44100,
-   "loop": false,
-   "category": "world",
-   "peak_dbfs": -4.822,
-   "rms_dbfs": -22.462,
-   "dc_offset": 1.193e-05,
-   "active_rms_dbfs": -19.0,
-   "file": "audio/omega_015/door_close.wav",
-   "bytes": 39734,
-   "sha256": "439900e988bfad07f5d7ea849d68bda221981c39f5b92e7a4e2148bba54c4652",
    "origin": "cc0"
   },
   {

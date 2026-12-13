@@ -12,7 +12,6 @@ const EVENTS := {
 	"inventory_close":ROOT+"inventory_close.wav", "item_pickup":"res://audio/loot_011/pickup.wav",
 	"item_drop":ROOT+"item_drop.wav", "weapon_equip":ROOT+"equip_rifle.wav",
 	"chest_open":"res://audio/loot_011/chest_open.wav",
-	"door_open":NEW_ROOT+"door_open.wav", "door_close":NEW_ROOT+"door_close.wav",
 	"consumable_start":NEW_ROOT+"consumable_start.wav",
 	"consumable_complete":NEW_ROOT+"consumable_complete.wav", "heal_start":ROOT+"heal_start.wav",
 	"heal_complete":ROOT+"heal_complete.wav", "shield_start":ROOT+"shield_start.wav",

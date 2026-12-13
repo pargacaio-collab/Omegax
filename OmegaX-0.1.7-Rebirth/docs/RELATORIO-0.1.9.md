@@ -36,7 +36,7 @@ Esta versão atende dois pedidos:
   - luz atravessando as folhas.
 
 ### Sons
-- **88 sons trocados por gravações reais em CC0** (domínio público): armas, recarga, passos por superfície, madeira e portas das casas, interface, explosão, fogo, motor da nave e zumbis.
+- **86 sons trocados por gravações reais em CC0** (domínio público): armas, recarga, passos por superfície, madeira das casas, interface, explosão, fogo, motor da nave e zumbis. Os 2 sons de porta foram excluídos: o jogo nunca os tocava (as portas das casas são decoração fixa, sempre abertas).
 - **Origem:** a coleção "free-sfx-library", com os pacotes:
   - Kenney;
   - Warfork / Team Forbidden;

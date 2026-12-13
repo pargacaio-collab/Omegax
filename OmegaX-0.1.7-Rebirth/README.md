@@ -9,7 +9,7 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
 - **Personagens:** luz corrigida (fim do interior do cabelo branco e do brilho exagerado). Bots e outros jogadores usam uma malha leve.
 - **Desempenho:** ruído do terreno pré-calculado, um passe de tela cheia a menos e grama mais leve no Mínimo/Equilibrado. Novas opções gráficas individuais: sombras, resolução 3D, antisserrilhado, efeitos e água.
 - **Grama nova:** tufos cheios, com a cor do chão.
-- **Sons reais CC0:** 88 sons trocados por gravações de domínio público. Licenças em `audio/LICENSES.txt`.
+- **Sons reais CC0:** 86 sons trocados por gravações de domínio público. Licenças em `audio/LICENSES.txt`.
 - **Itens do prompt original que faltavam:**
   - volumes de interface e ambiente;
   - indicador de direção do dano e de tiros por perto;
@@ -89,5 +89,5 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
 | `build_trees_017.py` | Gera as árvores |
 | `render_portraits.gd` | Retratos e ícones do armário |
 | `capture_*.gd` | Capturas de validação visual (lobby, armário, mundo, poses, árvores) |
-| `audio018/build.py` | Sintetiza os 134 efeitos sonoros e grava `audio/SFX_018.json`. Precisa de numpy e scipy: `python3 tools/rebirth/audio018/build.py` |
+| `audio018/build.py` | Sintetiza os 132 efeitos sonoros e grava `audio/SFX_018.json`. Precisa de numpy e scipy: `python3 tools/rebirth/audio018/build.py` |
 | `capture_results_018.gd` | Capturas das telas de vitória, derrota e espectador |

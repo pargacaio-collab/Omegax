@@ -1,11 +1,11 @@
 OMEGA X — ÁUDIO 0.1.9 — LICENÇAS E ORIGEM
 
-O banco tem 134 efeitos WAV PCM16 mono 44,1 kHz (manifesto: audio/SFX_018.json,
+O banco tem 132 efeitos WAV PCM16 mono 44,1 kHz (manifesto: audio/SFX_018.json,
 campo "origin" em cada arquivo).
 
-88 efeitos são feitos a partir de gravações reais com licença CC0 1.0 (Creative
+86 efeitos são feitos a partir de gravações reais com licença CC0 1.0 (Creative
 Commons Zero) ou domínio público: armas (disparos, recargas, sem munição, sacar),
-passos, impactos, portas e rangidos das casas, interface, itens, explosão, motor da nave,
+passos, impactos, rangidos das casas, interface, itens, explosão, motor da nave,
 fogo e vozes dos zumbis. CC0 / domínio público dispensa crédito e permite uso comercial,
 modificação e redistribuição. Os créditos abaixo são cortesia, não obrigação.
 

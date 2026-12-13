@@ -186,8 +186,6 @@ SOUNDS = {
     "audio/omega_014/ambient_insects.wav": (s.insects, "world", 1.1, False),
     "audio/houses/creak_1.wav": (s.creak(0), "world", 0.84, False),
     "audio/houses/creak_2.wav": (s.creak(1), "world", 0.84, False),
-    "audio/omega_015/door_open.wav": (s.door(True), "world", 0.84, False),
-    "audio/omega_015/door_close.wav": (s.door(False), "world", 0.45, False),
     "audio/omega_015/fig_hit.wav": (s.fig("hit"), "impact", 0.28, False),
     "audio/omega_015/fig_charred.wav": (s.fig("charred"), "impact", 0.28, False),
     "audio/omega_015/fig_ignited.wav": (s.fig("ignited"), "world", 0.78, False),

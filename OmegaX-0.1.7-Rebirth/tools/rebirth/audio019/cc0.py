@@ -299,15 +299,6 @@ def creak(variant: int):
     return build
 
 
-def door(opening: bool):
-    def build(r, dur):
-        if opening:
-            return mix(dur, (src(K_RPG + "doorOpen_1.ogg", threshold=0.03), 0.0, 1.0),
-                       (src(K_RPG + "creak2.ogg", threshold=0.03, pitch=0.9), 0.12, 0.45))
-        return src(K_RPG + "doorClose_4.ogg", threshold=0.06)
-    return build
-
-
 def chest_open(r, dur):
     return mix(dur, (src(K_RPG + "metalLatch.ogg", pitch=0.9), 0.0, 0.8),
                (src(SFX100 + "wooded_box_open.ogg", threshold=0.04), 0.08, 1.0))
@@ -465,8 +456,6 @@ RECIPES = {
     "audio/world_012/fig_fire.wav": fire_loop,
     "audio/houses/creak_1.wav": creak(0),
     "audio/houses/creak_2.wav": creak(1),
-    "audio/omega_015/door_open.wav": door(True),
-    "audio/omega_015/door_close.wav": door(False),
     "audio/zombies/idle_1.wav": zombie("idle", 0),
     "audio/zombies/idle_2.wav": zombie("idle", 1),
     "audio/zombies/hurt_1.wav": zombie("hurt", 0),
