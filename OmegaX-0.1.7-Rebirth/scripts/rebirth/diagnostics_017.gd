@@ -44,7 +44,6 @@ func _ready() -> void:
 	layer = 120
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_frame_times.resize(120)
-	_build_ui()
 	_logger = ErrorCapture.new()
 	_logger.owner = self
 	OS.add_logger(_logger)
@@ -57,6 +56,7 @@ func _ready() -> void:
 			session.position_corrected.connect(func(at, _g): event("Correção de posição do anfitrião em %s" % str(at.snapped(Vector3.ONE * 0.1))))
 	get_tree().node_added.connect(_on_node_added)
 	event("Omega X %s iniciado" % str(ProjectSettings.get_setting("application/config/version", "")))
+	_ensure_settings_watch()
 	_apply_settings()
 
 
@@ -89,7 +89,27 @@ func is_enabled() -> bool:
 func _apply_settings() -> void:
 	_settings_revision = Settings.get_revision()
 	_enabled = bool(Settings.get_value("diagnostics_overlay", false))
-	_panel.visible = _enabled
+	# The overlay UI is built only when the player turns diagnostics on, so the
+	# disabled hub costs no Control/theme work at startup.
+	if _enabled and _panel == null:
+		_build_ui()
+	if _panel != null:
+		_panel.visible = _enabled
+	# Frame sampling only runs while the overlay is on; a cheap timer keeps
+	# watching the settings revision so turning it on later still works.
+	set_process(_enabled)
+
+
+func _ensure_settings_watch() -> void:
+	var timer := Timer.new()
+	timer.name = "SettingsWatch"
+	timer.wait_time = 0.5
+	timer.autostart = true
+	timer.process_callback = Timer.TIMER_PROCESS_IDLE
+	timer.timeout.connect(func():
+		if Settings.get_revision() != _settings_revision:
+			_apply_settings())
+	add_child(timer)
 
 
 func _build_ui() -> void:
@@ -142,6 +162,9 @@ func _snapshot_lines() -> PackedStringArray:
 	var average := 0.0
 	for value in _frame_times: average += value
 	average /= float(_frame_times.size())
+	if average <= 0.0:
+		# Overlay was off, so no per-frame samples exist: use the engine monitor.
+		average = Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 	lines.append("FPS %d  ·  quadro %.1f ms (pior %.1f ms)" % [Engine.get_frames_per_second(), average, _worst_frame_ms])
 	lines.append("CPU proc %.1f ms · física %.1f ms" % [Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0])
 	lines.append("Draw calls %d · objetos %d · prim. %dk" % [Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0)])
