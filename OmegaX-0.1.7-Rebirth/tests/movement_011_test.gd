@@ -142,7 +142,9 @@ func run() -> void:
 	camera._process(0.1)
 	check(camera._desired_shoulder() < 0.12,
 			"A câmera de ombro reduz seu deslocamento ao encontrar uma parede lateral.")
-	check(camera.get_first_person_blend() >= 0.55 and not camera.is_first_person(),
+	# 0.1.7 (camera_wall_017): encostar numa parede nunca vira primeira pessoa
+	# involuntária; a câmera fica ao lado do corpo e a preferência é mantida.
+	check(camera.get_first_person_blend() < 0.05 and not camera.is_first_person(),
 			"Uma parede próxima aciona visão de mãos sem trocar a preferência de perspectiva.")
 	side_wall.queue_free()
 	await ticks(6)

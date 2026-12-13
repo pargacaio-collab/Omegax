@@ -90,6 +90,9 @@ func run() -> void:
 
 	# SpringArm deve retrair por uma parede e voltar ao comprimento livre sem acumular offsets.
 	player.global_position = terrain.get_spawn_position()
+	# Teleporte de teste com a física do jogador parada: o jogo real chama isso
+	# em todo reposicionamento (player.gd), e a câmera segue a pose interpolada.
+	player.reset_physics_interpolation()
 	camera_rig._yaw = 0.0
 	camera_rig._target_yaw = 0.0
 	camera_rig._pitch = -0.22
@@ -99,7 +102,8 @@ func run() -> void:
 	wall.name = "CameraTestWall"
 	wall.collision_layer = 1
 	wall.collision_mask = 0
-	wall.position = Vector3(0, 2.0, 2.8)
+	# O ponto de nascimento da ilha 0.1.7 não fica na origem: a parede segue o jogador.
+	wall.position = player.global_position + Vector3(0, 2.0, 2.8)
 	var wall_shape := BoxShape3D.new()
 	wall_shape.size = Vector3(6, 6, 0.4)
 	var collision := CollisionShape3D.new()

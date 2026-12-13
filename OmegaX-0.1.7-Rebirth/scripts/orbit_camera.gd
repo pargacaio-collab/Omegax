@@ -353,6 +353,11 @@ func _process(delta: float) -> void:
 	# The lens follows the same interpolated transform Godot renders for the
 	# physical actor; render frames never sample a staircase of 60 Hz poses.
 	var follow_point := player.get_global_transform_interpolated().origin
+	# Logo após um teleporte (respawn, pouso, reposicionamento) a pose
+	# interpolada ainda aponta para o lugar antigo por um quadro: a lente
+	# atravessaria o mapa voando de volta. Nenhum passo real anda 4 m num tick.
+	if follow_point.distance_squared_to(player.global_position) > 16.0:
+		follow_point = player.global_position
 	global_position = global_position.lerp(follow_point + Vector3.UP * _view_height, 1.0 - exp(-follow_response * delta))
 	# Na subida o pivô não pode ficar para trás abaixo dos pés do jogador.
 	var minimum_follow: float = 0.85 - player.get_crouch_blend() * 0.40
