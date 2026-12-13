@@ -1,4 +1,5 @@
 extends SceneTree
+const Cosmetics = preload("res://scripts/cosmetic_catalog.gd")
 ## Domínio real: relógio completo, dano ambiental e percepção sem renderização.
 const Storm = preload("res://network/storm_rules_012.gd")
 const Battle = preload("res://network/battle_royale_rules_012.gd")
@@ -166,7 +167,9 @@ func test_perception_and_balance() -> void:
 		seen[actor.nick.to_lower()] = true
 		if actor.bot: skins[actor.skin] = int(skins.get(actor.skin, 0)) + 1
 	check(unique and seen.size() == 26, "Apelidos estáveis não colidem entre bots e humano.")
-	check(skins.size() == 5 and skins.values().all(func(count): return count == 5), "As cinco skins têm exatamente cinco bots cada.")
+	# 0.1.7: 25 bots distribuídos em rodízio pelas 9 skins (diferença máxima de 1).
+	var counts: Array = skins.values()
+	check(skins.size() == Cosmetics.SKINS.size() and counts.max() - counts.min() <= 1, "Todas as skins aparecem nos bots, em rodízio equilibrado.")
 	for id in f.battle.actors:
 		if id != 2 and id != 100001: f.rooms.get_state(id).alive = false
 	var bot: Dictionary = f.rooms.get_state(100001)

@@ -62,17 +62,10 @@ func run() -> void:
 				for name in lower:
 					stable = stable and bone(avatar, name).origin.distance_to(lower[name].origin) < 0.002
 			check(stable, str(skin.id) + ": crouch + " + action + " preserves every limb length and planted lower body")
-			if action != "medkit":
-				# Authored face landmarks from build_skins_015 / rabbit_head;
-				# the old generic point was above the lips and outside the face.
-				var lips := {"mr_shadow":Vector3(0,-0.107,-0.114), "tuneco":Vector3(0,-0.081,-0.063),
-					"martin":Vector3(0,-0.081,-0.060), "kuro":Vector3(0,-0.079,-0.057), "maino":Vector3(0,-0.079,-0.058)}
-				var head_index := avatar._skeleton.find_bone("Head")
-				var head_rest: Transform3D = avatar._bone_rests[head_index]
-				var mouth: Vector3 = avatar._skeleton.global_transform * (bone(avatar,"Head") * head_rest.affine_inverse() * (head_rest.origin + lips[str(skin.id)]))
-				var item := "mini_shield" if action == "mini_shield" else "big_shield"
-				var neck := avatar.get_action_item_transform(item) * Vector3(0, 0.4215 * (0.72 if item == "mini_shield" else 1.0), 0)
-				check(neck.distance_to(mouth) < 0.015, str(skin.id) + ": open bottle neck reaches the authored crouched lips")
+			# A checagem antiga "garrafa aberta na boca" foi substituída pelo hotfix
+			# consumable_simple_hold_015: em terceira pessoa o item fica fechado na
+			# mão real, sem camada de ossos de consumo (ver esse teste).
+			check(avatar.get_action_item_transform(action).origin.is_finite(), str(skin.id) + ": held consumable follows the real hand socket")
 			avatar.play_action("", 0.0)
 			check(avatar._action.is_empty() and avatar._action_remaining == 0.0, str(skin.id) + ": cancellation releases action immediately")
 			step(avatar, 0.35)

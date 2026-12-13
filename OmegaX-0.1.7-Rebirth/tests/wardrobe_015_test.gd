@@ -111,7 +111,7 @@ func run() -> void:
 	await drag(preview, Vector2(80, 0))
 	check(is_zero_approx(preview._yaw), "Lobby always presents the saved skin from the front")
 	await tap(menu._tabs.locker)
-	check(menu._locker_pages.size() == 6 and not menu._locker_tabs.has("weapon") and not menu._locker_pages.has("weapon") and menu._skin_buttons.size() == 5 and menu._cosmetic_buttons.emote.size() == 8, "Six cosmetic categories, five skins and eight emotes remain; ARMAS is absent")
+	check(menu._locker_pages.size() == 6 and not menu._locker_tabs.has("weapon") and not menu._locker_pages.has("weapon") and menu._skin_buttons.size() == Cosmetics.SKINS.size() and menu._cosmetic_buttons.emote.size() == 8, "Six cosmetic categories, every skin and eight emotes remain; ARMAS is absent")
 	check(not menu._locker_description.visible and menu._locker_description.text.is_empty(), "Skin names have no redundant description below them")
 	await drag(preview, Vector2(120, 0))
 	check(absf(preview._yaw) > 0.5, "Actual wardrobe touch drag rotates the model through 360 degrees")

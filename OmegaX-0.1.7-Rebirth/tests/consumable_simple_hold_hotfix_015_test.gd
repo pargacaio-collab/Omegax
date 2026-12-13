@@ -10,7 +10,7 @@ func check(ok:bool,label:String):
  if not ok:failures+=1;push_error(label)
 func run():
  var scene:=Node3D.new();root.add_child(scene)
- for skin in ["tuneco","mr_shadow","martin","maino","kuro"]:
+ for skin in ["tuneco","mr_shadow","martin","maino","kuro","void","zero","raven","vex"]:
   var a=Avatar.new();a.set_skin(skin);scene.add_child(a)
   a.set_process(false);a.animation_player.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
   a.set_weapon_held(false)

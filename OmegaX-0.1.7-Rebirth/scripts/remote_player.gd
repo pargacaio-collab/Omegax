@@ -459,7 +459,13 @@ func push_pose(pose: Dictionary) -> void:
 
 
 func _sample_pose_buffer() -> void:
-	var render_time := Session.estimated_server_time() - Session.interpolation_delay()
+	# Busca pela árvore: o script também compila fora do jogo (testes/ferramentas).
+	var session := get_node_or_null("/root/Session")
+	if session == null or not session.has_method("estimated_server_time"):
+		var last: Dictionary = _pose_buffer[_pose_buffer.size() - 1]
+		_set_pose_target(last.p, last.yaw, last.pitch)
+		return
+	var render_time: float = float(session.estimated_server_time()) - float(session.interpolation_delay())
 	var first: Dictionary = _pose_buffer[0]
 	if render_time <= float(first.t):
 		_set_pose_target(first.p, first.yaw, first.pitch)

@@ -1,23 +1,57 @@
-# Omega X — ALPHA 0.1.6 · Hotfix 4
+# Omega X — ALPHA 0.1.7 REBIRTH
 
-Hotfix 4: chat de partida habilitado em todos os modos online, inclusive Exploração e Zumbi; antes dependia incorretamente da condição do feed competitivo. Painel de mensagens centralizado, acima dos controles e com prioridade de toque. Feed de eliminações reposicionado abaixo dos botões CHAT/EQUIPE, respeitando o HUD salvo. A sobreposição não comprova a causa dos congelamentos; nenhuma correção de crash foi declarada neste hotfix. Protocolo 0.1.6-r2 e demais correções do Hotfix 3 preservados.
+Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.1.7, código 37. Abra `project.godot` e aguarde a importação.
 
-Projeto completo e editável em Godot 4.7.2 / GDScript, OpenGL Compatibility. Inclui os recursos e o backend. Abra `project.godot` e aguarde a importação. Mantidos a versão visível ALPHA 0.1.6, Android 0.1.6/código 36, os salvamentos e as alterações dos hotfixes anteriores.
+Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
 
-- Botão EMOTES do ONLINE utiliza exatamente o mesmo construtor, estilos, dimensão mínima 150×38, alinhamento e fonte do botão do lobby normal.
-- Toques continuam válidos ao deslizar dentro do mesmo botão. Contêineres sem conteúdo rolável deixam de cancelar toques como se fossem gestos de rolagem.
-- Corrigida a chave do ícone padrão de exportação Android para `launcher_icons/main_192x192`, inclusive em presets Android novos. O arquivo `export_policy.gd` fornecido pelo proprietário foi preservado; permissões de rede permanecem.
-- ENet e backend WebSocket aguardam a confirmação individual do carregamento dos participantes antes de iniciar a simulação. A nave, bots, relógio e combate não avançam durante a espera. Desconexão ou falha nessa etapa cancela a partida sem vitória, eliminações ou XP.
-- Carregamento possui prazo de 180 segundos; a inicialização gráfica confirma dois quadros com espera limitada de 30 segundos, evitando a espera infinita por um sinal de renderização. A tolerância ENet foi ampliada para evitar desconectar um aparelho em uma pausa longa de carregamento.
+## O que mudou
 
-## Usar em dois aparelhos
+**Rede (protocolo `0.1.7-r1`)**
+- Poses binárias (PoseCodec) a 20 Hz, com interpolação com buffer e correção explícita do servidor. Canais ENet confiáveis/não confiáveis separados e ping visível no HUD.
+- Battle Royale: estado lento enviado separado do movimento. Medido localmente: cerca de 221 → 41 KB/s.
+- Salto do convidado medido de 1,92 m para 0,39 m de erro no teste com dois processos.
+- Hub de diagnóstico (desligado por padrão) com relatório de bug exportável, sem dados pessoais ou credenciais.
 
-Exporte e instale o Hotfix 3 nos dois aparelhos. O protocolo interno passou a **0.1.6-r2** em cliente, host, descoberta LAN e backend para impedir misturar versões que não confirmam o carregamento. LAN e IP/VPN continuam independentes de contas e do Render. O backend incluído não foi publicado remotamente; servidor externo permanece sujeito à confirmação real de disponibilidade e compatibilidade.
+**Personagens**
+- Nove skins com malha nova gerada no Blender (34–55 mil triângulos, subdivisão Catmull-Clark, LOD automático do Godot): Tuneco, Martin, Mr. Shadow, Kuro e Maino reconstruídos, mais as novas Void, Zero, Raven e Vex.
+- Shader de pele/tecido próprio (`art/skin_surface_017.gdshader`).
+- Lobby: pose própria por personagem, montada por IK de braço (mãos na cintura, para trás, braços cruzados, nos bolsos…). Inclui respiração visível, troca de peso entre as pernas, uma olhada para o lado e um gesto de tédio por ciclo (ajustar gravata, coçar a cabeça, olhar o relógio, alongar…).
+- Retratos e ícones do armário renderizados de frente, centrados e com o mesmo enquadramento.
 
-Efeitos visuais e áudio já são renderizados por cada cliente. O host mantém a autoridade sobre bots, dano, inventários e resultados; esses estados não foram transferidos para clientes. Não foi comprovado que o congelamento durante combate tenha essa causa.
+**Mundo**
+- Árvores novas esculpidas no Blender (`tools/rebirth/build_trees_017.py`): carvalho com raízes, galhos e copa em tufos; pinheiro com camadas serrilhadas; bétula. Versões perto/longe; o preset Mínimo usa a malha leve.
+- Terreno: rocha triplanar (fim das faixas esticadas nas encostas), estratos largos e quentes, grama com variação suave.
 
-## Verificação e limites
+**HUD e interface**
+- HUD minimalista de vidro (`scripts/hud_style_017.gd`): painéis arredondados translúcidos, botões redondos com ícone grande e legenda discreta, barras finas de vida/escudo, hotbar com traço de raridade.
+- Minimapa com moldura arredondada e cabeçalho limpo. Bússola em pílula com escala que esmaece nas bordas.
+- Lobby com painéis e botões arredondados.
+- Presets gráficos Mínimo / Equilibrado / Alto / Ultra, com limite de FPS separado (30/60/90/120/ilimitado).
 
-Teste direcionado com dois processos ENet reais: início conjunto de dois humanos e 25 bots após confirmação, atraso simulado do convidado e cancelamento sem vitória quando ele desconecta carregando. Verificados logicamente igualdade do botão e eventos de toque com movimento de 48 unidades em viewport 1600×1000, sem aparelho físico. Três testes específicos do backend passaram para confirmação, desconexão e prazo de carregamento. Não houve novas imagens nem repetição da suíte geral.
+**Câmera**
+- Corrigido o bug antigo em que, encostado numa parede dentro de casa, o personagem sumia e a câmera virava uma "primeira pessoa" involuntária. Num aperto sem espaço lateral, a lente sobe por cima da cabeça e o próprio personagem esmaece por dithering, sem passe transparente. Teste: `tests/camera_wall_017_test.gd`.
 
-Não houve acesso físico ao tablet fotografado ou ao Galaxy A07, nem teste de instalação do APK. A foto não permite determinar modelo, Android ou GPU. Compatibilidade física, o ícone do APK exportado e a causa restante dos congelamentos precisam de validação no aparelho; não foram declarados resolvidos nem foi garantido FPS. A correção do ícone exige exportar um novo APK. A suíte histórica permanece incluída, mas não foi integralmente adaptada ou repetida para o protocolo r2; os testes novos documentam a barreira de carregamento. Documentos antigos em `docs/` são históricos.
+## Testes
+
+- Os testes foram rodados nas duas versões (0.1.6 e 0.1.7), e os resultados da 0.1.7 foram comparados com os da 0.1.6.
+- Muitos testes históricos já falhavam ou estouravam o tempo na 0.1.6. Esses continuam iguais e estão listados no relatório da entrega.
+- Testes alterados por mudança intencional:
+  - `cosmetics_009` e `presentation_idle_015`: 9 skins em vez de 5;
+  - `storm_balance_012`: rodízio equilibrado de 25 bots entre 9 skins.
+- Novos testes: `camera_wall_017`, `rebirth_pose_codec_017` e `rebirth_diagnostics_017`.
+
+## Limites honestos
+
+- Não houve teste em aparelho físico (Galaxy A07 ou outro), nem exportação e instalação do APK. A meta de 30 FPS **não foi medida** no aparelho.
+- Os personagens são procedurais e melhoraram muito, mas ainda ficam abaixo de skins feitas à mão por artistas (Fortnite/Free Fire).
+- O backend remoto não foi publicado nem testado contra servidor externo.
+- O jogo **não** está livre de bugs. Documentos antigos ficam em `docs/` e `docs/historico/`.
+
+## Ferramentas (pasta `tools/rebirth/`)
+
+| Script | O que faz |
+| --- | --- |
+| `build_characters_017.py` + `characters_017.py` + `character_kit_017.py` | Gera os personagens (`/opt/bpyenv/bin/python … [--model=id]`) |
+| `build_trees_017.py` | Gera as árvores |
+| `render_portraits.gd` | Retratos e ícones do armário |
+| `capture_*.gd` | Capturas de validação visual (lobby, armário, mundo, poses, árvores) |
