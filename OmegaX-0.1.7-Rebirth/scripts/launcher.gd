@@ -394,6 +394,12 @@ func _build_play(parent: Control) -> void:
 	var level_hint := _label(_tr("Ganhe XP derrotando jogadores e zumbis.", "Earn XP by defeating players and zombies."), 12, MUTED)
 	level_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	queue.add_child(level_hint)
+	var stats_button := _action(_tr("ESTATÍSTICAS E MISSÕES", "STATS AND MISSIONS"))
+	stats_button.name = "StatsMissions"
+	stats_button.custom_minimum_size.y = 40
+	stats_button.add_theme_font_size_override("font_size", 13)
+	stats_button.pressed.connect(_open_stats)
+	queue.add_child(stats_button)
 	var filler := Control.new()
 	filler.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	queue.add_child(filler)
@@ -1774,6 +1780,52 @@ func _open_pvp_settings()->void:
 	register.call()
 	var close:=_action(_tr("CONCLUÍDO","DONE"),true)
 	close.custom_minimum_size.y=44
+	close.pressed.connect(_close_modal)
+	column.add_child(close)
+
+
+## 0.1.9: estatísticas permanentes, histórico e missões diárias/semanais.
+func _open_stats() -> void:
+	if _modal != null: return
+	var column := _open_modal("stats", _tr("ESTATÍSTICAS E MISSÕES", "STATS AND MISSIONS"))
+	var scroll := ScrollContainer.new()
+	scroll.name = "StatsScroll"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(0, minf(360, get_viewport_rect().size.y * 0.52))
+	column.add_child(scroll)
+	var body := VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 6)
+	scroll.add_child(body)
+	var totals := PlayerStats019.get_totals()
+	var minutes := int(float(totals.survival_seconds) / 60.0)
+	body.add_child(_label(_tr("TOTAL", "TOTALS"), 13, MUTED))
+	for line in [
+		_tr("Partidas: %d   ·   Vitórias: %d", "Matches: %d   ·   Wins: %d") % [int(totals.matches), int(totals.wins)],
+		_tr("Abates: %d   ·   Zumbis derrotados: %d", "Kills: %d   ·   Zombies defeated: %d") % [int(totals.kills), int(totals.zombie_kills)],
+		_tr("Tempo sobrevivido: %d min   ·   Top 10: %d", "Time survived: %d min   ·   Top 10: %d") % [minutes, int(totals.top10)],
+		_tr("Melhor colocação no Battle Royale: %s", "Best Battle Royale placement: %s") % ("#%d" % int(totals.best_placement) if int(totals.best_placement) > 0 else "—")]:
+		body.add_child(_label(line, 15))
+	body.add_child(_label(_tr("MISSÕES", "MISSIONS"), 13, MUTED))
+	for mission in PlayerStats019.get_missions():
+		var period := _tr("Diária", "Daily") if mission.kind == "daily" else _tr("Semanal", "Weekly")
+		var status := _tr("CONCLUÍDA", "DONE") if bool(mission.done) else "%d/%d" % [int(mission.progress), int(mission.goal)]
+		var row := _label("%s · %s — %s  (+%d XP)" % [period, str(mission.pt if _tr("pt", "en") == "pt" else mission.en), status, int(mission.xp)], 14, ORANGE if bool(mission.done) else Color.WHITE)
+		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.add_child(row)
+	body.add_child(_label(_tr("ÚLTIMAS PARTIDAS", "RECENT MATCHES"), 13, MUTED))
+	var history := PlayerStats019.get_history()
+	if history.is_empty():
+		body.add_child(_label(_tr("Nenhuma partida concluída ainda.", "No finished matches yet."), 14, MUTED))
+	var mode_names := {"battle_royale": "Battle Royale", "pvp": "PvP", "zombies": _tr("Zumbis", "Zombies")}
+	for entry in history:
+		var result := _tr("Vitória", "Win") if bool(entry.won) else (("#%d" % int(entry.placement)) if int(entry.placement) > 0 else _tr("Derrota", "Defeat"))
+		var kills := int(entry.zombie_kills) if str(entry.mode) == "zombies" else int(entry.kills)
+		var date := Time.get_datetime_string_from_unix_time(int(entry.at)).left(10) if int(entry.at) > 0 else ""
+		body.add_child(_label("%s  ·  %s  ·  %s  ·  %d %s  ·  %d min" % [date, str(mode_names.get(str(entry.mode), entry.mode)), result,
+			kills, _tr("abates", "kills"), int(float(entry.survival_seconds) / 60.0)], 13))
+	var close := _action(_tr("VOLTAR", "BACK"), true)
+	close.custom_minimum_size.y = 44
 	close.pressed.connect(_close_modal)
 	column.add_child(close)
 

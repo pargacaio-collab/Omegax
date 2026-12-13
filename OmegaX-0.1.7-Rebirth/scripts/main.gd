@@ -723,6 +723,10 @@ func _show_match_result(data: Dictionary) -> void:
 	_close_game_overlays()
 	if _reward_receipt.is_empty() and display.has("xp"):
 		_reward_receipt = Profile.award_match_result(display)
+		# 0.1.9: estatísticas/histórico/missões contam o mesmo resultado final uma vez.
+		if bool(_reward_receipt.get("applied", false)):
+			var missions := PlayerStats019.record_match(display, -1, func(xp: int): Profile.add_xp(xp))
+			display.missions_completed = missions.get("completed", [])
 	display.receipt = _reward_receipt.duplicate(true)
 	display.can_replay = not Session.is_in_room()
 	if is_br and not bool(display.get("won",false)) and not global_done:
