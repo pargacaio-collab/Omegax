@@ -50,6 +50,14 @@ var _ground_jump_active := false
 const JUMP_PREPARATION := 0.085
 var _jump_prepare_left := 0.0
 var _jump_preparing := false
+## 0.1.9: escalada de obstáculos pequenos (caixas, muretas, carros) ao pular de frente para eles.
+signal mantled(height: float)
+const MANTLE_MIN_HEIGHT := 0.95
+const MANTLE_MAX_HEIGHT := 1.9
+const MANTLE_DURATION := 0.42
+var _mantle_left := 0.0
+var _mantle_from := Vector3.ZERO
+var _mantle_to := Vector3.ZERO
 var _capsule: CapsuleShape3D
 var _standing_capsule: CapsuleShape3D
 var _standing_query: PhysicsShapeQueryParameters3D
@@ -377,6 +385,81 @@ func get_locomotion_state() -> int:
 	return 2 if speed > 3.0 else (1 if speed > 0.08 else 0)
 
 
+## Procura um degrau alto à frente: parede perto do peito, topo plano entre
+## MANTLE_MIN_HEIGHT e MANTLE_MAX_HEIGHT e espaço livre para ficar em pé lá em cima.
+func find_mantle_target(direction: Vector3) -> Vector3:
+	direction.y = 0.0
+	if not is_inside_tree() or direction.length_squared() < 0.25 or _standing_query == null:
+		return Vector3.INF
+	direction = direction.normalized()
+	var space := get_world_3d().direct_space_state
+	var feet := global_position
+	var exclude := [get_rid()]
+	var wall_hit: Dictionary = {}
+	for height in [0.55, 1.05]:
+		var wall := PhysicsRayQueryParameters3D.create(feet + Vector3.UP * height, feet + Vector3.UP * height + direction * 0.95, collision_mask, exclude)
+		wall_hit = space.intersect_ray(wall)
+		if not wall_hit.is_empty(): break
+	if wall_hit.is_empty() or absf(Vector3(wall_hit.normal).y) > 0.45:
+		return Vector3.INF
+	var probe: Vector3 = Vector3(wall_hit.position) + direction * 0.4
+	var top_query := PhysicsRayQueryParameters3D.create(Vector3(probe.x, feet.y + MANTLE_MAX_HEIGHT + 0.25, probe.z), Vector3(probe.x, feet.y + 0.3, probe.z), collision_mask, exclude)
+	var top_hit := space.intersect_ray(top_query)
+	if top_hit.is_empty() or Vector3(top_hit.normal).y < 0.7:
+		return Vector3.INF
+	var rise := float(top_hit.position.y) - feet.y
+	if rise < MANTLE_MIN_HEIGHT or rise > MANTLE_MAX_HEIGHT:
+		return Vector3.INF
+	var target := Vector3(probe.x, float(top_hit.position.y) + 0.04, probe.z)
+	var local := Vector3(collision_shape.position.x, _capsule_bottom + _standing_height * 0.5 + 0.02, collision_shape.position.z)
+	_standing_query.transform = Transform3D(global_basis, target) * Transform3D(Basis.IDENTITY, local)
+	_standing_query.collision_mask = collision_mask
+	if not space.intersect_shape(_standing_query, 1).is_empty():
+		return Vector3.INF
+	# A cabeça não pode bater em nada durante a subida vertical.
+	var head := PhysicsRayQueryParameters3D.create(feet + Vector3.UP * 1.0, feet + Vector3.UP * (rise + _standing_height), collision_mask, exclude)
+	if not space.intersect_ray(head).is_empty():
+		return Vector3.INF
+	return target
+
+
+func _try_begin_mantle(direction: Vector3) -> bool:
+	var target := find_mantle_target(direction)
+	if not target.is_finite():
+		return false
+	_end_slide()
+	_jump_preparing = false
+	_ground_jump_active = false
+	_mantle_from = global_position
+	_mantle_to = target
+	_mantle_left = MANTLE_DURATION
+	velocity = Vector3.ZERO
+	play_action("land", MANTLE_DURATION)
+	mantled.emit(target.y - _mantle_from.y)
+	return true
+
+
+func is_mantling() -> bool:
+	return _mantle_left > 0.0
+
+
+func _physics_mantle(delta: float) -> void:
+	_mantle_left = maxf(0.0, _mantle_left - delta)
+	var t := 1.0 - _mantle_left / MANTLE_DURATION
+	# Primeiro sobe (65% do tempo), depois avança sobre o topo.
+	var rise_t := clampf(t / 0.65, 0.0, 1.0)
+	var forward_t := clampf((t - 0.35) / 0.65, 0.0, 1.0)
+	var height := lerpf(_mantle_from.y, _mantle_to.y, 1.0 - pow(1.0 - rise_t, 2.0))
+	var flat := Vector2(_mantle_from.x, _mantle_from.z).lerp(Vector2(_mantle_to.x, _mantle_to.z), smoothstep(0.0, 1.0, forward_t))
+	global_position = Vector3(flat.x, height, flat.y)
+	velocity = Vector3.ZERO
+	if _mantle_left <= 0.0:
+		global_position = _mantle_to
+		_has_been_grounded = true
+	if mannequin.has_method("set_motion"):
+		mannequin.set_motion(0.0, _mantle_left > 0.0, false, false)
+
+
 func can_stand() -> bool:
 	if not is_inside_tree() or _standing_query == null:
 		return false
@@ -477,7 +560,11 @@ func _physics_process(delta: float) -> void:
 			_landing_ack_retry = 0.2
 			flight_action_requested.emit({"type":"land","position":[global_position.x,global_position.y,global_position.z]})
 	if flight_state in ["ship", "fall", "glide"]:
+		_mantle_left = 0.0
 		_physics_flight(delta)
+		return
+	if _mantle_left > 0.0:
+		_physics_mantle(delta)
 		return
 	var accept_input := not controls.input_blocked and not _action_blocked
 	if controls.auto_run_enabled and not bool(Settings.get_value("auto_run_enabled", true)):
@@ -564,6 +651,10 @@ func _physics_process(delta: float) -> void:
 		else:
 			jump_allowed = false
 			_jump_buffer_left = 0.0
+	if jump_allowed and grounded and not _crouching and _try_begin_mantle(Vector3(desired.x, 0.0, desired.z)):
+		jump_allowed = false
+		_jump_buffer_left = 0.0
+		_coyote_left = 0.0
 	if jump_allowed:
 		_end_slide()
 		_jump_preparing = true

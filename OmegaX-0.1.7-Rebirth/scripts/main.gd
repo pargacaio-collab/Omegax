@@ -155,6 +155,10 @@ func _ready() -> void:
 	player.apply_cosmetics(Profile.get_selected("skin"), Profile.get_selected("wrap"), Profile.get_selected("melee"))
 	camera_rig.configure(player, terrain)
 	controls.look_dragged.connect(camera_rig.add_look)
+	# 0.1.9: folhas/poeira levadas pelo vento (desligado no preset Mínimo).
+	var wind_particles := WindParticles019.new()
+	add_child(wind_particles)
+	wind_particles.configure($CameraRig/SpringArm3D/Camera3D, graphics_level)
 	controls.one_hand_changed.connect(camera_rig.set_one_hand)
 	camera_rig.set_one_hand(controls.one_hand_enabled)
 	grass.configure(player, terrain)
