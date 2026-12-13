@@ -19,19 +19,19 @@ func run() -> void:
 	var scene := Node3D.new(); root.add_child(scene)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR; env.background_color = Color("2a2540")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color = Color(0.62, 0.70, 0.95); env.ambient_light_energy = 0.7
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color = Color(0.62, 0.70, 0.95); env.ambient_light_energy = 0.9
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC; env.tonemap_white = 5.0
 	var we := WorldEnvironment.new(); we.environment = env; scene.add_child(we)
-	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-35, 25, 0); sun.light_energy = 1.3; scene.add_child(sun)
+	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-35, 25, 0); sun.light_energy = 1.6; scene.add_child(sun)
 	var rim := DirectionalLight3D.new(); rim.rotation_degrees = Vector3(-20, 200, 0); rim.light_energy = 0.6; rim.light_color = Color(0.7, 0.75, 1.0); scene.add_child(rim)
-	var cam := Camera3D.new(); cam.fov = 30; scene.add_child(cam); cam.make_current()
+	var cam := Camera3D.new(); cam.fov = 30 if skins.size() > 2 else 20; scene.add_child(cam); cam.make_current()
 	var avatars: Array = []
 	for index in skins.size():
 		var avatar = Avatar.new(); avatar.set_skin(str(skins[index]))
 		avatar.position.x = (index - (skins.size() - 1) * 0.5) * 1.15
 		scene.add_child(avatar); avatar.set_preview_pose(true); avatars.append(avatar)
 	var width := skins.size() * 1.15
-	cam.position = Vector3(0, 1.05, -maxf(4.2, width * 1.55)); cam.look_at(Vector3(0, 1.0, 0))
+	cam.position = Vector3(0, 0.98, -maxf(5.0, width * 1.55)); cam.look_at(Vector3(0, 1.0, 0))
 	await create_timer(0.6).timeout
 	await shot("frente")
 	for avatar in avatars: avatar.rotation.y = PI
