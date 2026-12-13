@@ -30,6 +30,10 @@ class FakeCombat:
 		hits += 1
 	func set_zombie_status(data: Dictionary) -> void:
 		statuses.append(data.duplicate(true))
+	# A faca da 0.1.6 confirma o ponto de contato para o efeito local.
+	var melee_impacts := 0
+	func confirm_melee_impact(_origin: Vector3, _target: Variant, _key: String = "") -> void:
+		melee_impacts += 1
 
 class FakeSession:
 	extends Node

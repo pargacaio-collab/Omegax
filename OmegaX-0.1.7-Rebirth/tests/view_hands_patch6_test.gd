@@ -32,7 +32,8 @@ func run() -> void:
      gun.set_aiming(aim)
      for i in 50: gun._process(1.0/60.0)
      var bounds: AABB = gun._model.transform * (forearm.transform * forearm.mesh.get_aabb())
-     check(bounds.end.y < -.16, label+": arm leaves reticle clear in hip/ADS")
+     # A faca esconde o braço de apoio; só um braço visível pode cobrir o retículo.
+     check(not (forearm.visible and hand.visible) or bounds.end.y < -.16, label+": arm leaves reticle clear in hip/ADS")
     gun.set_reload_progress(.5)
     check((forearm.transform * Vector3(0,-.17,0)).distance_to(hand.position+gun._view_wrist_offset(side)) < .001, label+": reload preserves wrist attachment")
     gun.set_reload_progress(0)

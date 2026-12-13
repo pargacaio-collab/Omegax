@@ -24,10 +24,11 @@ func run():
 	controller._select_mode("online")
 	check(controller.create_button.disabled and controller.join_button.disabled and controller.public_button.disabled, "remote disabled unconfirmed")
 	check(not controller.verify_public_button.disabled, "probe available")
-	var bad = {"service":"Omega X", "protocol":"websocket-json", "max_players":32, "online":true, "version":"0.1.6-r1", "features_012":true}
+	var bad = {"service":"Omega X", "protocol":"websocket-json", "max_players":32, "online":true, "version":"0.1.5-r1", "features_012":true}
 	controller._public_health_message(200, JSON.stringify(bad).to_utf8_buffer())
 	check(not controller._external_available, "old protocol rejected")
-	bad.version = "0.1.6-r1"
+	# A versão compatível acompanha o jogo (Lobby.LAN_VERSION), não um texto fixo.
+	bad.version = controller.LAN_VERSION
 	controller._public_health_message(200, JSON.stringify(bad).to_utf8_buffer())
 	controller._refresh_external_buttons()
 	check(controller._external_available and not controller.create_button.disabled, "compatible health unlock")

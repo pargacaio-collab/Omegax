@@ -43,7 +43,9 @@ func run() -> void:
 		var wm: Node3D = world.get_node("Model")
 		var vm: Node3D = view.get_node("Model")
 		check(wm.get_child_count() <= 24 and vm.get_child_count() <= 24, id + ": geometria deve ser simples e limitada.")
-		check(vm.position.is_equal_approx(SimpleGun.VIEW_HIP_POSITION), id + ": pose FP deve ficar abaixo e à direita.")
+		# A faca (0.1.6) tem pose, empunhadura e animação próprias (KnifeMotion) e não recarrega.
+		var knife: bool = id == "melee"
+		check(vm.position.distance_to(Vector3(.225, -.215, -.46)) < 0.005 if knife else vm.position.is_equal_approx(SimpleGun.VIEW_HIP_POSITION), id + ": pose FP deve ficar abaixo e à direita.")
 		check(vm.get_node("FirstPersonHands").visible and not wm.get_node("FirstPersonHands").visible,
 				id + ": mãos locais devem aparecer somente na primeira pessoa.")
 		check(view.get_muzzle_global_position().is_equal_approx(vm.get_node("Muzzle").global_position),
@@ -56,7 +58,7 @@ func run() -> void:
 		check(not piece.material_override.no_depth_test, id + ": profundidade interna das peças deve permanecer correta.")
 		var body: Node3D = avatar.get_node("Body")
 		var hand: Node3D = body.get_node("RightShoulder/Elbow/Hand")
-		check(hand.global_position.distance_to(wm.to_global(Vector3(0, -0.055, 0.02))) < 0.012,
+		check(knife or hand.global_position.distance_to(wm.to_global(Vector3(0, -0.055, 0.02))) < 0.012,
 				id + ": mão direita deve segurar a empunhadura sem flutuar.")
 		if id != "melee":
 			var support_hand: Node3D = body.get_node("LeftShoulder/Elbow/Hand")
@@ -74,9 +76,9 @@ func run() -> void:
 				check(vm.find_children("ScopeRing*", "MeshInstance3D", false, false).size() == 2,
 						"Sniper deve ter luneta vazada que não bloqueie o centro no ADS.")
 		view.set_reload_progress(0.5)
-		check(vm.rotation.z > 0.3, id + ": recarga deve inclinar a arma no próprio grip.")
+		check(knife or vm.rotation.z > 0.3, id + ": recarga deve inclinar a arma no próprio grip.")
 		view.set_reload_progress(1.0)
-		check(vm.rotation.is_zero_approx(), id + ": recarga finaliza sem acumular rotação.")
+		check(knife or vm.rotation.is_zero_approx(), id + ": recarga finaliza sem acumular rotação.")
 		view.set_reload_progress(NAN)
 		check(vm.position.is_finite(), id + ": entradas inválidas não corrompem a pose.")
 		view.flash_shot()
@@ -88,7 +90,8 @@ func run() -> void:
 		# O mixer recebe um bloco real antes de trocar o stream nesta mesma voz.
 		await create_timer(0.035).timeout
 		settle(view)
-		check(not vm.get_node("MuzzleFlash").visible and not view.is_processing(), id + ": efeitos devem terminar sem processo FP ocioso.")
+		# A faca mantém o processamento para o balanço/rastro contínuo da lâmina.
+		check(not vm.get_node("MuzzleFlash").visible and (knife or not view.is_processing()), id + ": efeitos devem terminar sem processo FP ocioso.")
 		view.play_reload_sound()
 		await create_timer(0.035).timeout
 		view.play_empty_sound()

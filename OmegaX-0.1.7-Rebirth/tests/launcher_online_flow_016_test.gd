@@ -34,6 +34,7 @@ func ready_scene(path: String) -> bool:
 
 func run() -> void:
 	session = root.get_node("Session")
+	if not OS.get_environment("OMEGA016_WIRE_DIR").is_empty(): fixture = OS.get_environment("OMEGA016_WIRE_DIR")
 	if OS.get_cmdline_user_args().has("--guest"):
 		await run_guest()
 	else:
@@ -67,6 +68,9 @@ func run_guest() -> void:
 
 func run_launcher() -> void:
 	DirAccess.make_dir_recursive_absolute(fixture)
+	# Marcadores de uma execução anterior liberariam o convidado antes da hora.
+	for old in ["room-ready", "guest-ready", "guest-leave", "guest-left"]:
+		if FileAccess.file_exists(fixture.path_join(old)): DirAccess.remove_absolute(fixture.path_join(old))
 	Profile.create_nick("LobbyHost016")
 	Settings.set_value("fps_limit", 0)
 	Settings.set_value("vsync", false)

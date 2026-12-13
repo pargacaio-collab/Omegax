@@ -70,8 +70,17 @@ func run_host() -> void:
 	check((session.host_lan("Omega016Wire") if lan else session.host_direct(port)) == OK, "ENet host binds real UDP socket")
 	if not await until(func(): return session.is_in_room()):
 		check(false, "Host receives joined packet"); return
+	# 0.1.6+: a partida só é confirmada depois da barreira de carregamento; o anfitrião
+	# precisa de um mundo real (terreno + floresta) e de confirmar que o carregou.
+	var terrain: Node3D = load("res://scripts/terrain.gd").new()
+	var forest: Node3D = load("res://scripts/forest.gd").new()
+	root.add_child(terrain); root.add_child(forest)
+	session.configure_direct_world(terrain, forest)
 	session.start_match()
-	check(await until(func(): return session.match_running), "Authority confirms exploration start")
+	await until(func(): return session.is_loading_match())
+	session.configure_stage_world(16, [])
+	session.notify_world_ready()
+	check(await until(func(): return session.match_running and not session.is_loading_match()), "Authority confirms exploration start")
 	check(session.request_match_clock({"hours": 13.25, "cycle_enabled": false}), "Host requests paused phase")
 	check(await until(func(): return held_at(13.25)), "Host receives authoritative paused clock")
 	mark("host-ready")
