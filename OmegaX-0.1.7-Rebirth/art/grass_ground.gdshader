@@ -21,8 +21,8 @@ uniform vec4 grass_light : source_color = vec4(0.36, 0.60, 0.17, 1.0);
 uniform vec4 grass_dark : source_color = vec4(0.16, 0.40, 0.12, 1.0);
 uniform vec4 grass_warm : source_color = vec4(0.52, 0.60, 0.20, 1.0);
 uniform vec4 dirt_color : source_color = vec4(0.62, 0.47, 0.30, 1.0);
-uniform vec4 rock_light : source_color = vec4(0.56, 0.55, 0.53, 1.0);
-uniform vec4 rock_dark : source_color = vec4(0.30, 0.31, 0.34, 1.0);
+uniform vec4 rock_light : source_color = vec4(0.58, 0.53, 0.45, 1.0);
+uniform vec4 rock_dark : source_color = vec4(0.31, 0.29, 0.28, 1.0);
 uniform vec4 sand_color : source_color = vec4(0.93, 0.84, 0.60, 1.0);
 uniform vec4 wet_sand_color : source_color = vec4(0.72, 0.62, 0.42, 1.0);
 varying vec2 world_xz;
@@ -51,6 +51,25 @@ float vnoise(vec2 p) {
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), f.x), mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0)), f.x), f.y);
 }
+// Projeção triplanar: rocha sem esticar nas encostas íngremes (0.1.7).
+vec3 triplanar(sampler2D tex, vec3 p, vec3 n, float scale) {
+	vec3 w = pow(abs(n), vec3(4.0));
+	w /= max(w.x + w.y + w.z, 0.0001);
+	vec3 result = vec3(0.0);
+	if (w.x > 0.02) result += texture(tex, p.zy / scale).rgb * w.x;
+	if (w.y > 0.02) result += texture(tex, p.xz / scale).rgb * w.y;
+	if (w.z > 0.02) result += texture(tex, p.xy / scale).rgb * w.z;
+	return result / max((w.x > 0.02 ? w.x : 0.0) + (w.y > 0.02 ? w.y : 0.0) + (w.z > 0.02 ? w.z : 0.0), 0.0001);
+}
+vec3 triplanar_normal(sampler2D tex, vec3 p, vec3 n, float scale) {
+	vec3 w = pow(abs(n), vec3(4.0));
+	w /= max(w.x + w.y + w.z, 0.0001);
+	vec3 result = vec3(0.0);
+	if (w.x > 0.02) result += texture(tex, p.zy / scale).rgb * w.x;
+	if (w.y > 0.02) result += texture(tex, p.xz / scale).rgb * w.y;
+	if (w.z > 0.02) result += texture(tex, p.xy / scale).rgb * w.z;
+	return result / max((w.x > 0.02 ? w.x : 0.0) + (w.y > 0.02 ? w.y : 0.0) + (w.z > 0.02 ? w.z : 0.0), 0.0001);
+}
 float fbm(vec2 p) {
 	return vnoise(p) * 0.55 + vnoise(p * 2.07 + 17.1) * 0.28 + vnoise(p * 4.13 - 9.3) * 0.17;
 }
@@ -62,12 +81,13 @@ void fragment() {
 	vec2 base_uv = world_xz / tile_size;
 	// A textura original vira apenas detalhe de luminância: a cor vem da paleta.
 	vec3 tex = texture(grass_texture, base_uv).rgb;
-	float detail = clamp(dot(tex, vec3(0.30, 0.59, 0.11)) * 2.2, 0.55, 1.35);
+	// Detalhe suave: a textura só "respira" a cor, sem manchas tiladas.
+	float detail = mix(1.0, clamp(dot(tex, vec3(0.30, 0.59, 0.11)) * 2.2, 0.55, 1.35), 0.45);
 	float large = fbm(world_xz / macro_size);
 	float medium = fbm(world_xz / 14.0 + 3.7);
 	vec3 grass = mix(grass_dark.rgb, grass_light.rgb, smoothstep(0.28, 0.72, large));
 	grass = mix(grass, grass_warm.rgb, smoothstep(0.62, 0.86, medium) * 0.55);
-	grass *= mix(0.88, 1.08, detail - 0.45);
+	grass *= mix(0.93, 1.05, detail - 0.5);
 	// Manchas de terra batida nas áreas planas (clareiras e trilhas naturais).
 	float dirt_noise = fbm(world_xz / 22.0 - 11.0);
 	float dirt = smoothstep(0.68, 0.80, dirt_noise) * (1.0 - smoothstep(0.08, 0.2, slope));
@@ -84,16 +104,23 @@ void fragment() {
 	vec2 rock_uv = world_xz / 7.5;
 	vec2 rock_uv_dx = dFdx(rock_uv);
 	vec2 rock_uv_dy = dFdy(rock_uv);
-	vec2 strata_uv = rock_uv + vec2(world_height * 0.013);
+	vec3 world_point = vec3(world_xz.x, world_height, world_xz.y);
 	vec3 albedo = ground;
 	if (rock_amount > 0.0) {
-		vec3 rock_tex = textureGrad(rock_texture, strata_uv, dFdx(strata_uv), dFdy(strata_uv)).rgb;
-		float rock_lum = dot(rock_tex, vec3(0.33));
-		float band = fract(world_height / 4.4 + fbm(world_xz / 18.0) * 1.6);
-		float strata = smoothstep(0.0, 0.18, band) * (1.0 - smoothstep(0.82, 1.0, band));
-		vec3 rock = mix(rock_dark.rgb, rock_light.rgb, clamp(rock_lum * 1.4 * (0.75 + strata * 0.35), 0.0, 1.0));
-		// Fendas escuras entre camadas dão leitura de "penhasco" a distância.
-		rock *= mix(0.84, 1.0, strata);
+		vec3 rock_tex = triplanar(rock_texture, world_point, ground_world_normal, 7.5);
+		float rock_lum = clamp((dot(rock_tex, vec3(0.33)) - 0.5) * 0.9 + 0.5, 0.0, 1.0);
+		// Estratos horizontais largos e ondulados, em degraus de cor (cartoon).
+		float band_coord = world_height / 6.5 + fbm(world_xz / 30.0) * 1.1;
+		float band = fract(band_coord);
+		float layer = floor(band_coord);
+		float layer_tone = hash12(vec2(layer, 7.0));
+		float ledge = smoothstep(0.80, 0.94, band);
+		vec3 rock = mix(rock_dark.rgb, rock_light.rgb, 0.38 + layer_tone * 0.34 + (rock_lum - 0.5) * 0.45);
+		// Borda superior de cada camada mais clara (luz de cima), fenda escura embaixo.
+		rock = mix(rock, rock_light.rgb * 1.05, ledge * 0.30);
+		rock *= mix(0.86, 1.0, smoothstep(0.0, 0.05, band));
+		// Topo das camadas pega um pouco do verde do platô.
+		rock = mix(rock, grass * 0.9, ledge * smoothstep(0.55, 0.9, ground_world_normal.y) * 0.5);
 		albedo = mix(ground, rock, rock_amount);
 	}
 	// Praia: areia clara e areia molhada junto da água.
@@ -108,7 +135,7 @@ void fragment() {
 	SPECULAR = 0.12;
 	if (quality_level >= 1.5) {
 		vec3 detail_normal = texture(ground_normal, base_uv).rgb;
-		if (rock_amount > 0.0) detail_normal = mix(detail_normal, textureGrad(rock_normal, rock_uv, rock_uv_dx, rock_uv_dy).rgb, rock_amount);
+		if (rock_amount > 0.0) detail_normal = mix(detail_normal, triplanar_normal(rock_normal, world_point, ground_world_normal, 7.5), rock_amount);
 		detail_normal = detail_normal * 2.0 - 1.0;
 		vec3 bumped = normalize(ground_world_normal + vec3(detail_normal.x, 0.0, detail_normal.y) * mix(0.12, 0.38, rock_amount));
 		NORMAL = normalize((VIEW_MATRIX * vec4(bumped, 0.0)).xyz);

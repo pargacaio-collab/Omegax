@@ -116,8 +116,10 @@ func setup(terrain: CartoonTerrain) -> void:
 	_material.set_shader_parameter("foliage_normal", FOLIAGE_NORMAL)
 	_material.set_shader_parameter("quality_level", float(_quality_level))
 	_material.set_shader_parameter("wind_strength", [0.06, 0.12, 0.18, 0.24][_quality_level])
-	_near_meshes = [_build_oak(false), _build_pine(false), _build_birch(false)]
-	_far_meshes = [_build_oak(true), _build_pine(true), _build_birch(true)]
+	# 0.1.7: modelos esculpidos no Blender (tools/rebirth/build_trees_017.py).
+	# Os construtores por primitivas continuam como reserva se um .glb faltar.
+	_near_meshes = [_tree_mesh("oak", false), _tree_mesh("pine", false), _tree_mesh("birch", false)]
+	_far_meshes = [_tree_mesh("oak", true), _tree_mesh("pine", true), _tree_mesh("birch", true)]
 	_create_batches()
 	if trunk_collisions:
 		_create_trunk_pool()
@@ -402,6 +404,25 @@ func _append_cloud(at: Vector3, size: Vector3, far_lod: bool) -> void:
 	sphere.radial_segments = 5 if far_lod else (12 if _quality_level >= 2 else 10)
 	sphere.rings = 1 if far_lod else (4 if _quality_level >= 2 else 3)
 	_append_primitive(sphere, Transform3D(Basis.IDENTITY.scaled(size), at), true)
+
+
+func _tree_mesh(kind: String, far_lod: bool) -> ArrayMesh:
+	# No perfil Mínimo até a árvore próxima usa a malha leve.
+	var lod := "far" if far_lod or _quality_level == 0 else "near"
+	var path := "res://art/models/trees/tree_%s_%s.glb" % [kind, lod]
+	if ResourceLoader.exists(path):
+		var scene := load(path) as PackedScene
+		if scene != null:
+			var root := scene.instantiate()
+			var found := root.find_children("*", "MeshInstance3D", true, false)
+			var mesh: ArrayMesh = (found[0] as MeshInstance3D).mesh as ArrayMesh if not found.is_empty() else null
+			root.free()
+			if mesh != null:
+				return mesh
+	match kind:
+		"oak": return _build_oak(far_lod)
+		"pine": return _build_pine(far_lod)
+	return _build_birch(far_lod)
 
 
 func _build_oak(far_lod: bool) -> ArrayMesh:
