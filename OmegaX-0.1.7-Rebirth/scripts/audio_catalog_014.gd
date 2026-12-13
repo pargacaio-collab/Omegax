@@ -1,6 +1,6 @@
 extends RefCounted
 ## Actual 0.1.5 PCM resources. Every earlier SFX path contains newly authored audio.
-## Complete replacement/format/hash proof: audio/ORIGINAL_SFX_015.json.
+## Complete format/hash proof of the 0.1.8 bank: audio/SFX_018.json (tools/rebirth/audio018).
 const ROOT := "res://audio/omega_014/"
 const NEW_ROOT := "res://audio/omega_015/"
 const WEAPONS := ["melee", "rifle", "smg", "shotgun", "sniper", "heavy"]

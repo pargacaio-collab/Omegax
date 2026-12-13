@@ -21,7 +21,7 @@ func run() -> void:
 	for weapon in ["melee", "rifle", "smg", "shotgun", "sniper", "heavy"]:
 		for event in ["shot", "reload", "empty"]:
 			var stream: AudioStreamWAV = load("res://audio/weapons/" + weapon + "_" + event + ".wav")
-			check(stream.mix_rate == 22050 and not stream.stereo and stream.format == AudioStreamWAV.FORMAT_16_BITS, "Som " + weapon + "/" + event + " deve manter PCM16 compatível com Godot4.2.")
+			check(stream.mix_rate == 44100 and not stream.stereo and stream.format == AudioStreamWAV.FORMAT_16_BITS, "Som " + weapon + "/" + event + " deve manter PCM16 compatível com Godot4.2.")
 	var effects := EffectScript.new()
 	root.add_child(effects)
 	check(effects.get_child_count() == effects.get_pool_size(), "Os efeitos devem alocar apenas os pools fixos ao iniciar.")

@@ -57,7 +57,7 @@ func run() -> void:
 	streams.append(MovementAudio.LAND)
 	for stream in streams:
 		var wav: AudioStreamWAV = stream as AudioStreamWAV
-		all_pcm = all_pcm and wav != null and wav.mix_rate == 22050 \
+		all_pcm = all_pcm and wav != null and wav.mix_rate == 44100 \
 				and not wav.stereo and wav.format == AudioStreamWAV.FORMAT_16_BITS
 		all_short = all_short and stream.get_length() > 0.12 and stream.get_length() < 0.5
 		var peak: int = 0
@@ -68,7 +68,7 @@ func run() -> void:
 		all_headroom = all_headroom and peak < 28000
 	for filename in ["grass_step_1.wav", "grass_step_2.wav", "water_step_1.wav", "water_step_2.wav", "water_step_3.wav", "water_step_4.wav", "wood_step_1.wav", "wood_step_2.wav", "wood_step_3.wav", "wood_step_4.wav", "jump.wav", "land.wav"]:
 		source_bytes += FileAccess.get_file_as_bytes("res://audio/" + filename).size()
-	check(all_pcm, "Os sons de movimento devem ser PCM16 mono de 22.050 Hz.")
+	check(all_pcm, "Os sons de movimento devem ser PCM16 mono de 44.100 Hz.")
 	check(all_nonzero and all_short, "Os sons devem ter amostras audíveis e duração curta.")
 	check(all_headroom and source_bytes < 300000, "Os sons devem manter headroom e ocupar menos de 300 KB.")
 
@@ -130,7 +130,9 @@ func run() -> void:
 	var jump_before: int = audio.get_sound_count(&"jump")
 	var splash_before: int = audio.get_sound_count(&"jump_water")
 	player.request_jump()
-	await steps(3)
+	# O salto tem preparação de Player.JUMP_PREPARATION (0,085 s ≈ 6 quadros de física)
+	# antes da decolagem; o som acompanha a decolagem real, não o toque.
+	await steps(9)
 	check(audio.get_sound_count(&"jump") == jump_before + 1, "Pular deve disparar uma vez o som de salto.")
 	check(audio.get_sound_count(&"jump_water") == splash_before + 1, "Saltar da água deve adicionar um splash curto.")
 	await steps(80)

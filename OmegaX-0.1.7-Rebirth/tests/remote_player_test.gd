@@ -134,7 +134,7 @@ func run() -> void:
 			and another_gun.find_children("*", "GPUParticles3D").is_empty(),
 			"Armas não devem criar luzes ou partículas caras por jogador.")
 	var shot: AudioStreamWAV = load("res://audio/shot.wav")
-	check(shot.mix_rate == 22050 and not shot.stereo and shot.get_length() < 0.2 \
+	check(shot.mix_rate == 44100 and not shot.stereo and shot.get_length() < 0.2 \
 			and another_gun.shot_volume_db >= -12.0, "O disparo deve usar WAV mono e o volume de maior impacto.")
 	avatar.set_equipment("sniper", 0.45, true)
 	check(avatar.gun.weapon_id == "sniper" and avatar.aiming and avatar._target_pitch == 0.45,

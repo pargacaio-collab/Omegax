@@ -42,10 +42,11 @@ func run() -> void:
 	var bytes := 0
 	for stream in Audio.IDLE + Audio.HURT + Audio.DEATH:
 		var wav := stream as AudioStreamWAV
-		check(wav != null and wav.mix_rate == 22050 and not wav.stereo and wav.get_length() < 1.6,
-				"As vozes curtas mono de 22.050 Hz têm custo previsível.")
+		check(wav != null and wav.mix_rate == 44100 and not wav.stereo and wav.get_length() < 1.6,
+				"As vozes curtas mono de 44.100 Hz (banco 0.1.8) têm custo previsível.")
 		bytes += wav.data.size()
-	check(bytes < 300000, "Todos os seis sons ocupam menos de 300 kB de PCM.")
+	# 0.1.8: 44,1 kHz dobra o PCM das mesmas durações; o orçamento acompanha.
+	check(bytes < 600000, "Todos os seis sons ocupam menos de 600 kB de PCM.")
 	presentation.apply_snapshot({"sequence": 1, "enemies": [enemy(1)]})
 	for tick in 20:
 		audio._process(0.25)

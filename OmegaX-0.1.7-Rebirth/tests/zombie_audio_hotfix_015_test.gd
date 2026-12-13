@@ -61,15 +61,16 @@ func run() -> void:
  check(separated,"Ambient zombie calls have a shared quiet gap of at least eight seconds")
  check(audio.get_voice_count()==6 and audio._event_health.size()<=128,"Voice and receipt pools remain bounded")
  # Exact provenance for all six files is stored in the shipped bank manifest.
- var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://audio/ORIGINAL_SFX_015.json"))
+ var manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://audio/SFX_018.json"))
  var restored:=0
  for entry in manifest.files:
   if not str(entry.file).begins_with("audio/zombies/"):continue
   var context:=HashingContext.new();context.start(HashingContext.HASH_SHA256)
   context.update(FileAccess.get_file_as_bytes("res://"+str(entry.file)))
-  check(bool(entry.get("restored_legacy",false)) and context.finish().hex_encode()==str(entry.previous_014_sha256),"Original pre-renewal zombie bytes match their recorded 0.1.4 hash")
+  # 0.1.8: the six voices were re-synthesised; provenance is the 0.1.8 bank manifest.
+  check(str(entry.get("category",""))=="zombie voice" and context.finish().hex_encode()==str(entry.sha256),"Zombie voice bytes match their recorded 0.1.8 hash")
   restored+=1
- check(restored==6,"All six original zombie voices are restored")
+ check(restored==6,"All six zombie voices are in the 0.1.8 bank")
  print("ZOMBIE_AMBIENT_SCHEDULE ",starts)
  audio.clear();stage.queue_free();await process_frame;await create_timer(.2).timeout
  print("ZOMBIE_AUDIO_HOTFIX ",checks-failures,"/",checks)

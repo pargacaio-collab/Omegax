@@ -1,0 +1,109 @@
+"""Banco de efeitos sonoros 0.1.8: formato, integridade, níveis, finais limpos e loops sem emenda.
+
+Verificação de máquina (bytes e amostras). Não substitui ouvir os sons no aparelho.
+"""
+import hashlib
+import json
+import struct
+import unittest
+import wave
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ROOT / "audio" / "SFX_018.json"
+
+
+def read_pcm(path: Path):
+    with wave.open(str(path), "rb") as handle:
+        params = handle.getparams()
+        frames = handle.readframes(params.nframes)
+    samples = struct.unpack("<%dh" % (len(frames) // 2), frames)
+    return params, samples
+
+
+def rms_db(values):
+    if not values:
+        return -200.0
+    mean = sum(v * v for v in values) / len(values)
+    import math
+    return 20 * math.log10(math.sqrt(mean) / 32768 + 1e-12)
+
+
+class Audio018(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        cls.entries = cls.manifest["files"]
+
+    def test_manifest_covers_every_shipped_sfx(self):
+        listed = {entry["file"] for entry in self.entries}
+        shipped = {p.relative_to(ROOT).as_posix() for p in (ROOT / "audio").rglob("*.wav")}
+        self.assertEqual(listed, shipped)
+        self.assertEqual(len(listed), 134)
+
+    def test_bytes_match_manifest_hash(self):
+        for entry in self.entries:
+            with self.subTest(path=entry["file"]):
+                data = (ROOT / entry["file"]).read_bytes()
+                self.assertEqual(hashlib.sha256(data).hexdigest(), entry["sha256"])
+
+    def test_pcm16_mono_44k_and_durations(self):
+        for entry in self.entries:
+            with self.subTest(path=entry["file"]):
+                params, samples = read_pcm(ROOT / entry["file"])
+                self.assertEqual((params.nchannels, params.sampwidth, params.framerate), (1, 2, 44100))
+                self.assertAlmostEqual(params.nframes / 44100, entry["seconds"], places=4)
+                self.assertLess(params.nframes / 44100, 3.0)
+
+    def test_levels_headroom_and_no_dc(self):
+        for entry in self.entries:
+            with self.subTest(path=entry["file"]):
+                _, samples = read_pcm(ROOT / entry["file"])
+                peak = max(abs(v) for v in samples)
+                self.assertGreater(peak, 3000, "inaudível")
+                self.assertLess(peak, 31500, "sem headroom")
+                self.assertLess(abs(sum(samples) / len(samples)), 120, "offset DC")
+                self.assertLess(sum(1 for v in samples if abs(v) >= 32767), 1, "clipping")
+
+    def test_one_shots_end_in_silence(self):
+        for entry in self.entries:
+            if entry["loop"]:
+                continue
+            with self.subTest(path=entry["file"]):
+                _, samples = read_pcm(ROOT / entry["file"])
+                tail = samples[-max(16, len(samples) // 33):]
+                self.assertLess(rms_db(tail), -40.0, "termina cortado")
+                self.assertLess(abs(samples[0]), 400, "começa com estalo")
+
+    def test_loops_are_seamless(self):
+        loops = [entry for entry in self.entries if entry["loop"]]
+        self.assertEqual(len(loops), 9)
+        for entry in loops:
+            with self.subTest(path=entry["file"]):
+                _, samples = read_pcm(ROOT / entry["file"])
+                # a emenda não pode saltar mais que a variação típica entre amostras vizinhas
+                typical = sorted(abs(samples[i + 1] - samples[i]) for i in range(0, len(samples) - 1, 7))
+                limit = typical[int(len(typical) * 0.99)] + 64
+                self.assertLess(abs(samples[0] - samples[-1]), limit)
+                head = rms_db(samples[:2205])
+                tail = rms_db(samples[-2205:])
+                self.assertLess(abs(head - tail), 4.5, "volume salta na volta do loop")
+
+    def test_categories_have_consistent_loudness(self):
+        groups = {}
+        for entry in self.entries:
+            groups.setdefault(entry["category"], []).append(entry["rms_dbfs"])
+        for category, values in groups.items():
+            with self.subTest(category=category):
+                self.assertLess(max(values) - min(values), 9.0)
+        shots = [e["peak_dbfs"] for e in self.entries if e["category"] == "weapon shot"]
+        ui = [e["peak_dbfs"] for e in self.entries if e["category"] == "ui"]
+        self.assertGreater(min(shots), max(ui), "disparos devem ser mais altos que a interface")
+
+    def test_old_generators_are_not_in_the_active_tools(self):
+        self.assertFalse((ROOT / "tools" / "generate_audio_015.py").exists())
+        self.assertTrue((ROOT / "tools" / "legacy_audio_pre018" / "README.md").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

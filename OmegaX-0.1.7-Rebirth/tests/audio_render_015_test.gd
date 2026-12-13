@@ -14,7 +14,7 @@ func check(ok: bool, label: String) -> void:
 		push_error(label)
 
 func run() -> void:
-	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://audio/ORIGINAL_SFX_015.json"))
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://audio/SFX_018.json"))
 	var entries: Array = manifest.files
 	if "--wood-only" in OS.get_cmdline_user_args():
 		entries = entries.filter(func(entry: Dictionary) -> bool: return str(entry.file).begins_with("audio/wood_step_"))
@@ -35,7 +35,7 @@ func run() -> void:
 	var energy_max := 0.0
 	for entry in entries:
 		var stream := load("res://" + str(entry.file)) as AudioStreamWAV
-		check(stream != null and stream.mix_rate == int(entry.get("rate",22050)) and not stream.stereo, "PCM imports: " + str(entry.file))
+		check(stream != null and stream.mix_rate == int(entry.get("rate",44100)) and not stream.stereo, "PCM imports: " + str(entry.file))
 		if stream == null: continue
 		check(absf(stream.get_length() - float(entry.seconds)) < .001, "Imported duration: " + str(entry.file))
 		player.stop()
