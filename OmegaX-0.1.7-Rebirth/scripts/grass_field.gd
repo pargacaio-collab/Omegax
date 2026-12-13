@@ -14,6 +14,7 @@ const BLADE_DETAIL: Texture2D = preload("res://art/grass_blade_detail.png")
 const CHUNKS_PER_TICK: int = 4
 const UNASSIGNED := Vector2i(2147483647, 2147483647)
 const GRASS_SHADER: Shader = preload("res://art/grass_blades.gdshader")
+const NOISE_FBM: Texture2D = preload("res://art/noise_fbm_019.png")
 
 @export var enabled: bool = true:
 	set(value):
@@ -404,6 +405,7 @@ func _build_pool() -> void:
 	_material = ShaderMaterial.new()
 	_material.shader = GRASS_SHADER
 	_material.set_shader_parameter("blade_detail", BLADE_DETAIL)
+	_material.set_shader_parameter("noise_fbm", NOISE_FBM)
 	_material.set_shader_parameter("quality_level", float(_quality_level))
 	_material.set_shader_parameter("wind_strength", wind_strength)
 	_material.set_shader_parameter("fade_start", get_render_distance() * 0.75)
@@ -554,32 +556,38 @@ func _finish_cell_data(job: Dictionary) -> Dictionary:
 
 
 func _build_tuft_mesh() -> ArrayMesh:
-	# 0.1.7: tufo cheio de cinco lâminas curvas com inclinações diferentes
-	# (5 triângulos cada). Mantém o mesmo número de instâncias por célula.
+	# 0.1.9: touceira cheia de nove lâminas largas espalhadas num raio de ~16 cm.
+	# Tufos vizinhos se sobrepõem e formam um tapete contínuo, sem o chão liso
+	# aparecendo entre "adesivos" de grama. Lâminas externas mais baixas e
+	# inclinadas para fora, centrais mais altas (silhueta arredondada).
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var indices := PackedInt32Array()
-	var heights := [0.30, 0.24, 0.34, 0.21, 0.27]
-	var leans := [0.10, -0.06, 0.04, 0.13, -0.11]
-	for blade in 5:
-		var rotation := Basis(Vector3.UP, float(blade) * TAU / 5.0 + 0.3 * float(blade % 2))
+	var heights := [0.40, 0.33, 0.36, 0.27, 0.30, 0.24, 0.29, 0.22, 0.26]
+	var radii := [0.02, 0.07, 0.08, 0.12, 0.11, 0.15, 0.13, 0.17, 0.16]
+	for blade in 9:
+		var around: float = float(blade) * 2.39996
 		var height: float = heights[blade]
-		var lean: float = leans[blade]
-		var offset := Vector3(0.025 * cos(float(blade) * 2.1), 0.0, 0.025 * sin(float(blade) * 2.1))
+		var radius: float = radii[blade]
+		var lean: float = 0.05 + radius * 0.9
+		var offset := Vector3(radius * cos(around), 0.0, radius * sin(around))
+		# A lâmina olha para fora da touceira e se curva para longe do centro.
+		var rotation := Basis(Vector3.UP, -around + PI * 0.5 + 0.35 * float(blade % 3 - 1))
+		var width: float = 0.052 if blade % 2 == 0 else 0.044
 		var points: Array[Vector3] = [
-			Vector3(-0.05, 0.0, 0.0),
-			Vector3(0.05, 0.0, 0.0),
-			Vector3(-0.034, height * 0.45, -lean * 0.35),
-			Vector3(0.036, height * 0.45, -lean * 0.35),
-			Vector3(-0.012, height * 0.80, -lean * 0.8),
-			Vector3(0.018, height * 0.80, -lean * 0.8),
-			Vector3(0.006, height, -lean * 1.25)]
-		var blade_uvs: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(0.1, 0.45), Vector2(0.9, 0.45), Vector2(0.3, 0.8), Vector2(0.7, 0.8), Vector2(0.5, 1)]
+			Vector3(-width, 0.0, 0.0),
+			Vector3(width, 0.0, 0.0),
+			Vector3(-width * 0.78, height * 0.42, lean * 0.22),
+			Vector3(width * 0.82, height * 0.42, lean * 0.22),
+			Vector3(-width * 0.40, height * 0.78, lean * 0.62),
+			Vector3(width * 0.46, height * 0.78, lean * 0.62),
+			Vector3(width * 0.05, height, lean * 1.10)]
+		var blade_uvs: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(0.1, 0.42), Vector2(0.9, 0.42), Vector2(0.3, 0.78), Vector2(0.7, 0.78), Vector2(0.5, 1)]
 		var base: int = vertices.size()
 		for vertex in points.size():
 			vertices.append(rotation * points[vertex] + offset)
-			normals.append(rotation * Vector3(0.0, 0.85, 0.52).normalized())
+			normals.append(rotation * Vector3(0.0, 0.85, -0.52).normalized())
 			uvs.append(blade_uvs[vertex])
 		for triangle_index in [0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6]:
 			indices.append(base + triangle_index)

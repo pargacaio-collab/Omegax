@@ -1,7 +1,11 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
+// 0.1.9: a cor da touceira nasce da mesma paleta e do mesmo ruído do chão
+// (grass_ground.gdshader), calculada uma vez por vértice. A raiz some no
+// terreno, a ponta clareia, e manchas secas/quentes seguem as do chão.
 uniform sampler2D blade_detail : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D noise_fbm : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform float arrival_visibility : hint_range(0.0, 1.0) = 1.0;
 uniform vec3 grass_center = vec3(0.0);
 uniform float fade_start = 12.0;
@@ -9,32 +13,45 @@ uniform float fade_end = 16.0;
 uniform float wind_strength : hint_range(0.0, 0.2) = 0.055;
 uniform float quality_level : hint_range(0.0, 3.0) = 1.0;
 uniform vec2 wind_direction = vec2(0.88, 0.48);
-uniform vec4 root_color : source_color = vec4(0.14, 0.34, 0.09, 1.0);
-uniform vec4 tip_color : source_color = vec4(0.38, 0.62, 0.18, 1.0);
+uniform float macro_size = 48.0;
+uniform vec4 grass_light : source_color = vec4(0.36, 0.60, 0.17, 1.0);
+uniform vec4 grass_dark : source_color = vec4(0.16, 0.40, 0.12, 1.0);
+uniform vec4 grass_warm : source_color = vec4(0.52, 0.60, 0.20, 1.0);
+uniform vec4 tip_tint : source_color = vec4(0.80, 0.90, 0.42, 1.0);
 
-varying float color_variation;
+varying vec3 ground_tone;
 varying float tip_amount;
+varying float dryness;
 
 void vertex() {
-	vec3 origin = (MODEL_MATRIX * vec4(VERTEX.x, 0.0, VERTEX.z, 1.0)).xyz;
+	vec3 origin = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	float coverage = (1.0 - smoothstep(fade_start, fade_end, distance(origin.xz, grass_center.xz))) * arrival_visibility;
 	float broad_wave = sin(TIME * 1.15 + dot(origin.xz, vec2(0.067, 0.045)));
-	float flutter = sin(TIME * 3.3 + INSTANCE_CUSTOM.y * 6.28318);
+	float flutter = sin(TIME * 3.3 + INSTANCE_CUSTOM.y * 6.28318 + VERTEX.x * 9.0);
 	tip_amount = UV.y;
-	color_variation = mix(0.90, 1.14, INSTANCE_CUSTOM.x);
+	// Mesma fórmula de cor do chão (large/medium), lida no centro do tufo.
+	float large = textureLod(noise_fbm, origin.xz / macro_size / 32.0, 0.0).r;
+	float medium = textureLod(noise_fbm, (origin.xz / 14.0 + 3.7) / 32.0, 0.0).g;
+	vec3 tone = mix(grass_dark.rgb, grass_light.rgb, smoothstep(0.28, 0.72, large));
+	dryness = smoothstep(0.62, 0.86, medium) * 0.55;
+	ground_tone = mix(tone, grass_warm.rgb, dryness) * mix(0.90, 1.10, INSTANCE_CUSTOM.x);
 	VERTEX *= coverage;
-	VERTEX.xz += wind_direction * (broad_wave + flutter * 0.20) * wind_strength * UV.y * UV.y * coverage;
+	// Rajadas: a onda larga percorre o campo; o tremor muda por lâmina.
+	VERTEX.xz += wind_direction * (broad_wave + flutter * 0.25) * wind_strength * UV.y * UV.y * coverage;
 }
 
 void fragment() {
-	// Lit grass faces share an upward normal, including the reverse side of a blade.
-	// This prevents black stippling when GLES renders the back of opaque tufts.
+	// Faces da grama compartilham uma normal "para cima", inclusive o verso da
+	// lâmina: evita pontilhado preto no GLES ao ver a parte de trás do tufo.
 	vec3 up_normal = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	vec3 facing_normal = NORMAL * (dot(NORMAL, up_normal) < 0.0 ? -1.0 : 1.0);
-	NORMAL = normalize(mix(facing_normal, up_normal, 0.42));
-	vec3 veins = texture(blade_detail, UV).rgb;
-	ALBEDO = mix(root_color.rgb, tip_color.rgb, tip_amount) * veins * color_variation;
-	ROUGHNESS = quality_level >= 1.5 ? 0.79 : 0.95;
-	SPECULAR = quality_level >= 1.5 ? 0.28 : 0.09;
-	BACKLIGHT = ALBEDO * (0.08 + tip_amount * 0.12);
+	NORMAL = normalize(mix(facing_normal, up_normal, 0.55));
+	float veins = mix(1.0, dot(texture(blade_detail, UV).rgb, vec3(0.333)) * 1.6, 0.35);
+	// Raiz um pouco mais escura que o chão (oclusão), ponta clara e quente.
+	vec3 root = ground_tone * 0.72;
+	vec3 tip = mix(ground_tone * 1.22, tip_tint.rgb, 0.12 + dryness * 0.45);
+	ALBEDO = mix(root, tip, smoothstep(0.0, 1.0, tip_amount)) * veins;
+	ROUGHNESS = quality_level >= 1.5 ? 0.80 : 0.95;
+	SPECULAR = quality_level >= 1.5 ? 0.22 : 0.08;
+	BACKLIGHT = ALBEDO * (0.10 + tip_amount * 0.22);
 }

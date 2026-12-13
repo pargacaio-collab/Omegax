@@ -9,6 +9,10 @@ uniform sampler2D grass_texture : source_color, filter_linear_mipmap_anisotropic
 uniform sampler2D ground_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D rock_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rock_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+// 0.1.9: fbm pré-calculado (tools/rebirth/make_noise_019.py), período 32.
+// Uma leitura de textura no lugar de 12 value noises por pixel: no celular o
+// terreno cobre quase a tela inteira e esse era o shader mais caro do jogo.
+uniform sampler2D noise_fbm : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform float quality_level : hint_range(0.0, 3.0) = 1.0;
 uniform float tile_size : hint_range(2.0, 16.0) = 6.0;
 uniform float macro_size : hint_range(16.0, 128.0) = 58.0;
@@ -45,12 +49,6 @@ float hash12(vec2 p) {
 	p3 += dot(p3, p3.yzx + 33.33);
 	return fract((p3.x + p3.y) * p3.z);
 }
-float vnoise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), f.x), mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0)), f.x), f.y);
-}
 // Projeção triplanar: rocha sem esticar nas encostas íngremes (0.1.7).
 vec3 triplanar(sampler2D tex, vec3 p, vec3 n, float scale) {
 	vec3 w = pow(abs(n), vec3(4.0));
@@ -70,9 +68,11 @@ vec3 triplanar_normal(sampler2D tex, vec3 p, vec3 n, float scale) {
 	if (w.z > 0.02) result += texture(tex, p.xy / scale).rgb * w.z;
 	return result / max((w.x > 0.02 ? w.x : 0.0) + (w.y > 0.02 ? w.y : 0.0) + (w.z > 0.02 ? w.z : 0.0), 0.0001);
 }
-float fbm(vec2 p) {
-	return vnoise(p) * 0.55 + vnoise(p * 2.07 + 17.1) * 0.28 + vnoise(p * 4.13 - 9.3) * 0.17;
-}
+// Ruído fbm da 0.1.7, agora lido da textura; o canal escolhe a semente.
+float fbm_a(vec2 p) { return texture(noise_fbm, p / 32.0).r; }
+float fbm_b(vec2 p) { return texture(noise_fbm, p / 32.0).g; }
+float fbm_c(vec2 p) { return texture(noise_fbm, p / 32.0).b; }
+float fbm_d(vec2 p) { return texture(noise_fbm, p / 32.0).a; }
 
 void fragment() {
 	// A borda submersa da malha continua física, mas o mar é o único dono
@@ -83,21 +83,21 @@ void fragment() {
 	vec3 tex = texture(grass_texture, base_uv).rgb;
 	// Detalhe suave: a textura só "respira" a cor, sem manchas tiladas.
 	float detail = mix(1.0, clamp(dot(tex, vec3(0.30, 0.59, 0.11)) * 2.2, 0.55, 1.35), 0.45);
-	float large = fbm(world_xz / macro_size);
-	float medium = fbm(world_xz / 14.0 + 3.7);
+	float large = fbm_a(world_xz / macro_size);
+	float medium = fbm_b(world_xz / 14.0 + 3.7);
 	vec3 grass = mix(grass_dark.rgb, grass_light.rgb, smoothstep(0.28, 0.72, large));
 	grass = mix(grass, grass_warm.rgb, smoothstep(0.62, 0.86, medium) * 0.55);
 	grass *= mix(0.93, 1.05, detail - 0.5);
 	// Manchas de terra batida nas áreas planas (clareiras e trilhas naturais).
-	float dirt_noise = fbm(world_xz / 22.0 - 11.0);
+	float dirt_noise = fbm_c(world_xz / 22.0 - 11.0);
 	float dirt = smoothstep(0.68, 0.80, dirt_noise) * (1.0 - smoothstep(0.08, 0.2, slope));
 	vec3 ground = mix(grass, dirt_color.rgb * mix(0.9, 1.08, detail - 0.4), dirt * 0.85);
 	// Rocha: encostas íngremes. Estratos horizontais e ruído quebram o cone liso
 	// das montanhas; o topo plano das montanhas continua gramado.
-	float ridge = fbm(vec2(world_xz.x + world_xz.y, world_height * 3.0) / 9.0);
+	float ridge = fbm_d(vec2(world_xz.x + world_xz.y, world_height * 3.0) / 9.0);
 	float rock_amount = smoothstep(0.30 + ridge * 0.10, 0.42 + ridge * 0.12, slope);
 	// Encostas médias recebem afloramentos esparsos em vez de rocha contínua.
-	rock_amount = max(rock_amount, smoothstep(0.60, 0.74, fbm(world_xz / 13.0 + world_height * 0.04)) * smoothstep(0.10, 0.20, slope));
+	rock_amount = max(rock_amount, smoothstep(0.60, 0.74, fbm_d(world_xz / 13.0 + world_height * 0.04 + 7.3)) * smoothstep(0.10, 0.20, slope));
 	rock_amount = max(rock_amount, smoothstep(44.0, 58.0, world_height) * smoothstep(0.12, 0.22, slope) * 0.8);
 	// Encostas gramadas mais escuras e frias que o vale dão volume às montanhas.
 	ground *= mix(1.0, 0.82, smoothstep(0.06, 0.25, slope));
@@ -110,7 +110,7 @@ void fragment() {
 		vec3 rock_tex = triplanar(rock_texture, world_point, ground_world_normal, 7.5);
 		float rock_lum = clamp((dot(rock_tex, vec3(0.33)) - 0.5) * 0.9 + 0.5, 0.0, 1.0);
 		// Estratos horizontais largos e ondulados, em degraus de cor (cartoon).
-		float band_coord = world_height / 6.5 + fbm(world_xz / 30.0) * 1.1;
+		float band_coord = world_height / 6.5 + fbm_a(world_xz / 30.0 + 5.1) * 1.1;
 		float band = fract(band_coord);
 		float layer = floor(band_coord);
 		float layer_tone = hash12(vec2(layer, 7.0));

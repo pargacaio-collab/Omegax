@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://art/grass_ground_normal.png" id="14_ground_normal"]
 [ext_resource type="Texture2D" path="res://art/cliff_rock.png" id="15_rock"]
 [ext_resource type="Texture2D" path="res://art/cliff_rock_normal.png" id="16_rock_normal"]
+[ext_resource type="Texture2D" path="res://art/noise_fbm_019.png" id="17_noise_fbm"]
 [ext_resource type="Script" path="res://scripts/grass_field.gd" id="7_grass_field"]
 [ext_resource type="Script" path="res://scripts/terrain.gd" id="8_terrain"]
 [ext_resource type="Script" path="res://scripts/forest.gd" id="9_forest"]
@@ -53,6 +54,7 @@ shader_parameter/grass_texture = ExtResource("5_grass_texture")
 shader_parameter/ground_normal = ExtResource("14_ground_normal")
 shader_parameter/rock_texture = ExtResource("15_rock")
 shader_parameter/rock_normal = ExtResource("16_rock_normal")
+shader_parameter/noise_fbm = ExtResource("17_noise_fbm")
 shader_parameter/tile_size = 6.0
 shader_parameter/macro_size = 48.0
 shader_parameter/world_offset = Vector2(0, 0)

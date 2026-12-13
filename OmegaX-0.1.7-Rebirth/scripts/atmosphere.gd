@@ -197,7 +197,9 @@ func _configure_environment() -> void:
 	_environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	_environment.tonemap_exposure = 1.0
 	_environment.tonemap_white = 5.0
-	_environment.adjustment_enabled = true
+	# 0.1.9: no OpenGL móvel o ajuste de cor força um passe extra de tela cheia
+	# a cada quadro; só vale a pena em Alto/Ultra.
+	_environment.adjustment_enabled = _quality_level >= 2
 	_environment.adjustment_brightness = 1.0
 	_environment.adjustment_contrast = 1.06
 	_environment.adjustment_saturation = 1.06
