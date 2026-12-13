@@ -39,13 +39,13 @@ static func calculate(mode: String, stats: Dictionary, won: bool) -> Dictionary:
 		kill_bonus = kills * ZOMBIE_KILL_XP
 	elif mode == "battle_royale":
 		victory = BATTLE_VICTORY_XP if won else 0
-		placement_bonus = 1000 if won else (maxi(0, 27 - mini(placement, 26)) * 12 if duration >= MIN_PARTICIPATION_SECONDS else 0)
+		placement_bonus = 1000 if won else (maxi(0, 27 - mini(placement, 26)) * 12 if duration > MIN_PARTICIPATION_SECONDS else 0)
 		kill_bonus = kills * PLAYER_KILL_XP
 	elif mode == "pvp":
 		victory = 500 if won else 0
 		kill_bonus = kills * PLAYER_KILL_XP
-	var survival := (mini(450,floori(duration/5.0)) if mode == "battle_royale" else mini(300,floori(duration/30.0)*5)) if duration >= MIN_PARTICIPATION_SECONDS and mode in ["zombies", "battle_royale"] else 0
-	if mode == "pvp" and duration >= MIN_PARTICIPATION_SECONDS: survival = mini(100,floori(duration/10.0))
+	var survival := (mini(450,floori(duration/5.0)) if mode == "battle_royale" else mini(300,floori(duration/30.0)*5)) if duration > MIN_PARTICIPATION_SECONDS and mode in ["zombies", "battle_royale"] else 0
+	if mode == "pvp" and duration > MIN_PARTICIPATION_SECONDS: survival = mini(100,floori(duration/10.0))
 	var credited := clampi(int(stats.get("kill_xp_credited", 0)), 0, kill_bonus)
 	var total := clampi(victory + wave_bonus + final_wave + placement_bonus + kill_bonus + survival, 0, MAX_REWARD_XP)
 	var awarded := maxi(0, total - credited)
