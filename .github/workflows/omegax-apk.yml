@@ -113,8 +113,12 @@ jobs:
             python3 tools/inspect_android_apk.py "$APK" --json | python3 -c 'import json,sys; r=json.load(sys.stdin); assert r["network_manifest_ok"] and not r["problems"], r["problems"]; assert r["version_name"]=="0.1.8", r["version_name"]'
             "$AAPT2" dump badging "$APK" | grep -E "^package:|sdkVersion|targetSdkVersion|native-code"
           done
-          "$AAPT2" dump badging builds/OmegaX-0.1.8-gradle-debug.apk | grep "launchable-activity"
-          "$AAPT2" dump xmltree --file AndroidManifest.xml builds/OmegaX-0.1.8-gradle-debug.apk | grep -q ":plano_game"
+          # aapt2 não lista em "launchable-activity" a abertura feita por <activity-alias>; confere no manifesto.
+          "$AAPT2" dump xmltree --file AndroidManifest.xml builds/OmegaX-0.1.8-gradle-debug.apk > manifesto-gradle.txt
+          grep -A12 "E: activity-alias" manifesto-gradle.txt | grep -E "android:name|targetActivity|category"
+          grep -A12 "E: activity-alias" manifesto-gradle.txt | grep -q 'targetActivity.*GodotApp'
+          grep -A12 "E: activity-alias" manifesto-gradle.txt | grep -q 'android.intent.category.LAUNCHER'
+          grep -q ":plano_game" manifesto-gradle.txt
           unzip -o -q builds/OmegaX-0.1.8-gradle-debug.apk 'classes*.dex' -d dex
           grep -l -a "plano-native-selector" dex/*.dex
           echo "OK: APK Gradle abre o jogo em OpenGL pelo GodotApp do projeto, em processo próprio"
