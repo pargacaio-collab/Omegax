@@ -42,6 +42,10 @@ def active_rms_db(x) -> float:
     active = energies[energies >= np.max(energies) * 0.1]
     return round(float(20 * np.log10(np.sqrt(np.mean(active ** 2)) + 1e-12)), 3)
 
+# Tiros gravados têm picos curtos: com teto de -0,8 dBFS a reamostragem do mixer
+# chegava a 0,97 (quase estouro). -1,5 dBFS deixa folga sem mudar o RMS alvo.
+base.LEVEL["weapon shot"] = (base.LEVEL["weapon shot"][0], -1.5)
+
 for path, recipe in cc0.RECIPES.items():
     _, category, duration, loop = base.SOUNDS[path]
     base.SOUNDS[path] = (recipe, category, duration, loop)
