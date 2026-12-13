@@ -1,0 +1,9 @@
+{
+  "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
+  "runtime_scripts_analyzed": 97,
+  "errors": 0,
+  "nonblocking_warnings_remaining": 60,
+  "incompatible_ternary_warnings": 0,
+  "all_warnings_disabled": false,
+  "note": "Os avisos restantes são de outros trechos. Não são tratados como crash sem pilha de execução."
+}

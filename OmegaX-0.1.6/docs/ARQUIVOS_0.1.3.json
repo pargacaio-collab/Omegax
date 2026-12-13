@@ -1,0 +1,460 @@
+{
+  "base": "Omega-X-0.1.2-Patch6",
+  "files": [
+    {
+      "path": "README.md",
+      "change": "modified",
+      "sha256": "712aaf0d8f521bf407f8b01879dd91b9c3c7269f4a7b2e5602165fe7ba7e0205"
+    },
+    {
+      "path": "docs/ATUALIZACAO_0.1.3.md",
+      "change": "added",
+      "sha256": "e6938fc32c021f07bc334745aa04f6389a07f782792aa70143bc8be896d60d6f"
+    },
+    {
+      "path": "docs/validacao-013/enet.log",
+      "change": "added",
+      "sha256": "90c81b481b3c646254715ed8bdc7786d7b5cce1dce26302277ea0b68dbdfc7c6"
+    },
+    {
+      "path": "docs/validacao-013/fig-final.log",
+      "change": "added",
+      "sha256": "7230f559bd94365ca26f377297f86b2699596d53b796e71b7e66ac046e8b889c"
+    },
+    {
+      "path": "docs/validacao-013/flight.log",
+      "change": "added",
+      "sha256": "0fe80309e8926da4a5fd0646c2e1679593cb68d858694acfff92a007b00756cd"
+    },
+    {
+      "path": "docs/validacao-013/loot.log",
+      "change": "added",
+      "sha256": "a1104f7ee24fe9f6786013860a2d37be48c79861ce490abaac70ab57df2dfe4f"
+    },
+    {
+      "path": "docs/validacao-013/main.log",
+      "change": "added",
+      "sha256": "0430d143201d2c6696aaade6e762bc3a30108b875983b3c5c22c0422342c9fa0"
+    },
+    {
+      "path": "docs/validacao-013/node-final.log",
+      "change": "added",
+      "sha256": "03a9132539c8f451869cfefc1a449ad90b342c49c887b4091cda54d2789b1954"
+    },
+    {
+      "path": "docs/validacao-013/render-stability/validation.json",
+      "change": "added",
+      "sha256": "ede6d36d89eb7462c1ba16fe025e7fa2795449e83d5f85bc64543b368a0d99f0"
+    },
+    {
+      "path": "docs/validacao-013/skins-preservadas.json",
+      "change": "added",
+      "sha256": "811ee27f9aaf7fbc03ab539d1d80e499f6b19d9da3b41c4ea1fa44c31afd1ab5"
+    },
+    {
+      "path": "docs/validacao-013/z-wave-final.log",
+      "change": "added",
+      "sha256": "6c05de02ab8fb482b430d02943a70af5b3a242596d9ef7dd4754039aaaff99d8"
+    },
+    {
+      "path": "docs/validacao-013/zombie-completion.log",
+      "change": "added",
+      "sha256": "3288e5273126b0bfc7d0965847b54920abdc60d7872ff85f0fe30fa914475683"
+    },
+    {
+      "path": "docs/validacao-013/zombie-rules.log",
+      "change": "added",
+      "sha256": "9503fb9b8f8a07d216d25976c644891ddd1a283bcea3c461f7bf282b60934fa4"
+    },
+    {
+      "path": "docs/validacao-013/zombie-wave.log",
+      "change": "added",
+      "sha256": "6c05de02ab8fb482b430d02943a70af5b3a242596d9ef7dd4754039aaaff99d8"
+    },
+    {
+      "path": "docs/validacao-013/zombie-world.log",
+      "change": "added",
+      "sha256": "8b05c6dfe07856b41824c6eab0a000f138171abea9235b5ea0fb42dfc99b978d"
+    },
+    {
+      "path": "export_presets.cfg",
+      "change": "modified",
+      "sha256": "c74bf110865e45e92735f920979cd7aa7b203667f3dda9f4b992a385d5c6c8a2"
+    },
+    {
+      "path": "network/battle_royale_rules_012.gd",
+      "change": "modified",
+      "sha256": "71fa211cd0d97632b42e944088a476765f65de52f0405aad88aff35cff0f9f0f"
+    },
+    {
+      "path": "network/direct_peer.gd",
+      "change": "modified",
+      "sha256": "b82b0ecc4a913f7dde6e9cfc1b9059928b7a62db9e04764343d0972e3e660212"
+    },
+    {
+      "path": "network/lan_discovery.gd",
+      "change": "modified",
+      "sha256": "a6146593697abb28167544d59efbceb51e15d831a75ee6cec7954aa56f9c440f"
+    },
+    {
+      "path": "network/session.gd",
+      "change": "modified",
+      "sha256": "5793240d2021b2340dd9ab1e72a8314fee990ccb624e318c43cf57be675dc4f1"
+    },
+    {
+      "path": "network/storm_rules_012.gd",
+      "change": "modified",
+      "sha256": "d99252b7adf5010f107d339c543450c1c662e00d356c15d868aeab714ed2ae99"
+    },
+    {
+      "path": "network/zombie_rules.gd",
+      "change": "modified",
+      "sha256": "8e92c58e7b8a507afa9096e1e1b8eaf05d9aec3facfbcdc5d398b2349f6263ca"
+    },
+    {
+      "path": "project.godot",
+      "change": "modified",
+      "sha256": "8dcd8565a78304cc8bba9373cfee6ffd9f6f2679acdfddfab117314e2082a111"
+    },
+    {
+      "path": "scripts/flight_motion_012.gd",
+      "change": "modified",
+      "sha256": "f5c570d36bdec247c40142d37620a483a95415f1121005ab29a56e90719f3522"
+    },
+    {
+      "path": "scripts/game_hud.gd",
+      "change": "modified",
+      "sha256": "f47cd82a0e55003c527b3edf6293122461e3c4c1cad4077338a18b81b573be41"
+    },
+    {
+      "path": "scripts/item_catalog_011.gd",
+      "change": "modified",
+      "sha256": "bc3443dbaf3fbc9bc6e4813a13f4f2746aea2f2134abd7306c8f62a88acbebd2"
+    },
+    {
+      "path": "scripts/launcher.gd",
+      "change": "modified",
+      "sha256": "db7e134c80b33888fecbbb90eddd651c20391bb873fa08dbb3cb858e2bc3b838"
+    },
+    {
+      "path": "scripts/lobby.gd",
+      "change": "modified",
+      "sha256": "7bfd5b67b11d707b7318c7084936e9a89b615419b4a0632cbbee5743e197ffb5"
+    },
+    {
+      "path": "scripts/main.gd",
+      "change": "modified",
+      "sha256": "705da2d40375ebd70d62a95bf05865c3b3171115c294a711f3ec996428792146"
+    },
+    {
+      "path": "scripts/match_ui_009.gd",
+      "change": "modified",
+      "sha256": "7a216b73739b06205171fd02a3608ae3d0f89a84064399f0543a1673e2d503cd"
+    },
+    {
+      "path": "scripts/minimap_009.gd",
+      "change": "modified",
+      "sha256": "1973e5bfdbb6d1e1a07cb0befac73a03083de8a874c995c0f96d65bc951b007b"
+    },
+    {
+      "path": "scripts/player.gd",
+      "change": "modified",
+      "sha256": "af19bfd2d39fda74b5c71d55b3e2dc87fae82f313cc06ed84af9d606b9f10879"
+    },
+    {
+      "path": "scripts/storm_presentation_012.gd",
+      "change": "modified",
+      "sha256": "fca1108af57a717c5d8983dfd74bc28e59f07cb6a9f619526c91f6cd32829978"
+    },
+    {
+      "path": "scripts/storm_rain_013.gd",
+      "change": "added",
+      "sha256": "60c9c03f2efd5f2d87e81572cd34a7ce5cfa5268dba97daae04bb0cfe054c362"
+    },
+    {
+      "path": "scripts/storm_rain_013.gd.uid",
+      "change": "added",
+      "sha256": "785fb2c95f97fd954c1378f7f146b659842ddfa3e29334e311a2359a76fa7422"
+    },
+    {
+      "path": "scripts/world_environment_012.gd",
+      "change": "modified",
+      "sha256": "e6f560d3c2fb82f0a44c5d54d7724a9c6e9cc7a12f1276c682b98d6ecfd0893f"
+    },
+    {
+      "path": "scripts/world_rules_012.gd",
+      "change": "modified",
+      "sha256": "502ced3ec85d3958ad8775da351e6eef9f11b584d060b2905e438e985238ecdb"
+    },
+    {
+      "path": "scripts/zombie_world.gd",
+      "change": "modified",
+      "sha256": "044fd7bc358df73d04308d3018ac189565af9e72c42e69ac7903647970bd529f"
+    },
+    {
+      "path": "server_backend/battle012.mjs",
+      "change": "modified",
+      "sha256": "effe503de8deb0d94b373df9e1d9ac51e2ee61c02fed3fe845e395df6ccf9ba1"
+    },
+    {
+      "path": "server_backend/export_world.gd",
+      "change": "modified",
+      "sha256": "8b5eac501ac716e75a9b08a26584c9cf8603b6d651192bd59bec8c20ab3096fc"
+    },
+    {
+      "path": "server_backend/features011.test.mjs",
+      "change": "modified",
+      "sha256": "f60271d68fdd6eade2b7f35f7991630a81056dac0018ba48d7650eaa4d61b378"
+    },
+    {
+      "path": "server_backend/features012.test.mjs",
+      "change": "modified",
+      "sha256": "6deaab14a2052dcb087cce6cc7c372510f8cb060c4b119e190499d456dfa907a"
+    },
+    {
+      "path": "server_backend/game.mjs",
+      "change": "modified",
+      "sha256": "41626e7c704971c21b48217b6d3a1e2929bba7abcd6dbb482d5d28e6472fb21d"
+    },
+    {
+      "path": "server_backend/game.test.mjs",
+      "change": "modified",
+      "sha256": "84b2a670cd1309b6b5a92106a4d3c6f62452fe41fa6c33b0acd5cdd4b7974e80"
+    },
+    {
+      "path": "server_backend/houses.test.mjs",
+      "change": "modified",
+      "sha256": "c373ee16818b2fb2626480be018eb631b7cac45b5457f31bdfeea5b851649397"
+    },
+    {
+      "path": "server_backend/package-lock.json",
+      "change": "modified",
+      "sha256": "4718b599f9780513d25d34deed1882e43a9b47898bd97cac7d16e2d7931aa8e9"
+    },
+    {
+      "path": "server_backend/package.json",
+      "change": "modified",
+      "sha256": "d977da09b32776479eaa54eadea3b217029edeb6fdeb7c7327b90a01a1562e97"
+    },
+    {
+      "path": "server_backend/patch3_012.test.mjs",
+      "change": "modified",
+      "sha256": "20e45f625e4bba39a37d02547c5e318f69c4ec1101794111b160843757c93abd"
+    },
+    {
+      "path": "server_backend/patch4_clock_loot.test.mjs",
+      "change": "modified",
+      "sha256": "4a3b7464a996704980eff640ef57f71c055cfc56c1d6b6fcdffe53ff1dd1a80d"
+    },
+    {
+      "path": "server_backend/stage011.mjs",
+      "change": "modified",
+      "sha256": "cd8294525c8e6fb7a78503053db6ca3db62ac899f745534441e6e1217476e4b2"
+    },
+    {
+      "path": "server_backend/storm012.mjs",
+      "change": "modified",
+      "sha256": "7417e0bb5fa67bf6914292668455f2e1f5d01ad185daef0131293a39ab4410e7"
+    },
+    {
+      "path": "server_backend/storm_fig013.test.mjs",
+      "change": "added",
+      "sha256": "8585e3b2785863c7ad9ddbc338b59162bf6d8c829f6f3db86dde9f126de55609"
+    },
+    {
+      "path": "server_backend/websocket009.test.mjs",
+      "change": "modified",
+      "sha256": "c874b9c15aee8ad1710347a21ad3f8286ce93b83b353502e307a3399c4407be8"
+    },
+    {
+      "path": "server_backend/websocket011.test.mjs",
+      "change": "modified",
+      "sha256": "f5505ff5deddd9a382e765e269ac8d0e42bc09efd7adb29dc4ceea448717f66c"
+    },
+    {
+      "path": "server_backend/websocket_pvp_load012.test.mjs",
+      "change": "modified",
+      "sha256": "3cf8fa9bec8b0be622882155753d4e562b18e719c8e4e232fe826e26196ecebb"
+    },
+    {
+      "path": "server_backend/world.json",
+      "change": "modified",
+      "sha256": "a33fc111f7d6905399c101c9133f41a5ec4ba563e8638383763ec80f6e64cab1"
+    },
+    {
+      "path": "server_backend/world012.mjs",
+      "change": "modified",
+      "sha256": "66b22bb1139730315824f249eba9e9ed5e5b89e7b7c63fdc393e2416869ddc63"
+    },
+    {
+      "path": "server_backend/zombie_waves013.test.mjs",
+      "change": "added",
+      "sha256": "3bb7c134ab43052dbb0a644a4d639dfc9d0c0831ddbc38379142f46deee2f753"
+    },
+    {
+      "path": "server_backend/zombies009.mjs",
+      "change": "modified",
+      "sha256": "b46503924a534bbfdec6a5cc21619f379f4f0f7bab9337d0757da6055d3c252f"
+    },
+    {
+      "path": "shaders/storm_rain_013.gdshader",
+      "change": "added",
+      "sha256": "4384fc160f165c1462a2b0aec4aed4983bc3f67b8e787f20981774f462b9da65"
+    },
+    {
+      "path": "shaders/storm_rain_013.gdshader.uid",
+      "change": "added",
+      "sha256": "c4584ec8f52589671bde3de47ee484362250ebca1f2abdb2ea2fdbd54c350adc"
+    },
+    {
+      "path": "shaders/storm_wall_012.gdshader",
+      "change": "modified",
+      "sha256": "8fe1aadd59022945c1fc9735ed2628c2697eae7411a96c3fa2c4f3216fbe1f72"
+    },
+    {
+      "path": "tests/battle_royale_012_test.gd",
+      "change": "modified",
+      "sha256": "e98a6d2649b75cbd1218780eccc4ede80eeb66c8d8ad42191f74f9b706616a9c"
+    },
+    {
+      "path": "tests/beach_grass_patch6_test.gd.uid",
+      "change": "added",
+      "sha256": "5d931f41f7e11bafb1911acd505d15eea7adbeac2973cacdddf7aded9eda72a8"
+    },
+    {
+      "path": "tests/clock_loot_patch4_test.gd",
+      "change": "modified",
+      "sha256": "9da5121e3081b925bb6c414a0f8145bafcc893e86df44ef087c5f6d3d6bff60a"
+    },
+    {
+      "path": "tests/direct_zombies_007_test.gd",
+      "change": "modified",
+      "sha256": "7ca339f3165203312cbdd7df15fec8242925a952b3bc308347332ae03a3ec103"
+    },
+    {
+      "path": "tests/flight_main_patch3_test.gd",
+      "change": "modified",
+      "sha256": "e3109eca572c708e0039c90817e3caf9408c8987e160706f6bf7a7ca98c7ecc5"
+    },
+    {
+      "path": "tests/flight_world_012_test.gd",
+      "change": "modified",
+      "sha256": "2637a7465f38f4f48a10e9a27d7397fee8e113f2e7be82bcfeef96eff825fbdb"
+    },
+    {
+      "path": "tests/launcher_test.gd",
+      "change": "modified",
+      "sha256": "b423f8b161f6a7fd311ffeda3e5c46c5b39374d5fde1d2ce4e23ecd920c74bb8"
+    },
+    {
+      "path": "tests/lobby_layout_patch6_test.gd.uid",
+      "change": "added",
+      "sha256": "9c7404af578c0db62d63079d5a96fb473003e42a92ddab9b67cb40ff5fa708f4"
+    },
+    {
+      "path": "tests/network_011_test.gd",
+      "change": "modified",
+      "sha256": "1bec85552e5cc78a586a2a312076239fe3e4d095e45b7cae38dfd2b312c63cd5"
+    },
+    {
+      "path": "tests/network_012_test.gd",
+      "change": "modified",
+      "sha256": "838a6305b84efd07aedb8ff7410be2f0aa3a6288a13f01856684d16603fe067e"
+    },
+    {
+      "path": "tests/storm_circle_013_test.gd",
+      "change": "added",
+      "sha256": "39e276f9974cb0f3629a12c6cccd3c8ec3af7a1a12179916688cba7ae481cdbf"
+    },
+    {
+      "path": "tests/storm_circle_013_test.gd.uid",
+      "change": "added",
+      "sha256": "51aca7f78771ea062cbe22a729716c08f88e4ffb6964b7045dcd63a869d3c339"
+    },
+    {
+      "path": "tests/storm_fig_rain_013_test.gd",
+      "change": "added",
+      "sha256": "b75ce4f11b0907b009d2d4dd4cc21a7019c42721cde6778289e5d5ec04cd7d65"
+    },
+    {
+      "path": "tests/storm_fig_rain_013_test.gd.uid",
+      "change": "added",
+      "sha256": "11179c7b4509538afffcf5636286b010bf460a8928e12fd8eea45e5311e60271"
+    },
+    {
+      "path": "tests/storm_geometry_patch6_test.gd.uid",
+      "change": "added",
+      "sha256": "13e99fdd3c77fd60071e706b3c4f3040823132ffc8516c88e808455fd0f44e18"
+    },
+    {
+      "path": "tests/storm_map_patch6_test.gd",
+      "change": "modified",
+      "sha256": "4cef9186fba56e6709122feff8beaa686498bc0e93efb0147b3fc2af00f1959a"
+    },
+    {
+      "path": "tests/ui_results_012_test.gd",
+      "change": "modified",
+      "sha256": "6e35e280abaa26f67fe4fd725018eda18186f2e436c1459af54337294937e5ba"
+    },
+    {
+      "path": "tests/view_hands_patch6_test.gd.uid",
+      "change": "added",
+      "sha256": "e83a5b13927fa05ac2a34b5dfcb1b10c76421b4323a39776b2681f3e44b78c56"
+    },
+    {
+      "path": "tests/zombie_completion_012_test.gd",
+      "change": "modified",
+      "sha256": "e45700482ee8a974cf5790d68c63da91894de0dde054df6b283a1c34fd099f31"
+    },
+    {
+      "path": "tests/zombie_resources_012_test.gd",
+      "change": "modified",
+      "sha256": "6a926757dd243397bbcf14ea347a9eebb6bfbaec4bb08a564a93e97f690a4581"
+    },
+    {
+      "path": "tests/zombie_wave_counter_013_test.gd",
+      "change": "added",
+      "sha256": "8cb5d11be1db364d44d5811696b02b0fa99fda78a803e198900bcc96b1e253b8"
+    },
+    {
+      "path": "tests/zombie_wave_counter_013_test.gd.uid",
+      "change": "added",
+      "sha256": "495d140ced3c17791b757d9e377714065e1f836e11b86686f4da45e656e64def"
+    },
+    {
+      "path": "tests/zombies_rewards_012_test.gd",
+      "change": "modified",
+      "sha256": "2e406da36c66248d3d31facc81ca3b7bd37678d186f6f57bb8d8430271ca9cc8"
+    },
+    {
+      "path": "tools/capture_beach_patch6.gd.uid",
+      "change": "added",
+      "sha256": "ef89a08aa76086c8860306081485ec1e144e03f00f5f7d90d9510ccfee79ebd6"
+    },
+    {
+      "path": "tools/capture_hands_patch6.gd.uid",
+      "change": "added",
+      "sha256": "074b612da777d67e4808fb9c4f79b6665431e098b8c758da65e3557f2d8b55e7"
+    },
+    {
+      "path": "tools/capture_storm_map_013.gd",
+      "change": "added",
+      "sha256": "53759f44f92fc9b05dfbec0ed5a0c96912d3e83affcc2ef58bbc0c4a5979c925"
+    },
+    {
+      "path": "tools/capture_water_stability_013.gd",
+      "change": "added",
+      "sha256": "b1e10e1bad9f1ef7a5fed23e7a4eea7ed656e6331003258d5e4ba3501f8ab117"
+    },
+    {
+      "path": "tools/capture_water_stability_013.gd.uid",
+      "change": "added",
+      "sha256": "bef8ad2f111913aad825a0ab781cf885762edf87b38f6b482242d61b3290d785"
+    },
+    {
+      "path": "tools/package_012.py",
+      "change": "modified",
+      "sha256": "71ba7ceb9e71233e27dc78f608ec2be114440b43c026fd89592e813daa3b7526"
+    }
+  ]
+}

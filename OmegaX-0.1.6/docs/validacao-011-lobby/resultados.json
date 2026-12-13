@@ -1,0 +1,74 @@
+[
+  {
+    "name": "lobby_011_data_test",
+    "exit": 0,
+    "errors": [],
+    "summary": [
+      "Lobby/perfil/áudio 0.1.1: 43/43 verificações aprovadas."
+    ],
+    "log": "lobby_011_data_test.log"
+  },
+  {
+    "name": "lobby_011_ui_test",
+    "exit": 0,
+    "errors": [],
+    "summary": [
+      "Lobby/interface0.1.1: 62/62 verificações aprovadas."
+    ],
+    "log": "lobby_011_ui_test.log"
+  },
+  {
+    "name": "lobby_009_test",
+    "exit": 0,
+    "errors": [],
+    "summary": [
+      "Lobby 0.0.9: 33/33 verificações aprovadas."
+    ],
+    "log": "lobby_009_test.log"
+  },
+  {
+    "name": "lobby_010_test",
+    "exit": 0,
+    "errors": [],
+    "summary": [
+      "Lobby e inventário 0.1.0: 60/60 verificações aprovadas."
+    ],
+    "log": "lobby_010_test.log"
+  },
+  {
+    "name": "cosmetics_009_test",
+    "exit": 0,
+    "errors": [],
+    "summary": [
+      "Cosméticos 0.0.9: 149/149 verificações aprovadas."
+    ],
+    "log": "cosmetics_009_test.log"
+  },
+  {
+    "name": "launcher_test",
+    "exit": 0,
+    "errors": [],
+    "summary": [
+      "Lobby/gráficos 0.0.9: 35/35 verificações aprovadas."
+    ],
+    "log": "launcher_test.log"
+  },
+  {
+    "name": "combat_009_test",
+    "exit": 0,
+    "errors": [],
+    "summary": [
+      "Combate 0.0.9: 55/55 verificações aprovadas."
+    ],
+    "log": "combat_009_test.log"
+  },
+  {
+    "name": "gameplay_010_test",
+    "exit": 0,
+    "errors": [],
+    "summary": [
+      "Gameplay 0.1.0: 243/243 verificações aprovadas."
+    ],
+    "log": "gameplay_010_test.log"
+  }
+]

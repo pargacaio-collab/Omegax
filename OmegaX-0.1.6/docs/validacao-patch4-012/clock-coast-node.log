@@ -1,0 +1,21 @@
+PATCH4_NODE_CLOCK_STARTS [6.5,0,6.5,0,6.5] periods [6.5,0,9,20.5,17.75,13.5]
+PATCH4_NODE_WEAPON_SELECTION {"rifle":1809,"smg":3119,"shotgun":3137,"sniper":834,"heavy":1101}
+✔ casas rotacionadas sustentam jogadores e rampas sem alterar o chão externo (6.500463ms)
+✔ paredes orientadas bloqueiam tiros, sem fechar uma abertura que está livre (0.604146ms)
+✔ raio dentro da parede e raio paralelo mantêm resultados finitos (0.194752ms)
+✔ frontão triangular bloqueia sua face e preserva os cantos vazios (0.608093ms)
+✔ exportação 0.0.9 conserva metros, relevo completo e props da partida (81.359964ms)
+✔ pontos de zumbis exportados ficam fora dos interiores e dos props sólidos (8.114615ms)
+✔ Patch4 BR starts once at varied periods, progresses in9min and stays shared on menu/snapshots (121.301843ms)
+✔ Patch4 zombie/PVP/exploration duration and client-side time restrictions remain intact (0.830686ms)
+✔ Patch4 chest sample keepsrifle18% while increasing sniper andheavy without inventedguns (162.987929ms)
+✔ Patch4 two joined players receive the same liveauthoritativeclock and cannot requestlocaltime (14.645334ms)
+✔ Patch4 canonical prop set keepsbeach footprints open and preserves allinteriorprops (9.137581ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 442.950059

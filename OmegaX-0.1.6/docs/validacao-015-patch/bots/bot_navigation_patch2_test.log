@@ -1,0 +1,45 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+HOUSE_NAV 0 direction=0 reached=true pos=(-0.309342, 2.308438, -59.8731) goal=(-0.316834, 2.305, -59.92089) path=[]
+PASS Casa real 0 sair pela porta sem atravessar paredes
+HOUSE_NAV 0 direction=1 reached=true pos=(1.749007, 3.276288, -46.74177) goal=(1.756499, 3.276288, -46.69398) path=[]
+PASS Casa real 0 entrar pela porta sem atravessar paredes
+HOUSE_NAV 1 direction=0 reached=true pos=(-69.49249, 3.399738, -58.24629) goal=(-69.43282, 3.37874, -58.49045) path=[(-69.43282, 3.37874, -58.49045)]
+PASS Casa real 1 sair pela porta sem atravessar paredes
+HOUSE_NAV 1 direction=1 reached=true pos=(-72.0456, 5.024545, -45.88582) goal=(-72.08913, 5.024545, -45.63747) path=[(-72.08913, 5.024545, -45.63747), (-72.08913, 5.024545, -45.63747)]
+PASS Casa real 1 entrar pela porta sem atravessar paredes
+HOUSE_NAV 2 direction=0 reached=true pos=(-130.1293, 3.889254, -115.9761) goal=(-130.2267, 3.920244, -116.2041) path=[]
+PASS Casa real 2 sair pela porta sem atravessar paredes
+HOUSE_NAV 2 direction=1 reached=true pos=(-124.8042, 3.715355, -103.514) goal=(-124.7068, 3.715355, -103.286) path=[]
+PASS Casa real 2 entrar pela porta sem atravessar paredes
+HOUSE_NAV 3 direction=0 reached=true pos=(115.7338, 10.03157, -46.74274) goal=(115.7844, 10.00099, -47.05695) path=[(115.7844, 10.00099, -47.05695)]
+PASS Casa real 3 sair pela porta sem atravessar paredes
+HOUSE_NAV 3 direction=1 reached=true pos=(114.1108, 11.6425, -33.82907) goal=(114.0796, 11.6425, -33.51154) path=[(114.0796, 11.6425, -33.51154), (114.0796, 11.6425, -33.51154)]
+PASS Casa real 3 entrar pela porta sem atravessar paredes
+HOUSE_NAV 4 direction=0 reached=true pos=(167.2072, 36.79278, -29.64613) goal=(167.3448, 36.76564, -29.99662) path=[]
+PASS Casa real 4 sair pela porta sem atravessar paredes
+HOUSE_NAV 4 direction=1 reached=true pos=(162.6519, 37.9681, -18.00804) goal=(162.4997, 37.9681, -17.65726) path=[(162.4997, 37.9681, -17.65726), (162.4997, 37.9681, -17.65726)]
+PASS Casa real 4 entrar pela porta sem atravessar paredes
+HOUSE_NAV 5 direction=0 reached=true pos=(-99.11382, 3.897254, 105.8712) goal=(-99.14413, 3.927323, 105.7591) path=[]
+PASS Casa real 5 sair pela porta sem atravessar paredes
+HOUSE_NAV 5 direction=1 reached=true pos=(-95.54124, 3.571649, 119.0805) goal=(-95.51093, 3.571649, 119.1926) path=[]
+PASS Casa real 5 entrar pela porta sem atravessar paredes
+HOUSE_NAV 6 direction=0 reached=true pos=(67.21817, 15.96019, 119.5709) goal=(67.23129, 15.95705, 119.5243) path=[]
+PASS Casa real 6 sair pela porta sem atravessar paredes
+HOUSE_NAV 6 direction=1 reached=true pos=(63.61508, 16.6322, 132.3649) goal=(63.60196, 16.6322, 132.4115) path=[]
+PASS Casa real 6 entrar pela porta sem atravessar paredes
+HOUSE_NAV 7 direction=0 reached=true pos=(-162.8476, 7.532147, 6.659308) goal=(-163.0334, 7.532807, 6.331756) path=[]
+PASS Casa real 7 sair pela porta sem atravessar paredes
+HOUSE_NAV 7 direction=1 reached=true pos=(-156.6802, 7.877747, 17.53577) goal=(-156.4944, 7.877747, 17.86332) path=[]
+PASS Casa real 7 entrar pela porta sem atravessar paredes
+HOUSE_NAV 8 direction=0 reached=true pos=(131.9129, 6.922844, -107.1206) goal=(131.9287, 6.937442, -107.2357) path=[]
+PASS Casa real 8 sair pela porta sem atravessar paredes
+HOUSE_NAV 8 direction=1 reached=true pos=(130.0596, 7.034044, -93.56285) goal=(130.0438, 7.034044, -93.44779) path=[]
+PASS Casa real 8 entrar pela porta sem atravessar paredes
+PASS Passos físicos limitados, sem reposicionar bot/teleporte
+PASS Bot caminha em cada tick de simulação entre decisões espaçadas
+PASS Waypoint elevado visualmente não prende bot sobre o mesmo XZ
+PASS Patrulha não escolhe destinos fora do próximo círculo e volta sem motivo
+Bot navigation Patch2: 22/22
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)

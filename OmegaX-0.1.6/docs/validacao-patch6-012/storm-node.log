@@ -1,0 +1,16 @@
+✔ all authoritative storm phases nest on valid land and finish at zero radius (16.192418ms)
+✔ storm is exclusive to Battle Royale and emits only authentic outside targets (0.629515ms)
+✔ safe zone guidance starts before closure and chooses walkable terrain (0.809956ms)
+✔ weapon bases agree with Godot and all distances share central falloff (0.656656ms)
+✔ names remain unique even under repeated random choices and reserve human identities (1.492121ms)
+✔ 64 seeds keep all eight target circles nested and every perimeter on the irregular island (232.153066ms)
+✔ endgame disks avoid inland water and steep terrain, not just a valid center (432.399963ms)
+✔ shared uint32 zone generator matches the Godot fixture for every phase (0.791248ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 700.382571

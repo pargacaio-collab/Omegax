@@ -1,0 +1,573 @@
+{
+  "version": "0.1.5",
+  "author": "Omega X project original synthesis",
+  "source": "tools/generate_audio_015.py; original deterministic pressure, friction, resonator and oscillator synthesis; no sampled audio",
+  "format": "PCM signed 16-bit mono 22050 Hz",
+  "perceptual_review": "Not auditioned in this environment. Numerical PCM, loop, import and runtime tests do not establish subjective listening quality.",
+  "files": [
+    {
+      "file": "audio/grass_step_1.wav",
+      "seconds": 0.26,
+      "sha256": "b4086b32e61293698737f7a3b5a99231845d8b38a653e316f8a800406bead983",
+      "previous_014_sha256": "9d7f11db00cc8df516f7636c960d12c59c9b162a0a1b3a5d44e9440f4f9c2b96",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "grass friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.828,
+      "dc_offset": -3.6e-07,
+      "seam_delta": 0,
+      "category": "movement grass"
+    },
+    {
+      "file": "audio/grass_step_2.wav",
+      "seconds": 0.26,
+      "sha256": "4307883d3d7cbefb4132e0dfea57cc0b9541b64044a27a661c29302c1beb02f4",
+      "previous_014_sha256": "bdbff93d96b60dac4c46e941ef56f02c71a32856a393f4215988cf16cee2e73b",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "grass friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.406,
+      "dc_offset": 1.8e-07,
+      "seam_delta": 0,
+      "category": "movement grass"
+    },
+    {
+      "file": "audio/jump.wav",
+      "seconds": 0.26,
+      "sha256": "0ff8d6374ae755f6b87a139f685012560779b1a451ff27c8e71eb04b99e64679",
+      "previous_014_sha256": "a9bf5ec671484dbf1fda7c59eded7c0799463ffc21b9dd28e841dd10a53cd229",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "cloth friction and resonance",
+        "toe and loose grain contact",
+        "cloth lift and shoe release"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.214,
+      "dc_offset": -1.3e-07,
+      "seam_delta": 0,
+      "category": "movement cloth"
+    },
+    {
+      "file": "audio/land.wav",
+      "seconds": 0.36,
+      "sha256": "7b7abdefd22306627634e69a08b7f21e991944ba8b44db6e46aa03e3b48e137d",
+      "previous_014_sha256": "c26a1f02dff0fdd5d7138ec3f996ee8d7461893c1960d17fbef9bc6da1425a92",
+      "bytes": 15920,
+      "layers": [
+        "heel or body contact pressure",
+        "cloth friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -20.727,
+      "dc_offset": -7.5e-07,
+      "seam_delta": 0,
+      "category": "movement cloth"
+    },
+    {
+      "file": "audio/omega_014/crouch_cloth.wav",
+      "seconds": 0.26,
+      "sha256": "b16c2e7404bfcd1a582dd326c485d48e05ed01781d19d380813ddbe748e3e8aa",
+      "previous_014_sha256": "9c87a6f0bc94d11473799dc375792cc17e016a171cfaaa18a17c1555da30f37d",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "cloth friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.557,
+      "dc_offset": 6.8e-07,
+      "seam_delta": 0,
+      "category": "movement cloth"
+    },
+    {
+      "file": "audio/omega_014/dirt_step_1.wav",
+      "seconds": 0.26,
+      "sha256": "9f91f014017ebb387c2dbd641a92b2111db44a5957a150b6277cde90d98c20cd",
+      "previous_014_sha256": "1ab0c576821d6841bb381e08f28fc657b392cb3ec8fda7b5bd2d6f0c47fa5f31",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "dirt friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.476,
+      "dc_offset": -4.7e-07,
+      "seam_delta": 0,
+      "category": "movement dirt"
+    },
+    {
+      "file": "audio/omega_014/dirt_step_2.wav",
+      "seconds": 0.26,
+      "sha256": "02fc4f274eb3cc219687effdd33ccdc8afd6bca5fcdf2774ff65b0b7e28bf5f5",
+      "previous_014_sha256": "b3ea86712bab0a332bd3e8ac90068dd2c075f95c99edd39d6a5cc103176358b3",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "dirt friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.75,
+      "dc_offset": -3.1e-07,
+      "seam_delta": 0,
+      "category": "movement dirt"
+    },
+    {
+      "file": "audio/omega_014/dirt_step_3.wav",
+      "seconds": 0.26,
+      "sha256": "761ef9a7cb880fb9c987a12ca82db29e7c097d3a7a9e33c5398975a80625943d",
+      "previous_014_sha256": "25ef0689bda4ae8cec2a05116327803773619774e3a580ce9e8c4fea35d3b21e",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "dirt friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.285,
+      "dc_offset": -2.2e-07,
+      "seam_delta": 0,
+      "category": "movement dirt"
+    },
+    {
+      "file": "audio/omega_014/flight_land.wav",
+      "seconds": 0.36,
+      "sha256": "bf1d9ab19ba1ea2fb5c9d5c50d95d215983be46f6999e75b446b21ce82b19c5c",
+      "previous_014_sha256": "951b0612b3570d572a8457bb5152f5cca54a012836ce5503bf22449fba3de912",
+      "bytes": 15920,
+      "layers": [
+        "heel or body contact pressure",
+        "cloth friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -19.498,
+      "dc_offset": 8.1e-07,
+      "seam_delta": 0,
+      "category": "movement cloth"
+    },
+    {
+      "file": "audio/omega_014/metal_step_1.wav",
+      "seconds": 0.26,
+      "sha256": "ab9ec3484ae6b5e657b404e3aa503ec9717e859a287076c84775fcfc7e65fcd0",
+      "previous_014_sha256": "024b008dbc9b60d680a45cb9737316afb113cc553f28c3b7b8678967bd54b83d",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "metal friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.849,
+      "dc_offset": 2e-08,
+      "seam_delta": 0,
+      "category": "movement metal"
+    },
+    {
+      "file": "audio/omega_014/metal_step_2.wav",
+      "seconds": 0.26,
+      "sha256": "61a827e2ecaae9a62efb70b2f14480dbd2445eaf77108cdef479b4191503c72e",
+      "previous_014_sha256": "1ee66a1c0127c5c90845045382c211e4aec69b150e6de488cedb107ecbefd030",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "metal friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.208,
+      "dc_offset": -2.4e-07,
+      "seam_delta": 0,
+      "category": "movement metal"
+    },
+    {
+      "file": "audio/omega_014/metal_step_3.wav",
+      "seconds": 0.26,
+      "sha256": "c60ad96c18e85f9d8f67f0368936c374a80c7e8b03c2a3eb1c2e06f1c4271a41",
+      "previous_014_sha256": "19859c68bb5181d2196851bfe273776fc443cfb17a7080859fca3687de9d3585",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "metal friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.429,
+      "dc_offset": 2.6e-07,
+      "seam_delta": 0,
+      "category": "movement metal"
+    },
+    {
+      "file": "audio/omega_014/slide_dirt.wav",
+      "seconds": 0.4,
+      "sha256": "7dc57bb39021ffacf7d118afc0a31718762fe267a3427a3edf52bf4a035db93c",
+      "previous_014_sha256": "3559419ddefed77d15db913a39cac90e77addba70c3988e6647f4fac90ee0206",
+      "bytes": 17684,
+      "layers": [
+        "heel or body contact pressure",
+        "dirt friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.181,
+      "dc_offset": 1.5e-07,
+      "seam_delta": 0,
+      "category": "movement dirt"
+    },
+    {
+      "file": "audio/omega_014/slide_grass.wav",
+      "seconds": 0.4,
+      "sha256": "68bb692857b0267eb88c32f22f78fb6a742005dc2d63d36accf68274d38a1b75",
+      "previous_014_sha256": "171568706d7086d8ed49b9bcc3ac06fc6636079d87ee21468da0c8e4cf22f4bb",
+      "bytes": 17684,
+      "layers": [
+        "heel or body contact pressure",
+        "grass friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.721,
+      "dc_offset": -2.5e-07,
+      "seam_delta": 0,
+      "category": "movement grass"
+    },
+    {
+      "file": "audio/omega_014/slide_metal.wav",
+      "seconds": 0.4,
+      "sha256": "23198c236142aa7185112f14c84df2ccaad19f6d1343605947003fe34a010be3",
+      "previous_014_sha256": "26921e8bb394e8efbd93960c9de2b5815a7a608a404acc48bd88ed8bc1e79da4",
+      "bytes": 17684,
+      "layers": [
+        "heel or body contact pressure",
+        "metal friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -14.845,
+      "dc_offset": 1.6e-07,
+      "seam_delta": 0,
+      "category": "movement metal"
+    },
+    {
+      "file": "audio/omega_014/slide_stone.wav",
+      "seconds": 0.4,
+      "sha256": "95f9e90073c63d44090c96086843c925fc7f2e19517a0304e1e60b4a05567f63",
+      "previous_014_sha256": "35591d3b3d76f531f99ee0b0b622962cba1ee74c471b5d72887e335c8057e61e",
+      "bytes": 17684,
+      "layers": [
+        "heel or body contact pressure",
+        "stone friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.849,
+      "dc_offset": 5.6e-07,
+      "seam_delta": 0,
+      "category": "movement stone"
+    },
+    {
+      "file": "audio/omega_014/slide_water.wav",
+      "seconds": 0.4,
+      "sha256": "c6f55581259bfcd0446c742d3984d5644aeff899a6901df5e26af018ae58f6df",
+      "previous_014_sha256": "00719d263b660688bc9f1bcfd5fdaa01db60bb6900698e3a1d01bff813d22622",
+      "bytes": 17684,
+      "layers": [
+        "heel or body contact pressure",
+        "water friction and resonance",
+        "separate displaced droplets"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.524,
+      "dc_offset": 5.1e-07,
+      "seam_delta": 0,
+      "category": "movement water"
+    },
+    {
+      "file": "audio/omega_014/slide_wood.wav",
+      "seconds": 0.4,
+      "sha256": "ecc94de7b779aa07299f0fcbd07844a154efccccceeb1714bf0d78ccda7bd9f6",
+      "previous_014_sha256": "4ad7a5f26d09cf3a341583ea47af7ffb55058654cd2ecf0c66c4bc1b5190f66e",
+      "bytes": 17684,
+      "layers": [
+        "heel or body contact pressure",
+        "wood friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.279,
+      "dc_offset": 3.1e-07,
+      "seam_delta": 0,
+      "category": "movement wood"
+    },
+    {
+      "file": "audio/omega_014/stone_step_1.wav",
+      "seconds": 0.26,
+      "sha256": "ac85c2e6b34bc7c6f09a421f80b2851d80b17cdbee65581c16ef5f279280cbd4",
+      "previous_014_sha256": "7c6c4539dea7e94951f1afa0b024ca7aeb38ac3b323364046d4501241b5d0087",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "stone friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.96,
+      "dc_offset": -1.5e-07,
+      "seam_delta": 0,
+      "category": "movement stone"
+    },
+    {
+      "file": "audio/omega_014/stone_step_2.wav",
+      "seconds": 0.26,
+      "sha256": "7beac269be567f7ca6d08d90a3141f36a390deb76ae37258f12450cedba62008",
+      "previous_014_sha256": "0e709f28e06bf1139f141a83e7a69981c214e9af8be8a89b5c109375ca571387",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "stone friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.441,
+      "dc_offset": 2.3e-07,
+      "seam_delta": 0,
+      "category": "movement stone"
+    },
+    {
+      "file": "audio/omega_014/stone_step_3.wav",
+      "seconds": 0.26,
+      "sha256": "b3b02148ca233f196275431e833a068e3cd1f8020e0b6e777f5336f17750d9f2",
+      "previous_014_sha256": "ca67781b908d17a2ce3e7cb4d320d048bba6de6e8ce2d5bcf40b065bf162a74a",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "stone friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.917,
+      "dc_offset": -2.1e-07,
+      "seam_delta": 0,
+      "category": "movement stone"
+    },
+    {
+      "file": "audio/water_step_1.wav",
+      "seconds": 0.24598639455782312,
+      "sha256": "3d0ca44872d88f47e284f667f10f9080723ede845b148f19167c56601d56d0ea",
+      "previous_014_sha256": "c7dfde69b3d657f64695716fdcbe9d7406acb0fd496aae27e80746106c602688",
+      "bytes": 10892,
+      "layers": [
+        "low boot plunge pressure",
+        "broad shallow-water slap",
+        "dispersing foam",
+        "8\u201312 separate unpitched droplet impacts"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.437,
+      "rms_dbfs": -19.509,
+      "dc_offset": -2.4e-07,
+      "seam_delta": 0,
+      "category": "movement water",
+      "previous_015_sha256": "530d449cb3b400a3b121660451911c9a150b34a38d61a0221bc12c55bc8e02bd",
+      "source": "tools/generate_water_steps_015_patch.py; original filtered shallow-wading pressure, water slap, foam and separated droplet impacts; no old waveforms sampled"
+    },
+    {
+      "file": "audio/water_step_2.wav",
+      "seconds": 0.2619954648526077,
+      "sha256": "0144c5b6a4888281220b37e09a04ee8ee37b6046b5a6c2b89abbae81f00b48a3",
+      "previous_014_sha256": "4cd103a4af1ea625b92543ab823619f6dd1771c660e3c7905b2ffbbd7d3c2d7f",
+      "bytes": 11598,
+      "layers": [
+        "low boot plunge pressure",
+        "broad shallow-water slap",
+        "dispersing foam",
+        "8\u201312 separate unpitched droplet impacts"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.437,
+      "rms_dbfs": -19.971,
+      "dc_offset": 1.3e-07,
+      "seam_delta": 0,
+      "category": "movement water",
+      "previous_015_sha256": "7bbebe1345091d3a7da27317fe982e50dde5dcc37f9a318de7de2f8752f54c00",
+      "source": "tools/generate_water_steps_015_patch.py; original filtered shallow-wading pressure, water slap, foam and separated droplet impacts; no old waveforms sampled"
+    },
+    {
+      "file": "audio/water_step_3.wav",
+      "seconds": 0.2780045351473923,
+      "sha256": "399606ba573f2e3392a7f89b4330de35e76c4ac0b8e4425794b00861981b591a",
+      "previous_014_sha256": "dd6a1421e3abc9ea2b76f14be1a41b05326e511577fc2e7087be73dee84257e4",
+      "bytes": 12304,
+      "layers": [
+        "low boot plunge pressure",
+        "broad shallow-water slap",
+        "dispersing foam",
+        "8\u201312 separate unpitched droplet impacts"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.437,
+      "rms_dbfs": -21.489,
+      "dc_offset": -7e-08,
+      "seam_delta": 0,
+      "category": "movement water",
+      "previous_015_sha256": "69f6635ca954fbcb6dd25d53acb2ba36e3d2f9d8934ac4777f997546d931d80a",
+      "source": "tools/generate_water_steps_015_patch.py; original filtered shallow-wading pressure, water slap, foam and separated droplet impacts; no old waveforms sampled"
+    },
+    {
+      "file": "audio/water_step_4.wav",
+      "seconds": 0.2540136054421769,
+      "sha256": "842e46f365000bd2a6809b495160aacd2e2a372f084a3dcb248e8894042bd14b",
+      "previous_014_sha256": "f651c1111239db47f294b821159d20983e583e400a3e490671db6b5637bd1938",
+      "bytes": 11246,
+      "layers": [
+        "low boot plunge pressure",
+        "broad shallow-water slap",
+        "dispersing foam",
+        "8\u201312 separate unpitched droplet impacts"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.437,
+      "rms_dbfs": -19.881,
+      "dc_offset": -2.1e-07,
+      "seam_delta": 0,
+      "category": "movement water",
+      "previous_015_sha256": "0407ea86013615a98fa89599b72d30babcddb83096708ac4d8207ffa6464ae28",
+      "source": "tools/generate_water_steps_015_patch.py; original filtered shallow-wading pressure, water slap, foam and separated droplet impacts; no old waveforms sampled"
+    },
+    {
+      "file": "audio/wood_step_1.wav",
+      "seconds": 0.17800453514739228,
+      "sha256": "7fda61b8c169e738aa1c010e69a3b044480043ebf5072788ea79ad673efb8dc5",
+      "previous_014_sha256": "ec7f10e6a9e3ec2f207d5bfc67920d38cfbcef502e656a72bc79978c98e9e6f2",
+      "bytes": 7894,
+      "layers": [
+        "rounded low heel pressure",
+        "filtered rubber sole friction",
+        "brief damped timber floor body"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.583,
+      "rms_dbfs": -20.483,
+      "dc_offset": -5e-08,
+      "seam_delta": 0,
+      "category": "movement wood",
+      "previous_015_sha256": "06dacd85f67b0196a09f3d8f32dae91ea196b82717ba4601e53ef80a510c59fa",
+      "source": "tools/generate_wood_steps_015_patch.py; newly synthesized damped heel pressure, rubber sole friction and short floor contact; no old audio sampled"
+    },
+    {
+      "file": "audio/wood_step_2.wav",
+      "seconds": 0.18798185941043083,
+      "sha256": "f0fab7485b43715f0fa64b1f95c9b2c321e830e6df46fc1dd834d21b8f2cbbd1",
+      "previous_014_sha256": "6e341a7edb51ba8cf99eeeba2d5c8327d373236c628d8e087947a2bd6973fd6e",
+      "bytes": 8334,
+      "layers": [
+        "rounded low heel pressure",
+        "filtered rubber sole friction",
+        "brief damped timber floor body"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.583,
+      "rms_dbfs": -21.765,
+      "dc_offset": 5e-08,
+      "seam_delta": 0,
+      "category": "movement wood",
+      "previous_015_sha256": "2a683ffbfe61856e4d73903a2b2f5e58dafa186f787a211f9fa2571477a55e96",
+      "source": "tools/generate_wood_steps_015_patch.py; newly synthesized damped heel pressure, rubber sole friction and short floor contact; no old audio sampled"
+    },
+    {
+      "file": "audio/wood_step_3.wav",
+      "seconds": 0.1980045351473923,
+      "sha256": "b724ef37c8e51d4d28505a1beb4c9822706301a583caddb75d797adb557e6bc9",
+      "previous_014_sha256": "42b3fc0df20e6777720d55f36e8d59d6790279c6f19330c13b5a3b725c9f483a",
+      "bytes": 8776,
+      "layers": [
+        "rounded low heel pressure",
+        "filtered rubber sole friction",
+        "brief damped timber floor body"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.583,
+      "rms_dbfs": -19.034,
+      "dc_offset": 8e-08,
+      "seam_delta": 0,
+      "category": "movement wood",
+      "previous_015_sha256": "a33082f40c1fafd5c80265fd57ffd502139277540112f0cb128c54cbf52f31ec",
+      "source": "tools/generate_wood_steps_015_patch.py; newly synthesized damped heel pressure, rubber sole friction and short floor contact; no old audio sampled"
+    },
+    {
+      "file": "audio/world_012/rock_step.wav",
+      "seconds": 0.26,
+      "sha256": "73936c86f756ed6bdee56c3c6984ce67932c05b5ed6faee55f0703deef3d2d9b",
+      "previous_014_sha256": "4d166b193c62299c58e7d386696fd8f37c3f2606f3604e37249d16a0e41da347",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "rock friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.425,
+      "dc_offset": -5.3e-07,
+      "seam_delta": 0,
+      "category": "movement rock"
+    },
+    {
+      "file": "audio/wood_step_4.wav",
+      "seconds": 0.20798185941043085,
+      "sha256": "843e1f3055cc2fe9a1196d457bb946a252a4562e3edbb2d5b7984d7d8b791d51",
+      "previous_014_sha256": null,
+      "previous_015_sha256": null,
+      "bytes": 9216,
+      "layers": [
+        "rounded low heel pressure",
+        "filtered rubber sole friction",
+        "brief damped timber floor body"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.583,
+      "rms_dbfs": -22.007,
+      "dc_offset": -9e-08,
+      "seam_delta": 0,
+      "category": "movement wood",
+      "source": "tools/generate_wood_steps_015_patch.py; newly synthesized damped heel pressure, rubber sole friction and short floor contact; no old audio sampled"
+    }
+  ],
+  "complete_manifest": "audio/ORIGINAL_SFX_015.json",
+  "wood_patch_source": "tools/generate_wood_steps_015_patch.py; newly synthesized damped heel pressure, rubber sole friction and short floor contact; no old audio sampled",
+  "water_patch_source": "tools/generate_water_steps_015_patch.py; original filtered shallow-wading pressure, water slap, foam and separated droplet impacts; no old waveforms sampled"
+}

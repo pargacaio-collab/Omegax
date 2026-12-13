@@ -1,0 +1,44 @@
+{
+  "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
+  "hud_and_notifications_checks": {
+    "passed": 30,
+    "total": 30,
+    "exit_audio_resource_leaks_fixed": true
+  },
+  "new_pvp_observed_hud_checks": {
+    "passed": 12,
+    "total": 12
+  },
+  "native_render_actual_pixels": {
+    "04-espectador-eliminacao-real-1280.png": [
+      960,
+      540
+    ],
+    "01-slots-partida-1280.png": [
+      960,
+      540
+    ],
+    "03-espectador-alvo-real-1280.png": [
+      960,
+      540
+    ],
+    "02-inventario-completo-1280.png": [
+      960,
+      540
+    ],
+    "05-espectador-640.png": [
+      640,
+      360
+    ]
+  },
+  "capture_fixture": "Actual main.tscn with authoritative fixed inventory/elimination fixtures; not a natural match or mobile FPS measurement.",
+  "preserved": "normal HUD bars and6slots reused, no spectator input writes, no new XP or kills granted",
+  "changed_files": [
+    "scripts/elimination_notification_015.gd",
+    "scripts/match_ui_009.gd",
+    "scripts/online_world.gd",
+    "scripts/main.gd",
+    "tests/pvp_observed_hud_p2_test.gd",
+    "tools/capture_hud_patch2_015.gd"
+  ]
+}

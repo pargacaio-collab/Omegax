@@ -1,0 +1,28 @@
+PATCH3_ROOF_STATS {"roofExits":9,"maxGroundY":0.4282307742671012,"maxAirY":1.0499999999999998}
+✔ 014 armed bots collect matching finite ammo and shields, then consume minis before big shields (16.316663ms)
+✔ 014 a full inventory upgrades its weakest weapon through real pickup and keeps the incoming magazine (19.723649ms)
+✔ 014 partially filled loadout upgrades through a real drop while keeping two ranged weapons (3.122575ms)
+✔ 014 wall hearing stores a bounded fixed investigation point without selecting or tracking the hidden actor (4.996737ms)
+✔ 014 threatened retreat holds one cover goal and storm interrupts a real consume (9.276988ms)
+✔ 014 jumps originate at the moving ship at request time and retain a continuous initial velocity (1.750715ms)
+✔ 014 elimination snapshots retain killer chain, nickname and actual kills after member departure (1.591834ms)
+✔ 014 late-match house positions escape through walkable exits and reach their real goals (1799.144817ms)
+✔ Patch2 bots traverse all nine actual house doors in both directions without wall crossing or teleport (1324.98498ms)
+✔ Patch2 locomotion continues between brain ticks and elevated visual waypoints cannot trap bots (1.416377ms)
+✔ Patch2 bot resource decisions retain valid targets and safe patrol never exits the future circle (2.074666ms)
+✔ Patch2 accepted reload has one real spatial event for spectators and rejected repeat stays silent (1.154371ms)
+✔ Patch2 flight velocity shares smooth acceleration and brake, and explicit empty forest stays empty (0.157839ms)
+✔ Patch3 each ammo caliber has the same independent chance and death-height drops settle on ground (13.740075ms)
+✔ Patch3 canonical drop positions support real platforms rather than floating at victim eye height (0.453197ms)
+✔ Patch3 airborne prediction shares slower speed, trapezoid displacement and bounded landing confirmation (2.113224ms)
+✔ Patch3 bots leave all nine actual roofs through physical short falls without height teleport (1225.25136ms)
+✔ Patch3 original rounded shoreline has irregular bays and identical ocean permission (1.471091ms)
+✔ Patch3 unarmed melee bot still seeks a real gun and snapshot exposes current ground motion (1.884017ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4474.610922

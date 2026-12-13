@@ -1,0 +1,33 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/skin_avatar.gd" id="2_avatar"]
+[ext_resource type="Shader" path="res://art/contact_shadow.gdshader" id="3_shadow"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule"]
+radius = 0.27
+height = 1.78
+
+[sub_resource type="ShaderMaterial" id="ContactMaterial"]
+shader = ExtResource("3_shadow")
+
+[sub_resource type="PlaneMesh" id="ContactPlane"]
+material = SubResource("ContactMaterial")
+size = Vector2(0.95, 0.75)
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Capsule")
+
+[node name="Mannequin" type="Node3D" parent="."]
+script = ExtResource("2_avatar")
+
+[node name="ContactShadow" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.006, 0)
+cast_shadow = 0
+mesh = SubResource("ContactPlane")

@@ -1,0 +1,53 @@
+{
+	"alive": 1,
+	"damage": 3497,
+	"elapsed": 1428.2999999998,
+	"finished": true,
+	"indoor_opened": 5,
+	"initial_chests": 44,
+	"kills": 25,
+	"landed": 26,
+	"opened": 26,
+	"pickups": 68,
+	"result": {
+		"finished": true,
+		"kills": 0,
+		"match_id": "br_2130011410_0_340129309",
+		"mode": "battle_royale",
+		"placement": 26,
+		"reason": "last_survivor",
+		"rewards": {
+			"already_credited_xp": 0,
+			"final_wave_xp": 0,
+			"kill_xp": 0,
+			"placement_xp": 0,
+			"survival_xp": 0,
+			"total_xp": 0,
+			"victory_xp": 0,
+			"wave_xp": 0,
+			"xp": 0
+		},
+		"survival_seconds": 34.1000000000002,
+		"total": 26,
+		"victory": false,
+		"winner_ids": [
+			100014
+		],
+		"won": false,
+		"xp": 0
+	},
+	"shots": 491,
+	"survivors": [
+		{
+			"ammo": 9,
+			"flight": "ground",
+			"goal_id": 46,
+			"goal_kind": "drop",
+			"health": 77,
+			"id": 100014,
+			"position": "(115.3515, 11.6425, -32.94071)",
+			"stuck": 0.0,
+			"weapon": "smg"
+		}
+	]
+}

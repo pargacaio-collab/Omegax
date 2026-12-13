@@ -1,0 +1,475 @@
+{
+  "base": "Omega-X-0.1.2-Patch3",
+  "files": [
+    {
+      "path": "README.md",
+      "change": "modified",
+      "sha256": "a74f6e645a5fb4cba1092069516ed90f7b11b7df427d3feccc43b3cd1e2b7c8e"
+    },
+    {
+      "path": "art/coastline_mask_014.gdshaderinc",
+      "change": "added",
+      "sha256": "c5cc5f4b955a54d224bc073a7ccec61d2223c9802b6d31a1593c7a5694273a48"
+    },
+    {
+      "path": "art/coastline_mask_014.gdshaderinc.uid",
+      "change": "added",
+      "sha256": "bee4ee3f2d628b9eeaced09c50f6c161d60e48fa4086596ef6df983a9bb9ab8f"
+    },
+    {
+      "path": "art/grass_ground.gdshader",
+      "change": "modified",
+      "sha256": "e6e773d3478963722b23c86541f2f9d55046439a1c1241e1ea5bdbe8a60fe6fc"
+    },
+    {
+      "path": "art/minimap_012.json",
+      "change": "added",
+      "sha256": "1e163959d51d78d6e886bc03929a6d48d19e66a6b8422e94cc5a882bd3c27098"
+    },
+    {
+      "path": "art/minimap_012.png",
+      "change": "added",
+      "sha256": "e2b09c358b1d0707269e4df632e1925a2e560ae91dce7a2d1e3c556c2fb87429"
+    },
+    {
+      "path": "art/minimap_012.png.import",
+      "change": "added",
+      "sha256": "900c2c06a44e3606d86160d7ab16b8792240c47574e2b340990e6e52c930fe63"
+    },
+    {
+      "path": "art/ocean_012.gdshader",
+      "change": "modified",
+      "sha256": "1ad922a82bc7454d39b7f77d6860cd1c60eef56df625a678ac2d560c6f1708f8"
+    },
+    {
+      "path": "docs/PATCH4_0.1.2.md",
+      "change": "added",
+      "sha256": "7ae2a619cf57bb0c9599cb769c469b6acb2578e748ce48fa06328f47141a7779"
+    },
+    {
+      "path": "docs/validacao-patch4-012/clock-coast-node.log",
+      "change": "added",
+      "sha256": "9da8d3c50d1e6c1a45733566907f000d8abad42f1a6657363ed1f2a61ab7494f"
+    },
+    {
+      "path": "docs/validacao-patch4-012/clock-loot-node.log",
+      "change": "added",
+      "sha256": "f5a0a58fa646fc00716ec0cb37ceec0c82ee455b9d8527ab381c4e416b024030"
+    },
+    {
+      "path": "docs/validacao-patch4-012/clock-loot.log",
+      "change": "added",
+      "sha256": "360409f432dc86d6759cde349f656e4a883c40ad7b91f2d62ddf2afe61a94d4c"
+    },
+    {
+      "path": "docs/validacao-patch4-012/coast-gl.log",
+      "change": "added",
+      "sha256": "8f532ed46690e63a2a1aa4418b906c2aba26ebdeb4a9e033e9578527eb3649c4"
+    },
+    {
+      "path": "docs/validacao-patch4-012/coast-stability.log",
+      "change": "added",
+      "sha256": "529c51bdc680ba170b9528103207139043d946afc6d7d32cd050580d203096a7"
+    },
+    {
+      "path": "docs/validacao-patch4-012/coast/README.md",
+      "change": "added",
+      "sha256": "06500c956630e2bb2297de3a33267532227e178f25c54331bc5cb1239794b162"
+    },
+    {
+      "path": "docs/validacao-patch4-012/coast/coast-gl.log",
+      "change": "added",
+      "sha256": "8f532ed46690e63a2a1aa4418b906c2aba26ebdeb4a9e033e9578527eb3649c4"
+    },
+    {
+      "path": "docs/validacao-patch4-012/coast/coast-props.log",
+      "change": "added",
+      "sha256": "529c51bdc680ba170b9528103207139043d946afc6d7d32cd050580d203096a7"
+    },
+    {
+      "path": "docs/validacao-patch4-012/coast/coast-regression.log",
+      "change": "added",
+      "sha256": "1c16e01a0d0c5c7e9786105dda6ad96f52e1493a39d15f49cf3b067ec1f22a0b"
+    },
+    {
+      "path": "docs/validacao-patch4-012/coast/diagnostico-profundidade.json",
+      "change": "added",
+      "sha256": "a85b7dc6c63b54a61d4ff8418b7e3d32ddfe8adfcb2405f101aeedebc4ae1104"
+    },
+    {
+      "path": "docs/validacao-patch4-012/coast/export.log",
+      "change": "added",
+      "sha256": "438b6eedc89a70de4c49005361aef9aec59b669d8a1268f1639fcf6c358b3fe9"
+    },
+    {
+      "path": "docs/validacao-patch4-012/coast/preservacao-e-remocoes.json",
+      "change": "added",
+      "sha256": "6eb2b08b75f726a111f871fef4892f0d96d090134601523d59f8b28aebc612a0"
+    },
+    {
+      "path": "docs/validacao-patch4-012/coast/world.log",
+      "change": "added",
+      "sha256": "503c30b47e5ae58ba59d1d186137d4a9ec4f71e119b7e228439960adbc4f8325"
+    },
+    {
+      "path": "docs/validacao-patch4-012/crash-final.log",
+      "change": "added",
+      "sha256": "fa5557acc4e6f046364920b46689910de6a5158f402fda6a1f28cd7d83dcb335"
+    },
+    {
+      "path": "docs/validacao-patch4-012/crash-main.log",
+      "change": "added",
+      "sha256": "c6e835e3fb443211a6c387e03a69f55342cb9773987620163e079e2789cf2d60"
+    },
+    {
+      "path": "docs/validacao-patch4-012/crash-touch-final.log",
+      "change": "added",
+      "sha256": "8f38834aac436ab486410f56dc04af8de7211de9d809ed4dc991311f2f21fa35"
+    },
+    {
+      "path": "docs/validacao-patch4-012/crash-ui.log",
+      "change": "added",
+      "sha256": "b5fe3f7633c584f22a398337ced8ee9ebf456241fbac684f0c1f6af3d02c1ca3"
+    },
+    {
+      "path": "docs/validacao-patch4-012/enet-final.log",
+      "change": "added",
+      "sha256": "e92aa2eb5597ee2a62830e075f89eb785a91de4a57a0268e314cbea36689e062"
+    },
+    {
+      "path": "docs/validacao-patch4-012/load-final.log",
+      "change": "added",
+      "sha256": "bad8e7d9247a420f6fead2db8dfa4ecd720e7c5512f196c1e6f7c661e2bea72a"
+    },
+    {
+      "path": "docs/validacao-patch4-012/map-final.log",
+      "change": "added",
+      "sha256": "d25dce04066801fe682526552bf0c9e192bb9483c978cfc53c72beb381356bd5"
+    },
+    {
+      "path": "docs/validacao-patch4-012/node-full.log",
+      "change": "added",
+      "sha256": "29b86821009b91e176feac7c47a29128d8f89b71d09e4403eadd9665f7428764"
+    },
+    {
+      "path": "docs/validacao-patch4-012/render-gl.log",
+      "change": "added",
+      "sha256": "eec9861ad30fa1d90b82b837858eae55b96e0168aff7168971b51b5d262ff9db"
+    },
+    {
+      "path": "docs/validacao-patch4-012/render-test.log",
+      "change": "added",
+      "sha256": "ef07ac7fa10bacf8229bf3e1a90c48bc7a9295b3d3086c465bad3e0fdba8a4be"
+    },
+    {
+      "path": "docs/validacao-patch4-012/ship-node.log",
+      "change": "added",
+      "sha256": "de9a12907828a62ee40e214a15b8d071e21aa1dffb5c1953f0cb03e88e1725aa"
+    },
+    {
+      "path": "docs/validacao-patch4-012/ship.log",
+      "change": "added",
+      "sha256": "cd22003bc3deec196b9c2fd0975b75e3559089f63e364133784744cece3dff0f"
+    },
+    {
+      "path": "docs/validacao-patch4-012/skins-preservadas.json",
+      "change": "added",
+      "sha256": "811ee27f9aaf7fbc03ab539d1d80e499f6b19d9da3b41c4ea1fa44c31afd1ab5"
+    },
+    {
+      "path": "docs/validacao-patch4-012/world.log",
+      "change": "added",
+      "sha256": "503c30b47e5ae58ba59d1d186137d4a9ec4f71e119b7e228439960adbc4f8325"
+    },
+    {
+      "path": "export_presets.cfg",
+      "change": "modified",
+      "sha256": "97b25fafce4076bf2b8aaeba2aa8682f4c856b8cde74004e9e4596171c24725f"
+    },
+    {
+      "path": "network/battle_royale_rules_012.gd",
+      "change": "modified",
+      "sha256": "6fc19d45fcc47d2e7629f7e42b6ee273a6136606b70226c460866f7bea0439f8"
+    },
+    {
+      "path": "network/direct_peer.gd",
+      "change": "modified",
+      "sha256": "2673c210398fdca36ea859557d98b4e3ae7b11613bf69c98aa6f39a9cbb8259e"
+    },
+    {
+      "path": "network/match_clock_011.gd",
+      "change": "modified",
+      "sha256": "b68adc99e20c5972b20d64cf9babd754fc7e46f55ba4a9a6509c365bbf914168"
+    },
+    {
+      "path": "network/session.gd",
+      "change": "modified",
+      "sha256": "6c3e71144d0291097c65cb61fabafa4f328201552cb8af60e22a4105f0c391dd"
+    },
+    {
+      "path": "project.godot",
+      "change": "modified",
+      "sha256": "5c3e96f6d005d85216c8300a6250c5a35e2c99054eca68e6bdc1b05dae829e64"
+    },
+    {
+      "path": "scripts/flight_presentation_012.gd",
+      "change": "modified",
+      "sha256": "31c9a49a84ce45f44c2d50ef57d29dee55254d1a142ba86a4e869786701638e1"
+    },
+    {
+      "path": "scripts/grass_field.gd",
+      "change": "modified",
+      "sha256": "7d95e6c735af6c7a7122930600d61b4ab009847bc5c10e4a07f4a3ab49478e93"
+    },
+    {
+      "path": "scripts/hud_layout.gd",
+      "change": "modified",
+      "sha256": "84514ac00d2313f8d4dd4bccbf7d44309209225c984cc48d90ea83333e352c6c"
+    },
+    {
+      "path": "scripts/item_catalog_011.gd",
+      "change": "modified",
+      "sha256": "9c419a21c1c309de0c184c646de94a3cacfb75a7c0671ae5784de5e171d51815"
+    },
+    {
+      "path": "scripts/main.gd",
+      "change": "modified",
+      "sha256": "c9dcb553a753a800778d68d78ff947c9d3c97b17c6468d52474e384214707d85"
+    },
+    {
+      "path": "scripts/match_results_012.gd",
+      "change": "modified",
+      "sha256": "9be5e22485425fa71ca2f9ceb40ab2b5c50e2242b7289706f059c9e64a9bb36c"
+    },
+    {
+      "path": "scripts/match_ui_009.gd",
+      "change": "modified",
+      "sha256": "0fa812c7af5ebec460d17045247fee430eef415c8abef8b1ad963af3fb2d2070"
+    },
+    {
+      "path": "scripts/minimap_009.gd",
+      "change": "modified",
+      "sha256": "8e84d8bb2f54d78e8fc82c8f5e3ae8eb960bd7bc2037ea72df5904b49ef03935"
+    },
+    {
+      "path": "scripts/orbit_camera.gd",
+      "change": "modified",
+      "sha256": "fff63399e98b178b18579a598539795e36e93553b9699ff1b63b6650a516be6a"
+    },
+    {
+      "path": "scripts/spectator_overlay_012.gd",
+      "change": "modified",
+      "sha256": "cc985a964de1b11e1fd1203c113b24253c33335c6ca2677e9e1ddf9104cdf792"
+    },
+    {
+      "path": "scripts/time_rules_011.gd",
+      "change": "modified",
+      "sha256": "317e09ead7d60f1bf9392330c417d1e99b61c64cce53ef9256e96a706833eaab"
+    },
+    {
+      "path": "scripts/world_props_009.gd",
+      "change": "modified",
+      "sha256": "41ef7fc4338b906f3c5ac2ebbc9ddf7c61d313159ead49d151eed5b26f1ff368"
+    },
+    {
+      "path": "server_backend/battle012.mjs",
+      "change": "modified",
+      "sha256": "f6ffbedf9e9f70152adea71412456d7c20800bc566eecd1ca42d59433a48168b"
+    },
+    {
+      "path": "server_backend/chest_points_012.json",
+      "change": "modified",
+      "sha256": "b6516b8ffe85a5da992162748634d2ae13d283f974bd3294f69d5537786ec353"
+    },
+    {
+      "path": "server_backend/game.mjs",
+      "change": "modified",
+      "sha256": "d47d6e47fb42b72dfb5f3a68ffa6daa7542ed793fb2ade65a7ecb522e8bce3bc"
+    },
+    {
+      "path": "server_backend/houses.test.mjs",
+      "change": "modified",
+      "sha256": "1ea5a5cea35ac9ed1c7ef051d6c12174086a46dc88472c368804da769ba6832f"
+    },
+    {
+      "path": "server_backend/package.json",
+      "change": "modified",
+      "sha256": "67dcd7155c19b66aae86eb170e89cfe3da6545c15292a54403dea74313a3c84b"
+    },
+    {
+      "path": "server_backend/patch4_clock_loot.test.mjs",
+      "change": "added",
+      "sha256": "4e396c17ecd3cad0aa45dc61db111d6aa8db8464b1a8ba3a60292bf55a45eb24"
+    },
+    {
+      "path": "server_backend/ship_patch4.test.mjs",
+      "change": "added",
+      "sha256": "99e26bd8738da0958c95addb75a1911b9811a32928f6148a202353c9b05ba6a6"
+    },
+    {
+      "path": "server_backend/stage011.mjs",
+      "change": "modified",
+      "sha256": "ee242095724bf9f3744258210c401301d7415b41a779b5d0588fe59b916d32c4"
+    },
+    {
+      "path": "server_backend/world.json",
+      "change": "modified",
+      "sha256": "c600806a725cb4984ed928f964f9e567229b8c81397a76d7f92bf71978e507cc"
+    },
+    {
+      "path": "shaders/storm_wall_012.gdshader",
+      "change": "modified",
+      "sha256": "b97b8e943e0c668adcac9328756e3863c682126b4b9c0cc0378cb6c72cf781a7"
+    },
+    {
+      "path": "tests/bot_goal_patch3_test.gd.uid",
+      "change": "added",
+      "sha256": "6a431629020f7b3ada48b3fbdd5452f143de87f29f22fdfb8516f40b521a6958"
+    },
+    {
+      "path": "tests/bot_height_patch3_test.gd.uid",
+      "change": "added",
+      "sha256": "dcc0bd6738033175a9b6a20ecb5ee481b21f1e0fedca1c51e62ec694c649998f"
+    },
+    {
+      "path": "tests/clock_loot_patch4_test.gd",
+      "change": "added",
+      "sha256": "3d053a6433d63d1a471b27da788d2a67ec6bec818a3622ab51387a904cd9ca5f"
+    },
+    {
+      "path": "tests/clock_loot_patch4_test.gd.uid",
+      "change": "added",
+      "sha256": "2e276e528f69839f67a98f712025425353f30d95a749f7ca8feb836ea9ba061f"
+    },
+    {
+      "path": "tests/coast_patch3_test.gd.uid",
+      "change": "added",
+      "sha256": "4bb225468e24cbc74e674be8412bd00fb1d22e3d74ec64ac4a5209470b6912b8"
+    },
+    {
+      "path": "tests/coast_stability_patch4_test.gd",
+      "change": "added",
+      "sha256": "b2242a7a43af3e8ac9c6f31e732fa480bd26134dee0129448e345a27231c03f1"
+    },
+    {
+      "path": "tests/coast_stability_patch4_test.gd.uid",
+      "change": "added",
+      "sha256": "28b0bc2a80d4d34d90fe399e725ff5eb65a0504b16484273dfc55cdedf72ec7c"
+    },
+    {
+      "path": "tests/flight_main_patch3_test.gd.uid",
+      "change": "added",
+      "sha256": "a71ac5302354bede336b68491bacdcb3e936c4c9bfff43eb420e24ea4a82ba95"
+    },
+    {
+      "path": "tests/hud_011_test.gd",
+      "change": "modified",
+      "sha256": "aa44113250165f0485b177df0ea2bc4d35a7b9669c9ed72f676f5ca1640ea243"
+    },
+    {
+      "path": "tests/loading_world_patch3_test.gd",
+      "change": "modified",
+      "sha256": "2352f3ef1f0b23baec184e537a30c5bb1ad73db2527049f473280b4ff2d15ffb"
+    },
+    {
+      "path": "tests/loading_world_patch3_test.gd.uid",
+      "change": "added",
+      "sha256": "0c92df6b2a7ba48d91bdc926a97765197c8602025414006ee18268877236d0d4"
+    },
+    {
+      "path": "tests/loading_world_patch4_test.gd",
+      "change": "added",
+      "sha256": "8a758e7cd13406d7e14e1304a07eec7004bcce05e66959f8d9df189e350862a1"
+    },
+    {
+      "path": "tests/lobby_patch3_test.gd.uid",
+      "change": "added",
+      "sha256": "508d06e96158c53abbbeae7c058bb314b927937d36e0c66da52d120601f05b8e"
+    },
+    {
+      "path": "tests/loot_hands_feed_patch3_test.gd.uid",
+      "change": "added",
+      "sha256": "9eac1bb1addb85d8858f15d2d00d112e43e75f96d6a3705e1dc564fc66cf73f7"
+    },
+    {
+      "path": "tests/minimap_installed_patch4_test.gd",
+      "change": "added",
+      "sha256": "60d61d687585033e52db0f25f9fd2a4ec908c46a358834f84b2c709e864641e5"
+    },
+    {
+      "path": "tests/render_clip_patch4_test.gd",
+      "change": "added",
+      "sha256": "54d1132e1c14670105ee816b59615294a8c5fc4ae8e6094847506fc67963cd34"
+    },
+    {
+      "path": "tests/render_clip_patch4_test.gd.uid",
+      "change": "added",
+      "sha256": "e82425c7ed168f13949e571c2dfbf1f1ad3518bdccca508ddf017dc4cd03d340"
+    },
+    {
+      "path": "tests/ship_patch4_test.gd",
+      "change": "added",
+      "sha256": "2c5ea21d5a9d184851e81483617152b306b6bb8a2602c35d708cc5f717ea6765"
+    },
+    {
+      "path": "tests/transition_crash_patch4_test.gd",
+      "change": "added",
+      "sha256": "0ed3d38dc677248bfabf14ec66d59c0ddc50e7f51162476cee04f2f1a1d91358"
+    },
+    {
+      "path": "tests/transition_crash_patch4_test.gd.uid",
+      "change": "added",
+      "sha256": "fef5fcafe58a7ce2edb25826c737128b59c9738dfb37a42d60b6accd1891794e"
+    },
+    {
+      "path": "tests/transition_main_patch4_test.gd",
+      "change": "added",
+      "sha256": "b1be194645d09dcc169203517daa6e77703a832eb79da1ad75c754d2fb1d5356"
+    },
+    {
+      "path": "tests/transition_main_patch4_test.gd.uid",
+      "change": "added",
+      "sha256": "2ad23a7ac30d26db0585c8f1930f9af807e8c4d2b58a7a89f1d4d63258ca7306"
+    },
+    {
+      "path": "tools/bake_minimap_014.gd",
+      "change": "added",
+      "sha256": "ad1b52613d9f4f4f7ea4fa5c4c63ec139387459a141fca23ec5a374c5b142140"
+    },
+    {
+      "path": "tools/bake_minimap_014.gd.uid",
+      "change": "added",
+      "sha256": "93caf229166a7068fe3dc633d6e91e0b37a5201c24377c4626eb561b88fb3d72"
+    },
+    {
+      "path": "tools/capture_coast_patch3.gd.uid",
+      "change": "added",
+      "sha256": "9b198eec8fda34cfad4a5e983d213ced20d27a0fa89bdc03d9a1d6786a43b231"
+    },
+    {
+      "path": "tools/capture_coast_patch4.gd",
+      "change": "added",
+      "sha256": "3e298fd41de2afbf0e97fdcc2c9a2a073832b4cbaa04b0a8d471292f700192cb"
+    },
+    {
+      "path": "tools/capture_loot_hands_patch3.gd.uid",
+      "change": "added",
+      "sha256": "b1d24e29d85eae6c325a7a8e21ca2c2fd45d4a848e03a45ba6cf5f168cf3f4b0"
+    },
+    {
+      "path": "tools/capture_render_patch4.gd",
+      "change": "added",
+      "sha256": "d72f2ef6ed73075c66f730ed19d2b39f0e0d3384eefc454860d7ba7dcf8def31"
+    },
+    {
+      "path": "tools/capture_render_patch4.gd.uid",
+      "change": "added",
+      "sha256": "638d4561722b513062c4ee0908fa0b63b97b6322c0cd12ab3f4d7a1376b77ba8"
+    },
+    {
+      "path": "tools/package_012.py",
+      "change": "modified",
+      "sha256": "b9c0a5a7771961a9da125102e9b0eb01bd7116f1d2d036a66cdc23b3665a4dfc"
+    }
+  ]
+}

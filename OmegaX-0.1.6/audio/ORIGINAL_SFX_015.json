@@ -1,0 +1,2515 @@
+{
+  "version": "0.1.5",
+  "author": "Omega X project original synthesis",
+  "source": "tools/generate_audio_015.py; original deterministic pressure, friction, resonator and oscillator synthesis; no sampled audio",
+  "format": "PCM signed16-bit mono; rates recorded per entry (22050/44100 Hz)",
+  "perceptual_review": "Not auditioned in this environment. Numerical PCM, loop, import and runtime tests do not establish subjective listening quality.",
+  "files": [
+    {
+      "file": "audio/combat_011/elimination.wav",
+      "seconds": 0.42,
+      "sha256": "15ecba6c317598b24fccbf95ee9afb13c61248015ad4e94f2475a90b7b7ac029",
+      "previous_014_sha256": "f7a7b37c61fa45012984e2b394f0a553588b2b01dfcd84224c6a14078f270ff0",
+      "bytes": 18566,
+      "layers": [
+        "soft mallet partials at 783.99 Hz",
+        "soft mallet partials at 1174.66 Hz",
+        "soft mallet partials at 1567.98 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.365,
+      "dc_offset": 2e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/combat_011/normal.wav",
+      "seconds": 0.12,
+      "sha256": "0abb8339b5d9a670f344c3f4bb591e1a1c15fb690da28ba38efa7118f5613481",
+      "previous_014_sha256": "a1ab6107210fd00d2144d149182767375e78309258ec13861e805b583c308093",
+      "bytes": 5336,
+      "layers": [
+        "soft mallet partials at 1160.00 Hz",
+        "soft mallet partials at 1740.00 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.295,
+      "dc_offset": 3.5e-07,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/combat_011/shield.wav",
+      "seconds": 0.18,
+      "sha256": "a46061b634396f9cc7e66b90a734457de6b9cb276764e3d838660b8176902e17",
+      "previous_014_sha256": "d94fd558b924517ff8e9ee5a3960290ceb4e6c46f95fb37496631be88f4b7b51",
+      "bytes": 7982,
+      "layers": [
+        "soft mallet partials at 1480.00 Hz",
+        "soft mallet partials at 2220.00 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.044,
+      "dc_offset": -2e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/empty.wav",
+      "seconds": 0.16399092970521542,
+      "sha256": "a6a2ef5ef86019a2cb2f7c78bdfbaadea9a77613d77abfafdb2de3d6a5d55e65",
+      "previous_014_sha256": "54e59011b96f18d1afec2b3c71a31efc3e9d6f5911fed78bca48a969bf7850d3",
+      "bytes": 7276,
+      "layers": [
+        "dry category sized firing mechanism",
+        "spring return"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -20.513,
+      "dc_offset": -2.12e-06,
+      "seam_delta": 0,
+      "category": "weapon empty"
+    },
+    {
+      "file": "audio/grass_step_1.wav",
+      "seconds": 0.26,
+      "sha256": "b4086b32e61293698737f7a3b5a99231845d8b38a653e316f8a800406bead983",
+      "previous_014_sha256": "9d7f11db00cc8df516f7636c960d12c59c9b162a0a1b3a5d44e9440f4f9c2b96",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "grass friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.828,
+      "dc_offset": -3.6e-07,
+      "seam_delta": 0,
+      "category": "movement grass"
+    },
+    {
+      "file": "audio/grass_step_2.wav",
+      "seconds": 0.26,
+      "sha256": "4307883d3d7cbefb4132e0dfea57cc0b9541b64044a27a661c29302c1beb02f4",
+      "previous_014_sha256": "bdbff93d96b60dac4c46e941ef56f02c71a32856a393f4215988cf16cee2e73b",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "grass friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.406,
+      "dc_offset": 1.8e-07,
+      "seam_delta": 0,
+      "category": "movement grass"
+    },
+    {
+      "file": "audio/houses/creak_1.wav",
+      "seconds": 0.84,
+      "sha256": "5f146b8153c4147c91c6ae30d3216832cd9cf335d8a93217c0176614bbaab050",
+      "previous_014_sha256": "7270fbdd4c675bfdb78d29a5901a7ef1c236cb6d690a9676e60f83066efe6178",
+      "bytes": 37088,
+      "layers": [
+        "wood latch contact",
+        "strained wood and hinge resonance",
+        "hinge stick slip"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -14.501,
+      "dc_offset": 1.33e-06,
+      "seam_delta": 0,
+      "category": "wood mechanism"
+    },
+    {
+      "file": "audio/houses/creak_2.wav",
+      "seconds": 0.84,
+      "sha256": "5bc801d42c083550602add98b229f55a964cb80906acc0887f0e8214cd3c7351",
+      "previous_014_sha256": "78097099097a3def7945ac8e33c1c6b58a0747f78ea32c72827a0962a6632628",
+      "bytes": 37088,
+      "layers": [
+        "wood latch contact",
+        "strained wood and hinge resonance",
+        "hinge stick slip"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -14.71,
+      "dc_offset": -3e-07,
+      "seam_delta": 0,
+      "category": "wood mechanism"
+    },
+    {
+      "file": "audio/jump.wav",
+      "seconds": 0.26,
+      "sha256": "0ff8d6374ae755f6b87a139f685012560779b1a451ff27c8e71eb04b99e64679",
+      "previous_014_sha256": "a9bf5ec671484dbf1fda7c59eded7c0799463ffc21b9dd28e841dd10a53cd229",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "cloth friction and resonance",
+        "toe and loose grain contact",
+        "cloth lift and shoe release"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.214,
+      "dc_offset": -1.3e-07,
+      "seam_delta": 0,
+      "category": "movement cloth"
+    },
+    {
+      "file": "audio/land.wav",
+      "seconds": 0.36,
+      "sha256": "7b7abdefd22306627634e69a08b7f21e991944ba8b44db6e46aa03e3b48e137d",
+      "previous_014_sha256": "c26a1f02dff0fdd5d7138ec3f996ee8d7461893c1960d17fbef9bc6da1425a92",
+      "bytes": 15920,
+      "layers": [
+        "heel or body contact pressure",
+        "cloth friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -20.727,
+      "dc_offset": -7.5e-07,
+      "seam_delta": 0,
+      "category": "movement cloth"
+    },
+    {
+      "file": "audio/lifecycle/death.wav",
+      "seconds": 0.9,
+      "sha256": "8b7025ed5273328181a3f4777442e4835947ca452eae325d45546d0339b0608f",
+      "previous_014_sha256": "7c2670ebb74922ab900e3ae7f17ff5ad620c2552da4e7571caf4c78849911950",
+      "bytes": 39734,
+      "layers": [
+        "soft mallet partials at 196.00 Hz",
+        "soft mallet partials at 146.83 Hz",
+        "soft mallet partials at 98.00 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -14.903,
+      "dc_offset": -3e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/lifecycle/downed.wav",
+      "seconds": 0.64,
+      "sha256": "0e5b9ffb30739e4976ca116cd71a9e7ae55c80d5c6f5b85b2b04546d6cee0a3a",
+      "previous_014_sha256": "52c85b138c4e8b7292a874c7f3593c6d71c211a04085098209f00cd0e22f0bd0",
+      "bytes": 28268,
+      "layers": [
+        "soft mallet partials at 220.00 Hz",
+        "soft mallet partials at 207.65 Hz",
+        "soft mallet partials at 164.81 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.417,
+      "dc_offset": 0.0,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/lifecycle/marker.wav",
+      "seconds": 0.24,
+      "sha256": "11a3697c9750a1ade7db873fa3d86f0fcba2b0e04a45655a3302f76ca3a00b9e",
+      "previous_014_sha256": "814197e0e9656db081cffab4e53d682ad221cce9a1979ada4882641fa3b73358",
+      "bytes": 10628,
+      "layers": [
+        "soft mallet partials at 1318.51 Hz",
+        "soft mallet partials at 1760.00 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.691,
+      "dc_offset": -9e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/lifecycle/revive.wav",
+      "seconds": 0.8,
+      "sha256": "1b4166ecc762d86f8e19cb19a3cab413ec3d15de10a643f97131a398347b5bdd",
+      "previous_014_sha256": "53e7126a004c0586a6d3d6cf87face61b06ae19f398996fdc46b7806444f5916",
+      "bytes": 35324,
+      "layers": [
+        "soft mallet partials at 329.63 Hz",
+        "soft mallet partials at 493.88 Hz",
+        "soft mallet partials at 659.25 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.901,
+      "dc_offset": 6e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/lifecycle/spawn.wav",
+      "seconds": 0.7500226757369615,
+      "sha256": "f95550325d9f89486bcd7d82edb85e18b6cc6af1aeeefb39618ed690fb10d243",
+      "previous_014_sha256": "5f9bc4b4f044cea0f9bcd0c9a1fc82148d6176881c354c96d2296a7cd240ec85",
+      "bytes": 33120,
+      "layers": [
+        "soft mallet partials at 261.63 Hz",
+        "soft mallet partials at 392.00 Hz",
+        "soft mallet partials at 523.25 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.154,
+      "dc_offset": -1e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/loot_011/chest_hum.wav",
+      "seconds": 2.96,
+      "sha256": "4f092569a2b27cc67fc9f9fa1012a733ff4442c3914e14c2a38544a3d8d24833",
+      "previous_014_sha256": "c02267779ef479d2c6357573d170a5d21550dd19052401fb7de729aa2a56374d",
+      "bytes": 130580,
+      "layers": [
+        "inharmonic chest cavity hum",
+        "slow luminous modulation",
+        "filtered resonance air"
+      ],
+      "loop": true,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -13.096,
+      "dc_offset": 4e-08,
+      "seam_delta": 0,
+      "category": "ambient loop"
+    },
+    {
+      "file": "audio/loot_011/chest_open.wav",
+      "seconds": 0.84,
+      "sha256": "325e7ee987644ff85a604965a248caead391340a2543bfae53bea47c257e0274",
+      "previous_014_sha256": "09cbf45f4b946e7c55e3899538b398018f05532365187b8faac478c5370525ed",
+      "bytes": 37088,
+      "layers": [
+        "soft mallet partials at 293.66 Hz",
+        "soft mallet partials at 440.00 Hz",
+        "soft mallet partials at 587.33 Hz",
+        "soft mallet partials at 880.00 Hz",
+        "latch and cloth transient"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.175,
+      "dc_offset": -6e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/loot_011/drink.wav",
+      "seconds": 0.64,
+      "sha256": "dbe3df69039fdae6a62c82cea087b73e8fa1b2176fea9e83a7d7babd8ecd20fd",
+      "previous_014_sha256": "a95f841d6a8d3b00b2491ec340ce4a6c6237dd9828b1de1ddbc470c1ef02a3fb",
+      "bytes": 28268,
+      "layers": [
+        "seal or cap opening",
+        "fluid swallow",
+        "bottle bubbles or recovery shimmer"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.573,
+      "dc_offset": 8.1e-07,
+      "seam_delta": 0,
+      "category": "consumable handling"
+    },
+    {
+      "file": "audio/loot_011/grenade_explode.wav",
+      "seconds": 1.1499773242630384,
+      "sha256": "ef3a8437940f463a8b528106e86f8370b32b803ae78df13bd942f628033782cb",
+      "previous_014_sha256": "8e941fab4f57a40e2b550f2a1afded9a1536ece03c830d1cef5430fbcd8d65d1",
+      "bytes": 50758,
+      "layers": [
+        "fragmentation pressure crack",
+        "expanding low blast pressure",
+        "diffuse rolling blast tail",
+        "fragment scattering"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.623,
+      "dc_offset": 1.2e-07,
+      "seam_delta": 0,
+      "category": "explosion"
+    },
+    {
+      "file": "audio/loot_011/grenade_throw.wav",
+      "seconds": 0.28,
+      "sha256": "2ef2a53d53c23ee300402eeaa39ad623b5e0dcf01338614a371407789defa5e9",
+      "previous_014_sha256": "496159a24022826b05d20163308eab0edc1b3204384fbfd811d9c1d4e6d2cad7",
+      "bytes": 12392,
+      "layers": [
+        "impact transient",
+        "cloth resonant tail and debris",
+        "secondary debris"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -19.145,
+      "dc_offset": -4e-08,
+      "seam_delta": 0,
+      "category": "material impact cloth"
+    },
+    {
+      "file": "audio/loot_011/medkit.wav",
+      "seconds": 0.5,
+      "sha256": "bcfe51f1131aab9d5e9a99ca3382b44e2c6faec0c011bba906d7cc654c46bd4a",
+      "previous_014_sha256": "784b35ec3c3afeccd1edf81a9da692ddff69c3083a084f773af7263ddb4ee950",
+      "bytes": 22094,
+      "layers": [
+        "seal or cap opening",
+        "bandage and medical wrapper friction",
+        "bottle bubbles or recovery shimmer"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.0,
+      "dc_offset": -4e-08,
+      "seam_delta": 0,
+      "category": "consumable handling"
+    },
+    {
+      "file": "audio/loot_011/pickup.wav",
+      "seconds": 0.24,
+      "sha256": "277308961b3e7ffbadf2d0ad46fc79e13b8ebd6bd45533a252717dbc156df6f7",
+      "previous_014_sha256": "6927566cd5ad2eea9aa0a5bfabaa959d4933a8f9ad5e465acb615d37c5d7ab34",
+      "bytes": 10628,
+      "layers": [
+        "soft mallet partials at 783.99 Hz",
+        "soft mallet partials at 1174.66 Hz",
+        "latch and cloth transient"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.762,
+      "dc_offset": -1e-07,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/loot_011/shield_break.wav",
+      "seconds": 0.48,
+      "sha256": "6c91db0e7bc94ead9133ad0083bf7df1f16d4b050efeba6b9057e023e76499c7",
+      "previous_014_sha256": "7776b458c804c15f7af879c618978598ba873eec4822a1ee90700bc26013843b",
+      "bytes": 21212,
+      "layers": [
+        "soft mallet partials at 987.77 Hz",
+        "soft mallet partials at 698.46 Hz",
+        "soft mallet partials at 349.23 Hz",
+        "electrical shards and energy pressure"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.617,
+      "dc_offset": -2e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/loot_011/shield_recover.wav",
+      "seconds": 0.62,
+      "sha256": "f00222e9bf18b34d4f313710920117a9f9017af467909a253a76cd322acfcb95",
+      "previous_014_sha256": "fe59b522893c3ea028b366cdee7787a54f922697cac236b5dba1a9786693d9c8",
+      "bytes": 27386,
+      "layers": [
+        "soft mallet partials at 440.00 Hz",
+        "soft mallet partials at 659.25 Hz",
+        "soft mallet partials at 880.00 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.74,
+      "dc_offset": -6e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/match_012/storm_energy.wav",
+      "seconds": 2.96,
+      "sha256": "8d33d74f721e24e034bf3b2c19f96f9c78571edd69502085b9d598ae1f99398e",
+      "previous_014_sha256": "4516c453165b52f1801c8c6192779e1b3d9518cc4670b6c862d22f0f4b4576c0",
+      "bytes": 130580,
+      "layers": [
+        "low storm pressure",
+        "electrical rasp",
+        "two Hz pressure modulation"
+      ],
+      "loop": true,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -14.091,
+      "dc_offset": 3e-08,
+      "seam_delta": 0,
+      "category": "ambient loop"
+    },
+    {
+      "file": "audio/match_012/victory.wav",
+      "seconds": 1.46,
+      "sha256": "298d374eeb3ab6dc5b4291049b48fe6a9cb6a208d07a69747fbcd71d6a4b9f25",
+      "previous_014_sha256": "482747497b713d67e61fb3929e5ffa35bd1990d114324cc2a28dfa64ee378c37",
+      "bytes": 64430,
+      "layers": [
+        "soft mallet partials at 392.00 Hz",
+        "soft mallet partials at 493.88 Hz",
+        "soft mallet partials at 587.33 Hz",
+        "soft mallet partials at 783.99 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.8,
+      "dc_offset": -3e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/menu/back.wav",
+      "seconds": 0.19002267573696144,
+      "sha256": "566783c7e3a1bed86635760bb52a1e37b6acef9ffbf7c37d45f6d51733ce3c0f",
+      "previous_014_sha256": "e749ae0ed68182dc6123a1fc3059470fc9ba4e1837486ce3c69f6a5fa5897d99",
+      "bytes": 8424,
+      "layers": [
+        "soft mallet partials at 740.00 Hz",
+        "soft mallet partials at 493.88 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -15.46,
+      "dc_offset": 6e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/menu/confirm.wav",
+      "seconds": 0.28997732426303857,
+      "sha256": "31bcfbb439b1b91a1ae692b74054fc702d17fac27b9bf40d7c01a24d4681b45e",
+      "previous_014_sha256": "89ec5905c92662219922ebdf7f9c76305bc6f4cac25d0ab4192411d31126f9c5",
+      "bytes": 12832,
+      "layers": [
+        "soft mallet partials at 523.25 Hz",
+        "soft mallet partials at 783.99 Hz",
+        "soft mallet partials at 1046.50 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -15.905,
+      "dc_offset": -1e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/menu/hover.wav",
+      "seconds": 0.07501133786848073,
+      "sha256": "8006db7048f190df3d5b8e66640c2a392ce90e0836fc0d27540737d3a7c0e75d",
+      "previous_014_sha256": "c6bde83b8752afb73566073b877d3f1f42b2ec51bd6f96f4e7496f81fb4ba122",
+      "bytes": 3352,
+      "layers": [
+        "soft mallet partials at 1070.00 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.16,
+      "dc_offset": -9e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/menu/select.wav",
+      "seconds": 0.14,
+      "sha256": "48848dbcc4b8ee47b1057366464c45b85d7c524a88e3ecfe90fc605679589cc6",
+      "previous_014_sha256": "f744fc13061e115a9b4b0fd0a328f3fd80c77d387e65cdede1305ed69e9edb50",
+      "bytes": 6218,
+      "layers": [
+        "soft mallet partials at 660.00 Hz",
+        "soft mallet partials at 990.00 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -15.306,
+      "dc_offset": -1.3e-07,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/omega_014/ambient_birds.wav",
+      "seconds": 1.4499773242630385,
+      "sha256": "cf4f79c7aaf48c7503c733c79060203e5c37e7ecf4aee53ccfbcae5f8abd2b86",
+      "previous_014_sha256": "ac7bb6cc216d0f56ab6937aa4a2600ec9c353d2a9d5d724df0dc7aa296456768",
+      "bytes": 63988,
+      "layers": [
+        "stylized bird phrase"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.672,
+      "dc_offset": -3.81e-06,
+      "seam_delta": 0,
+      "category": "synthetic wildlife"
+    },
+    {
+      "file": "audio/omega_014/ambient_insects.wav",
+      "seconds": 1.1,
+      "sha256": "36b4c2609b2d6d704b6bc63240bd5c4cdacb9be71afa561d167b728911b73bd8",
+      "previous_014_sha256": "d699f462f38dd0c8eb6019892c01b0ae08d65bc10b562287ffa9674bd4359160",
+      "bytes": 48554,
+      "layers": [
+        "insect wing pulse"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.099,
+      "dc_offset": 1.97e-06,
+      "seam_delta": 0,
+      "category": "synthetic wildlife"
+    },
+    {
+      "file": "audio/omega_014/bullet_whiz.wav",
+      "seconds": 0.22,
+      "sha256": "334f61d3e630291385de848ae5ff740f32a67424f45864ef1ae1bf7b22f5f413",
+      "previous_014_sha256": "380026a88129a98d305f98d311b19e6a674a039de437be2ac7d17068242a832c",
+      "bytes": 9746,
+      "layers": [
+        "Doppler air whip",
+        "passing pressure hiss"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -14.966,
+      "dc_offset": -8e-08,
+      "seam_delta": 0,
+      "category": "projectile displacement"
+    },
+    {
+      "file": "audio/omega_014/crouch_cloth.wav",
+      "seconds": 0.26,
+      "sha256": "b16c2e7404bfcd1a582dd326c485d48e05ed01781d19d380813ddbe748e3e8aa",
+      "previous_014_sha256": "9c87a6f0bc94d11473799dc375792cc17e016a171cfaaa18a17c1555da30f37d",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "cloth friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.557,
+      "dc_offset": 6.8e-07,
+      "seam_delta": 0,
+      "category": "movement cloth"
+    },
+    {
+      "file": "audio/omega_014/defeat.wav",
+      "seconds": 1.26,
+      "sha256": "3aa500d9c26c3c18c673912f851ba8086b31cfc182dd9838029f79b4b6b7ffc5",
+      "previous_014_sha256": "79ceca854086886a21794d39c53324d52e2cf25be0cd18cdd2bb0c8f4d0a23e4",
+      "bytes": 55610,
+      "layers": [
+        "soft mallet partials at 293.66 Hz",
+        "soft mallet partials at 246.94 Hz",
+        "soft mallet partials at 196.00 Hz",
+        "soft mallet partials at 146.83 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -15.854,
+      "dc_offset": -7e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/omega_014/dirt_step_1.wav",
+      "seconds": 0.26,
+      "sha256": "9f91f014017ebb387c2dbd641a92b2111db44a5957a150b6277cde90d98c20cd",
+      "previous_014_sha256": "1ab0c576821d6841bb381e08f28fc657b392cb3ec8fda7b5bd2d6f0c47fa5f31",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "dirt friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.476,
+      "dc_offset": -4.7e-07,
+      "seam_delta": 0,
+      "category": "movement dirt"
+    },
+    {
+      "file": "audio/omega_014/dirt_step_2.wav",
+      "seconds": 0.26,
+      "sha256": "02fc4f274eb3cc219687effdd33ccdc8afd6bca5fcdf2774ff65b0b7e28bf5f5",
+      "previous_014_sha256": "b3ea86712bab0a332bd3e8ac90068dd2c075f95c99edd39d6a5cc103176358b3",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "dirt friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.75,
+      "dc_offset": -3.1e-07,
+      "seam_delta": 0,
+      "category": "movement dirt"
+    },
+    {
+      "file": "audio/omega_014/dirt_step_3.wav",
+      "seconds": 0.26,
+      "sha256": "761ef9a7cb880fb9c987a12ca82db29e7c097d3a7a9e33c5398975a80625943d",
+      "previous_014_sha256": "25ef0689bda4ae8cec2a05116327803773619774e3a580ce9e8c4fea35d3b21e",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "dirt friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.285,
+      "dc_offset": -2.2e-07,
+      "seam_delta": 0,
+      "category": "movement dirt"
+    },
+    {
+      "file": "audio/omega_014/equip_heavy.wav",
+      "seconds": 0.29,
+      "sha256": "83441c85a6b2777cbb91fc9af3130567ab74358016457aa295111e8d4bf96c38",
+      "previous_014_sha256": "55cc95e0c56de6ddbf50bc198ff0a6a59d6f6eb4d673a5382f5f2f96ceff2b28",
+      "bytes": 25622,
+      "layers": [
+        "close cloth and grip movement",
+        "dry equipment latch",
+        "damped action travel",
+        "single return-to-ready seating click"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -19.402,
+      "dc_offset": -2.27e-06,
+      "seam_delta": 0,
+      "category": "weapon equip",
+      "rate": 44100,
+      "source": "tools/build_weapon_hotfix_015.py; original aperiodic band-limited pressure, air and mechanical friction layers; no external samples or pitched notification motifs"
+    },
+    {
+      "file": "audio/omega_014/equip_melee.wav",
+      "seconds": 0.25501133786848074,
+      "sha256": "dc3d03c5513a465b8a9177e7bebfd6101268d624bd7cdfba6d53ee20e4a635a8",
+      "previous_014_sha256": "97747559814cb776548adb0b1d37c4b5ea33307cfef312ade5e08204c3cde0fd",
+      "bytes": 22536,
+      "layers": [
+        "close cloth and grip movement",
+        "blade leaving a lined sheath",
+        "short guard and grip seating"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.78,
+      "dc_offset": -8e-08,
+      "seam_delta": 0,
+      "category": "weapon equip",
+      "rate": 44100,
+      "source": "tools/build_weapon_hotfix_015.py; original aperiodic band-limited pressure, air and mechanical friction layers; no external samples or pitched notification motifs"
+    },
+    {
+      "file": "audio/omega_014/equip_rifle.wav",
+      "seconds": 0.2619954648526077,
+      "sha256": "7c638882321855f4b1497d2bd0d588b9dd405627a1b06fe92471974b95038b95",
+      "previous_014_sha256": "fef0987ca4474a157ee35ae6d841a88fc93e3d55d457d850a83aec14b7781b37",
+      "bytes": 23152,
+      "layers": [
+        "close cloth and grip movement",
+        "dry equipment latch",
+        "damped action travel",
+        "single return-to-ready seating click"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -22.475,
+      "dc_offset": -1.43e-06,
+      "seam_delta": 0,
+      "category": "weapon equip",
+      "rate": 44100,
+      "source": "tools/build_weapon_hotfix_015.py; original aperiodic band-limited pressure, air and mechanical friction layers; no external samples or pitched notification motifs"
+    },
+    {
+      "file": "audio/omega_014/equip_shotgun.wav",
+      "seconds": 0.27600907029478455,
+      "sha256": "b3e29147aff1ab2644a89ffffdeb9ee530f3592fdc60814ee1d6b58b26f6fdbd",
+      "previous_014_sha256": "5dbf6b6cf0f05b92b9463a0d620778b586c5693db44cba1f5c54aef3b0395218",
+      "bytes": 24388,
+      "layers": [
+        "close cloth and grip movement",
+        "dry equipment latch",
+        "damped action travel",
+        "single return-to-ready seating click"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -20.929,
+      "dc_offset": 6.8e-07,
+      "seam_delta": 0,
+      "category": "weapon equip",
+      "rate": 44100,
+      "source": "tools/build_weapon_hotfix_015.py; original aperiodic band-limited pressure, air and mechanical friction layers; no external samples or pitched notification motifs"
+    },
+    {
+      "file": "audio/omega_014/equip_smg.wav",
+      "seconds": 0.26900226757369616,
+      "sha256": "513d997db3c14a3358696c522d3cef6c0e52de6f2fcdd7cc17d6f4c613f1c307",
+      "previous_014_sha256": "680e563100f4d8ce62c1e094cf377c33ebdd62bac31d6912b5982400e6aa1a26",
+      "bytes": 23770,
+      "layers": [
+        "close cloth and grip movement",
+        "dry equipment latch",
+        "damped action travel",
+        "single return-to-ready seating click"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -19.788,
+      "dc_offset": 2.99e-06,
+      "seam_delta": 0,
+      "category": "weapon equip",
+      "rate": 44100,
+      "source": "tools/build_weapon_hotfix_015.py; original aperiodic band-limited pressure, air and mechanical friction layers; no external samples or pitched notification motifs"
+    },
+    {
+      "file": "audio/omega_014/equip_sniper.wav",
+      "seconds": 0.2829931972789116,
+      "sha256": "ba797fa7ae91396266fffe182b2b3a8909d9e61aedd238b90df0c3923d0de176",
+      "previous_014_sha256": "b24f3595b235a3ecb1b260ecf2b932db0a9d0b7e86df6e851ca69ad659129545",
+      "bytes": 25004,
+      "layers": [
+        "close cloth and grip movement",
+        "dry equipment latch",
+        "damped action travel",
+        "single return-to-ready seating click"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -20.65,
+      "dc_offset": 2.56e-06,
+      "seam_delta": 0,
+      "category": "weapon equip",
+      "rate": 44100,
+      "source": "tools/build_weapon_hotfix_015.py; original aperiodic band-limited pressure, air and mechanical friction layers; no external samples or pitched notification motifs"
+    },
+    {
+      "file": "audio/omega_014/flight_deploy.wav",
+      "seconds": 0.66,
+      "sha256": "3a3b83bb6b4746a8ee931936a993610b03a316ba5c304e8108bb96fc95bfcaff",
+      "previous_014_sha256": "44fd9bcbd8487bc982107e8816566b1b0c93ff30a5d4cf80bfe329dc14907602",
+      "bytes": 29150,
+      "layers": [
+        "harness or category sized equipment latch",
+        "canopy opening fabric",
+        "tensioned frame and action lock"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.377,
+      "dc_offset": -1.26e-06,
+      "seam_delta": 0,
+      "category": "equipment mechanism"
+    },
+    {
+      "file": "audio/omega_014/flight_fall_wind.wav",
+      "seconds": 2.76,
+      "sha256": "edc83c21607f3143ce596295f7dad097106e44ab96e1a687c4a01d420a0cfb95",
+      "previous_014_sha256": "2061f5e4e49c78a0178a7586addf76eaee2719289e5e814a7ab48673da4da77c",
+      "bytes": 121760,
+      "layers": [
+        "periodic wide air turbulence",
+        "slow gust envelope",
+        "low air pressure"
+      ],
+      "loop": true,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -15.336,
+      "dc_offset": 4e-08,
+      "seam_delta": 0,
+      "category": "ambient loop"
+    },
+    {
+      "file": "audio/omega_014/flight_glide_wind.wav",
+      "seconds": 2.76,
+      "sha256": "6e3d537a09d0437394dace38c354231206e3d35643a5d3ee401d10f3c1744e81",
+      "previous_014_sha256": "b997359959536633f37b3a9950d002699f13d52ceeb17f9ce84ef27c652db16e",
+      "bytes": 121760,
+      "layers": [
+        "periodic wide air turbulence",
+        "slow gust envelope",
+        "canopy whistle"
+      ],
+      "loop": true,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -14.492,
+      "dc_offset": 3e-08,
+      "seam_delta": 0,
+      "category": "ambient loop"
+    },
+    {
+      "file": "audio/omega_014/flight_land.wav",
+      "seconds": 0.36,
+      "sha256": "bf1d9ab19ba1ea2fb5c9d5c50d95d215983be46f6999e75b446b21ce82b19c5c",
+      "previous_014_sha256": "951b0612b3570d572a8457bb5152f5cca54a012836ce5503bf22449fba3de912",
+      "bytes": 15920,
+      "layers": [
+        "heel or body contact pressure",
+        "cloth friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -19.498,
+      "dc_offset": 8.1e-07,
+      "seam_delta": 0,
+      "category": "movement cloth"
+    },
+    {
+      "file": "audio/omega_014/flight_retract.wav",
+      "seconds": 0.42,
+      "sha256": "801cfc7846d9a4dfeec0d8ed92e7263fc6d3e06b7aec5fa7f0a5a325d675eb76",
+      "previous_014_sha256": "63c61980a82cc7c80a4feedb7afd3736d9db307d7a509818e01a662c26f6ea81",
+      "bytes": 18566,
+      "layers": [
+        "harness or category sized equipment latch",
+        "canopy opening fabric",
+        "tensioned frame and action lock"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.01,
+      "dc_offset": -1e-07,
+      "seam_delta": 0,
+      "category": "equipment mechanism"
+    },
+    {
+      "file": "audio/omega_014/flight_ship_engine.wav",
+      "seconds": 2.76,
+      "sha256": "edc94a133e1aa747849461bcbe72532f8faf3e0538b477fc68fe1deeb8369790",
+      "previous_014_sha256": "565ea4769e7490242a922ed178584b8161fa873d588854ef72305ec02a55bf8a",
+      "bytes": 121760,
+      "layers": [
+        "three low rotor harmonics",
+        "periodic exhaust turbulence",
+        "five Hz rotor flutter"
+      ],
+      "loop": true,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -10.63,
+      "dc_offset": -2e-08,
+      "seam_delta": 0,
+      "category": "ambient loop"
+    },
+    {
+      "file": "audio/omega_014/heal_complete.wav",
+      "seconds": 0.6099773242630385,
+      "sha256": "57c5d0e68d65a6bdf6a311d51b043394efae69fdffe745f39b4d221c334d96e4",
+      "previous_014_sha256": "bc9c420bfcafda27e209a4f52a4f8af5436915fdafddf95413ab957f95b9e1d8",
+      "bytes": 26944,
+      "layers": [
+        "soft mallet partials at 349.23 Hz",
+        "soft mallet partials at 523.25 Hz",
+        "soft mallet partials at 698.46 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.23,
+      "dc_offset": 2e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/omega_014/heal_start.wav",
+      "seconds": 0.5,
+      "sha256": "fab613520d9d9adf469dee9a980e3363bf1f6872296ea6c432506b70d813aa99",
+      "previous_014_sha256": "789d0ef59bb76c48b4ac1315e88d605be8726cb66e37a273f29fe5dffd99ba96",
+      "bytes": 22094,
+      "layers": [
+        "seal or cap opening",
+        "bandage and medical wrapper friction",
+        "bottle bubbles or recovery shimmer"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.147,
+      "dc_offset": -5e-08,
+      "seam_delta": 0,
+      "category": "consumable handling"
+    },
+    {
+      "file": "audio/omega_014/impact_dirt.wav",
+      "seconds": 0.28,
+      "sha256": "ce01056c3860acccc1d56b6cdfeb0513293b27b6bb4115fd60f99afcca8d3444",
+      "previous_014_sha256": "b8ba5a26ef559c9ab67f6885b0845f79c36a713280d93965e8f85bfba959125b",
+      "bytes": 12392,
+      "layers": [
+        "impact transient",
+        "dirt resonant tail and debris",
+        "secondary debris"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -20.755,
+      "dc_offset": 2e-08,
+      "seam_delta": 0,
+      "category": "material impact dirt"
+    },
+    {
+      "file": "audio/omega_014/impact_metal.wav",
+      "seconds": 0.42,
+      "sha256": "10ed878ccf9912fc70753e6fd703370a1ba701249ad107c4747e100371ca8978",
+      "previous_014_sha256": "2765abb0074eff68940ebaa89364f81775aa6c3a22ae775bbe24ad0f0f1833f6",
+      "bytes": 18566,
+      "layers": [
+        "impact transient",
+        "metal resonant tail and debris",
+        "secondary debris"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.632,
+      "dc_offset": -7e-08,
+      "seam_delta": 0,
+      "category": "material impact metal"
+    },
+    {
+      "file": "audio/omega_014/impact_stone.wav",
+      "seconds": 0.28,
+      "sha256": "3a3227cb7c977907f51047a65d66275c29d3160e47e36731440d1d1fb2507573",
+      "previous_014_sha256": "3105de3f8ae6ebd5616cd2c27250a58095cc41919c93ddc4523dc4ac93532cb0",
+      "bytes": 12392,
+      "layers": [
+        "impact transient",
+        "stone resonant tail and debris",
+        "secondary debris"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -19.362,
+      "dc_offset": -5e-08,
+      "seam_delta": 0,
+      "category": "material impact stone"
+    },
+    {
+      "file": "audio/omega_014/impact_water.wav",
+      "seconds": 0.28,
+      "sha256": "0a1d9ea0ff5a2e5fd8eb1f4ab1211e8052260b3b0680e06386ec559631f6c599",
+      "previous_014_sha256": "f42942eff15696ef50f30523091f29122e007a59439d7ede8464d12070d9ff40",
+      "bytes": 12392,
+      "layers": [
+        "impact transient",
+        "water resonant tail and debris",
+        "secondary debris"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -19.988,
+      "dc_offset": 0.0,
+      "seam_delta": 0,
+      "category": "material impact water"
+    },
+    {
+      "file": "audio/omega_014/impact_wood.wav",
+      "seconds": 0.28,
+      "sha256": "60804cd6bfa77d46c47ed5a3ba7738664a79c8dacc2389d4332b624b8e12d28b",
+      "previous_014_sha256": "9425f881a5c438fddac9e22dd413fd0f84f0d4858e90fcd0cb7530f95ec2e08d",
+      "bytes": 12392,
+      "layers": [
+        "impact transient",
+        "wood resonant tail and debris",
+        "secondary debris"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.717,
+      "dc_offset": 2.1e-07,
+      "seam_delta": 0,
+      "category": "material impact wood"
+    },
+    {
+      "file": "audio/omega_014/inventory_close.wav",
+      "seconds": 0.20997732426303856,
+      "sha256": "20c7d87db5b0612829740aca87a224d23df91766330888b6a66681e141abe00c",
+      "previous_014_sha256": "3dc50c6c9fe6e5866a47f3cac62bc7ad3f9bc2467b70ebed9547382f7503936d",
+      "bytes": 9304,
+      "layers": [
+        "soft mallet partials at 587.33 Hz",
+        "soft mallet partials at 392.00 Hz",
+        "latch and cloth transient"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.441,
+      "dc_offset": -5e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/omega_014/inventory_open.wav",
+      "seconds": 0.23002267573696145,
+      "sha256": "0d566d09109329fa367c75dca75b1543e12268149e8cc5f248966b2a2523b844",
+      "previous_014_sha256": "3eea5b48d94d6d32de7555c0ee7861aa4f6f879920dc055edb24c50e2658f632",
+      "bytes": 10188,
+      "layers": [
+        "soft mallet partials at 392.00 Hz",
+        "soft mallet partials at 587.33 Hz",
+        "latch and cloth transient"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.447,
+      "dc_offset": 3e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/omega_014/item_drop.wav",
+      "seconds": 0.28,
+      "sha256": "702f8b6a09152823d0b93ae772396da80b62e39133e410c3137f35dc5cf3bdad",
+      "previous_014_sha256": "03a67cb11f441f4a3bac0cc715e742b7b298333d966678045f18b41047ba11cc",
+      "bytes": 12392,
+      "layers": [
+        "impact transient",
+        "cloth resonant tail and debris",
+        "secondary debris"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -20.556,
+      "dc_offset": -6e-08,
+      "seam_delta": 0,
+      "category": "material impact cloth"
+    },
+    {
+      "file": "audio/omega_014/level_up.wav",
+      "seconds": 1.0300226757369615,
+      "sha256": "9845e3e296644447d0fd128b13b328972da2a959a997d0a54ee86b3d2ff61c44",
+      "previous_014_sha256": "7e3d99ddf8c58b255e95aaec199463266a23a167e03deb1115a57dda0aac2d44",
+      "bytes": 45468,
+      "layers": [
+        "soft mallet partials at 523.25 Hz",
+        "soft mallet partials at 659.25 Hz",
+        "soft mallet partials at 783.99 Hz",
+        "soft mallet partials at 1046.50 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.061,
+      "dc_offset": -6e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/omega_014/match_start.wav",
+      "seconds": 0.9299773242630386,
+      "sha256": "7cdc6572d637a56d4fd6f82c269842c913bfbed1f39370f1b0578958d41d1da5",
+      "previous_014_sha256": "dd125266fca763d804e08916b33eac895db6c77245c8e5ef92d7f8001bf5bf6c",
+      "bytes": 41056,
+      "layers": [
+        "soft mallet partials at 293.66 Hz",
+        "soft mallet partials at 440.00 Hz",
+        "soft mallet partials at 587.33 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.123,
+      "dc_offset": -0.0,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/omega_014/metal_step_1.wav",
+      "seconds": 0.26,
+      "sha256": "ab9ec3484ae6b5e657b404e3aa503ec9717e859a287076c84775fcfc7e65fcd0",
+      "previous_014_sha256": "024b008dbc9b60d680a45cb9737316afb113cc553f28c3b7b8678967bd54b83d",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "metal friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.849,
+      "dc_offset": 2e-08,
+      "seam_delta": 0,
+      "category": "movement metal"
+    },
+    {
+      "file": "audio/omega_014/metal_step_2.wav",
+      "seconds": 0.26,
+      "sha256": "61a827e2ecaae9a62efb70b2f14480dbd2445eaf77108cdef479b4191503c72e",
+      "previous_014_sha256": "1ee66a1c0127c5c90845045382c211e4aec69b150e6de488cedb107ecbefd030",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "metal friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.208,
+      "dc_offset": -2.4e-07,
+      "seam_delta": 0,
+      "category": "movement metal"
+    },
+    {
+      "file": "audio/omega_014/metal_step_3.wav",
+      "seconds": 0.26,
+      "sha256": "c60ad96c18e85f9d8f67f0368936c374a80c7e8b03c2a3eb1c2e06f1c4271a41",
+      "previous_014_sha256": "19859c68bb5181d2196851bfe273776fc443cfb17a7080859fca3687de9d3585",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "metal friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.429,
+      "dc_offset": 2.6e-07,
+      "seam_delta": 0,
+      "category": "movement metal"
+    },
+    {
+      "file": "audio/omega_014/shield_complete.wav",
+      "seconds": 0.6499773242630386,
+      "sha256": "69507319af0d2b7b068e70aaa92d44cc3dcb504b9da7067500eb68be5a92bdbd",
+      "previous_014_sha256": "b14967163401af336af098af10c9fbdf197f93a601c99ae92f849326b29aa697",
+      "bytes": 28708,
+      "layers": [
+        "soft mallet partials at 587.33 Hz",
+        "soft mallet partials at 880.00 Hz",
+        "soft mallet partials at 1174.66 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.388,
+      "dc_offset": -7e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/omega_014/shield_start.wav",
+      "seconds": 0.5,
+      "sha256": "a0783457fa9e7cc04ae1afc94fbfdfd375eb0e3491730bdefeaba483567e6908",
+      "previous_014_sha256": "aafcf05cbe09b57fda9f9c36f00ad7b761bba4bbed73dcb7102f8647995c0623",
+      "bytes": 22094,
+      "layers": [
+        "seal or cap opening",
+        "bandage and medical wrapper friction",
+        "bottle bubbles or recovery shimmer"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.69,
+      "dc_offset": -5e-08,
+      "seam_delta": 0,
+      "category": "consumable handling"
+    },
+    {
+      "file": "audio/omega_014/slide_dirt.wav",
+      "seconds": 0.4,
+      "sha256": "7dc57bb39021ffacf7d118afc0a31718762fe267a3427a3edf52bf4a035db93c",
+      "previous_014_sha256": "3559419ddefed77d15db913a39cac90e77addba70c3988e6647f4fac90ee0206",
+      "bytes": 17684,
+      "layers": [
+        "heel or body contact pressure",
+        "dirt friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.181,
+      "dc_offset": 1.5e-07,
+      "seam_delta": 0,
+      "category": "movement dirt"
+    },
+    {
+      "file": "audio/omega_014/slide_grass.wav",
+      "seconds": 0.4,
+      "sha256": "68bb692857b0267eb88c32f22f78fb6a742005dc2d63d36accf68274d38a1b75",
+      "previous_014_sha256": "171568706d7086d8ed49b9bcc3ac06fc6636079d87ee21468da0c8e4cf22f4bb",
+      "bytes": 17684,
+      "layers": [
+        "heel or body contact pressure",
+        "grass friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.721,
+      "dc_offset": -2.5e-07,
+      "seam_delta": 0,
+      "category": "movement grass"
+    },
+    {
+      "file": "audio/omega_014/slide_metal.wav",
+      "seconds": 0.4,
+      "sha256": "23198c236142aa7185112f14c84df2ccaad19f6d1343605947003fe34a010be3",
+      "previous_014_sha256": "26921e8bb394e8efbd93960c9de2b5815a7a608a404acc48bd88ed8bc1e79da4",
+      "bytes": 17684,
+      "layers": [
+        "heel or body contact pressure",
+        "metal friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -14.845,
+      "dc_offset": 1.6e-07,
+      "seam_delta": 0,
+      "category": "movement metal"
+    },
+    {
+      "file": "audio/omega_014/slide_stone.wav",
+      "seconds": 0.4,
+      "sha256": "95f9e90073c63d44090c96086843c925fc7f2e19517a0304e1e60b4a05567f63",
+      "previous_014_sha256": "35591d3b3d76f531f99ee0b0b622962cba1ee74c471b5d72887e335c8057e61e",
+      "bytes": 17684,
+      "layers": [
+        "heel or body contact pressure",
+        "stone friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.849,
+      "dc_offset": 5.6e-07,
+      "seam_delta": 0,
+      "category": "movement stone"
+    },
+    {
+      "file": "audio/omega_014/slide_water.wav",
+      "seconds": 0.4,
+      "sha256": "c6f55581259bfcd0446c742d3984d5644aeff899a6901df5e26af018ae58f6df",
+      "previous_014_sha256": "00719d263b660688bc9f1bcfd5fdaa01db60bb6900698e3a1d01bff813d22622",
+      "bytes": 17684,
+      "layers": [
+        "heel or body contact pressure",
+        "water friction and resonance",
+        "separate displaced droplets"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.524,
+      "dc_offset": 5.1e-07,
+      "seam_delta": 0,
+      "category": "movement water"
+    },
+    {
+      "file": "audio/omega_014/slide_wood.wav",
+      "seconds": 0.4,
+      "sha256": "ecc94de7b779aa07299f0fcbd07844a154efccccceeb1714bf0d78ccda7bd9f6",
+      "previous_014_sha256": "4ad7a5f26d09cf3a341583ea47af7ffb55058654cd2ecf0c66c4bc1b5190f66e",
+      "bytes": 17684,
+      "layers": [
+        "heel or body contact pressure",
+        "wood friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.279,
+      "dc_offset": 3.1e-07,
+      "seam_delta": 0,
+      "category": "movement wood"
+    },
+    {
+      "file": "audio/omega_014/stone_step_1.wav",
+      "seconds": 0.26,
+      "sha256": "ac85c2e6b34bc7c6f09a421f80b2851d80b17cdbee65581c16ef5f279280cbd4",
+      "previous_014_sha256": "7c6c4539dea7e94951f1afa0b024ca7aeb38ac3b323364046d4501241b5d0087",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "stone friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.96,
+      "dc_offset": -1.5e-07,
+      "seam_delta": 0,
+      "category": "movement stone"
+    },
+    {
+      "file": "audio/omega_014/stone_step_2.wav",
+      "seconds": 0.26,
+      "sha256": "7beac269be567f7ca6d08d90a3141f36a390deb76ae37258f12450cedba62008",
+      "previous_014_sha256": "0e709f28e06bf1139f141a83e7a69981c214e9af8be8a89b5c109375ca571387",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "stone friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.441,
+      "dc_offset": 2.3e-07,
+      "seam_delta": 0,
+      "category": "movement stone"
+    },
+    {
+      "file": "audio/omega_014/stone_step_3.wav",
+      "seconds": 0.26,
+      "sha256": "b3b02148ca233f196275431e833a068e3cd1f8020e0b6e777f5336f17750d9f2",
+      "previous_014_sha256": "ca67781b908d17a2ce3e7cb4d320d048bba6de6e8ce2d5bcf40b065bf162a74a",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "stone friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.917,
+      "dc_offset": -2.1e-07,
+      "seam_delta": 0,
+      "category": "movement stone"
+    },
+    {
+      "file": "audio/omega_014/storm_warning.wav",
+      "seconds": 1.04,
+      "sha256": "37cb734528a257bbb38a1d5b67d5105b7a0018cf156b0b205fbf59d8f8bccdb7",
+      "previous_014_sha256": "1cffcc5da093774a601d73caafb48b64b6591bac7243a56726f1eff75aab0c89",
+      "bytes": 45908,
+      "layers": [
+        "soft mallet partials at 138.59 Hz",
+        "soft mallet partials at 146.83 Hz",
+        "soft mallet partials at 220.00 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -15.565,
+      "dc_offset": -5e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/omega_014/ui_error.wav",
+      "seconds": 0.26,
+      "sha256": "8750a0581d869a5a20ab084a653c8c25e747d8e5e53a56594d1fb666f8d189ca",
+      "previous_014_sha256": "9ea593a54ee3cf412fd6e2930be993b4f957b5b0a6426e2fee2b5726c541a746",
+      "bytes": 11510,
+      "layers": [
+        "soft mallet partials at 293.66 Hz",
+        "soft mallet partials at 277.18 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -15.257,
+      "dc_offset": -4e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/omega_014/xp_gain.wav",
+      "seconds": 0.22,
+      "sha256": "59b78a26d4aedd23ffa0368270f55d5ed4907b9e9a3584ddf48174e1079b8e8d",
+      "previous_014_sha256": "03a1d3da39b07f23f99c5efb6587bbc86e9a8e289b1f26fa6229fcc0ca244264",
+      "bytes": 9746,
+      "layers": [
+        "soft mallet partials at 880.00 Hz",
+        "soft mallet partials at 1174.66 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.137,
+      "dc_offset": 1.8e-07,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/omega_015/consumable_complete.wav",
+      "seconds": 0.5299773242630386,
+      "sha256": "c6df038321c2fefc6c4e3cdba2fb96d7d022d802ca02a24a9040041fa5c6d6f6",
+      "previous_014_sha256": null,
+      "bytes": 23416,
+      "layers": [
+        "soft mallet partials at 392.00 Hz",
+        "soft mallet partials at 493.88 Hz",
+        "soft mallet partials at 783.99 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -15.861,
+      "dc_offset": 7e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/omega_015/consumable_start.wav",
+      "seconds": 0.64,
+      "sha256": "8b9c79cde957c09b71311404db8ec3e2afb79a29b94cf37beb220ae02d485bc8",
+      "previous_014_sha256": null,
+      "bytes": 28268,
+      "layers": [
+        "seal or cap opening",
+        "fluid swallow",
+        "bottle bubbles or recovery shimmer"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.853,
+      "dc_offset": -3.1e-07,
+      "seam_delta": 0,
+      "category": "consumable handling"
+    },
+    {
+      "file": "audio/omega_015/door_close.wav",
+      "seconds": 0.44997732426303855,
+      "sha256": "5563c049b14c2628d6d9be2eddea55ad628c4a35ddee204c9767216c0df3f53c",
+      "previous_014_sha256": null,
+      "bytes": 19888,
+      "layers": [
+        "wood latch contact",
+        "strained wood and hinge resonance",
+        "hinge stick slip",
+        "door frame thud"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -14.26,
+      "dc_offset": 3e-08,
+      "seam_delta": 0,
+      "category": "wood mechanism"
+    },
+    {
+      "file": "audio/omega_015/door_open.wav",
+      "seconds": 0.84,
+      "sha256": "56e500a5c3db0164022e9c0271a2fffb2248d98a926b8fdccb5e654ccca51a3d",
+      "previous_014_sha256": null,
+      "bytes": 37088,
+      "layers": [
+        "wood latch contact",
+        "strained wood and hinge resonance",
+        "hinge stick slip"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -15.567,
+      "dc_offset": -1.49e-06,
+      "seam_delta": 0,
+      "category": "wood mechanism"
+    },
+    {
+      "file": "audio/omega_015/emote_start.wav",
+      "seconds": 0.2700226757369614,
+      "sha256": "769f2e112f1429404a3bf172cdc90404e818295f0db934ed8097e3be609b66f0",
+      "previous_014_sha256": null,
+      "bytes": 11952,
+      "layers": [
+        "soft mallet partials at 622.25 Hz",
+        "soft mallet partials at 932.33 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.105,
+      "dc_offset": 8e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/omega_015/emote_stop.wav",
+      "seconds": 0.19002267573696144,
+      "sha256": "9de4d93e7ed0246dd507b47d85fd8ffc983940750850ecc8fd985d95b6d736a7",
+      "previous_014_sha256": null,
+      "bytes": 8424,
+      "layers": [
+        "soft mallet partials at 466.16 Hz",
+        "soft mallet partials at 311.13 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -15.708,
+      "dc_offset": -2e-07,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/omega_015/environment_heal.wav",
+      "seconds": 0.72,
+      "sha256": "ffaa343eaf3ea0211f495a03ddec0face2c48baf5d0ec559ab63b3105f592ca4",
+      "previous_014_sha256": null,
+      "bytes": 31796,
+      "layers": [
+        "soft mallet partials at 329.63 Hz",
+        "soft mallet partials at 440.00 Hz",
+        "soft mallet partials at 659.25 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.841,
+      "dc_offset": -9e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/omega_015/fig_charred.wav",
+      "seconds": 0.28,
+      "sha256": "9a7b147d49c0af48f751b2a78308f93148c64f0a159a4f2fd2b9bbb080bc724d",
+      "previous_014_sha256": null,
+      "bytes": 12392,
+      "layers": [
+        "impact transient",
+        "dirt resonant tail and debris",
+        "secondary debris"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -20.502,
+      "dc_offset": 1.3e-07,
+      "seam_delta": 0,
+      "category": "material impact dirt"
+    },
+    {
+      "file": "audio/omega_015/fig_hit.wav",
+      "seconds": 0.28,
+      "sha256": "55f513bc2d73fb0fc14245377ca9b5bac587f5d527caa655fa96ebe038a6fa0e",
+      "previous_014_sha256": null,
+      "bytes": 12392,
+      "layers": [
+        "impact transient",
+        "wood resonant tail and debris",
+        "secondary debris"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.877,
+      "dc_offset": 0.0,
+      "seam_delta": 0,
+      "category": "material impact wood"
+    },
+    {
+      "file": "audio/omega_015/fig_ignited.wav",
+      "seconds": 0.78,
+      "sha256": "e0f5d674abdb0cf1ca0c88694db2493dc6233f94b38418588f13e1332cbfb4f9",
+      "previous_014_sha256": null,
+      "bytes": 34442,
+      "layers": [
+        "soft mallet partials at 138.59 Hz",
+        "soft mallet partials at 277.18 Hz",
+        "electrical shards and energy pressure"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.866,
+      "dc_offset": 7e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/omega_015/spectator_switch.wav",
+      "seconds": 0.20997732426303856,
+      "sha256": "7270d2ca2858b93fd58bcbffa2274afb6d4a35ca0341e347b5cec31bf8a27167",
+      "previous_014_sha256": null,
+      "bytes": 9304,
+      "layers": [
+        "soft mallet partials at 739.99 Hz",
+        "soft mallet partials at 1108.73 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.175,
+      "dc_offset": -1.3e-07,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/omega_015/storm_hit.wav",
+      "seconds": 0.36,
+      "sha256": "9e4b2dfe8ca6480d5b1bb62c1ea66dae4b0fa3c6410c430b15f9c83411fe72c1",
+      "previous_014_sha256": null,
+      "bytes": 15920,
+      "layers": [
+        "soft mallet partials at 97.99 Hz",
+        "soft mallet partials at 138.59 Hz",
+        "electrical shards and energy pressure"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.675,
+      "dc_offset": 5e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/reload.wav",
+      "seconds": 1.0,
+      "sha256": "d1fa0d90c9f8447c53bc76bd9e1da20ef5957b1f76b84fd71908e260c372eac9",
+      "previous_014_sha256": "2678281394931620c54b1e482c611017d11a9546f6b995aa2f3e3a80276e85e3",
+      "bytes": 44144,
+      "layers": [
+        "grip and sleeve friction",
+        "magazine release",
+        "cartridge seating",
+        "mechanical lock"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -24.5,
+      "dc_offset": 4.5e-07,
+      "seam_delta": 0,
+      "category": "weapon reload"
+    },
+    {
+      "file": "audio/sfx/ui/sfx_elimination_confirm_01.wav",
+      "seconds": 0.76,
+      "rate": 44100,
+      "sha256": "906d6a5b777384285ff4327ba3faa53d01588bb365e871d0eaea130ca0162673",
+      "previous_014_sha256": null,
+      "bytes": 67076,
+      "layers": [
+        "pressure/sub impact",
+        "phone-range transient",
+        "damped inharmonic alloy",
+        "ascending filtered energy",
+        "short early reflections"
+      ],
+      "loop": false,
+      "peak_dbfs": -2.048,
+      "rms_dbfs": -18.037,
+      "dc_offset": 1e-07,
+      "seam_delta": 0,
+      "category": "confirmed competitive elimination",
+      "source": "tools/build_elimination_audio_015.py; original pressure impact, damped alloy modal resonators and ascending filtered energy; no external samples"
+    },
+    {
+      "file": "audio/sfx/ui/sfx_elimination_headshot_01.wav",
+      "seconds": 0.82,
+      "rate": 44100,
+      "sha256": "613a21b9ee5c213e7f5c1fd657faf5f638c1ee03361e4170b0642011f65181b8",
+      "previous_014_sha256": null,
+      "bytes": 72368,
+      "layers": [
+        "pressure/sub impact",
+        "phone-range transient",
+        "damped inharmonic alloy",
+        "ascending filtered energy",
+        "short early reflections"
+      ],
+      "loop": false,
+      "peak_dbfs": -2.048,
+      "rms_dbfs": -18.544,
+      "dc_offset": 6e-08,
+      "seam_delta": 0,
+      "category": "confirmed competitive elimination",
+      "source": "tools/build_elimination_audio_015.py; original pressure impact, damped alloy modal resonators and ascending filtered energy; no external samples"
+    },
+    {
+      "file": "audio/shot.wav",
+      "seconds": 0.34997732426303857,
+      "sha256": "c742e4fad0092b912e911a15c850a01f4e651904c34d90f37f61b05d2740a610",
+      "previous_014_sha256": "5dee4a48c5ce22c754186dbc054ff0435997c004e264e8e2719e27e3c89c0367",
+      "bytes": 15478,
+      "layers": [
+        "short muzzle pressure crack",
+        "category sized low pressure body",
+        "diffuse powder and reflected tail",
+        "action bolt return"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -19.371,
+      "dc_offset": 1.1e-07,
+      "seam_delta": 0,
+      "category": "weapon shot"
+    },
+    {
+      "file": "audio/water_step_1.wav",
+      "seconds": 0.24598639455782312,
+      "sha256": "3d0ca44872d88f47e284f667f10f9080723ede845b148f19167c56601d56d0ea",
+      "previous_014_sha256": "c7dfde69b3d657f64695716fdcbe9d7406acb0fd496aae27e80746106c602688",
+      "bytes": 10892,
+      "layers": [
+        "low boot plunge pressure",
+        "broad shallow-water slap",
+        "dispersing foam",
+        "8\u201312 separate unpitched droplet impacts"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.437,
+      "rms_dbfs": -19.509,
+      "dc_offset": -2.4e-07,
+      "seam_delta": 0,
+      "category": "movement water",
+      "previous_015_sha256": "530d449cb3b400a3b121660451911c9a150b34a38d61a0221bc12c55bc8e02bd",
+      "source": "tools/generate_water_steps_015_patch.py; original filtered shallow-wading pressure, water slap, foam and separated droplet impacts; no old waveforms sampled"
+    },
+    {
+      "file": "audio/water_step_2.wav",
+      "seconds": 0.2619954648526077,
+      "sha256": "0144c5b6a4888281220b37e09a04ee8ee37b6046b5a6c2b89abbae81f00b48a3",
+      "previous_014_sha256": "4cd103a4af1ea625b92543ab823619f6dd1771c660e3c7905b2ffbbd7d3c2d7f",
+      "bytes": 11598,
+      "layers": [
+        "low boot plunge pressure",
+        "broad shallow-water slap",
+        "dispersing foam",
+        "8\u201312 separate unpitched droplet impacts"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.437,
+      "rms_dbfs": -19.971,
+      "dc_offset": 1.3e-07,
+      "seam_delta": 0,
+      "category": "movement water",
+      "previous_015_sha256": "7bbebe1345091d3a7da27317fe982e50dde5dcc37f9a318de7de2f8752f54c00",
+      "source": "tools/generate_water_steps_015_patch.py; original filtered shallow-wading pressure, water slap, foam and separated droplet impacts; no old waveforms sampled"
+    },
+    {
+      "file": "audio/water_step_3.wav",
+      "seconds": 0.2780045351473923,
+      "sha256": "399606ba573f2e3392a7f89b4330de35e76c4ac0b8e4425794b00861981b591a",
+      "previous_014_sha256": "dd6a1421e3abc9ea2b76f14be1a41b05326e511577fc2e7087be73dee84257e4",
+      "bytes": 12304,
+      "layers": [
+        "low boot plunge pressure",
+        "broad shallow-water slap",
+        "dispersing foam",
+        "8\u201312 separate unpitched droplet impacts"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.437,
+      "rms_dbfs": -21.489,
+      "dc_offset": -7e-08,
+      "seam_delta": 0,
+      "category": "movement water",
+      "previous_015_sha256": "69f6635ca954fbcb6dd25d53acb2ba36e3d2f9d8934ac4777f997546d931d80a",
+      "source": "tools/generate_water_steps_015_patch.py; original filtered shallow-wading pressure, water slap, foam and separated droplet impacts; no old waveforms sampled"
+    },
+    {
+      "file": "audio/water_step_4.wav",
+      "seconds": 0.2540136054421769,
+      "sha256": "842e46f365000bd2a6809b495160aacd2e2a372f084a3dcb248e8894042bd14b",
+      "previous_014_sha256": "f651c1111239db47f294b821159d20983e583e400a3e490671db6b5637bd1938",
+      "bytes": 11246,
+      "layers": [
+        "low boot plunge pressure",
+        "broad shallow-water slap",
+        "dispersing foam",
+        "8\u201312 separate unpitched droplet impacts"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.437,
+      "rms_dbfs": -19.881,
+      "dc_offset": -2.1e-07,
+      "seam_delta": 0,
+      "category": "movement water",
+      "previous_015_sha256": "0407ea86013615a98fa89599b72d30babcddb83096708ac4d8207ffa6464ae28",
+      "source": "tools/generate_water_steps_015_patch.py; original filtered shallow-wading pressure, water slap, foam and separated droplet impacts; no old waveforms sampled"
+    },
+    {
+      "file": "audio/weapons/heavy_empty.wav",
+      "seconds": 0.2,
+      "sha256": "678507f6de699ae11ed8fca9ca53f8e8db1f1e796442bb158f0f69710cc7e4ce",
+      "previous_014_sha256": "1ed5f5e5948915fe50768bdec596e8e3820e6bcd89493d70a1d71a745c1f4c71",
+      "bytes": 8864,
+      "layers": [
+        "dry category sized firing mechanism",
+        "spring return"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -21.086,
+      "dc_offset": -3.2e-06,
+      "seam_delta": 0,
+      "category": "weapon empty"
+    },
+    {
+      "file": "audio/weapons/heavy_reload.wav",
+      "seconds": 1.2700226757369615,
+      "sha256": "9951441dbe512e0bb1dc12f83100a034faf81fbc5f80a03e6eba188297910172",
+      "previous_014_sha256": "89530648fa21e9ba98a00fbca0dc0a8c21aeb7061e38d0eedc6d8a2ed78f89ba",
+      "bytes": 56052,
+      "layers": [
+        "grip and sleeve friction",
+        "magazine release",
+        "cartridge seating",
+        "mechanical lock"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -25.711,
+      "dc_offset": -5.86e-06,
+      "seam_delta": 0,
+      "category": "weapon reload"
+    },
+    {
+      "file": "audio/weapons/heavy_shot.wav",
+      "seconds": 0.66,
+      "sha256": "6976f0930de49486e96aa0d4ce89ea1757bc0d4fd7a3b604a57940facf0cfb87",
+      "previous_014_sha256": "fdadb19f4f5dc45976e0a86937eb9162ac45d7c8338dfdfcab4dbba5bdbd9b38",
+      "bytes": 29150,
+      "layers": [
+        "short muzzle pressure crack",
+        "category sized low pressure body",
+        "diffuse powder and reflected tail",
+        "secondary chamber transient",
+        "action bolt return"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -20.546,
+      "dc_offset": -1.7e-07,
+      "seam_delta": 0,
+      "category": "weapon shot"
+    },
+    {
+      "file": "audio/weapons/melee_empty.wav",
+      "seconds": 0.14,
+      "sha256": "4251110a7d25cbb0194fb1a3959c43dec5042800781c47cac9c626eb5cdf31f9",
+      "previous_014_sha256": "ec8c16a1ec22e1fc4fd31206fad0a73740102c16190284437351c29af4c4949d",
+      "bytes": 6218,
+      "layers": [
+        "dry category sized firing mechanism",
+        "spring return"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -20.546,
+      "dc_offset": 1.18e-06,
+      "seam_delta": 0,
+      "category": "weapon empty"
+    },
+    {
+      "file": "audio/weapons/melee_reload.wav",
+      "seconds": 0.82,
+      "sha256": "9576b124e9a853fb294132875ac91fd508130a435b6bf2671935d8360e746ef0",
+      "previous_014_sha256": "7ef95f3ba0ad9345a04b6f76953eb4126da57ce00db78c07569d5f0cd54124f8",
+      "bytes": 36206,
+      "layers": [
+        "grip and sleeve friction",
+        "magazine release",
+        "cartridge seating",
+        "mechanical lock",
+        "blade sheath friction"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -21.914,
+      "dc_offset": 3.3e-06,
+      "seam_delta": 0,
+      "category": "weapon reload"
+    },
+    {
+      "file": "audio/weapons/melee_shot.wav",
+      "seconds": 0.25501133786848074,
+      "sha256": "7a0f3dab4f506cfd88701f375aed755cd95e73c4a046ae9fb3653c9d2183bbd6",
+      "previous_014_sha256": "cdfa085d1cad3f99942f0c472aef6f6e15fea81b78fd0193cada6bd05b9cca6b",
+      "bytes": 22536,
+      "layers": [
+        "compact single broad blade air displacement",
+        "quiet close grip and sleeve movement",
+        "soft grip tension, no metallic bell"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.345,
+      "dc_offset": -3.65e-06,
+      "seam_delta": 0,
+      "category": "weapon shot",
+      "rate": 44100,
+      "source": "tools/build_knife_audio_016.py; original bandlimited aperiodic synthesis; no external samples"
+    },
+    {
+      "file": "audio/weapons/rifle_empty.wav",
+      "seconds": 0.16399092970521542,
+      "sha256": "fe10ee8894d6c8e86d79dafb3aa6b852fa43e6ef176d68ddcd26cbd2ac7f12ff",
+      "previous_014_sha256": "4e926f6b34f9738c92a9ba4578551de39ff73ff1d5a90ace820fc226eb8c230f",
+      "bytes": 7276,
+      "layers": [
+        "dry category sized firing mechanism",
+        "spring return"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -21.065,
+      "dc_offset": -2.82e-06,
+      "seam_delta": 0,
+      "category": "weapon empty"
+    },
+    {
+      "file": "audio/weapons/rifle_reload.wav",
+      "seconds": 1.0,
+      "sha256": "8dc23a767314d99e15460d7a155dea8bfef8508c3d0e008bfad1114b100b932c",
+      "previous_014_sha256": "45624d07fac10915e192a0543dd4640f94b554dd5525a7dec51295c105ba890b",
+      "bytes": 44144,
+      "layers": [
+        "grip and sleeve friction",
+        "magazine release",
+        "cartridge seating",
+        "mechanical lock"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -24.298,
+      "dc_offset": 6.06e-06,
+      "seam_delta": 0,
+      "category": "weapon reload"
+    },
+    {
+      "file": "audio/weapons/rifle_shot.wav",
+      "seconds": 0.34997732426303857,
+      "sha256": "92868f404b1657f275bcc73a8783257183954925d09662bd5a3e5a33ef4df3df",
+      "previous_014_sha256": "92ba93bbd98fdf40a1354912a7d7dd5ccee3d214bb0119ce8aca24193081cfc0",
+      "bytes": 15478,
+      "layers": [
+        "short muzzle pressure crack",
+        "category sized low pressure body",
+        "diffuse powder and reflected tail",
+        "action bolt return"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -19.119,
+      "dc_offset": 3e-08,
+      "seam_delta": 0,
+      "category": "weapon shot"
+    },
+    {
+      "file": "audio/weapons/shotgun_empty.wav",
+      "seconds": 0.17600907029478458,
+      "sha256": "8548a3a2e57bc043496ada936328d87f543c4c4c5e09ce6b10939da034ed478b",
+      "previous_014_sha256": "551c787b9abd406f9f4d36e13924a130be67ecae9739865f4f483edc5c217f5e",
+      "bytes": 7806,
+      "layers": [
+        "dry category sized firing mechanism",
+        "spring return"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -21.253,
+      "dc_offset": 4.3e-06,
+      "seam_delta": 0,
+      "category": "weapon empty"
+    },
+    {
+      "file": "audio/weapons/shotgun_reload.wav",
+      "seconds": 1.0899773242630386,
+      "sha256": "1ce892c9e41ddee1543209f3476745fd44f1e27cce75cd9cf215bd476cae484e",
+      "previous_014_sha256": "ec999b11853777f0eb93a70113536b02eb5a682f6045bbc198fb747b03a4609e",
+      "bytes": 48112,
+      "layers": [
+        "grip and sleeve friction",
+        "magazine release",
+        "cartridge seating",
+        "mechanical lock"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -25.549,
+      "dc_offset": 1.2e-07,
+      "seam_delta": 0,
+      "category": "weapon reload"
+    },
+    {
+      "file": "audio/weapons/shotgun_shot.wav",
+      "seconds": 0.65,
+      "sha256": "4db022f0f01cd08eb6a4b9110c313a6c7cb96add3245409d27dd4d41873e2f20",
+      "previous_014_sha256": "335c16f772c02cd0411d096f4ab97258b448735e149c08d2f3afc79577cc887e",
+      "bytes": 57374,
+      "layers": [
+        "wide short muzzle pressure transient",
+        "broad damped low chamber punch, aperiodic",
+        "granular middle-band discharge",
+        "quiet decorrelated early outdoor reflections; finite fading tail",
+        "short powder and room-free decay",
+        "quiet pump-slide friction",
+        "restrained mechanical chamber seating"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -21.911,
+      "dc_offset": -3.04e-06,
+      "seam_delta": 0,
+      "category": "weapon shot",
+      "rate": 44100,
+      "source": "tools/build_weapon_hotfix_015.py; original aperiodic band-limited pressure, air and mechanical friction layers; no external samples or pitched notification motifs"
+    },
+    {
+      "file": "audio/weapons/smg_empty.wav",
+      "seconds": 0.15201814058956917,
+      "sha256": "bb287292b626774436191a6fc0ee70f1a988be3064583685d0c1c7ad1037a799",
+      "previous_014_sha256": "b8c0fdf61470bcf27381bd7f64dc8772293201b160ac50a9f1694b9700e7c136",
+      "bytes": 6748,
+      "layers": [
+        "dry category sized firing mechanism",
+        "spring return"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -20.896,
+      "dc_offset": -3.13e-06,
+      "seam_delta": 0,
+      "category": "weapon empty"
+    },
+    {
+      "file": "audio/weapons/smg_reload.wav",
+      "seconds": 0.9100226757369615,
+      "sha256": "e5b0f490940de5ffe2fef261c21af3b34b9c82b4487db6a93cef16d575a31356",
+      "previous_014_sha256": "b95deb8261f5683ca4fa5855db7d756ffb79a95d76799c2f9e9517b0fe002ac7",
+      "bytes": 40176,
+      "layers": [
+        "grip and sleeve friction",
+        "magazine release",
+        "cartridge seating",
+        "mechanical lock"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -23.882,
+      "dc_offset": 4.42e-06,
+      "seam_delta": 0,
+      "category": "weapon reload"
+    },
+    {
+      "file": "audio/weapons/smg_shot.wav",
+      "seconds": 0.24,
+      "sha256": "0da35dd59c991654539e25cbfcd63c06d4a3f441f9207eed46fddac5b707fef6",
+      "previous_014_sha256": "befe9e00ed7b0d4d0036a0296d97586c2bbece91bec06c97ee0673a58c19d5f1",
+      "bytes": 10628,
+      "layers": [
+        "short muzzle pressure crack",
+        "category sized low pressure body",
+        "diffuse powder and reflected tail",
+        "action bolt return"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -17.913,
+      "dc_offset": 6e-08,
+      "seam_delta": 0,
+      "category": "weapon shot"
+    },
+    {
+      "file": "audio/weapons/sniper_empty.wav",
+      "seconds": 0.18798185941043083,
+      "sha256": "39f900f852f3569f4bee66918908ae3d8a12a7a027252a733e62093738494d04",
+      "previous_014_sha256": "37e0406ec7f1d72123c168f3727d38425791a4cd859f2fc643bd301408154cde",
+      "bytes": 8334,
+      "layers": [
+        "dry category sized firing mechanism",
+        "spring return"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -20.634,
+      "dc_offset": -2.39e-06,
+      "seam_delta": 0,
+      "category": "weapon empty"
+    },
+    {
+      "file": "audio/weapons/sniper_reload.wav",
+      "seconds": 1.18,
+      "sha256": "462fabc1448f80d6067ab41c75377909033b8502bbf5434d7d9d545312d99f99",
+      "previous_014_sha256": "8856002047d87e390312e05f6d82963055913e5e6c68daf99ce6725097714948",
+      "bytes": 52082,
+      "layers": [
+        "grip and sleeve friction",
+        "magazine release",
+        "cartridge seating",
+        "mechanical lock"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -25.434,
+      "dc_offset": 6.68e-06,
+      "seam_delta": 0,
+      "category": "weapon reload"
+    },
+    {
+      "file": "audio/weapons/sniper_shot.wav",
+      "seconds": 0.92,
+      "sha256": "097306ebdf106ac755bc280ecd05e0933637d094b70bf444bde0ee7205bd94f3",
+      "previous_014_sha256": "13658e91d3f4be3dab4f4f8d69c8ddf4645b4e9a454a430ae28ea9ccc11864c3",
+      "bytes": 81188,
+      "layers": [
+        "very short dry ballistic crack",
+        "compact large-calibre barrel pressure",
+        "sharp broad-band barrel report",
+        "brief powder snap without tonal sweep",
+        "quiet decorrelated early outdoor reflections; finite fading tail",
+        "restrained open-air reflected decay",
+        "short bolt unlocking contact",
+        "brief damped bolt travel",
+        "solid bolt return and seating"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -26.373,
+      "dc_offset": 4.3e-07,
+      "seam_delta": 0,
+      "category": "weapon shot",
+      "rate": 44100,
+      "source": "tools/build_weapon_hotfix_015.py; original aperiodic band-limited pressure, air and mechanical friction layers; no external samples or pitched notification motifs"
+    },
+    {
+      "file": "audio/wood_step_1.wav",
+      "seconds": 0.17800453514739228,
+      "sha256": "7fda61b8c169e738aa1c010e69a3b044480043ebf5072788ea79ad673efb8dc5",
+      "previous_014_sha256": "ec7f10e6a9e3ec2f207d5bfc67920d38cfbcef502e656a72bc79978c98e9e6f2",
+      "bytes": 7894,
+      "layers": [
+        "rounded low heel pressure",
+        "filtered rubber sole friction",
+        "brief damped timber floor body"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.583,
+      "rms_dbfs": -20.483,
+      "dc_offset": -5e-08,
+      "seam_delta": 0,
+      "category": "movement wood",
+      "previous_015_sha256": "06dacd85f67b0196a09f3d8f32dae91ea196b82717ba4601e53ef80a510c59fa",
+      "source": "tools/generate_wood_steps_015_patch.py; newly synthesized damped heel pressure, rubber sole friction and short floor contact; no old audio sampled"
+    },
+    {
+      "file": "audio/wood_step_2.wav",
+      "seconds": 0.18798185941043083,
+      "sha256": "f0fab7485b43715f0fa64b1f95c9b2c321e830e6df46fc1dd834d21b8f2cbbd1",
+      "previous_014_sha256": "6e341a7edb51ba8cf99eeeba2d5c8327d373236c628d8e087947a2bd6973fd6e",
+      "bytes": 8334,
+      "layers": [
+        "rounded low heel pressure",
+        "filtered rubber sole friction",
+        "brief damped timber floor body"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.583,
+      "rms_dbfs": -21.765,
+      "dc_offset": 5e-08,
+      "seam_delta": 0,
+      "category": "movement wood",
+      "previous_015_sha256": "2a683ffbfe61856e4d73903a2b2f5e58dafa186f787a211f9fa2571477a55e96",
+      "source": "tools/generate_wood_steps_015_patch.py; newly synthesized damped heel pressure, rubber sole friction and short floor contact; no old audio sampled"
+    },
+    {
+      "file": "audio/wood_step_3.wav",
+      "seconds": 0.1980045351473923,
+      "sha256": "b724ef37c8e51d4d28505a1beb4c9822706301a583caddb75d797adb557e6bc9",
+      "previous_014_sha256": "42b3fc0df20e6777720d55f36e8d59d6790279c6f19330c13b5a3b725c9f483a",
+      "bytes": 8776,
+      "layers": [
+        "rounded low heel pressure",
+        "filtered rubber sole friction",
+        "brief damped timber floor body"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.583,
+      "rms_dbfs": -19.034,
+      "dc_offset": 8e-08,
+      "seam_delta": 0,
+      "category": "movement wood",
+      "previous_015_sha256": "a33082f40c1fafd5c80265fd57ffd502139277540112f0cb128c54cbf52f31ec",
+      "source": "tools/generate_wood_steps_015_patch.py; newly synthesized damped heel pressure, rubber sole friction and short floor contact; no old audio sampled"
+    },
+    {
+      "file": "audio/wood_step_4.wav",
+      "seconds": 0.20798185941043085,
+      "sha256": "843e1f3055cc2fe9a1196d457bb946a252a4562e3edbb2d5b7984d7d8b791d51",
+      "previous_014_sha256": null,
+      "previous_015_sha256": null,
+      "bytes": 9216,
+      "layers": [
+        "rounded low heel pressure",
+        "filtered rubber sole friction",
+        "brief damped timber floor body"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.583,
+      "rms_dbfs": -22.007,
+      "dc_offset": -9e-08,
+      "seam_delta": 0,
+      "category": "movement wood",
+      "source": "tools/generate_wood_steps_015_patch.py; newly synthesized damped heel pressure, rubber sole friction and short floor contact; no old audio sampled"
+    },
+    {
+      "file": "audio/world_012/air_wind.wav",
+      "seconds": 2.96,
+      "sha256": "d81231058b68ffc191c6f9b9eac189073754e7d7e22215ae0f797f0e477e1fef",
+      "previous_014_sha256": "0730820bc5c7419f29c4f08536e17ea0624e0858258b5343ad7735f147c72964",
+      "bytes": 130580,
+      "layers": [
+        "periodic wide air turbulence",
+        "slow gust envelope",
+        "low air pressure"
+      ],
+      "loop": true,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -14.747,
+      "dc_offset": -3e-08,
+      "seam_delta": 0,
+      "category": "ambient loop"
+    },
+    {
+      "file": "audio/world_012/fig_fire.wav",
+      "seconds": 2.96,
+      "sha256": "5f3aa2946499cb8fd3f966a7afb3f07418474f092d9f646e63584dee8fc38529",
+      "previous_014_sha256": "ae0ab76075df808fcb505dbcd55ce20a5539d3be266d09938eb783db0efa30ea",
+      "bytes": 130580,
+      "layers": [
+        "dry twig crackle",
+        "filtered combustion breath"
+      ],
+      "loop": true,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -14.801,
+      "dc_offset": 4e-08,
+      "seam_delta": 0,
+      "category": "ambient loop"
+    },
+    {
+      "file": "audio/world_012/glider_deploy.wav",
+      "seconds": 0.66,
+      "sha256": "9092c4bb3d13710360a749f5ecb5800f9c78cf579d2c7ea7ed15e6aca86278ac",
+      "previous_014_sha256": "01232fdbb68e3688b907cf5a83360308a8f935dbdb845b6385da0174934e49d9",
+      "bytes": 29150,
+      "layers": [
+        "harness or category sized equipment latch",
+        "canopy opening fabric",
+        "tensioned frame and action lock"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.548,
+      "dc_offset": 1.41e-06,
+      "seam_delta": 0,
+      "category": "equipment mechanism"
+    },
+    {
+      "file": "audio/world_012/ocean_waves.wav",
+      "seconds": 2.96,
+      "sha256": "119f911f5c4ba221774bdf7c5a3344bffe5be54f102d9a2b5ae0c4d6c9daf5b2",
+      "previous_014_sha256": "8c0bb95e84964ffa4019c06b9a332215d63599dcd78db0e1075fff7d317975d9",
+      "bytes": 130580,
+      "layers": [
+        "periodic breaking surf envelope",
+        "wide filtered sea foam",
+        "low shore wash"
+      ],
+      "loop": true,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -14.772,
+      "dc_offset": -5e-08,
+      "seam_delta": 0,
+      "category": "ambient loop"
+    },
+    {
+      "file": "audio/world_012/rock_step.wav",
+      "seconds": 0.26,
+      "sha256": "73936c86f756ed6bdee56c3c6984ce67932c05b5ed6faee55f0703deef3d2d9b",
+      "previous_014_sha256": "4d166b193c62299c58e7d386696fd8f37c3f2606f3604e37249d16a0e41da347",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "rock friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.425,
+      "dc_offset": -5.3e-07,
+      "seam_delta": 0,
+      "category": "movement rock"
+    },
+    {
+      "file": "audio/world_012/ship_engine.wav",
+      "seconds": 2.96,
+      "sha256": "f9b42fca897d6f351f866cfaa0d3566e1779f2ec69a18dca875e508d38dfda7b",
+      "previous_014_sha256": "5e006ac586352ab38492b68587772925628896f3cde5f25d2f346bac0e0601aa",
+      "bytes": 130580,
+      "layers": [
+        "three low rotor harmonics",
+        "periodic exhaust turbulence",
+        "five Hz rotor flutter"
+      ],
+      "loop": true,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -10.765,
+      "dc_offset": -4e-08,
+      "seam_delta": 0,
+      "category": "ambient loop"
+    },
+    {
+      "file": "audio/zombies/death_1.wav",
+      "seconds": 1.2,
+      "sha256": "ecf4daa8f73a91b7d17b7d95e89285ac64e7482242ffbfb2d9502c9b3f0ac9ba",
+      "previous_014_sha256": "ecf4daa8f73a91b7d17b7d95e89285ac64e7482242ffbfb2d9502c9b3f0ac9ba",
+      "bytes": 52964,
+      "layers": [
+        "original project zombie death"
+      ],
+      "loop": false,
+      "peak_dbfs": -2.853,
+      "rms_dbfs": -15.104,
+      "dc_offset": -6e-08,
+      "seam_delta": 0,
+      "category": "restored original zombie voice",
+      "rate": 22050,
+      "restored_legacy": true,
+      "restored_from": "Omega X 0.1.4 (identical voices since 0.0.9)",
+      "source": "Original project zombie audio, restored byte-for-byte"
+    },
+    {
+      "file": "audio/zombies/death_2.wav",
+      "seconds": 1.4499773242630385,
+      "sha256": "599e72a124784a0a37fcf97ad9cc8b4dc190c7f22fa4c41885cb82624e8d5399",
+      "previous_014_sha256": "599e72a124784a0a37fcf97ad9cc8b4dc190c7f22fa4c41885cb82624e8d5399",
+      "bytes": 63988,
+      "layers": [
+        "original project zombie death"
+      ],
+      "loop": false,
+      "peak_dbfs": -2.853,
+      "rms_dbfs": -15.425,
+      "dc_offset": -1e-08,
+      "seam_delta": 0,
+      "category": "restored original zombie voice",
+      "rate": 22050,
+      "restored_legacy": true,
+      "restored_from": "Omega X 0.1.4 (identical voices since 0.0.9)",
+      "source": "Original project zombie audio, restored byte-for-byte"
+    },
+    {
+      "file": "audio/zombies/hurt_1.wav",
+      "seconds": 0.43002267573696146,
+      "sha256": "8ff479118830338493659092c3f412aee8734bae2bcac1b15cf4461226543c8e",
+      "previous_014_sha256": "8ff479118830338493659092c3f412aee8734bae2bcac1b15cf4461226543c8e",
+      "bytes": 19008,
+      "layers": [
+        "original project zombie hurt"
+      ],
+      "loop": false,
+      "peak_dbfs": -2.853,
+      "rms_dbfs": -15.591,
+      "dc_offset": -2e-08,
+      "seam_delta": 0,
+      "category": "restored original zombie voice",
+      "rate": 22050,
+      "restored_legacy": true,
+      "restored_from": "Omega X 0.1.4 (identical voices since 0.0.9)",
+      "source": "Original project zombie audio, restored byte-for-byte"
+    },
+    {
+      "file": "audio/zombies/hurt_2.wav",
+      "seconds": 0.5500226757369614,
+      "sha256": "1e355d834dbd0f295ae8000dc88feec9b0bad67a9ff6c890b8c3f1dbffdabc0f",
+      "previous_014_sha256": "1e355d834dbd0f295ae8000dc88feec9b0bad67a9ff6c890b8c3f1dbffdabc0f",
+      "bytes": 24300,
+      "layers": [
+        "original project zombie hurt"
+      ],
+      "loop": false,
+      "peak_dbfs": -2.853,
+      "rms_dbfs": -15.941,
+      "dc_offset": -1.3e-07,
+      "seam_delta": 0,
+      "category": "restored original zombie voice",
+      "rate": 22050,
+      "restored_legacy": true,
+      "restored_from": "Omega X 0.1.4 (identical voices since 0.0.9)",
+      "source": "Original project zombie audio, restored byte-for-byte"
+    },
+    {
+      "file": "audio/zombies/idle_1.wav",
+      "seconds": 1.2499773242630385,
+      "sha256": "7ce81e052ef4754c01f4b0a5361e239a357f4138072241a797f692ce0b7d461a",
+      "previous_014_sha256": "7ce81e052ef4754c01f4b0a5361e239a357f4138072241a797f692ce0b7d461a",
+      "bytes": 55168,
+      "layers": [
+        "original project zombie idle"
+      ],
+      "loop": false,
+      "peak_dbfs": -2.853,
+      "rms_dbfs": -13.454,
+      "dc_offset": 4e-08,
+      "seam_delta": 0,
+      "category": "restored original zombie voice",
+      "rate": 22050,
+      "restored_legacy": true,
+      "restored_from": "Omega X 0.1.4 (identical voices since 0.0.9)",
+      "source": "Original project zombie audio, restored byte-for-byte"
+    },
+    {
+      "file": "audio/zombies/idle_2.wav",
+      "seconds": 1.5500226757369615,
+      "sha256": "6c36efe100cf53fc4f6da2382c59264bd662e38aef3e2336c26b1262716c2a2c",
+      "previous_014_sha256": "6c36efe100cf53fc4f6da2382c59264bd662e38aef3e2336c26b1262716c2a2c",
+      "bytes": 68400,
+      "layers": [
+        "original project zombie idle"
+      ],
+      "loop": false,
+      "peak_dbfs": -2.853,
+      "rms_dbfs": -15.044,
+      "dc_offset": -3e-08,
+      "seam_delta": 0,
+      "category": "restored original zombie voice",
+      "rate": 22050,
+      "restored_legacy": true,
+      "restored_from": "Omega X 0.1.4 (identical voices since 0.0.9)",
+      "source": "Original project zombie audio, restored byte-for-byte"
+    }
+  ],
+  "preserved_music": [
+    {
+      "file": "audio/menu/project_x_night.ogg",
+      "sha256": "c16c45d1d1459f691693e6f164cfb142cb576d918d57b48eaafd7d427c78de5e"
+    },
+    {
+      "file": "audio/menu/omega_x_remix.mp3",
+      "sha256": "763501362966e9d593b333680c0d719e6639f967d95659d53ca917fcc221784e"
+    }
+  ],
+  "replacement_policy": "SFX revised in place; six original zombie voices intentionally restored and preserved; music preserved byte for byte.",
+  "baseline_sfx_count": 118,
+  "wood_patch_source": "tools/generate_wood_steps_015_patch.py; newly synthesized damped heel pressure, rubber sole friction and short floor contact; no old audio sampled",
+  "water_patch_source": "tools/generate_water_steps_015_patch.py; original filtered shallow-wading pressure, water slap, foam and separated droplet impacts; no old waveforms sampled",
+  "elimination_patch4_source": "tools/build_elimination_audio_015.py; original pressure impact, damped alloy modal resonators and ascending filtered energy; no external samples"
+}

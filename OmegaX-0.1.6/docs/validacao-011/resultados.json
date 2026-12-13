@@ -1,0 +1,788 @@
+{
+  "version": "0.1.1",
+  "stage": "1 de 2",
+  "godot_version": "4.6.3",
+  "godot": {
+    "passed_scripts": 84,
+    "total_scripts": 84,
+    "results": [
+      {
+        "name": "account_adapter_009_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Account adapter 0.0.9: 19/19 verificações aprovadas."
+        ],
+        "log": "godot/account_adapter_009_test.log"
+      },
+      {
+        "name": "ammo_server_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Munição autoritativa: 78/78 verificações aprovadas."
+        ],
+        "log": "godot/ammo_server_test.log"
+      },
+      {
+        "name": "android_network_guard_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "APK/rede e política de exportação: 18/18 verificações aprovadas (sem sockets)."
+        ],
+        "log": "godot/android_network_guard_test.log"
+      },
+      {
+        "name": "atmosphere_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Atmosfera e ciclo 0.0.8: 26/26 verificações aprovadas."
+        ],
+        "log": "godot/atmosphere_test.log"
+      },
+      {
+        "name": "audio_fx_010_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Áudio/VFX/céu 0.1.0: 32/32 verificações aprovadas."
+        ],
+        "log": "godot/audio_fx_010_test.log"
+      },
+      {
+        "name": "audio_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Áudio de movimento: 20/20 verificações aprovadas."
+        ],
+        "log": "godot/audio_test.log"
+      },
+      {
+        "name": "boot_loading_009_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Boot/loading 0.0.9: 5/5 verificações aprovadas."
+        ],
+        "log": "godot/boot_loading_009_test.log"
+      },
+      {
+        "name": "camera_modes_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Câmeras 0.0.4: 37/37 verificações aprovadas."
+        ],
+        "log": "godot/camera_modes_test.log"
+      },
+      {
+        "name": "combat_009_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Combate 0.0.9: 55/55 verificações aprovadas."
+        ],
+        "log": "godot/combat_009_test.log"
+      },
+      {
+        "name": "controls_011_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Controles 0.1.1: 26/26 verificações aprovadas."
+        ],
+        "log": "godot/controls_011_test.log"
+      },
+      {
+        "name": "cosmetics_009_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Cosméticos 0.0.9: 149/149 verificações aprovadas."
+        ],
+        "log": "godot/cosmetics_009_test.log"
+      },
+      {
+        "name": "direct_peer_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "IP/VPN ENet: 64/64 verificações aprovadas (sem sockets)."
+        ],
+        "log": "godot/direct_peer_test.log"
+      },
+      {
+        "name": "direct_session_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Fachada IP/VPN: 62/62 verificações aprovadas (sem sockets)."
+        ],
+        "log": "godot/direct_session_test.log"
+      },
+      {
+        "name": "direct_zombies_007_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Coop zumbis 0.0.9: 24/24 verificações aprovadas (sem sockets)."
+        ],
+        "log": "godot/direct_zombies_007_test.log"
+      },
+      {
+        "name": "features_004_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Integração 0.0.4: 79/79 verificações aprovadas (sem sockets; headless)."
+        ],
+        "log": "godot/features_004_test.log"
+      },
+      {
+        "name": "features_005_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Integração 0.0.5: 77/77 verificações aprovadas (cena real; sem sockets)."
+        ],
+        "log": "godot/features_005_test.log"
+      },
+      {
+        "name": "features_006_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Integração 0.0.6: 16/16 verificações aprovadas (física real; sem sockets)."
+        ],
+        "log": "godot/features_006_test.log"
+      },
+      {
+        "name": "features_007_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Integração 0.0.7: 36/36 verificações aprovadas (cena real; sem sockets)."
+        ],
+        "log": "godot/features_007_test.log"
+      },
+      {
+        "name": "features_008_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Integração 0.0.8: 40/40 verificações aprovadas."
+        ],
+        "log": "godot/features_008_test.log"
+      },
+      {
+        "name": "gameplay_010_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Gameplay 0.1.0: 243/243 verificações aprovadas."
+        ],
+        "log": "godot/gameplay_010_test.log"
+      },
+      {
+        "name": "grass_distance_008_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Alcance da grama 0.0.9: 75/75 verificações aprovadas."
+        ],
+        "log": "godot/grass_distance_008_test.log"
+      },
+      {
+        "name": "grass_field_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Campo de grama: 27/27 verificações aprovadas."
+        ],
+        "log": "godot/grass_field_test.log"
+      },
+      {
+        "name": "houses_008_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Casas novas 0.0.8: 45/45 verificações aprovadas."
+        ],
+        "log": "godot/houses_008_test.log"
+      },
+      {
+        "name": "hud_004_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "HUD 0.0.4: 19 verificações aprovadas."
+        ],
+        "log": "godot/hud_004_test.log"
+      },
+      {
+        "name": "hud_011_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "HUD/Mapa/Marcador 0.1.1: 5768/5768 verificações aprovadas."
+        ],
+        "log": "godot/hud_011_test.log"
+      },
+      {
+        "name": "hud_customization_008_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "HUD 0.0.8: 59/59 verificações aprovadas."
+        ],
+        "log": "godot/hud_customization_008_test.log"
+      },
+      {
+        "name": "hud_drag_visibility_fix_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "HUD drag and visibility: 50/50 verificações aprovadas."
+        ],
+        "log": "godot/hud_drag_visibility_fix_test.log"
+      },
+      {
+        "name": "hud_touch_hotfix_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "HUD touch hotfix: 41/41 verificações aprovadas."
+        ],
+        "log": "godot/hud_touch_hotfix_test.log"
+      },
+      {
+        "name": "integration_009_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Integração real 0.0.9: 44/44 verificações aprovadas."
+        ],
+        "log": "godot/integration_009_test.log"
+      },
+      {
+        "name": "integration_011_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Integração 0.1.1: 43/43 verificações aprovadas (cena real e anfitrião ENet)."
+        ],
+        "log": "godot/integration_011_test.log"
+      },
+      {
+        "name": "inventory_005_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Inventário/controles 0.0.5: 61 verificações, 0 falhas."
+        ],
+        "log": "godot/inventory_005_test.log"
+      },
+      {
+        "name": "lan_discovery_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Descoberta LAN: 52/52 verificações aprovadas (sem sockets)."
+        ],
+        "log": "godot/lan_discovery_test.log"
+      },
+      {
+        "name": "lan_lobby_006_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Lobby rede local 0.0.9: 46/46 verificações aprovadas (sem sockets)."
+        ],
+        "log": "godot/lan_lobby_006_test.log"
+      },
+      {
+        "name": "lan_session_006_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Fachada LAN 0.0.6: 58/58 verificações aprovadas (sem sockets)."
+        ],
+        "log": "godot/lan_session_006_test.log"
+      },
+      {
+        "name": "landscape_008_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Paisagem 0.0.8: 162/162 verificações aprovadas."
+        ],
+        "log": "godot/landscape_008_test.log"
+      },
+      {
+        "name": "launcher_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Lobby/gráficos 0.0.9: 35/35 verificações aprovadas."
+        ],
+        "log": "godot/launcher_test.log"
+      },
+      {
+        "name": "loading_010_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Carregamento 0.1.0: 9/9 verificações aprovadas."
+        ],
+        "log": "godot/loading_010_test.log"
+      },
+      {
+        "name": "lobby_009_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Lobby 0.0.9: 33/33 verificações aprovadas."
+        ],
+        "log": "godot/lobby_009_test.log"
+      },
+      {
+        "name": "lobby_010_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Lobby e inventário 0.1.0: 60/60 verificações aprovadas."
+        ],
+        "log": "godot/lobby_010_test.log"
+      },
+      {
+        "name": "lobby_011_data_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Lobby/perfil/áudio 0.1.1: 43/43 verificações aprovadas."
+        ],
+        "log": "godot/lobby_011_data_test.log"
+      },
+      {
+        "name": "lobby_011_ui_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Lobby/interface0.1.1: 62/62 verificações aprovadas."
+        ],
+        "log": "godot/lobby_011_ui_test.log"
+      },
+      {
+        "name": "locomotion_controls_006_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Controles de locomoção 0.0.6: 72/72 verificações aprovadas."
+        ],
+        "log": "godot/locomotion_controls_006_test.log"
+      },
+      {
+        "name": "loot_domain_011_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Loot e consumíveis 0.1.1: 37/37 verificações aprovadas."
+        ],
+        "log": "godot/loot_domain_011_test.log"
+      },
+      {
+        "name": "loot_runtime_011_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Loot runtime 0.1.1: 23/23 verificações aprovadas."
+        ],
+        "log": "godot/loot_runtime_011_test.log"
+      },
+      {
+        "name": "match_ui_009_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Partida/minimapa 0.0.9: 50/50 verificações aprovadas."
+        ],
+        "log": "godot/match_ui_009_test.log"
+      },
+      {
+        "name": "materials_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Materiais: 74/74 verificações aprovadas (dados; sem validação visual de GPU)."
+        ],
+        "log": "godot/materials_test.log"
+      },
+      {
+        "name": "mobile_controls_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Controles móveis: 117 verificações aprovadas."
+        ],
+        "log": "godot/mobile_controls_test.log"
+      },
+      {
+        "name": "models_010_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Modelos/animações migrados 0.1.1: 53/53 verificações aprovadas."
+        ],
+        "log": "godot/models_010_test.log"
+      },
+      {
+        "name": "models_011_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Modelos 0.1.1: 124/124 verificações aprovadas."
+        ],
+        "log": "godot/models_011_test.log"
+      },
+      {
+        "name": "movement_006_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Locomoção 0.0.6: 32/32 verificações aprovadas (física real; sem sockets)."
+        ],
+        "log": "godot/movement_006_test.log"
+      },
+      {
+        "name": "movement_011_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Movimento e câmera 0.1.1: 22/22 verificações aprovadas."
+        ],
+        "log": "godot/movement_011_test.log"
+      },
+      {
+        "name": "movement_surfaces_008_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Superfícies de movimento 0.0.8: 10/10 verificações aprovadas."
+        ],
+        "log": "godot/movement_surfaces_008_test.log"
+      },
+      {
+        "name": "network_011_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Rede/autoridade 0.1.1: 37/37 verificações aprovadas."
+        ],
+        "log": "godot/network_011_test.log"
+      },
+      {
+        "name": "network_movement_006_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Rede/movimento006: 13/13 verificações aprovadas."
+        ],
+        "log": "godot/network_movement_006_test.log"
+      },
+      {
+        "name": "network_social_009_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Rede/social 0.0.9: 72/72 verificações aprovadas."
+        ],
+        "log": "godot/network_social_009_test.log"
+      },
+      {
+        "name": "online_world_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Mundo online e UI: 18/18 verificações aprovadas (sem UDP)."
+        ],
+        "log": "godot/online_world_test.log"
+      },
+      {
+        "name": "player_input_gate_009_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Entrada e física 0.0.9: 17/17 verificações aprovadas."
+        ],
+        "log": "godot/player_input_gate_009_test.log"
+      },
+      {
+        "name": "player_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Física do personagem: 21/21 verificações aprovadas."
+        ],
+        "log": "godot/player_test.log"
+      },
+      {
+        "name": "remote_player_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Avatar remoto e arma: 36/36 verificações aprovadas."
+        ],
+        "log": "godot/remote_player_test.log"
+      },
+      {
+        "name": "room_registry_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Salas e combate: 56/56 verificações aprovadas."
+        ],
+        "log": "godot/room_registry_test.log"
+      },
+      {
+        "name": "runtime_optimization_010_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Runtime 0.1.0: 67/67 verificações aprovadas."
+        ],
+        "log": "godot/runtime_optimization_010_test.log"
+      },
+      {
+        "name": "session_005_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Protocolo online 0.0.9: 21/21 verificações aprovadas (sem rede)."
+        ],
+        "log": "godot/session_005_test.log"
+      },
+      {
+        "name": "session_retry_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Reconexão inicial: 47/47 verificações aprovadas (sem sockets)."
+        ],
+        "log": "godot/session_retry_test.log"
+      },
+      {
+        "name": "settlements_007_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Construções 0.0.8: 122/122 verificações aprovadas; 9 abrigos, 16224 triângulos."
+        ],
+        "log": "godot/settlements_007_test.log"
+      },
+      {
+        "name": "terrain_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Terreno: 15/15 verificações aprovadas; 256 raios, erro máximo 0.00001502963682 m."
+        ],
+        "log": "godot/terrain_test.log"
+      },
+      {
+        "name": "time_rules_011_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Horário 0.1.1: 55/55 verificações aprovadas."
+        ],
+        "log": "godot/time_rules_011_test.log"
+      },
+      {
+        "name": "ui_modes_010_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "HUD e modos 0.1.0: 38/38 verificações aprovadas."
+        ],
+        "log": "godot/ui_modes_010_test.log"
+      },
+      {
+        "name": "vpn_lobby_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Lobby IP/VPN e diagnóstico público 0.0.9: 56/56 verificações aprovadas (sem sockets)."
+        ],
+        "log": "godot/vpn_lobby_test.log"
+      },
+      {
+        "name": "water_audio_integration_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Integração água/áudio: 12/12 verificações aprovadas."
+        ],
+        "log": "godot/water_audio_integration_test.log"
+      },
+      {
+        "name": "water_impacts_008_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Impactos na água 0.0.8: 20/20 verificações aprovadas."
+        ],
+        "log": "godot/water_impacts_008_test.log"
+      },
+      {
+        "name": "water_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Água e leito: 16/16 verificações aprovadas; 1244 triângulos; menor normal da margem 0.85421949625015."
+        ],
+        "log": "godot/water_test.log"
+      },
+      {
+        "name": "weapon_cover_008_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Cobertura das armas 0.0.8: 8/8 verificações aprovadas."
+        ],
+        "log": "godot/weapon_cover_008_test.log"
+      },
+      {
+        "name": "weapon_effects_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Efeitos 0.0.5: 120/120 verificações aprovadas."
+        ],
+        "log": "godot/weapon_effects_test.log"
+      },
+      {
+        "name": "weapon_locomotion_006_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Balanço e postura 0.0.6: 37/37 verificações aprovadas."
+        ],
+        "log": "godot/weapon_locomotion_006_test.log"
+      },
+      {
+        "name": "weapon_model_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Modelos 0.0.5: 145/145 verificações aprovadas."
+        ],
+        "log": "godot/weapon_model_test.log"
+      },
+      {
+        "name": "weapon_polish_008_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Armas 0.0.8: 12138/12138 verificações aprovadas."
+        ],
+        "log": "godot/weapon_polish_008_test.log"
+      },
+      {
+        "name": "weapons_005_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Armas e melee 0.0.5: 79/79 verificações aprovadas."
+        ],
+        "log": "godot/weapons_005_test.log"
+      },
+      {
+        "name": "world_009_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Mundo 0.0.9: 118/118 verificações aprovadas."
+        ],
+        "log": "godot/world_009_test.log"
+      },
+      {
+        "name": "world_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Integração do mapa: 18/18 verificações aprovadas."
+        ],
+        "log": "godot/world_test.log"
+      },
+      {
+        "name": "zombie_audio_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Áudio zumbi: 25/25 verificações aprovadas (driver dummy; sem avaliação auditiva)."
+        ],
+        "log": "godot/zombie_audio_test.log"
+      },
+      {
+        "name": "zombie_presentation_007_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Zumbis e sangue 0.0.7: 32/32 verificações aprovadas (sem GPU/rede)."
+        ],
+        "log": "godot/zombie_presentation_007_test.log"
+      },
+      {
+        "name": "zombie_rules_007_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Zumbis 0.0.7: 50/50 verificações aprovadas (sem sockets)."
+        ],
+        "log": "godot/zombie_rules_007_test.log"
+      },
+      {
+        "name": "zombie_ui_007_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "UI zumbis 0.0.9: 39/39 verificações aprovadas (sem sockets)."
+        ],
+        "log": "godot/zombie_ui_007_test.log"
+      },
+      {
+        "name": "zombie_world_007_test",
+        "exit": 0,
+        "errors": [],
+        "summary": [
+          "Mundo zumbi 0.0.7: 27/27 verificações aprovadas (regras/apresentação reais; sem sockets)."
+        ],
+        "log": "godot/zombie_world_007_test.log"
+      }
+    ]
+  },
+  "node": {
+    "passed_tests": 72,
+    "total_tests": 72,
+    "log": "backend.log"
+  },
+  "enet": {
+    "passed_checks": 52,
+    "processes": 3,
+    "log": "enet.log",
+    "results": "enet-results.json"
+  },
+  "android": {
+    "policy": "android-policy.log",
+    "native_validation": "android-standard.log",
+    "compiled_apk": false
+  },
+  "limits": [
+    "No Android device FPS or installation measured.",
+    "No public backend deployment or Google OAuth configuration performed.",
+    "Battle Royale full game and Stage2 not implemented."
+  ]
+}

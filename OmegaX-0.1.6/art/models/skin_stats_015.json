@@ -1,0 +1,62 @@
+{
+  "mr_shadow": {
+    "triangles": 8886,
+    "vertices": 4647,
+    "bones": 28,
+    "weighted_transition_vertices": 1194,
+    "surfaces": 1,
+    "glb_bytes": 390112,
+    "source_blend": "art/models/sources/mr_shadow.blend",
+    "reference": "art/references/mr_shadow.jpg",
+    "runtime_vertices": 5119,
+    "runtime_triangles": 8886
+  },
+  "tuneco": {
+    "triangles": 19346,
+    "vertices": 10175,
+    "bones": 30,
+    "weighted_transition_vertices": 3932,
+    "surfaces": 1,
+    "glb_bytes": 842996,
+    "source_blend": "art/models/sources/tuneco.blend",
+    "reference": "art/references/tuneco.jpg",
+    "runtime_vertices": 11206,
+    "runtime_triangles": 19346
+  },
+  "martin": {
+    "triangles": 21356,
+    "vertices": 11206,
+    "bones": 30,
+    "weighted_transition_vertices": 4362,
+    "surfaces": 1,
+    "glb_bytes": 1004368,
+    "source_blend": "art/models/sources/martin.blend",
+    "reference": "art/references/martin.jpg",
+    "runtime_vertices": 13539,
+    "runtime_triangles": 21356
+  },
+  "kuro": {
+    "triangles": 16222,
+    "vertices": 8461,
+    "bones": 30,
+    "weighted_transition_vertices": 3947,
+    "surfaces": 1,
+    "glb_bytes": 655608,
+    "source_blend": "art/models/sources/kuro.blend",
+    "reference": "Original authored identity from existing GLB and supplied text; no image reference available",
+    "runtime_vertices": 8571,
+    "runtime_triangles": 16222
+  },
+  "maino": {
+    "triangles": 21854,
+    "vertices": 11309,
+    "bones": 30,
+    "weighted_transition_vertices": 4889,
+    "surfaces": 1,
+    "glb_bytes": 881148,
+    "source_blend": "art/models/sources/maino.blend",
+    "reference": "Original authored identity from existing GLB and supplied text; no image reference available",
+    "runtime_vertices": 11567,
+    "runtime_triangles": 21854
+  }
+}

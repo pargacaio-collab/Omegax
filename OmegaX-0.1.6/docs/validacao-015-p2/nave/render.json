@@ -1,0 +1,25 @@
+{
+	"adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+	"animated_node_transforms": false,
+	"engine": "4.7.2-stable (official)",
+	"note": "Native OpenGL capture; not an Android/iOS performance measurement.",
+	"nozzle_local_positions": [
+		[
+			-4.65,
+			-0.28,
+			8.09
+		],
+		[
+			4.65,
+			-0.28,
+			8.09
+		],
+		[
+			0,
+			-0.22,
+			8.28
+		]
+	],
+	"particle_count": 28,
+	"renderer": "gl_compatibility"
+}

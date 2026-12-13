@@ -1,0 +1,16 @@
+# Projeto de infraestrutura para o mantenedor. Não executa deploy nem cria cobranças sozinho.
+# A sala pública exige UMA instância: memória compartilhada por todas as conexões.
+# O plano gratuito pode suspender; serviço permanentemente acordado requer plano do provedor.
+services:
+  - type: web
+    name: omega-x-online
+    runtime: docker
+    plan: free
+    dockerfilePath: ./server_backend/Dockerfile
+    dockerContext: ./server_backend
+    healthCheckPath: /health
+    numInstances: 1
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production

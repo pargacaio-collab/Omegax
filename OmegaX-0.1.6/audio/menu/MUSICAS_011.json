@@ -1,0 +1,20 @@
+[
+  {
+    "id": "original",
+    "file": "audio/menu/project_x_night.ogg",
+    "default": true,
+    "sha256": "c16c45d1d1459f691693e6f164cfb142cb576d918d57b48eaafd7d427c78de5e",
+    "bytes": 312443,
+    "origin": "Composição existente, preservada da versão 0.1.0.",
+    "duration_seconds": 44.651156
+  },
+  {
+    "id": "remix",
+    "file": "audio/menu/omega_x_remix.mp3",
+    "default": false,
+    "sha256": "763501362966e9d593b333680c0d719e6639f967d95659d53ca917fcc221784e",
+    "bytes": 1418211,
+    "origin": "MP3 project_x_night_mixed.mp3 fornecido pelo criador para esta atualização.",
+    "duration_seconds": 44.69551
+  }
+]

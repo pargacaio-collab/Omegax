@@ -1,0 +1,236 @@
+WorkerThreadPool: 3 threads, 1 max low-priority.
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+Unrecognized output string "misc2" in mapping:
+030000008a2e0000dd10000011010000,Hand Held Legend GC Ultimate,a:b0,b:b2,back:b17,dpdown:b5,dpleft:b6,dpright:b7,dpup:b4,guide:b18,leftshoulder:b10,leftstick:b8,lefttrigger:a3,leftx:a0,lefty:a1,misc1:b19,misc2:b24,paddle1:b13,paddle2:b12,rightshoulder:b11,rightstick:b9,righttrigger:a4,rightx:a2,righty:a5,start:b16,x:b1,y:b3,platform:Linux,
+Unrecognized output string "misc2" in mapping:
+030000000d0f0000ab01000011010000,Horipad Steam,a:b0,b:b1,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b6,leftstick:b13,lefttrigger:a5,leftx:a0,lefty:a1,misc2:b2,paddle1:b19,paddle2:b18,paddle3:b15,paddle4:b5,rightshoulder:b7,rightstick:b14,righttrigger:a4,rightx:a2,righty:a3,start:b11,x:b3,y:b4,platform:Linux,
+Unrecognized output string "misc2" in mapping:
+050000000d0f00009601000091000000,Horipad Steam,a:b0,b:b1,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b6,leftstick:b13,lefttrigger:a5,leftx:a0,lefty:a1,misc2:b2,paddle1:b19,paddle2:b18,paddle3:b15,paddle4:b5,rightshoulder:b7,rightstick:b14,righttrigger:a4,rightx:a2,righty:a3,start:b11,x:b3,y:b4,platform:Linux,
+Unrecognized output string "misc2" in mapping:
+030000007e0500006920000011010000,Nintendo Switch 2 Pro Controller,a:b0,b:b1,back:b14,dpdown:b8,dpleft:b10,dpright:b9,dpup:b11,guide:b16,leftshoulder:b12,leftstick:b15,lefttrigger:b13,leftx:a0,lefty:a1~,misc1:b17,misc2:b20,paddle1:b18,paddle2:b19,rightshoulder:b4,rightstick:b7,righttrigger:b5,rightx:a2,righty:a3~,start:b6,x:b2,y:b3,platform:Linux,
+SDL: Init OK!
+Using "default" pen tablet driver...
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+Loading resource: res://default_bus_layout.tres
+CORE API HASH: 2475187701
+EDITOR API HASH: 3867286884
+Loading resource: res://tests/bot_navigation_budget_015_test.gd
+SceneTreeFTI: traversal method DEFAULT
+Loading resource: res://network/session.gd
+Loaded system CA certificates
+Loading resource: res://scenes/main.tscn
+Loading resource: res://scripts/main.gd
+Loading resource: res://art/houses/siding.png
+Loading resource: res://.godot/imported/siding.png-ff2b0adfac5fa5a7ec258b02611c5971.ctex
+Loading resource: res://art/houses/siding_normal.png
+Loading resource: res://.godot/imported/siding_normal.png-985c7ad74b129f558316ebfb68da1903.ctex
+Loading resource: res://art/houses/roof_tiles.png
+Loading resource: res://.godot/imported/roof_tiles.png-13ad549abbcc79a01c5dc28a1dead9ec.ctex
+Loading resource: res://art/houses/roof_tiles_normal.png
+Loading resource: res://.godot/imported/roof_tiles_normal.png-8dda291b44e60386d0c06676fbfe9f12.ctex
+Loading resource: res://art/houses/brick.png
+Loading resource: res://.godot/imported/brick.png-1c76d630e389d494afd93b0041e935b6.ctex
+Loading resource: res://art/houses/brick_normal.png
+Loading resource: res://.godot/imported/brick_normal.png-e9f0966f47d959a62c3379fba2054d7d.ctex
+Loading resource: res://art/houses/timber.png
+Loading resource: res://.godot/imported/timber.png-2ce3d78a99ff3c690453c5dc9969cb3d.ctex
+Loading resource: res://art/houses/timber_normal.png
+Loading resource: res://.godot/imported/timber_normal.png-58ee695e8914a55aebe834271afb94b5.ctex
+Loading resource: res://audio/houses/creak_1.wav
+Loading resource: res://.godot/imported/creak_1.wav-90d455e32311283e0b3516b5a019d5dd.sample
+Loading resource: res://audio/houses/creak_2.wav
+Loading resource: res://.godot/imported/creak_2.wav-f54dee94f18138c6a50586221740103c.sample
+Loading resource: res://audio/zombies/idle_1.wav
+Loading resource: res://.godot/imported/idle_1.wav-ed249f9689ac2e5193aed7dc5a9e8424.sample
+Loading resource: res://audio/zombies/idle_2.wav
+Loading resource: res://.godot/imported/idle_2.wav-c1c61167498ba3b3f815e2b289f3ae96.sample
+Loading resource: res://audio/zombies/hurt_1.wav
+Loading resource: res://.godot/imported/hurt_1.wav-31fd48e66f7653c60614765e3d052418.sample
+Loading resource: res://audio/zombies/hurt_2.wav
+Loading resource: res://.godot/imported/hurt_2.wav-2824187053d396e15810d078e1c0bc50.sample
+Loading resource: res://audio/zombies/death_1.wav
+Loading resource: res://.godot/imported/death_1.wav-b24cebad898b6b814bff00e21583e5a4.sample
+Loading resource: res://audio/zombies/death_2.wav
+Loading resource: res://.godot/imported/death_2.wav-073062f1cf501f45b567ad6651e1839c.sample
+Loading resource: res://art/lifecycle_shards.gdshader
+Loading resource: res://audio/lifecycle/spawn.wav
+Loading resource: res://.godot/imported/spawn.wav-275af50c6a1e123669da45824334da1d.sample
+Loading resource: res://audio/lifecycle/death.wav
+Loading resource: res://.godot/imported/death.wav-da7e40794090f760fd06e7414f1d3ac1.sample
+Loading resource: res://audio/lifecycle/downed.wav
+Loading resource: res://.godot/imported/downed.wav-bc2e48531805a136e6ad7d4f4cebc813.sample
+Loading resource: res://audio/lifecycle/revive.wav
+Loading resource: res://.godot/imported/revive.wav-4bac0a588992b6f15d9418c6d0ef9cb5.sample
+Loading resource: res://audio/lifecycle/marker.wav
+Loading resource: res://.godot/imported/marker.wav-6152678fb70b03966e4b74e59e0d304f.sample
+Loading resource: res://shaders/victory_012.gdshader
+Loading resource: res://art/references/project_x.jpg
+Loading resource: res://.godot/imported/project_x.jpg-8339f7d5cd56e9706288caa6a4d9a693.ctex
+Loading resource: res://art/location_column_011.gdshader
+Loading resource: res://art/ocean_012.gdshader
+Loading resource: res://art/coastline_mask_014.gdshaderinc
+Loading resource: res://art/fig_energy_012.gdshader
+Loading resource: res://art/fig_fire_012.gdshader
+Loading resource: res://audio/world_012/ocean_waves.wav
+Loading resource: res://.godot/imported/ocean_waves.wav-f54fdbbd929560e45771d91fcf6636e9.sample
+Loading resource: res://audio/world_012/fig_fire.wav
+Loading resource: res://.godot/imported/fig_fire.wav-3f946cd20257b7945fa616413e39b0ff.sample
+Loading resource: res://audio/omega_014/flight_ship_engine.wav
+Loading resource: res://.godot/imported/flight_ship_engine.wav-5ebfe452c8e4eaa1257567cf9f751e7d.sample
+Loading resource: res://audio/omega_014/flight_fall_wind.wav
+Loading resource: res://.godot/imported/flight_fall_wind.wav-6eceae648d96a35c320529be5a7af8bc.sample
+Loading resource: res://audio/omega_014/flight_glide_wind.wav
+Loading resource: res://.godot/imported/flight_glide_wind.wav-375d4a0db30091df47739ec2256dc5fa.sample
+Loading resource: res://scenes/remote_player.tscn
+Loading resource: res://scripts/remote_player.gd
+Loading resource: res://art/weapon_wrap_009.gdshader
+Loading resource: res://scripts/skin_avatar.gd
+Loading resource: res://art/skin_surface_010.gdshader
+Loading resource: res://art/contact_shadow.gdshader
+Loading resource: res://shaders/storm_rain_013.gdshader
+Loading resource: res://art/tree.gdshader
+Loading resource: res://art/tree_bark.png
+Loading resource: res://.godot/imported/tree_bark.png-615f6906bb03617fbbc840e138d70019.s3tc.ctex
+Loading resource: res://art/tree_bark_normal.png
+Loading resource: res://.godot/imported/tree_bark_normal.png-b7b14ac0e572723a262cd731cf333bc2.s3tc.ctex
+Loading resource: res://art/tree_foliage.png
+Loading resource: res://.godot/imported/tree_foliage.png-544fc17d0d389f357edf2ca460872915.s3tc.ctex
+Loading resource: res://art/tree_foliage_normal.png
+Loading resource: res://.godot/imported/tree_foliage_normal.png-f293706bf217bdea272f33d2ec2349fa.s3tc.ctex
+Loading resource: res://art/grass_blade_detail.png
+Loading resource: res://.godot/imported/grass_blade_detail.png-48bcbe1dd8ca01bc27849551d634c210.s3tc.ctex
+Loading resource: res://art/grass_blades.gdshader
+Loading resource: res://art/water.gdshader
+Loading resource: res://art/cloud.gdshader
+Loading resource: res://art/omega_sky.gdshader
+Loading resource: res://audio/grass_step_1.wav
+Loading resource: res://.godot/imported/grass_step_1.wav-7501f21d380e0701e00037261d21fad7.sample
+Loading resource: res://audio/grass_step_2.wav
+Loading resource: res://.godot/imported/grass_step_2.wav-9d74335c36a7e21a14dca362e6a1b569.sample
+Loading resource: res://audio/water_step_1.wav
+Loading resource: res://.godot/imported/water_step_1.wav-4393dd3842e1fefb4ab49217e1f73abc.sample
+Loading resource: res://audio/water_step_2.wav
+Loading resource: res://.godot/imported/water_step_2.wav-5c82ac454d944fb6524c349b7a18ddc8.sample
+Loading resource: res://audio/water_step_3.wav
+Loading resource: res://.godot/imported/water_step_3.wav-b490889abf17b6a4dc4d1e2334f89f9a.sample
+Loading resource: res://audio/water_step_4.wav
+Loading resource: res://.godot/imported/water_step_4.wav-170b56a7dc054c23534acb0df0bc84e1.sample
+Loading resource: res://audio/wood_step_1.wav
+Loading resource: res://.godot/imported/wood_step_1.wav-fa0cd9ebae9da57daddc61c22f99ae95.sample
+Loading resource: res://audio/wood_step_2.wav
+Loading resource: res://.godot/imported/wood_step_2.wav-0a43e260a21d8e870d8fbda778fa83f5.sample
+Loading resource: res://audio/wood_step_3.wav
+Loading resource: res://.godot/imported/wood_step_3.wav-d2a9ee22e319d1ecd2b4eee7a941e058.sample
+Loading resource: res://audio/wood_step_4.wav
+Loading resource: res://.godot/imported/wood_step_4.wav-0c76a36b39751991b93ea979565abd43.sample
+Loading resource: res://audio/omega_014/stone_step_1.wav
+Loading resource: res://.godot/imported/stone_step_1.wav-105525c38cc1199a2c7b7c52561033df.sample
+Loading resource: res://audio/omega_014/stone_step_2.wav
+Loading resource: res://.godot/imported/stone_step_2.wav-e4f373844fbe512940c7ebd348069982.sample
+Loading resource: res://audio/omega_014/stone_step_3.wav
+Loading resource: res://.godot/imported/stone_step_3.wav-4104af7338e7e6fece44f47e2ad1a2e0.sample
+Loading resource: res://audio/omega_014/dirt_step_1.wav
+Loading resource: res://.godot/imported/dirt_step_1.wav-86574271c1e8d5a42b3704950b8be0e7.sample
+Loading resource: res://audio/omega_014/dirt_step_2.wav
+Loading resource: res://.godot/imported/dirt_step_2.wav-c087b955f67169746d5a2fbb7d72fb20.sample
+Loading resource: res://audio/omega_014/dirt_step_3.wav
+Loading resource: res://.godot/imported/dirt_step_3.wav-0dc4ffbbcae85935df6849f1bdcf12f9.sample
+Loading resource: res://audio/omega_014/metal_step_1.wav
+Loading resource: res://.godot/imported/metal_step_1.wav-01902cee244cdd4c3c466dccd9bba71b.sample
+Loading resource: res://audio/omega_014/metal_step_2.wav
+Loading resource: res://.godot/imported/metal_step_2.wav-1ec23479bc4212a86b6be5782aec908f.sample
+Loading resource: res://audio/omega_014/metal_step_3.wav
+Loading resource: res://.godot/imported/metal_step_3.wav-c93a74cf78eb465b892af8a36b17cbe6.sample
+Loading resource: res://audio/omega_014/crouch_cloth.wav
+Loading resource: res://.godot/imported/crouch_cloth.wav-238d6d7eaf59dfb6a642049494302351.sample
+Loading resource: res://audio/jump.wav
+Loading resource: res://.godot/imported/jump.wav-caa262a56cc3712002c1b0d9d9015e3b.sample
+Loading resource: res://audio/land.wav
+Loading resource: res://.godot/imported/land.wav-e1e9dbd52c1100dfa8021a7bf1bfdf34.sample
+Loading resource: res://audio/combat_011/normal.wav
+Loading resource: res://.godot/imported/normal.wav-4a2a168919e841e5501f25c8e417e90b.sample
+Loading resource: res://audio/combat_011/shield.wav
+Loading resource: res://.godot/imported/shield.wav-caf95e567dbe09616ecd08ad48bc6c11.sample
+Loading resource: res://audio/combat_011/elimination.wav
+Loading resource: res://.godot/imported/elimination.wav-28bcd0a16e972445fbd4ea74506dd17a.sample
+Loading resource: res://audio/omega_014/flight_deploy.wav
+Loading resource: res://.godot/imported/flight_deploy.wav-904cb623999b00473ecf8b0a0cfee45a.sample
+Loading resource: res://scenes/player.tscn
+Loading resource: res://scenes/camera_rig.tscn
+Loading resource: res://art/grass_ground.png
+Loading resource: res://.godot/imported/grass_ground.png-e9c520d554b3c292c7c830e0da09bf03.s3tc.ctex
+Loading resource: res://art/grass_ground.gdshader
+Loading resource: res://art/grass_ground_normal.png
+Loading resource: res://.godot/imported/grass_ground_normal.png-001e94925eabaf8d453627680b1d679e.s3tc.ctex
+Loading resource: res://art/cliff_rock.png
+Loading resource: res://.godot/imported/cliff_rock.png-df281966807ff3e575d7bffebd7e1d02.s3tc.ctex
+Loading resource: res://art/cliff_rock_normal.png
+Loading resource: res://.godot/imported/cliff_rock_normal.png-6bb393a7b8ed557a91ab378fbf340f50.s3tc.ctex
+Loading resource: res://art/models/mr_shadow.glb
+Loading resource: res://.godot/imported/mr_shadow.glb-bf1f65f7083974a7cd7470fab9f6089f.scn
+Loading resource: res://audio/weapons/rifle_shot.wav
+Loading resource: res://.godot/imported/rifle_shot.wav-19e709f7224fb94d61e0f669e9245eef.sample
+Loading resource: res://audio/weapons/rifle_reload.wav
+Loading resource: res://.godot/imported/rifle_reload.wav-87c45327c1ed7321aa470f1ac4085d51.sample
+Loading resource: res://audio/weapons/rifle_empty.wav
+Loading resource: res://.godot/imported/rifle_empty.wav-e4f9885f93d682918289d1de90d51933.sample
+Loading resource: res://audio/omega_014/equip_rifle.wav
+Loading resource: res://.godot/imported/equip_rifle.wav-4475de53b355e5c867b0e49563b5fd25.sample
+Loading resource: res://art/minimap_012.png
+Loading resource: res://.godot/imported/minimap_012.png-a9cfc644d11391adddc213bd258936ae.ctex
+Loading resource: res://scripts/stage_one_011.gd
+Loading resource: res://art/loot_energy_011.gdshader
+Loading resource: res://art/loot_metal_011.gdshader
+Loading resource: res://audio/loot_011/chest_open.wav
+Loading resource: res://.godot/imported/chest_open.wav-0971da45d1f9628b5c3485a0cda50541.sample
+Loading resource: res://audio/loot_011/pickup.wav
+Loading resource: res://.godot/imported/pickup.wav-18e9a9c88edce8e699d9921fb3916201.sample
+Loading resource: res://audio/loot_011/drink.wav
+Loading resource: res://.godot/imported/drink.wav-fc3e1858a918d033b5836e40629abe4a.sample
+Loading resource: res://audio/loot_011/shield_recover.wav
+Loading resource: res://.godot/imported/shield_recover.wav-07022e51896e4112f2f0207e2aae1b86.sample
+Loading resource: res://audio/loot_011/shield_break.wav
+Loading resource: res://.godot/imported/shield_break.wav-bde21054b0c4f4fe341b3a17515b1e14.sample
+Loading resource: res://audio/loot_011/grenade_throw.wav
+Loading resource: res://.godot/imported/grenade_throw.wav-6b6b621ab4f14769cd528d7e529e6868.sample
+Loading resource: res://audio/loot_011/grenade_explode.wav
+Loading resource: res://.godot/imported/grenade_explode.wav-061a4a340ac0e90a64bee0a333de6eda.sample
+Loading resource: res://audio/loot_011/chest_hum.wav
+Loading resource: res://.godot/imported/chest_hum.wav-4d1c0cd548b3d60944607482ff156962.sample
+Loading resource: res://audio/loot_011/medkit.wav
+Loading resource: res://.godot/imported/medkit.wav-c431c1c602c4fa282283f03233a3cb3f.sample
+Loading resource: res://scripts/storm_presentation_012.gd
+Loading resource: res://shaders/storm_wall_012.gdshader
+Loading resource: res://audio/match_012/storm_energy.wav
+Loading resource: res://.godot/imported/storm_energy.wav-4fed8f158bff73f2bf9543b38a955fe0.sample
+Loading resource: res://scripts/battle_local_012.gd
+Loading resource: res://art/models/martin.glb
+Loading resource: res://.godot/imported/martin.glb-ba9138df9ee0f4e9d4a63ffbd393042a.scn
+Loading resource: res://art/models/kuro.glb
+Loading resource: res://.godot/imported/kuro.glb-dd984854d9424e5d4c33d386dcc3ed61.scn
+Loading resource: res://art/models/maino.glb
+Loading resource: res://.godot/imported/maino.glb-51300f0030cb95fca70880bca13125ad.scn
+Loading resource: res://art/models/tuneco.glb
+Loading resource: res://.godot/imported/tuneco.glb-8527c724e549d106fcec7e2b68a8b0d0.scn
+PASS All 25 concurrent bot requests complete without actor-order starvation
+PASS Shared sample ceiling and one route completion apply to every tick
+PASS Every accepted connector and graph edge still passes exact real-wall and terrain validation
+PASS The validated 0.1.5 map graph remains compatible
+NAV_BUDGET015 {"completed":25,"max_samples":82,"max_wait":2.59999999999999,"max_work_usec":2015,"requests":25,"ticks":27,"valid":true}
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"
+Leaked instance: AudioStreamWAV:9223372210683516346 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372210700293563 - Reference count: 1
+Leaked instance: AudioStreamWAV:9223372214978483766 - Reference count: 1
+Leaked instance: AudioStreamWAV:9223372215968339526 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372219994871408 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372260746731289 - Reference count: 1
+Hint: Leaked instances typically happen when nodes are removed from the scene tree (with `remove_child()`) but not freed (with `free()` or `queue_free()`).
+Orphan StringName: SFX (static: 0, total: 6)
+StringName: 1 unclaimed string names at exit.

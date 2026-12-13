@@ -1,0 +1,43 @@
+{
+  "mr_shadow": {
+    "stable_bone_rest_and_hierarchy": true,
+    "bones": 28,
+    "mesh_nodes": [
+      "CharacterSurface",
+      "ShadowAceCard"
+    ],
+    "material_count": 1
+  },
+  "tuneco": {
+    "stable_bone_rest_and_hierarchy": true,
+    "bones": 30,
+    "mesh_nodes": [
+      "CharacterSurface"
+    ],
+    "material_count": 1
+  },
+  "martin": {
+    "stable_bone_rest_and_hierarchy": true,
+    "bones": 30,
+    "mesh_nodes": [
+      "CharacterSurface"
+    ],
+    "material_count": 1
+  },
+  "kuro": {
+    "stable_bone_rest_and_hierarchy": true,
+    "bones": 30,
+    "mesh_nodes": [
+      "CharacterSurface"
+    ],
+    "material_count": 1
+  },
+  "maino": {
+    "stable_bone_rest_and_hierarchy": true,
+    "bones": 30,
+    "mesh_nodes": [
+      "CharacterSurface"
+    ],
+    "material_count": 1
+  }
+}

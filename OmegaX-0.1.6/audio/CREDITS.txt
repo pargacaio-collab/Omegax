@@ -1,0 +1,42 @@
+OMEGA X — AUDIO 0.1.5
+
+Copyright (c) 2026 Project X. Todos os direitos reservados.
+
+O banco atual contém 133 WAVs PCM16 mono (4.114.690 bytes): 122 a 22050 Hz
+e 11 a 44100 Hz. Os caminhos foram preservados. As seis vozes originais
+dos zumbis foram restauradas; as demais revisões são sínteses próprias do projeto.
+Patch: quatro passos de madeira novos, sem reaproveitar os WAVs anteriores;
+quatro passos de água também foram substituídos por novos impactos e splashes
+de água rasa. As duas músicas permanecem byte a byte como na versão base;
+as revisões de SFX estão discriminadas no manifesto por arquivo. O Patch 4 acrescenta confirmações originais de 0,76 s e 0,82 s,
+com impacto de pressão, ressonâncias metálicas e energia ascendente, produzidas
+por tools/build_elimination_audio_015.py, sem amostras externas.
+Geradores dos passos: tools/generate_wood_steps_015_patch.py e
+tools/generate_water_steps_015_patch.py. Nenhuma gravação externa ou amostra de outro
+jogo foi usada. Gerador: tools/generate_audio_015.py (Python 3/numpy).
+Manifesto completo, camadas, métricas PCM e hashes antes/depois:
+audio/ORIGINAL_SFX_015.json. A checagem usa --check.
+
+A música Clássica permanece a composição original do projeto. O MP3 Omega X
+Remix foi fornecido pelo criador e não é atribuído ao gerador. Ambos os arquivos
+de música são preservados byte a byte da 0.1.4; origem e hashes históricos:
+audio/menu/MUSICAS_011.json. As músicas não são efeitos substituídos.
+
+A síntese de zumbis é não verbal, sem voz de pessoa identificável. Pássaros e
+insetos são timbres sintéticos estilizados. A validação automática verifica PCM,
+recursos e eventos; audição subjetiva em fones/celular não foi realizada neste
+ambiente e permanece uma verificação de qualidade separada.
+
+HOTFIX — ZUMBIS
+As seis vozes originais de idle/dano/morte foram restauradas byte a byte da
+0.1.4 (mesmos arquivos desde a 0.0.9), por solicitação do criador. Elas são
+exceção à renovação geral anterior e permanecem preservadas pelo gerador.
+
+HOTFIX — ARMAS E TROCA
+Sniper, escopeta, faca e os seis equipamentos de armas receberam novos WAVs
+de pressão e atrito aperiódicos, sem as notas/chirps do gerador genérico.
+Fonte reproduzível: tools/build_weapon_hotfix_015.py (44100 Hz, PCM16 mono).
+Não foram usadas gravações nem amostras externas. A verificação numérica e de
+reprodução não substitui avaliação subjetiva em fones ou no celular.
+
+Hotfix 2 — sniper: composição original de estalo balístico, corpo curto, reflexos externos e ferrolho; tools/build_weapon_hotfix_015.py. Sem amostras de Fortnite ou de terceiros.

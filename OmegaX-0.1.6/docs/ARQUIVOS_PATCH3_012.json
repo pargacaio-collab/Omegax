@@ -1,0 +1,510 @@
+{
+  "base": "Omega-X-0.1.2-Patch2",
+  "files": [
+    {
+      "path": "README.md",
+      "change": "modified",
+      "sha256": "ad697a2799c3dddfda0bbdce5f2581a5c0116eb14fb3da723dca3c8726cb1921"
+    },
+    {
+      "path": "art/grass_blades.gdshader",
+      "change": "modified",
+      "sha256": "c691ca1c7c1b1f8cd25263c4d157a5c6ea3213ba94f89a3f81ccb5a56b4ef95e"
+    },
+    {
+      "path": "art/grass_ground.gdshader",
+      "change": "modified",
+      "sha256": "a265884e0de72fc68c7dcb136d747e83f2cdd836f57670e3d0064550eadd84de"
+    },
+    {
+      "path": "art/ocean_012.gdshader",
+      "change": "modified",
+      "sha256": "1ee9fde4954cf70ab03b445a7b101224e8d4fdade86c7f8d3f3360b7f9047e6c"
+    },
+    {
+      "path": "docs/PATCH3_0.1.2.md",
+      "change": "added",
+      "sha256": "ac1b1ac78b19fa897231a52a6f2cc98aa55704a9b7d443d73b34fc0791ab5c31"
+    },
+    {
+      "path": "docs/REVISAO_0.0.9.md",
+      "change": "modified",
+      "sha256": "78355269204ef3752de4aacad442a28797ca400d4a2fe7a93cd8c0f08a16e3f9"
+    },
+    {
+      "path": "docs/validacao-patch3-012/boot-final.log",
+      "change": "added",
+      "sha256": "392dbcf68db480795345ca80a2b691928c3106b63b1a0fcfe4a30e0299c66f4c"
+    },
+    {
+      "path": "docs/validacao-patch3-012/bot-runtime.log",
+      "change": "added",
+      "sha256": "224b1d9bcbd296de908445091d5f21a9bab4913e7def96db064deedde83ea7ad"
+    },
+    {
+      "path": "docs/validacao-patch3-012/coast-test.log",
+      "change": "added",
+      "sha256": "37629e2ca3ca5ea7493cf481d96dcf0d5c4694f1f75753883e0fea115fa3e3e9"
+    },
+    {
+      "path": "docs/validacao-patch3-012/coast/README.md",
+      "change": "added",
+      "sha256": "4868c7d3ba6ae3d816e330bb2f5e54e55620c2f8dc3df482638ffc0a5d2a0dca"
+    },
+    {
+      "path": "docs/validacao-patch3-012/coast/coast-gl.log",
+      "change": "added",
+      "sha256": "afe7a35fb4267880f72379eb83d2abd97b96a3d437802d5e93cd70db9a08273c"
+    },
+    {
+      "path": "docs/validacao-patch3-012/coast/coast-test.log",
+      "change": "added",
+      "sha256": "1c16e01a0d0c5c7e9786105dda6ad96f52e1493a39d15f49cf3b067ec1f22a0b"
+    },
+    {
+      "path": "docs/validacao-patch3-012/coast/world-export.log",
+      "change": "added",
+      "sha256": "da6374ad9b05a1c8ef925e298c93f36cf7675ee6886b7df780fad135108a78f9"
+    },
+    {
+      "path": "docs/validacao-patch3-012/coast/world-layout-test.log",
+      "change": "added",
+      "sha256": "3b39b3001e4da622a00489e719f1697425ace657b56100426d3b370184bf29ca"
+    },
+    {
+      "path": "docs/validacao-patch3-012/enet-final.log",
+      "change": "added",
+      "sha256": "242484e79ff992e212dde7b5b6867af4b20f3f856c8ca311ed30e30c23794865"
+    },
+    {
+      "path": "docs/validacao-patch3-012/flight-main.log",
+      "change": "added",
+      "sha256": "44ea7f9e1e73f44a8d9e1070b37e3be00a3c83b03d47e319352dcee71b7f7ced"
+    },
+    {
+      "path": "docs/validacao-patch3-012/flight-regression.log",
+      "change": "added",
+      "sha256": "7455ac12a3afcdc577915b79bc01199639d13b2f7dcc16e7458793537d3affab"
+    },
+    {
+      "path": "docs/validacao-patch3-012/flight-rules-final.log",
+      "change": "added",
+      "sha256": "03b4505da88d15de924dc391fea5a79c1c837e4592a1254546ba6bf1c3c5c52d"
+    },
+    {
+      "path": "docs/validacao-patch3-012/flight-stability.log",
+      "change": "added",
+      "sha256": "772aff1d9d28e00193bb2b3d2cbde318d4a4b84f318b4c4dc30a8f9dd4aef5b2"
+    },
+    {
+      "path": "docs/validacao-patch3-012/goal.log",
+      "change": "added",
+      "sha256": "7020c04c8e7de0e88a3aff17c3bcdcccac68f4dd5ad07b1385ae43c5929fa892"
+    },
+    {
+      "path": "docs/validacao-patch3-012/height.log",
+      "change": "added",
+      "sha256": "9cc2d9bcde1398559f7ea22d5ddf6d10af81532c421616c1dd9628ed1637493c"
+    },
+    {
+      "path": "docs/validacao-patch3-012/launch-network-final.log",
+      "change": "added",
+      "sha256": "05db62d0bc084dc679f8f3f42e464aca02aa919bfc0da4814eaeaa4dfabea31f"
+    },
+    {
+      "path": "docs/validacao-patch3-012/load-final.log",
+      "change": "added",
+      "sha256": "915956a4ea590fab837bd8cbe375ac66e3515086241847360b7719b1b0f44fb1"
+    },
+    {
+      "path": "docs/validacao-patch3-012/load-ultra.log",
+      "change": "added",
+      "sha256": "6425de257ce1cc5d6cd85805695a46e4274748fbc850e864066b5f6972cf7357"
+    },
+    {
+      "path": "docs/validacao-patch3-012/lobby-capture-final.log",
+      "change": "added",
+      "sha256": "ff13cbf21099ab5226633b12b51998e23b2a4441b69c80f8872fa61a1a0ce3aa"
+    },
+    {
+      "path": "docs/validacao-patch3-012/lobby-final.log",
+      "change": "added",
+      "sha256": "a56ba1ff9f7c1f70b0d837cac149dc0a971f13190d8c1ed166a6dd0339be9792"
+    },
+    {
+      "path": "docs/validacao-patch3-012/lobby-small.log",
+      "change": "added",
+      "sha256": "607fe12af982f7733e52a1502b05998c841246b342120ec32f4258a5a3569241"
+    },
+    {
+      "path": "docs/validacao-patch3-012/loot-final.log",
+      "change": "added",
+      "sha256": "de2d8c1b0913317ab2655f0cb8dfd9e796876663896da8b853bf45dff331e35f"
+    },
+    {
+      "path": "docs/validacao-patch3-012/loot-gl.log",
+      "change": "added",
+      "sha256": "aa6dbdea74731dc889339a6c5e880332969c45459c811edc75cadaf8d95c9307"
+    },
+    {
+      "path": "docs/validacao-patch3-012/main-final.log",
+      "change": "added",
+      "sha256": "db6fe4b357b3f9adecdbf42c41c8b266d5ebd0edf6154a9da4ca53e032f0b98b"
+    },
+    {
+      "path": "docs/validacao-patch3-012/node-full-final.log",
+      "change": "added",
+      "sha256": "ee8cf623eea02c86d65726626d64ffc1e0d626199bf4fe1ff9c5ed1e55c054b6"
+    },
+    {
+      "path": "docs/validacao-patch3-012/skins-preservadas.json",
+      "change": "added",
+      "sha256": "811ee27f9aaf7fbc03ab539d1d80e499f6b19d9da3b41c4ea1fa44c31afd1ab5"
+    },
+    {
+      "path": "docs/validacao-patch3-012/world-test.log",
+      "change": "added",
+      "sha256": "e064f38971b1c4968166f25c9d0735d5e0f90b0fd7a6f82bf127a2f6a0e3fbfa"
+    },
+    {
+      "path": "export_presets.cfg",
+      "change": "modified",
+      "sha256": "d9d67fb72b0ead3ad745df1d434faf906d265adcaf6408ecf3a2d8a9ce63848b"
+    },
+    {
+      "path": "network/battle_royale_rules_012.gd",
+      "change": "modified",
+      "sha256": "b6f4f29d47aa91727d7acf5f2cfe4481592f075aa5b1bca84e3d54057c596f65"
+    },
+    {
+      "path": "project.godot",
+      "change": "modified",
+      "sha256": "10900569cdb0eee86c3c8748db43ea5232c0f6625d5044985ea3874ce941b529"
+    },
+    {
+      "path": "scripts/battle_presentation_012.gd",
+      "change": "modified",
+      "sha256": "575d5d93293fd231c499709c3ac3b07cd519b0235d3d8704682d12e3613445ce"
+    },
+    {
+      "path": "scripts/boot_009.gd",
+      "change": "modified",
+      "sha256": "5db41822d58cb82b55e420878cdbf19e701704ea83ec3f02221aa525c0fd2e03"
+    },
+    {
+      "path": "scripts/coastline_012.gd",
+      "change": "added",
+      "sha256": "d0506fe153cde1d4a34364cd7f9e60986fe4e689dcb324966a4df75a711165ca"
+    },
+    {
+      "path": "scripts/coastline_012.gd.uid",
+      "change": "added",
+      "sha256": "c9d717ec71ecd3ca905b70586f533be764c44d4267d5ae53be14fb5fe90ca654"
+    },
+    {
+      "path": "scripts/flight_motion_012.gd",
+      "change": "modified",
+      "sha256": "6688560aefafdadaf0f0f7ece27abd2a220622f77b6a0b0baf365420d8c8a1dc"
+    },
+    {
+      "path": "scripts/flight_presentation_012.gd",
+      "change": "modified",
+      "sha256": "cae4d12a5b1f5edcdc117490a18daf8c988f65ca5e696438e9dc593000ae4044"
+    },
+    {
+      "path": "scripts/forest.gd",
+      "change": "modified",
+      "sha256": "7baddfdb93e3da9ff5394a36a371116e77105a9d5f5c64b82b3dcdca43250cb0"
+    },
+    {
+      "path": "scripts/grass_field.gd",
+      "change": "modified",
+      "sha256": "383224c73f5e2be0d44ad3678dcaa032995dcf3feef1c8b3eea7d44cd73307f3"
+    },
+    {
+      "path": "scripts/item_catalog_011.gd",
+      "change": "modified",
+      "sha256": "14369ae1d20be5d6cf7d248c70a48f79a4140ccd8462f3f0e64213e431ae80df"
+    },
+    {
+      "path": "scripts/launcher.gd",
+      "change": "modified",
+      "sha256": "28c21619d47b4d4bd9533d9e81f969d90d662c7902fbf11b204011b9fdf25f3d"
+    },
+    {
+      "path": "scripts/loading_overlay_010.gd",
+      "change": "modified",
+      "sha256": "78b729d1ca51085194edb459c337410f2814c8d20807f96fdb12b6e8d3a27ebc"
+    },
+    {
+      "path": "scripts/lobby.gd",
+      "change": "modified",
+      "sha256": "9f85161d37f606fba7dc1b4558a2b1b8791fbecd0106d76ce77d03e8ffbed9ce"
+    },
+    {
+      "path": "scripts/loot_layout_012.gd",
+      "change": "modified",
+      "sha256": "de5b1ddb46546cc3be3fc9345bd64e19ff21948331c4018de932972d8b658d9a"
+    },
+    {
+      "path": "scripts/loot_world_011.gd",
+      "change": "modified",
+      "sha256": "59c1a8a785f98c64ebd8c9d326091f5c29a93ea1253fa5a251ab346bf9e0b4a8"
+    },
+    {
+      "path": "scripts/main.gd",
+      "change": "modified",
+      "sha256": "aadd21c6275fafb5fe634ffacb0d97d3f8936d4544a8dc35b8a2b1dbb898af28"
+    },
+    {
+      "path": "scripts/match_ui_009.gd",
+      "change": "modified",
+      "sha256": "3a340ff0495b1bf385775e002b7769fed89a97fd8972e1e29b3883d98d1e4a7e"
+    },
+    {
+      "path": "scripts/online_world.gd",
+      "change": "modified",
+      "sha256": "d8c33aa4e5ca6e2c43da79527a558f5bb4110661610775427423f2a9b5c5fc51"
+    },
+    {
+      "path": "scripts/pause_menu_009.gd",
+      "change": "modified",
+      "sha256": "b3921ff905502648a8e15103a94abe8da8ab6af49aabccfdf60f30c066431d11"
+    },
+    {
+      "path": "scripts/player.gd",
+      "change": "modified",
+      "sha256": "dd79163e6df182d54b45f193f43d4d01fbe9336c6a427b224e6939555937f9fa"
+    },
+    {
+      "path": "scripts/project_x_about_013.gd",
+      "change": "added",
+      "sha256": "ad53ef49b8c653d5425beefd3edc8eb7271d996fd7329cde286e9a16dd665fd4"
+    },
+    {
+      "path": "scripts/project_x_about_013.gd.uid",
+      "change": "added",
+      "sha256": "e111b8aefea35f946d652ed4bed0ba3745b568df01ad3752f697ef29c711fd0f"
+    },
+    {
+      "path": "scripts/pvp_options_012.gd",
+      "change": "modified",
+      "sha256": "43b7aff4d0eac996efcce9e7734890af2152bf962e491cc259ecd6cd5da2cd36"
+    },
+    {
+      "path": "scripts/pvp_touch_choice_013.gd",
+      "change": "added",
+      "sha256": "7619ac22ad4395e2a12333ea91dcba047922a1b2d6254a9be6c8a20d839f86f1"
+    },
+    {
+      "path": "scripts/pvp_touch_choice_013.gd.uid",
+      "change": "added",
+      "sha256": "269b3cb6267fd9a33d6410d1a64b744cfec4076c36f8bec7d7ab3d2b7534d655"
+    },
+    {
+      "path": "scripts/remote_player.gd",
+      "change": "modified",
+      "sha256": "e7abb1471025a6185e05f43684d9bce17e4d173cd9d4fe84d8b789a8fc84ad7e"
+    },
+    {
+      "path": "scripts/scene_loader.gd",
+      "change": "modified",
+      "sha256": "f2297c2f71fef51d99d5c04544bd36c8eb1c2182496f580502466593f74d2440"
+    },
+    {
+      "path": "scripts/simple_gun.gd",
+      "change": "modified",
+      "sha256": "eee0b97ebe255b33280ba91e572bf8a5ff55d455b77ad6f6404863f9b484f83d"
+    },
+    {
+      "path": "scripts/skin_preview.gd",
+      "change": "modified",
+      "sha256": "b0ce77cd4e1d017894d4aed285fb45ab5d3af94ff7e7690d333c52bbd62559af"
+    },
+    {
+      "path": "scripts/stage_authority_011.gd",
+      "change": "modified",
+      "sha256": "c78947de87fee63f61abb3914f70dff888a0c9519aef44a82829e4a7cf5a557e"
+    },
+    {
+      "path": "scripts/terrain.gd",
+      "change": "modified",
+      "sha256": "54d47c801a86611e25654d29736a0e3524cb8c9cb916b97bf93642e09f937dab"
+    },
+    {
+      "path": "scripts/world_environment_012.gd",
+      "change": "modified",
+      "sha256": "337a1e1f82c674ffb15412b153da3c35e979ac3e6f2d77cab3d14f6595234caa"
+    },
+    {
+      "path": "scripts/world_rules_012.gd",
+      "change": "modified",
+      "sha256": "e6030a5a129d292438c4fb1566e6cda0f80a9b89a5dff9b11a64f007cd470c0e"
+    },
+    {
+      "path": "server_backend/battle012.mjs",
+      "change": "modified",
+      "sha256": "7024389ccffbd356411a29e734ccb0c7aaa5b0d62fdcef16fb1ab1c399e13307"
+    },
+    {
+      "path": "server_backend/bot_navigation012.mjs",
+      "change": "modified",
+      "sha256": "4383bceab9480a180a7cffd316324716da46eb8e25ae103bb2ea03e271ff411a"
+    },
+    {
+      "path": "server_backend/chest_points_012.json",
+      "change": "modified",
+      "sha256": "ed0f01f6e9117ca53501612725bfeea4521efe91a676c1e49d79a3d4b5988ff8"
+    },
+    {
+      "path": "server_backend/coastline012.mjs",
+      "change": "added",
+      "sha256": "e2aecbc9993f1fda3a500b2bb3f3def47ed1301a1ddf9129255cabd5699729fd"
+    },
+    {
+      "path": "server_backend/export_world.gd",
+      "change": "modified",
+      "sha256": "b30c89b713cdba9c7c8fc0be2e1646aa03bc403586616dd0a0259d7c9e75d8bb"
+    },
+    {
+      "path": "server_backend/features012.test.mjs",
+      "change": "modified",
+      "sha256": "b333db8d15dd7d8b8122acd9c74439a3e011d9d6b9365c40956e1e8116d39115"
+    },
+    {
+      "path": "server_backend/game.mjs",
+      "change": "modified",
+      "sha256": "179cccd55d787c79e8e854ba42cfd7451ee2ea0db4643a78ea31dbc45d45f10d"
+    },
+    {
+      "path": "server_backend/houses.test.mjs",
+      "change": "modified",
+      "sha256": "0c1f9dfa077c966525ee2a90119eb50329cfc1dd706ad2e1e8ce7c42b72da82a"
+    },
+    {
+      "path": "server_backend/package.json",
+      "change": "modified",
+      "sha256": "2b95db2f77e1810af5af069de1c4036d0ee4f1b250335b9036e4d30b64ac3701"
+    },
+    {
+      "path": "server_backend/patch3_012.test.mjs",
+      "change": "added",
+      "sha256": "cdeff25a0d35056245700c7196a3f9ef8b687410bf14801778a52418c82ee2a9"
+    },
+    {
+      "path": "server_backend/stage011.mjs",
+      "change": "modified",
+      "sha256": "6a27f1fb670a598f8c03b826d09143e186ef92f3aca46040f227ab429cc01a83"
+    },
+    {
+      "path": "server_backend/world.json",
+      "change": "modified",
+      "sha256": "72e1a1a0fa02fee6d55be622d8c7dd59b9431d09ba11727e78a233704e8ba02b"
+    },
+    {
+      "path": "server_backend/world012.mjs",
+      "change": "modified",
+      "sha256": "3c6e39d72ff61638940294a4dc3bad83162e2718be3cf0fa3983fcd2bfa3e4ec"
+    },
+    {
+      "path": "tests/battle_royale_012_test.gd",
+      "change": "modified",
+      "sha256": "5ddd26e9eac1d365dc84d6a4e5573f5c8f14c3e009855381cf3ec97f80ed99a9"
+    },
+    {
+      "path": "tests/boot_loading_009_test.gd",
+      "change": "modified",
+      "sha256": "6925d96b00ce21bc3bf961e4d6bd4ce2a54aca36a131b115e4f33f62ad7bf8f6"
+    },
+    {
+      "path": "tests/bot_goal_patch3_test.gd",
+      "change": "added",
+      "sha256": "fb5b3e0fcf17388671bc65cf45d491449233229d1f44b6ac403fc1693875622c"
+    },
+    {
+      "path": "tests/bot_height_patch3_test.gd",
+      "change": "added",
+      "sha256": "7713e25e8fbeae1c77a07ae9a62d3d7de6ee2940ea9864a7eb26d04a04f063c5"
+    },
+    {
+      "path": "tests/coast_patch3_test.gd",
+      "change": "added",
+      "sha256": "5ab52503205bb6c11ee287622448058633943d5402c4491b55c4d3499c0940f0"
+    },
+    {
+      "path": "tests/flight_main_patch3_test.gd",
+      "change": "added",
+      "sha256": "8ded81051a77a764c3244ba90a7ab4b0b15a48d4f3942484e910759120ad69be"
+    },
+    {
+      "path": "tests/flight_patch2_test.gd",
+      "change": "modified",
+      "sha256": "a274d7d996da5a27fc6832fd6b09a36cc11092fcde6463b9791801ad4b761f05"
+    },
+    {
+      "path": "tests/flight_patch2_test.gd.uid",
+      "change": "added",
+      "sha256": "a65f211ea6a3e4065a9c6ed75a988d04973a298d5b2170a471b9ba7e633aed2b"
+    },
+    {
+      "path": "tests/flight_stability_patch_test.gd",
+      "change": "modified",
+      "sha256": "dc9af89369b5e94a708401e8206c58234cfd2fd216f891ae02d247568d8d37a2"
+    },
+    {
+      "path": "tests/integration_012_test.gd",
+      "change": "modified",
+      "sha256": "66a8a7f5ff8193da0b0912bc987bdc39c2d9b00455d03ed8b5cc465ba1f0d20c"
+    },
+    {
+      "path": "tests/launcher_test.gd",
+      "change": "modified",
+      "sha256": "6fd3f20c6b60c174c5194a21357cb13e6e80e6e5454eef3c47be45139fe968fc"
+    },
+    {
+      "path": "tests/loading_world_patch3_test.gd",
+      "change": "added",
+      "sha256": "c0a0808feafd128583b99afc55cbc68f9010641dae8f4ea261a8a949d68d2958"
+    },
+    {
+      "path": "tests/lobby_patch3_test.gd",
+      "change": "added",
+      "sha256": "7fc457b773f3fc493688b847dafd852d5ac3f23ab0b8a1b36161f4828c7f6282"
+    },
+    {
+      "path": "tests/loot_hands_feed_patch3_test.gd",
+      "change": "added",
+      "sha256": "657b63e49ae411514adbb5f46d50fdb90d384f6b3cf6e2faad46871a50bdb591"
+    },
+    {
+      "path": "tests/spectator_audio_orbit_patch2_test.gd.uid",
+      "change": "added",
+      "sha256": "1aa5478e191461939a17f4edffa9ddd0d68448cd9394138fa56d2b137eaaf44d"
+    },
+    {
+      "path": "tests/ui_patch_012_test.gd",
+      "change": "modified",
+      "sha256": "a1d4aa91f25a0f9219b3f9e9bd69466374fb6b8d850b35816a4962d11d98df05"
+    },
+    {
+      "path": "tests/world_layout_012_test.gd",
+      "change": "modified",
+      "sha256": "0557112b1a3a2b3ca1bbce8e39867963412a199e49639876abff5caab2cc63ce"
+    },
+    {
+      "path": "tools/capture_coast_patch3.gd",
+      "change": "added",
+      "sha256": "4093f058ff7dcc251db3d9b684e6b78887572afa8656b30099912518dacdab89"
+    },
+    {
+      "path": "tools/capture_loot_hands_patch3.gd",
+      "change": "added",
+      "sha256": "ba41df955d27b6c6bb7d8fc95d1b54050ce4bf11caf0c5fc54726babd4805185"
+    },
+    {
+      "path": "tools/package_012.py",
+      "change": "modified",
+      "sha256": "c6b058d7d4aa2e824b55ab7a9f32f0ba77ebfd982c46d7d709e184b7ff810bc1"
+    }
+  ]
+}

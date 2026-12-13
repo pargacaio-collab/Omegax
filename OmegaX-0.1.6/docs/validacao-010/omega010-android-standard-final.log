@@ -1,0 +1,8 @@
+test_standard_android_preserves_template_sdk (__main__.StandardAndroidExportTest.test_standard_android_preserves_template_sdk) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 24.371s
+
+OK
+PASS: native APK validation reproduces the SDK/Gradle blocker before the fix and removes it after.
+Limit: validation-only SDK/templates; no usable APK was compiled or installed.

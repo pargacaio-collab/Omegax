@@ -1,0 +1,11 @@
+Project X Night — Omega X 0.0.9
+
+Original procedural composition and synthesis for Project X.
+Interface sound effects hover, select, confirm and back replaced in 0.1.5.
+SFX generator: tools/generate_audio_015.py; audio/ORIGINAL_SFX_015.json.
+The two music tracks were preserved byte for byte.
+No music, melody recording, sound sample or game audio from Fortnite was used.
+
+Generator: tools/compose_menu_009.py
+Score: 86 BPM, 16 bars, stereo, 44.65-second loop.
+Copyright (c) 2026 Project X. All rights reserved.

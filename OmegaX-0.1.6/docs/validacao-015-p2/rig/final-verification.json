@@ -1,0 +1,52 @@
+{
+  "engine": "Godot 4.7.2.stable.official",
+  "checks": {
+    "personal_idle_and_real_glider_grips": 51,
+    "animation_layers": 440,
+    "jump_phases_and_weapon_ownership": 54
+  },
+  "mesh_checks": [
+    {
+      "skin": "maino",
+      "original_geometry_attributes_indices_nodes_and_inverse_binds_preserved": true,
+      "added_seam_vertices": 170,
+      "added_seam_triangles": 256,
+      "combined_surface_count": 1,
+      "sha256": "40baff40280632be781dcfd67162fcd211b761359a0afffb5af7983cdda62833"
+    },
+    {
+      "skin": "kuro",
+      "original_geometry_attributes_indices_nodes_and_inverse_binds_preserved": true,
+      "added_seam_vertices": 170,
+      "added_seam_triangles": 256,
+      "combined_surface_count": 1,
+      "sha256": "95e65ae551fd8c104c34f3d19629e007f4dbfbafb84caf7e662397c91b02c31d"
+    },
+    {
+      "skin": "martin",
+      "original_geometry_attributes_indices_nodes_and_inverse_binds_preserved": true,
+      "added_seam_vertices": 170,
+      "added_seam_triangles": 256,
+      "combined_surface_count": 1,
+      "sha256": "5f7c9cd494871a8282584333b459c0a7c0a0fab534acbedec7c2c7219446e9c8"
+    },
+    {
+      "skin": "tuneco",
+      "original_geometry_attributes_indices_nodes_and_inverse_binds_preserved": true,
+      "added_seam_vertices": 170,
+      "added_seam_triangles": 256,
+      "combined_surface_count": 1,
+      "sha256": "1b1f1435bf4c7d9b109bdf7eab5e9628a8f893a01a201498f5f4f0f06dd0f544"
+    },
+    {
+      "skin": "mr_shadow",
+      "original_geometry_attributes_indices_nodes_and_inverse_binds_preserved": true,
+      "added_seam_vertices": 170,
+      "added_seam_triangles": 256,
+      "combined_surface_count": 1,
+      "sha256": "f1f070609e20a650d3d4978ca2382dd9e20c3f28d6a1bf9fdd38ecabfd1285e8"
+    }
+  ],
+  "visual_capture": "Native OpenGL, llvmpipe; not device FPS",
+  "mobile_devices_tested": false
+}

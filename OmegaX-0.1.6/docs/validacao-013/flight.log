@@ -1,0 +1,6 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+FLIGHT_PATCH3_MAIN {"airborne_again":0,"elapsed":35.5000000000002,"fall":true,"glide":true,"ground":true,"jumped":true,"max_drift":1.75635886192322,"max_fall":18.0,"max_step":0.346136808395386,"steps":2127}
+FlightMainPatch3: 10/10
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)

@@ -1,0 +1,15 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+PATCH2_REAL_GL 01-ilha-sem-faixas-altitude result=0
+PATCH2_REAL_GL 02-montanha-sem-faixas result=0
+PATCH2_REAL_GL 03-floresta-figueira-01 result=0
+PATCH2_REAL_GL 03-floresta-figueira-02 result=0
+PATCH2_REAL_GL 03-floresta-figueira-03 result=0
+PATCH2_REAL_GL 03-floresta-figueira-04 result=0
+PATCH2_REAL_GL 03-floresta-figueira-05 result=0
+PATCH2_REAL_GL 03-floresta-figueira-06 result=0
+PATCH2_FIGS { 1: { "id": 1, "position": (-54.0, 4.311868, 84.0), "state": "healthy", "health": 200, "burn_remaining": 0.0 }, 2: { "id": 2, "position": (84.0, 6.147451, 60.0), "state": "healthy", "health": 200, "burn_remaining": 0.0 }, 3: { "id": 3, "position": (-180.0, 5.897935, -144.0), "state": "healthy", "health": 200, "burn_remaining": 0.0 }, 4: { "id": 4, "position": (108.0, 7.427026, 12.0), "state": "healthy", "health": 200, "burn_remaining": 0.0 }, 5: { "id": 5, "position": (-42.0, 0.0, -120.0), "state": "healthy", "health": 200, "burn_remaining": 0.0 }, 6: { "id": 6, "position": (-96.0, 4.774415, 192.0), "state": "healthy", "health": 200, "burn_remaining": 0.0 } }
+PATCH2_RENDERER llvmpipe (LLVM 19.1.7, 256 bits) driver=opengl3

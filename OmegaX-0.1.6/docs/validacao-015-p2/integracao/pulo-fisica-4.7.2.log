@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FLIGHT_PIPELINE015 {"arcs":[{"airtime":0.8,"apex":1.44072639662772},{"airtime":0.8,"apex":1.44075290393084},{"airtime":0.8,"apex":1.44075291510671}],"interpolated_render_pauses":0,"physics_hz":60,"raw_render_pauses":84,"steer_packets":20}
+FlightPipeline015: 31/31

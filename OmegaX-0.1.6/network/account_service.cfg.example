@@ -1,0 +1,7 @@
+; Copie para user://omega_x_accounts.cfg ou res://network/account_service.cfg.
+; Um endereço vazio mantém o jogo no modo local, sem chamadas externas.
+; Não coloque client_secret, senhas, tokens ou chaves privadas neste arquivo.
+[accounts]
+base_url=""
+google_client_id=""
+allow_local_http=false

@@ -1,0 +1,12 @@
+test_binary_manifest_has_internet (__main__.ApkInspectorTests.test_binary_manifest_has_internet) ... ok
+test_binary_permission_absent_is_not_inferred_from_source (__main__.ApkInspectorTests.test_binary_permission_absent_is_not_inferred_from_source) ... ok
+test_corrupted_binary_manifest_fails_explicitly (__main__.ApkInspectorTests.test_corrupted_binary_manifest_fails_explicitly) ... ok
+test_missing_resources_are_reported (__main__.ApkInspectorTests.test_missing_resources_are_reported) ... ok
+test_new_target_requires_real_runtime_permission (__main__.ApkInspectorTests.test_new_target_requires_real_runtime_permission) ... ok
+test_plain_xml_also_supported (__main__.ApkInspectorTests.test_plain_xml_also_supported) ... ok
+test_utf16_string_pool (__main__.ApkInspectorTests.test_utf16_string_pool) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.008s
+
+OK
