@@ -35,13 +35,13 @@ func configure(world:Node3D) -> void:
 	# Não desenhar fitas sobre as rotas de navegação: eram as faixas grossas
 	# pretas/brancas vistas nas encostas. A malha do terreno e rotas ficam intactas.
 	_sea=AudioStreamPlayer.new()
-	_sea.bus=&"SFX"
+	_sea.bus=&"Ambient"
 	_sea.stream=_loop(SEA_AUDIO)
 	_sea.volume_db=-80
 	add_child(_sea)
 	_sea.play()
 	_fire=AudioStreamPlayer3D.new()
-	_fire.bus=&"SFX"
+	_fire.bus=&"Ambient"
 	_fire.stream=_loop(FIRE_AUDIO)
 	_fire.unit_size=7
 	_fire.max_distance=45

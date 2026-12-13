@@ -49,6 +49,7 @@ static func weapon_stream(weapon: String, kind: String) -> AudioStream:
 
 static func bus(event: StringName) -> StringName:
 	var key := String(event)
+	if key.begins_with("ambient_"): return &"Ambient"
 	return &"UI" if key.begins_with("ui_") or key.begins_with("inventory_") or key in ["xp_gain","level_up","spectator_switch"] else &"SFX"
 
 static func gain(event: StringName) -> float:

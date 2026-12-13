@@ -33,7 +33,9 @@ func run() -> void:
 		for kind in ["shot","reload","empty","equip"]:
 			check(Catalog.weapon_stream(weapon,kind) is AudioStreamWAV,"Weapon resource "+weapon+" "+kind)
 	check(service._spatial.size()==12 and service._interface.size()==6,"Fixed shared pools: twelve spatial and six interface")
-	check(AudioServer.get_bus_send(AudioServer.get_bus_index("UI"))==&"SFX","UI respects the existing SFX slider")
+	# 0.1.9: o prompt pede volumes independentes de música, efeitos, interface e ambiente.
+	check(AudioServer.get_bus_send(AudioServer.get_bus_index("UI"))==&"Master","UI has its own volume (independent of SFX)")
+	check(AudioServer.get_bus_index("Ambient")>=0 and AudioServer.get_bus_send(AudioServer.get_bus_index("Ambient"))==&"Master","Ambient has its own volume")
 	check(not Events.play_ui(world,&"event_that_does_not_exist"),"Unregistered event is silent")
 	check(Events.play_at(world,&"impact_stone",Vector3(0,0,-3),"one-impact"),"Nearby material impact plays spatially")
 	var voice: AudioStreamPlayer3D = service._spatial[posmod(service._spatial_cursor-1,12)]

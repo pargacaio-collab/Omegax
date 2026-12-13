@@ -70,6 +70,8 @@ func _ready() -> void:
 	_controls.append(aim_toggle)
 	_slider(column, _t("Música", "Music"), "music_volume", 0.0, 1.0, 0.55)
 	_slider(column, _t("Efeitos sonoros", "Sound effects"), "sfx_volume", 0.0, 1.0, 0.8)
+	_slider(column, _t("Interface", "Interface"), "ui_volume", 0.0, 1.0, 0.8)
+	_slider(column, _t("Ambiente", "Ambience"), "ambient_volume", 0.0, 1.0, 0.75)
 	var fps := CheckBox.new()
 	fps.text = _t("Mostrar FPS", "Show FPS")
 	fps.custom_minimum_size.y = 44

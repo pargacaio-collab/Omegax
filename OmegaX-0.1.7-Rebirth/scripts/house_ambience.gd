@@ -19,7 +19,7 @@ var _variant := 0
 func _ready() -> void:
 	for index in VOICE_COUNT:
 		var voice := AudioStreamPlayer3D.new()
-		voice.bus = &"SFX"
+		voice.bus = &"Ambient"
 		voice.name = "HouseCreakVoice" + str(index)
 		voice.max_distance = 18.0
 		voice.unit_size = 3.0

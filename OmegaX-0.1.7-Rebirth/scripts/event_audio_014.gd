@@ -66,13 +66,8 @@ static func weapon_event(context: Node, weapon: String, kind: String) -> bool:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Settings.apply_audio()
-	# UI inherits the existing user's SFX slider. Never adjust Music or Master.
-	var ui := AudioServer.get_bus_index(&"UI")
-	if ui < 0:
-		AudioServer.add_bus()
-		ui = AudioServer.bus_count - 1
-		AudioServer.set_bus_name(ui,&"UI")
-		AudioServer.set_bus_send(ui,&"SFX")
+	# 0.1.9: Settings.apply_audio() cria UI e Ambient com volumes próprios
+	# (configurações de música, efeitos, interface e ambiente).
 	for index in SPATIAL_VOICES:
 		var voice := AudioStreamPlayer3D.new()
 		voice.name = "EventSpatial%d" % index

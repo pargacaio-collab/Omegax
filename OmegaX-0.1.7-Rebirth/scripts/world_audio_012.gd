@@ -47,7 +47,7 @@ func configure(world: Node3D, combat: Node3D) -> void:
 		add_child(voice)
 		_voices.append(voice)
 	_wind = AudioStreamPlayer.new()
-	_wind.bus = &"SFX"
+	_wind.bus = &"Ambient"
 	var loop := WIND.duplicate() as AudioStreamWAV
 	loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	loop.loop_end = roundi(loop.get_length() * loop.mix_rate)

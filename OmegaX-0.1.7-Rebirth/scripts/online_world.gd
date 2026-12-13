@@ -49,6 +49,8 @@ var _solo_protection := 1.5
 const Profile009 = preload("res://scripts/profile_009.gd")
 const Feedback009 = preload("res://scripts/combat_feedback_009.gd")
 var _feedback: Node3D
+var _direction: DirectionIndicator019
+var _threat_msec := -100000
 var _downed := false
 var _downed_remaining := 0.0
 var _revive_remaining := 0.0
@@ -122,6 +124,8 @@ func apply_stage_vitals(health: int, shield: int) -> void:
 			_feedback.emit_lifecycle(_player.global_position, "shield_restore")
 	if previous_health > _solo_health and is_instance_valid(_player):
 		_player.play_action("hurt", 0.25)
+	if previous_health + previous_shield > _solo_health + _shield:
+		_point_untracked_damage()
 	if not Session.is_in_room() and _solo_health == 0 and _alive:
 		_enter_solo_death()
 	if is_instance_valid(_hud):
@@ -271,6 +275,9 @@ func configure(player: FlatPlayer, terrain: CartoonTerrain, camera: OrbitCamera,
 	_hud = GameHUD.new()
 	_hud.name = "GameHUD"
 	layer.add_child(_hud)
+	_direction = DirectionIndicator019.new()
+	layer.add_child(_direction)
+	_direction.bind(_camera.camera, _player)
 	_hud.leave_requested.connect(leave_to_lobby)
 	_controls.set_combat_enabled(true)
 	_controls.perspective_toggled.connect(_toggle_view)
@@ -739,8 +746,11 @@ func _on_snapshot(_packet: PackedInt32Array) -> void:
 				_set_aim(false)
 				_player.stop()
 				_controls.reset_input()
+			var previous_vitals := _solo_health + _shield
 			_solo_health = int(state.health)
 			_shield = int(state.get("shield", _shield))
+			if _alive and _solo_health + _shield < previous_vitals:
+				_point_untracked_damage()
 			_hud.set_vitals(_solo_health, _shield, _alive)
 			_update_viewmodels()
 			_update_ammo_hud()
@@ -776,6 +786,7 @@ func _on_shot(event: Dictionary) -> void:
 			_remotes[shooter].play_melee(KnifeMotion.IMPACT, int(event.get("seq", 0)) % KnifeMotion.VARIANTS)
 		else:
 			_remotes[shooter].play_shot()
+	_point_shot_direction(event, shooter)
 	if shooter == local_actor_id():
 		var dealt_damage: bool = int(event.get("damage", 0)) > 0
 		for result in event.get("hits", []):
@@ -1122,6 +1133,39 @@ func _ensure_current_weapon_slot() -> bool:
 func _cancel_item_action() -> void:
 	if is_instance_valid(_stage_one) and _stage_one.is_busy():
 		_stage_one.cancel_action()
+
+
+## Feeds the HUD direction indicator from a shot event (presentation only).
+func _point_shot_direction(event: Dictionary, shooter: int) -> void:
+	if not is_instance_valid(_direction) or shooter == local_actor_id() or not event.get("origin") is Vector3:
+		return
+	var hit_me := int(event.get("target", 0)) == local_actor_id() and int(event.get("damage", 0)) > 0
+	for result in event.get("hits", []):
+		if result is Dictionary and int(result.get("target", 0)) == local_actor_id() and int(result.get("damage", 0)) > 0:
+			hit_me = true
+	if hit_me:
+		_threat_msec = Time.get_ticks_msec()
+		_direction.push_damage(event.origin)
+	elif not bool(event.get("melee", false)):
+		_direction.push_sound(event.origin)
+
+
+## Damage that arrived without a shot event (zombies, explosions): point to the
+## closest zombie when one is in reach; otherwise there is no meaningful side.
+func _point_untracked_damage() -> void:
+	if not is_instance_valid(_direction) or not is_instance_valid(_player):
+		return
+	if Time.get_ticks_msec() - _threat_msec < 500:
+		return
+	var best := Vector3.INF
+	var best_distance := 6.0
+	for at in get_zombie_positions():
+		var distance := at.distance_to(_player.global_position)
+		if distance < best_distance:
+			best_distance = distance
+			best = at
+	if best.is_finite():
+		_direction.push_damage(best)
 
 
 func get_zombie_positions() -> Array[Vector3]:

@@ -841,6 +841,8 @@ func _build_settings(parent: Control) -> void:
 	_setting_toggle(column, _tr("Central de diagnóstico (FPS, rede, erros, relatório de bug)", "Diagnostics hub (FPS, network, errors, bug report)"), "diagnostics_overlay")
 	_setting_slider(column, _tr("Volume da música", "Music volume"), "music_volume", 0.0, 1.0, 0.05)
 	_setting_slider(column, _tr("Volume dos efeitos", "Sound effects volume"), "sfx_volume", 0.0, 1.0, 0.05)
+	_setting_slider(column, _tr("Volume da interface", "Interface volume"), "ui_volume", 0.0, 1.0, 0.05)
+	_setting_slider(column, _tr("Volume do ambiente", "Ambience volume"), "ambient_volume", 0.0, 1.0, 0.05)
 	column.add_child(_label(_tr("GRÁFICOS E AMBIENTE", "GRAPHICS AND ENVIRONMENT"), 20))
 	quality_option = _choice(column, _tr("QUALIDADE VISUAL", "VISUAL QUALITY"), [_tr("MÍNIMO", "MINIMUM"), _tr("EQUILIBRADO", "BALANCED"), _tr("ALTO", "HIGH"), _tr("ULTRA", "ULTRA")])
 	status_label = _label("", 14, MUTED)
