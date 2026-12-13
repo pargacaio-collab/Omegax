@@ -43,6 +43,11 @@ func make_map(at: Vector2, extent: Vector2, expanded: bool) -> Control:
  maps.append(map)
  return map
 func run() -> void:
+ if DisplayServer.get_name() == "headless":
+  # Este teste lê pixels reais da GPU; sem renderizador o quadro nunca é desenhado.
+  printerr("Requer renderizador: xvfb-run godot --rendering-driver opengl3 --script " + get_script().resource_path)
+  quit(2)
+  return
  DirAccess.make_dir_recursive_absolute(OUT)
  root.size = Vector2i(1280,720)
  root.content_scale_size = Vector2i.ZERO

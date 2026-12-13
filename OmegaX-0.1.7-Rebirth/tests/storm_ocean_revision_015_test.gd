@@ -23,6 +23,12 @@ func frames() -> void:
  for _i in 3: await process_frame
  await RenderingServer.frame_post_draw
 func run() -> void:
+ if DisplayServer.get_name() == "headless":
+  # Este teste lê pixels reais da GPU; sem renderizador o quadro nunca é desenhado.
+  printerr("Requer renderizador: xvfb-run godot --rendering-driver opengl3 --script " + get_script().resource_path)
+  quit(2)
+  return
+ DirAccess.make_dir_recursive_absolute("/tmp/omega-revision-proof")
  root.size = Vector2i(1280,720)
  root.content_scale_size = Vector2i.ZERO
  var session := root.get_node("Session")
