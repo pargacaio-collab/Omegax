@@ -832,85 +832,140 @@ func _upper_body_tracks(animation: Animation, crouch: bool, duration: float) -> 
 			_track(animation, "Body/" + side + joint + ":rotation", [Vector3.ZERO, Vector3.ZERO], duration)
 
 
-# Per-character idle choreography. Shared immutable clips are menu-only;
-# physics, gameplay idle and emote ownership remain separate.
+# 0.1.7 REBIRTH: pose de lobby própria por personagem, descrita pela posição
+# das mãos (IK analítico de dois ossos), com respiração visível, troca de peso
+# entre as pernas, uma olhada para o lado e um gesto de tédio no meio do ciclo.
+const PRESENTATION_LENGTH := 12.0
+const PRESENTATION_FRAMES := 97
+
+
+static func _presentation_style(character: String) -> Dictionary:
+	# Coordenadas no espaço do Body: +X = direita do personagem, -Z = frente.
+	var hang_l := Vector3(-0.285, 0.875, -0.03)
+	var hang_r := Vector3(0.285, 0.875, -0.03)
+	var hip_l := Vector3(-0.215, 1.0, 0.035)
+	var hip_r := Vector3(0.215, 1.0, 0.035)
+	var behind_l := Vector3(-0.06, 0.99, 0.17)
+	var behind_r := Vector3(0.06, 0.96, 0.17)
+	var pocket_l := Vector3(-0.175, 0.905, -0.045)
+	var pocket_r := Vector3(0.175, 0.905, -0.045)
+	var styles := {
+		"mr_shadow": {"stance": 0.105, "lean": -0.035, "head": Vector3(-0.05, 0.0, 0.0), "hip_shift": 0.012,
+			"l": behind_l, "r": behind_r, "pole_l": Vector3(-1, -0.2, 0.7), "pole_r": Vector3(1, -0.2, 0.7),
+			"fidget_r": Vector3(0.03, 1.40, -0.175), "fidget_head": Vector3(0.12, -0.10, 0.04), "fidget_pole_r": Vector3(1, -0.8, 0.1)},
+		"tuneco": {"stance": 0.13, "lean": 0.0, "head": Vector3(0.0, 0.06, -0.03), "hip_shift": 0.022,
+			"l": hip_l, "r": hang_r, "pole_l": Vector3(-1, 0.1, 0.35), "pole_r": Vector3(0.5, -0.2, 0.8),
+			"fidget_r": Vector3(0.08, 1.80, 0.06), "fidget_head": Vector3(0.10, -0.12, 0.10), "fidget_pole_r": Vector3(1, 0.3, -0.2)},
+		"martin": {"stance": 0.125, "lean": -0.02, "head": Vector3(-0.03, -0.08, 0.0), "hip_shift": 0.014,
+			"l": Vector3(0.155, 1.215, -0.215), "r": Vector3(-0.165, 1.25, -0.235), "pole_l": Vector3(-1, -0.8, -0.1), "pole_r": Vector3(1, -0.8, -0.1),
+			"fidget_head": Vector3(-0.02, 0.55, 0.03)},
+		"kuro": {"stance": 0.115, "lean": 0.045, "head": Vector3(0.07, 0.05, 0.07), "hip_shift": 0.026,
+			"l": pocket_l, "r": pocket_r, "pole_l": Vector3(-1, -0.1, 0.6), "pole_r": Vector3(1, -0.1, 0.6),
+			"fidget_head": Vector3(0.0, -0.75, 0.02), "fidget_yaw": -0.16},
+		"maino": {"stance": 0.15, "lean": 0.03, "head": Vector3(0.05, 0.0, 0.0), "hip_shift": 0.018,
+			"l": Vector3(-0.27, 0.93, -0.07), "r": Vector3(0.27, 0.93, -0.07), "pole_l": Vector3(-0.6, -0.1, 0.8), "pole_r": Vector3(0.6, -0.1, 0.8),
+			"fidget_l": Vector3(-0.02, 1.16, -0.30), "fidget_r": Vector3(0.03, 1.17, -0.33), "fidget_pole_l": Vector3(-1, -0.6, 0.2), "fidget_pole_r": Vector3(1, -0.6, 0.2),
+			"fidget_head": Vector3(0.16, 0.0, 0.0), "fist": true},
+		"void": {"stance": 0.12, "lean": 0.06, "head": Vector3(0.20, 0.0, 0.0), "hip_shift": 0.010,
+			"l": Vector3(-0.27, 0.86, -0.08), "r": Vector3(0.27, 0.86, -0.08), "pole_l": Vector3(-0.6, -0.1, 0.8), "pole_r": Vector3(0.6, -0.1, 0.8),
+			"fidget_head": Vector3(-0.12, 0.40, 0.0), "fidget_yaw": 0.10},
+		"zero": {"stance": 0.16, "lean": -0.02, "head": Vector3(-0.02, 0.0, 0.0), "hip_shift": 0.008,
+			"l": behind_l, "r": behind_r, "pole_l": Vector3(-1, -0.2, 0.7), "pole_r": Vector3(1, -0.2, 0.7),
+			"fidget_l": Vector3(-0.04, 1.22, -0.33), "fidget_r": Vector3(-0.07, 1.21, -0.25), "fidget_pole_l": Vector3(-1, -0.7, 0.0), "fidget_pole_r": Vector3(1, -0.7, 0.2),
+			"fidget_head": Vector3(0.38, 0.12, 0.0)},
+		"raven": {"stance": 0.085, "lean": 0.0, "head": Vector3(0.0, -0.05, 0.06), "hip_shift": 0.034,
+			"l": hang_l + Vector3(0.0, 0.02, 0.0), "r": hip_r, "pole_l": Vector3(-0.5, -0.2, 0.8), "pole_r": Vector3(1, 0.1, 0.35),
+			"fidget_l": Vector3(-0.15, 1.72, -0.06), "fidget_pole_l": Vector3(-1, 0.1, -0.3), "fidget_head": Vector3(-0.04, -0.10, -0.12)},
+		"vex": {"stance": 0.14, "lean": -0.01, "head": Vector3(-0.03, 0.08, -0.05), "hip_shift": 0.02,
+			"l": hip_l, "r": hip_r, "pole_l": Vector3(-1, 0.1, 0.35), "pole_r": Vector3(1, 0.1, 0.35),
+			"fidget_l": Vector3(-0.10, 2.02, -0.02), "fidget_r": Vector3(0.10, 2.02, -0.02), "fidget_pole_l": Vector3(-1, 0, 0.3), "fidget_pole_r": Vector3(1, 0, 0.3),
+			"fidget_head": Vector3(-0.22, 0.0, 0.0)},
+	}
+	return styles.get(character, styles["mr_shadow"])
+
+
+## IK analítico do braço no espaço do Body: devolve as rotações do ombro e do
+## cotovelo (dobradiça em X) que levam a mão até o alvo, com o cotovelo virado
+## para o polo indicado.
+static func _arm_frame(side: String, target: Vector3, pole: Vector3) -> Dictionary:
+	var shoulder: Vector3 = RIG_POSITIONS[side + "Shoulder"]
+	var upper := 0.31
+	var lower := 0.305
+	var offset := target - shoulder
+	var distance := clampf(offset.length(), 0.08, upper + lower - 0.004)
+	var interior := acos(clampf((upper * upper + lower * lower - distance * distance) / (2.0 * upper * lower), -1.0, 1.0))
+	var bend := PI - interior
+	var hand_local := Vector3(0, -upper, 0) + Basis(Vector3.RIGHT, bend) * Vector3(0, -lower, 0)
+	var u0 := hand_local.normalized()
+	var e0 := Vector3(0, -1, 0)
+	e0 = (e0 - u0 * e0.dot(u0)).normalized()
+	var u1 := offset.normalized() if offset.length_squared() > 0.0001 else Vector3.DOWN
+	var e1 := pole.normalized() - u1 * pole.normalized().dot(u1)
+	if e1.length_squared() < 0.0001:
+		e1 = Vector3.BACK - u1 * Vector3.BACK.dot(u1)
+	e1 = e1.normalized()
+	var from := Basis(u0, e0, u0.cross(e0))
+	var to := Basis(u1, e1, u1.cross(e1))
+	var shoulder_basis := (to * from.inverse()).orthonormalized()
+	return {"shoulder": shoulder_basis.get_euler(), "elbow": Vector3(bend, 0, 0)}
+
+
 func _make_presentation_idle(character: String) -> Animation:
 	var animation := Animation.new()
-	animation.length = 7.2
+	animation.length = PRESENTATION_LENGTH
 	animation.loop_mode = Animation.LOOP_LINEAR
 	_upper_body_tracks(animation, false, animation.length)
+	var style := _presentation_style(character)
 	var poses := {}
-	for path in ["Body:position", "Body:rotation", "Body/Torso:rotation", "Body/Head:rotation"]:
+	for path in ["Body:position", "Body:rotation", "Body/Torso:rotation", "Body/Neck:rotation", "Body/Head:rotation"]:
 		poses[path] = []
 	for side in ["Left", "Right"]:
 		for joint in ["Hip", "Hip/Knee", "Hip/Knee/Foot", "Shoulder", "Shoulder/Elbow", "Shoulder/Elbow/Hand"]:
 			poses["Body/" + side + joint + ":rotation"] = []
-	for frame in 65:
-		var phase := float(frame) / 64.0 * TAU
-		var breath := sin(phase * 2.0)
-		var settle := sin(phase)
-		var body_at := Vector3(0, -0.025, 0)
-		var body_rot := Vector3.ZERO
-		var head := Vector3.ZERO
-		var left_shoulder := Vector3(0.02, 0, -0.08)
-		var right_shoulder := Vector3(0.02, 0, 0.08)
-		var left_elbow := Vector3(0.36, 0, 0)
-		var right_elbow := Vector3(0.36, 0, 0)
-		match character:
-			"tuneco":
-				body_at.x = 0.018 + settle * 0.009
-				body_rot = Vector3(-0.025, -0.055 + settle * 0.018, -0.018)
-				head = Vector3(-0.025, 0.07 + settle * 0.025, 0.015)
-				left_shoulder = Vector3(-0.08, 0.05, -0.17)
-				right_shoulder = Vector3(0.10, -0.05, 0.10)
-				left_elbow = Vector3(0.76 + breath * 0.025, 0, 0.10)
-				right_elbow = Vector3(0.40, 0, -0.05)
-			"mr_shadow":
-				body_rot = Vector3(-0.012, 0.035 + settle * 0.015, 0)
-				head = Vector3(-0.035, -0.04 + settle * 0.025, 0.015)
-				left_shoulder = Vector3(-0.22, -0.10, -0.12)
-				right_shoulder = Vector3(-0.22, 0.10, 0.12)
-				left_elbow = Vector3(1.16 + breath * 0.015, 0, 0.28)
-				right_elbow = Vector3(1.16 + breath * 0.015, 0, -0.28)
-			"martin":
-				body_at.x = -0.018 + settle * 0.007
-				body_rot = Vector3(-0.018, 0.045 + settle * 0.018, 0.018)
-				head = Vector3(-0.015, -0.065 + settle * 0.020, -0.012)
-				left_shoulder = Vector3(0.05, -0.04, -0.11)
-				right_shoulder = Vector3(-0.30, 0.18, 0.12)
-				left_elbow = Vector3(0.48, 0, 0.08)
-				right_elbow = Vector3(1.48 + breath * 0.025, 0, -0.16)
-			"kuro":
-				body_at.x = 0.025 + settle * 0.010
-				body_rot = Vector3(0.028, -0.055, -0.030 + settle * 0.008)
-				head = Vector3(0.055, 0.07 + settle * 0.028, 0.035)
-				left_shoulder = Vector3(0.04, 0, -0.12)
-				right_shoulder = Vector3(-0.13, -0.05, 0.17)
-				left_elbow = Vector3(0.44, 0, 0.05)
-				right_elbow = Vector3(0.90 + breath * 0.02, 0, -0.13)
-			"maino":
-				body_at.x = -0.025 + settle * 0.010
-				body_rot = Vector3(0.040, 0.05, 0.030 + settle * 0.008)
-				head = Vector3(0.07, -0.08 + settle * 0.025, -0.045)
-				left_shoulder = Vector3(-0.20, 0.05, -0.16)
-				right_shoulder = Vector3(0.02, 0, 0.09)
-				left_elbow = Vector3(1.02 + breath * 0.020, 0, 0.12)
-				right_elbow = Vector3(0.36, 0, -0.03)
+	for frame in PRESENTATION_FRAMES:
+		var t := float(frame) / float(PRESENTATION_FRAMES - 1) * PRESENTATION_LENGTH
+		var phase := t / PRESENTATION_LENGTH * TAU
+		# Três respirações por ciclo; peso alterna de perna uma vez por ciclo.
+		var breath := sin(phase * 3.0)
+		var weight := sin(phase)
+		var glance := smoothstep(1.4, 2.2, t) * (1.0 - smoothstep(3.2, 4.0, t))
+		var fidget := smoothstep(5.6, 6.5, t) * (1.0 - smoothstep(8.7, 9.6, t))
+		var shift := float(style.hip_shift)
+		var body_at := Vector3(weight * shift, -0.018 + breath * 0.004 - absf(weight) * 0.006, 0)
+		var body_rot := Vector3(float(style.lean), weight * 0.025 + fidget * float(style.get("fidget_yaw", 0.0)), -weight * shift * 1.6)
+		var torso := Vector3(-0.02 - breath * 0.028, -weight * 0.02, weight * shift * 0.9)
+		var head: Vector3 = style.head
+		head = head + Vector3(breath * 0.012, glance * 0.28 * (1.0 if character.length() % 2 == 0 else -1.0), -weight * 0.03)
+		head = head.lerp(head + (style.get("fidget_head", Vector3.ZERO) as Vector3), fidget)
 		poses["Body:position"].append(body_at)
 		poses["Body:rotation"].append(body_rot)
-		poses["Body/Torso:rotation"].append(Vector3(-0.015 + breath * 0.014, settle * 0.009, 0))
-		poses["Body/Head:rotation"].append(head + Vector3(breath * 0.006, 0, 0))
+		poses["Body/Torso:rotation"].append(torso)
+		poses["Body/Neck:rotation"].append(Vector3(head.x * 0.35, head.y * 0.3, 0))
+		poses["Body/Head:rotation"].append(Vector3(head.x * 0.65, head.y * 0.7, head.z))
 		var body_frame := Transform3D(Basis.from_euler(body_rot), body_at)
 		for side in ["Left", "Right"]:
+			var key := "l" if side == "Left" else "r"
 			var sign_x := -1.0 if side == "Left" else 1.0
-			var foot := Vector3(sign_x * 0.12, 0.045, -0.075 if side == "Left" else -0.025)
+			var stance := float(style.stance)
+			var foot := Vector3(sign_x * stance, 0.045, -0.06 if side == "Left" else -0.02)
 			var leg := _leg_frame(side, foot, body_frame)
 			poses["Body/" + side + "Hip:rotation"].append(leg.hip)
 			poses["Body/" + side + "Hip/Knee:rotation"].append(leg.knee)
 			poses["Body/" + side + "Hip/Knee/Foot:rotation"].append(leg.foot)
-			poses["Body/" + side + "Shoulder:rotation"].append((left_shoulder if side == "Left" else right_shoulder) + Vector3(breath * 0.012, 0, 0))
-			poses["Body/" + side + "Shoulder/Elbow:rotation"].append(left_elbow if side == "Left" else right_elbow)
-			poses["Body/" + side + "Shoulder/Elbow/Hand:rotation"].append(Vector3(0.04, sign_x * 0.08, sign_x * 0.04))
+			var hand: Vector3 = style[key]
+			var pole: Vector3 = style["pole_" + key]
+			if style.has("fidget_" + key):
+				hand = hand.lerp(style["fidget_" + key], fidget)
+				pole = pole.lerp(style.get("fidget_pole_" + key, pole), fidget)
+			# Ombros sobem e descem com a respiração.
+			hand += Vector3(0, breath * 0.006, 0)
+			var arm := _arm_frame(side, hand, pole)
+			poses["Body/" + side + "Shoulder:rotation"].append(arm.shoulder)
+			poses["Body/" + side + "Shoulder/Elbow:rotation"].append(arm.elbow)
+			var wrist := Vector3(0.04, sign_x * 0.08, sign_x * 0.04)
+			if bool(style.get("fist", false)):
+				wrist = Vector3(-0.15, sign_x * 0.25, 0)
+			poses["Body/" + side + "Shoulder/Elbow/Hand:rotation"].append(wrist)
 	for path in poses: _replace_track(animation, path, poses[path], animation.length)
 	return animation
 

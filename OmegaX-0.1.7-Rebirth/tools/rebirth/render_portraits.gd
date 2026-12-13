@@ -16,18 +16,22 @@ func run() -> void:
 	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-30, 215, 0); sun.light_energy = 1.8; sun.light_color = Color(1.0, 0.95, 0.88); scene.add_child(sun)
 	var rim := DirectionalLight3D.new(); rim.rotation_degrees = Vector3(-15, 30, 0); rim.light_energy = 0.9; rim.light_color = Color(0.70, 0.62, 1.0); scene.add_child(rim)
 	var cam := Camera3D.new(); cam.fov = 20; scene.add_child(cam); cam.make_current()
+	# Enquadramento idêntico e frontal para todos: ícones simétricos e alinhados.
 	for skin in Catalog.SKINS:
-		var avatar = Avatar.new(); avatar.set_skin(str(skin.id)); scene.add_child(avatar)
-		avatar.set_preview_pose(true)
-		var top := 2.05 if str(skin.id) == "mr_shadow" else 1.92
-		cam.position = Vector3(0.28, 1.55, -1.95); cam.look_at(Vector3(0, top - 0.42, 0))
-		for i in 30: await process_frame
+		var avatar: SkinAvatar = Avatar.new(); avatar.set_skin(str(skin.id)); scene.add_child(avatar)
+		avatar.set_process(false)
+		avatar.animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		avatar.set_preview_pose(true); avatar.set_motion(0.0)
+		avatar.animation_player.play("presentation_idle_" + str(skin.id), 0.0)
+		avatar.animation_player.seek(0.0, true); avatar._process(0.0)
+		cam.position = Vector3(0, 1.66, -2.75); cam.look_at(Vector3(0, 1.66, 0))
+		for i in 8: await process_frame
 		await RenderingServer.frame_post_draw
 		var path := "res://art/models/%s_portrait.png" % str(skin.id)
 		root.get_texture().get_image().save_png(ProjectSettings.globalize_path(path))
 		print("PORTRAIT ", path)
-		# miniatura do armário: meio corpo
-		cam.position = Vector3(0.35, 1.38, -2.9); cam.look_at(Vector3(0, top - 0.66, 0))
+		# miniatura do armário: corpo até a coxa, rosto sempre na mesma altura
+		cam.position = Vector3(0, 1.56, -3.25); cam.look_at(Vector3(0, 1.56, 0))
 		for i in 6: await process_frame
 		await RenderingServer.frame_post_draw
 		var thumb := root.get_texture().get_image()

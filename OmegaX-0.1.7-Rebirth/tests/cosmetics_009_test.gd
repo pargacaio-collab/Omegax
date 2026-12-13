@@ -49,7 +49,8 @@ func _run() -> void:
 		avatar._process(1.0 / 30.0)
 		_check(avatar._accessories[0].angle.length() > 0.00001, "Mola do acessório responde à animação: " + skin.id)
 		avatar.stop_emote()
-		_check(skin.rarity == "legendary", "As primeiras skins são lendárias.")
+		if skin.id in ["mr_shadow", "tuneco", "martin", "kuro", "maino"]:
+			_check(skin.rarity == "legendary", "As primeiras skins são lendárias.")
 	avatar.set_skin("invalid")
 	_check(avatar.get_skin_id() == "mr_shadow", "Skin desconhecida usa uma alternativa válida.")
 	var second = AvatarScript.new()

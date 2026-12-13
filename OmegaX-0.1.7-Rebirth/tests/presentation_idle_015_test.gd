@@ -53,6 +53,6 @@ func run() -> void:
    var grip:Node3D=glider.get_node("GliderCore/Grip"+side)
    check(actor.get_hand_transform(side).origin.distance_to(grip.global_position)<.025,str(skin.id)+": actual hand holds "+side+" glider handle")
   actor.free()
- check(identities.size()==5,"All five skins have distinct authored menu poses")
+ check(identities.size()==Catalog.SKINS.size(),"Every skin has a distinct authored menu pose")
  print("Personal presentation and glide P2: ",checks-failures,"/",checks)
  quit(1 if failures else 0)
