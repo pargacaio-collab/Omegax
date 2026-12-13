@@ -120,7 +120,26 @@ Os 5 modos do `run_pair_016.sh`: `online_room_wire`, `online_room_wire_lan`, `la
 
 ## 4. Resultado da varredura completa (Godot)
 
-Varredura final em execução; esta seção recebe a tabela quando ela terminar.
+Mesma suíte, rodada inteira depois de todas as mudanças. Limite de 180 s por teste, em 3 fatias paralelas, cada uma com `user://` separado. Os testes de pixel rodam com tela virtual.
+
+| Versão | Testes | Passam | Falham | Estouram o tempo |
+| --- | --- | --- | --- | --- |
+| 0.1.6 (original) | 181 | 106 | 56 | 19 |
+| 0.1.7 (entrega anterior) | 185 | 112 | 55 | 18 |
+| **0.1.8** | **185** | **182** | **3\*** | **0** |
+
+\* Os 3 restantes são os testes de dois processos (`online_room_wire_016`, `launcher_online_flow_016` e `loading_barrier_hotfix3_016`). Sozinhos, eles esperam um parceiro que não existe. Rodados como foram feitos para rodar (`tests/run_pair_016.sh`, anfitrião e convidado), os três passam, nos 5 modos.
+
+Também passam:
+
+| Suíte | Resultado |
+| --- | --- |
+| Servidor Node | 169/169 |
+| `test_online.py` | passa |
+| `test_lan_integration.py` | passa |
+| `test_audio_018` | 8/8 |
+| `test_android_standard_export` | OK |
+| `test_inspect_android_apk` | OK |
 
 ## 5. Limites honestos
 
