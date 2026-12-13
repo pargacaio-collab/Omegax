@@ -160,7 +160,7 @@ func _publish() -> void:
 	var observed: Dictionary = _actors.get(target_id,{})
 	var dying := target_id == 0 and _delay > 0.0
 	var killer := str(result.get("killer_nick", "")).strip_edges()
-	if killer.is_empty(): killer = str({"storm":"Tempestade","ocean":"Oceano","disconnected":"Desconexão"}.get(str(result.get("reason",result.get("elimination_reason",""))),"Ambiente"))
+	if killer.is_empty(): killer = str({"storm":"Tempestade","ocean":"Oceano","disconnected":"Desconexão","fall":"Queda"}.get(str(result.get("reason",result.get("elimination_reason",""))),"Ambiente"))
 	var info := {"active":active,"phase":"death" if dying else "spectating","transition":_delay>0.0,
 		"peer_id":target_id,"nick":str(observed.get("nick","")),"killer":killer,
 		"killer_nick":killer,"health":int(observed.get("health",0)),"kills":int(observed.get("kills",0)),

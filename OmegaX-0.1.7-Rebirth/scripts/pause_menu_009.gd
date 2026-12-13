@@ -61,6 +61,7 @@ func _ready() -> void:
 	_slider(column, _t("Câmera · vertical", "Camera · vertical"), "camera_sensitivity_y", 0.1, 3.0, 1.0)
 	_slider(column, _t("Mira · horizontal", "Aim · horizontal"), "aim_sensitivity_x", 0.1, 3.0, 0.65)
 	_slider(column, _t("Mira · vertical", "Aim · vertical"), "aim_sensitivity_y", 0.1, 3.0, 0.65)
+	_slider(column, _t("Assistência de mira", "Aim assist"), "aim_assist", 0.0, 1.0, 0.5)
 	var aim_toggle := CheckBox.new()
 	aim_toggle.text = _t("Tocar para mirar (desmarcado: segurar)", "Tap to aim (unchecked: hold)")
 	aim_toggle.custom_minimum_size.y = 44

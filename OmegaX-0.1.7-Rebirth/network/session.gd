@@ -194,6 +194,14 @@ func request_stage_action(action: Dictionary) -> bool:
 	return true
 
 
+## 0.1.9: o próprio cliente informa o dano da sua queda (só pode ferir a si mesmo).
+func report_fall_damage(amount: int) -> bool:
+	if not is_in_room() or amount <= 0:
+		return false
+	_send({"type": "fall_damage", "amount": clampi(amount, 1, 100)})
+	return true
+
+
 func get_stage_state() -> Dictionary:
 	return _stage_state.duplicate(true)
 

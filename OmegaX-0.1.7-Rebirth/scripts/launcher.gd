@@ -818,6 +818,7 @@ func _build_settings(parent: Control) -> void:
 	_setting_slider(column, _tr("Câmera: sensibilidade vertical", "Camera: vertical sensitivity"), "camera_sensitivity_y", 0.1, 3.0, 0.05)
 	_setting_slider(column, _tr("Mira: sensibilidade horizontal", "Aim: horizontal sensitivity"), "aim_sensitivity_x", 0.1, 3.0, 0.05)
 	_setting_slider(column, _tr("Mira: sensibilidade vertical", "Aim: vertical sensitivity"), "aim_sensitivity_y", 0.1, 3.0, 0.05)
+	_setting_slider(column, _tr("Assistência de mira (0 = desligada)", "Aim assist (0 = off)"), "aim_assist", 0.0, 1.0, 0.05)
 	_setting_toggle(column, _tr("Permitir corrida automática", "Enable auto-run"), "auto_run_enabled")
 	_setting_toggle(column, _tr("Coletar munição automaticamente", "Automatically collect ammo"), "auto_pickup_ammo")
 	_setting_toggle(column, _tr("Deslizar ao agachar correndo", "Slide when crouching while running"), "slide_enabled")

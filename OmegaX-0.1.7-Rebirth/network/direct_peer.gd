@@ -676,6 +676,11 @@ func _receive_action(peer_id: int, message: Dictionary) -> void:
 			if not bool(result.get("ok", false)):
 				_send_to_peer(peer_id, {"type": "stage_event", "data": {"kind": "action_rejected", "error": str(result.get("error", "Ação indisponível."))}}, true)
 			_broadcast_stage(true)
+		"fall_damage":
+			# Self-inflicted only: a client may hurt itself, never anyone else.
+			var fall := clampi(int(message.get("amount", 0)), 0, 100)
+			if fall > 0 and bool(state.get("alive", false)) and not bool(state.get("downed", false)):
+				_rules.damage_health(actor, fall, now, "fall")
 		"respawn":
 			if game_mode not in ["battle_royale", "pvp"] and _rules.request_respawn(actor, now):
 				_flush_life_events()

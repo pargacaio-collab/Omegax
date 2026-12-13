@@ -228,6 +228,8 @@ export class GameService {
     if(type==='battle_action'){const room=this.roomFor(id);const response=room.battle?.action(id,m.action,now);if(response&&!response.ok)this.emit(id,{type:'stage_event',data:{kind:'action_rejected',error:response.error}});return;}
     if(this.roomFor(id).finished||this.roomFor(id).battle?.phase==='finished')return;
     if(type==='stage_action') return this.stageAction(a,m.action,now);
+    // 0.1.9: dano de queda informado pelo próprio cliente; só pode ferir a si mesmo.
+    if(type==='fall_damage'){const amount=Math.max(0,Math.min(100,Math.floor(Number(m.amount)||0)));if(amount>0&&a.alive&&!a.downed&&!this.roomFor(id).battle?.airborne(id))this.damageHealth(a,amount,now,'fall');return;}
     if(this.roomFor(id).battle&&!this.roomFor(id).battle.canCombat(id))return;
     if(type==='equip') {
       this.equip(a,m.weapon_id,m.revision,now);

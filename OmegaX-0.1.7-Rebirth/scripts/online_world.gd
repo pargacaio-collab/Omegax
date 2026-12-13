@@ -51,6 +51,7 @@ const Feedback009 = preload("res://scripts/combat_feedback_009.gd")
 var _feedback: Node3D
 var _direction: DirectionIndicator019
 var _threat_msec := -100000
+var _flight_landed_msec := -100000
 var _downed := false
 var _downed_remaining := 0.0
 var _revive_remaining := 0.0
@@ -138,6 +139,28 @@ func set_zombie_status(snapshot: Dictionary) -> void:
 		_hud.set_zombie_status(int(snapshot.get("wave", 0)), int(snapshot.get("alive", 0)), int(snapshot.get("remaining", 0)),
 				float(snapshot.get("countdown", 0.0)), str(snapshot.get("mode", "explore")),
 				int(snapshot.get("max_waves",10)), bool(snapshot.get("completed",false)))
+
+
+## 0.1.9: dano de queda; pouso de paraquedas/planador não conta.
+func _on_player_flight_landed() -> void:
+	_flight_landed_msec = Time.get_ticks_msec()
+
+
+func _on_player_landed(impact_speed: float) -> void:
+	if not _alive or not _terminal_result.is_empty() or not is_instance_valid(_player):
+		return
+	if str(_player.get("flight_state")) != "ground" or Time.get_ticks_msec() - _flight_landed_msec < 1500:
+		return
+	var amount := CombatAssist019.fall_damage_for(impact_speed)
+	if amount <= 0:
+		return
+	if is_instance_valid(_battle):
+		if _battle.has_method("apply_fall_damage"): _battle.apply_fall_damage(amount)
+		return
+	if Session.is_in_room():
+		Session.report_fall_damage(amount)
+		return
+	apply_enemy_damage(amount)
 
 
 func apply_enemy_damage(amount: int) -> void:
@@ -278,6 +301,10 @@ func configure(player: FlatPlayer, terrain: CartoonTerrain, camera: OrbitCamera,
 	_direction = DirectionIndicator019.new()
 	layer.add_child(_direction)
 	_direction.bind(_camera.camera, _player)
+	if _player.has_signal(&"landed") and not _player.landed.is_connected(_on_player_landed):
+		_player.landed.connect(_on_player_landed)
+	if _player.has_signal(&"flight_landed") and not _player.flight_landed.is_connected(_on_player_flight_landed):
+		_player.flight_landed.connect(_on_player_flight_landed)
 	_hud.leave_requested.connect(leave_to_lobby)
 	_controls.set_combat_enabled(true)
 	_controls.perspective_toggled.connect(_toggle_view)
@@ -405,6 +432,7 @@ func _try_fire() -> bool:
 	var camera: Camera3D = _camera.camera
 	var origin: Vector3 = camera.global_position
 	var direction: Vector3 = -camera.global_basis.z.normalized()
+	direction = assisted_direction(origin, direction, float(_stats().range), float(Settings011.get_value("aim_assist", 0.5)))
 	var end: Vector3 = origin + direction * float(_stats().range)
 	var query := PhysicsRayQueryParameters3D.create(origin, end, 13, [_player.get_rid()])
 	var hit: Dictionary = _player.get_world_3d().direct_space_state.intersect_ray(query)
@@ -1191,6 +1219,44 @@ func _physics_process(delta: float) -> void:
 		return
 	_target_clock = 0.0
 	_hud.set_hostile_target(_has_hostile_target() if _alive else false)
+
+
+## 0.1.9: assistência de mira configurável (0 desliga); não move a câmera.
+func assisted_direction(origin: Vector3, direction: Vector3, max_range: float, strength: float) -> Vector3:
+	if strength <= 0.01: return direction
+	return CombatAssist019.assisted_direction(origin, direction, max_range, strength, aim_assist_targets(), _line_of_sight)
+
+
+func _line_of_sight(origin: Vector3, point: Vector3) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(origin, point, 1, [_player.get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func aim_assist_targets() -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	for at in get_zombie_positions():
+		result.append(at + Vector3.UP * 1.0)
+	if Session.game_mode not in ["pvp", "battle_royale"] and not is_instance_valid(_battle):
+		return result
+	var me := local_actor_id()
+	var own_squad := int(Session.player_profiles.get(Session.peer_id, {}).get("squad_id", me))
+	var seen := {}
+	for actor in _battle_snapshot.get("participants", []):
+		if actor is Dictionary and int(actor.get("id", 0)) == me:
+			own_squad = int(actor.get("squad_id", own_squad))
+	for actor in _battle_snapshot.get("participants", []):
+		if not actor is Dictionary: continue
+		var id := int(actor.get("id", 0))
+		seen[id] = true
+		if id == me or not bool(actor.get("alive", true)) or int(actor.get("squad_id", id)) == own_squad: continue
+		if str(actor.get("flight_state", "ground")) != "ground": continue
+		var point: Array = actor.get("position", [])
+		if point.size() == 3: result.append(Vector3(float(point[0]), float(point[1]), float(point[2])) + Vector3.UP * 1.1)
+	for id in _remotes:
+		if seen.has(int(id)) or not is_instance_valid(_remotes[id]) or not bool(_remotes[id].alive): continue
+		if int(Session.player_profiles.get(int(id), {}).get("squad_id", int(id))) == own_squad: continue
+		result.append(_remotes[id].global_position + Vector3.UP * 1.1)
+	return result
 
 
 func _has_hostile_target() -> bool:

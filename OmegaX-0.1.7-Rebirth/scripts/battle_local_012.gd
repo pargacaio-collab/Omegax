@@ -266,6 +266,17 @@ func apply_damage(amount: int) -> Dictionary:
 	return result
 
 
+func apply_fall_damage(amount: int) -> Dictionary:
+	if not _configured or rules.phase == "finished" or amount <= 0: return {"damage":0,"killed":false}
+	var result: Dictionary = registry.damage_health(LOCAL_ACTOR,clampi(amount,1,100),elapsed,"fall")
+	if int(result.get("damage",0)) > 0:
+		result.kind = "damage"
+		result.target = LOCAL_ACTOR
+		stage_event.emit(result)
+		_publish()
+	return result
+
+
 func eliminate_local(reason: String = "ocean") -> bool:
 	return eliminate(LOCAL_ACTOR,reason)
 

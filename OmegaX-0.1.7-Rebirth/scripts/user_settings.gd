@@ -5,7 +5,7 @@ const PATH := "user://omega_x_settings_009.cfg"
 # Rendering cadence is independent from visual quality and the 60 Hz simulation.
 const FPS_LIMITS := [30, 60, 90, 120, 0]
 const DEFAULTS := {"language": "pt", "camera_sensitivity": 1.0, "aim_sensitivity": 0.65,
-	"show_fps": false, "fps_limit": 60, "vsync": false, "music_volume": 0.55, "sfx_volume": 0.8, "ui_volume": 0.8, "ambient_volume": 0.75, "chat_visible": true,
+	"show_fps": false, "fps_limit": 60, "vsync": false, "music_volume": 0.55, "sfx_volume": 0.8, "ui_volume": 0.8, "ambient_volume": 0.75, "aim_assist": 0.5, "chat_visible": true,
 	"camera_sensitivity_x": 1.0, "camera_sensitivity_y": 1.0, "aim_sensitivity_x": 0.65, "aim_sensitivity_y": 0.65,
 	"aim_mode": "hold", "auto_run_enabled": true, "auto_pickup_ammo": true, "slide_enabled": true, "hit_markers": true,
 	"zombie_detection_radius": 80.0, "high_contrast_hud": false,
@@ -36,7 +36,7 @@ static func _ensure_loaded() -> void:
 		for key in ["camera_sensitivity", "aim_sensitivity", "camera_sensitivity_x", "camera_sensitivity_y", "aim_sensitivity_x", "aim_sensitivity_y"]:
 			var value := float(_cache[key])
 			_cache[key] = clampf(value, 0.1, 3.0) if is_finite(value) else float(DEFAULTS[key])
-		for key in ["music_volume", "sfx_volume", "ui_volume", "ambient_volume"]:
+		for key in ["music_volume", "sfx_volume", "ui_volume", "ambient_volume", "aim_assist"]:
 			var value := float(_cache[key])
 			_cache[key] = clampf(value, 0, 1) if is_finite(value) else float(DEFAULTS[key])
 		for key in ["show_fps", "chat_visible", "auto_run_enabled", "auto_pickup_ammo", "slide_enabled", "hit_markers", "high_contrast_hud"]:
@@ -79,7 +79,7 @@ static func set_value(key: String, value: Variant) -> Error:
 		normalized = _normalize_fps_limit(value)
 	elif key == "aim_mode":
 		normalized = "toggle" if str(value) == "toggle" else "hold"
-	elif key.ends_with("sensitivity") or key in ["camera_sensitivity_x", "camera_sensitivity_y", "aim_sensitivity_x", "aim_sensitivity_y", "music_volume", "sfx_volume", "ui_volume", "ambient_volume", "zombie_detection_radius", "marker_height", "marker_width"]:
+	elif key.ends_with("sensitivity") or key in ["camera_sensitivity_x", "camera_sensitivity_y", "aim_sensitivity_x", "aim_sensitivity_y", "music_volume", "sfx_volume", "ui_volume", "ambient_volume", "aim_assist", "zombie_detection_radius", "marker_height", "marker_width"]:
 		var number := float(value)
 		if not is_finite(number):
 			number = float(DEFAULTS[key])
