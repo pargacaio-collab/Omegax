@@ -1,3 +1,5 @@
+// 0.1.8: o relógio inicia em match_ready (barreira de carregamento) e o drop (liberado 0,35 s após nascer, depois da animação do baú) é pego na posição atual
+// do servidor, pois cai/assenta após abrir o baú.
 // 0.1.6+: clientes reais confirmam o mapa (world_ready) ao receber match_start.
 // Actual WebSocket transport with the production GameService and controlled starting loot.
 import test from 'node:test';
@@ -30,7 +32,7 @@ test('WebSocket 011: authoritative Stage 1 packets',{timeout:30000},async t=>{
     await t.test('capabilities, shared clock, late join and manual-time rejection',async()=>{
       alpha=await connect('QaAlpha');aid=alpha.joined.peer_id;beta=await connect('QaBeta',alpha.joined.room_code);bid=beta.joined.peer_id;room=game.roomFor(aid);room.zombies.mode='pvp';
       assert.equal(alpha.joined.features_011,true);assert.equal(alpha.joined.version,'0.1.6-r2');assert.equal(alpha.joined.social.profiles[0].skin,'kuro');
-      alpha.send({type:'start_match'});const start=await beta.wait(m=>m.type==='match_start');assert.ok(start.clock.started);
+      alpha.send({type:'start_match'});await beta.wait(m=>m.type==='match_start');const start=await beta.wait(m=>m.type==='match_ready');assert.ok(start.clock.started);
       await delay(550);gamma=await connect('QaGamma',room.code);assert.ok(gamma.joined.clock.elapsed>.4);assert.ok(gamma.joined.match_started);
       const original=room.clock.initial_hours;alpha.send({type:'set_time',hours:3});await delay(40);assert.equal(room.clock.initial_hours,original);
     });
@@ -54,7 +56,7 @@ test('WebSocket 011: authoritative Stage 1 packets',{timeout:30000},async t=>{
       const chest=[...room.stage.chests.values()].at(-1);game.actor(aid).position=[...chest.position];game.actor(bid).position=[...chest.position];const am=alpha.mark(),bm=beta.mark();
       action(alpha,'open_chest',{id:chest.id});action(beta,'open_chest',{id:chest.id});const opened=await alpha.wait(m=>m.type==='stage_state'&&m.data.chests.some(c=>c.id===chest.id&&c.opened),am);assert.equal(opened.data.drops.length,4);
       await beta.wait(m=>m.type==='stage_state'&&m.data.chests.some(c=>c.id===chest.id&&c.opened),bm);assert.equal(room.stage.drops.size,4);
-      await delay(400);const drop=opened.data.drops[0];game.actor(aid).position=[...drop.position];const before=alpha.mark();action(alpha,'pickup',{id:drop.id});const picked=await alpha.wait(m=>m.type==='stage_state'&&m.data.inventory[5].id,before);assert.equal(picked.data.inventory[5].id,drop.item);
+      await delay(800);const drop=opened.data.drops[0];game.actor(aid).position=[...room.stage.drops.get(drop.id).position];const before=alpha.mark();action(alpha,'pickup',{id:drop.id});const picked=await alpha.wait(m=>m.type==='stage_state'&&m.data.inventory[5].id,before);assert.equal(picked.data.inventory[5].id,drop.item);
       assert.equal(room.stage.drops.has(drop.id),false);const other=beta.messages.filter(m=>m.type==='stage_state').at(-1);assert.ok(other.data.inventory.every(slot=>slot.id!=='mini_shield'&&slot.id!=='grenade'));
     });
     await t.test('grenade replica, fuse, detonation and removal are authoritative',async()=>{

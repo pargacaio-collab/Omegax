@@ -1,6 +1,6 @@
 // Omega X 0.1.6-r2 Patch. Autoridade de movimento, combate e sala.
 import {coastContains} from './coastline012.mjs';
-import {PvpRules012,pvpOptions} from './pvp012.mjs';
+import {PvpRules012,pvpOptions,resolveTeams} from './pvp012.mjs';
 import {damageAtDistance,WEAPON_BALANCE,zombieDamage} from './combat_balance012.mjs';
 import {BattleRules012} from './battle012.mjs';
 import {WorldRules012,oceanFatal} from './world012.mjs';
@@ -518,6 +518,8 @@ export class GameService {
     if(room.game_mode==='battle_royale'&&humans.length<2&&!(room.battleOptions.bot_count>0))return this.error(id,'Battle Royale exige adversários ou bots.');
     // Valida equipes antes de todos carregarem o mapa (0.1.8): uma sala só de aliados recusava apenas após o carregamento.
     if(room.battle&&!room.battle.canStart())return this.error(id,'Battle Royale exige pelo menos duas equipes adversárias ou bots.');
+    // Equipes PvP inválidas também são recusadas antes do carregamento; depois dele a sala ficaria bloqueada.
+    if(room.game_mode==='pvp'){const teams=resolveTeams(room.pvpOptions,humans.map(a=>a.id));if(!teams.ok){this.emit(id,{type:'stage_event',data:{kind:'action_rejected',error:teams.error}});return false;}}
     room.loading=true;room.loadSince=now;room.loadToken=`load_${room.seed}_${Math.round(now*1000)}`;
     room.loadPending=new Set(humans.map(a=>a.id));
     this.sendRoom(room,{type:'match_start',load_token:room.loadToken,clock:this.clock(room,now)});return true;
