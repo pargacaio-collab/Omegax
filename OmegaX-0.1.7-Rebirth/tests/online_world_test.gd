@@ -87,11 +87,19 @@ func run() -> void:
 	await create_timer(0.12).timeout
 	var lobby = load("res://scenes/lobby.tscn").instantiate()
 	lobby.initial_mode = "online"
+	# 0.1.6+: o painel online vive embutido no launcher; a cena solta só redireciona.
+	lobby.embedded = true
 	root.add_child(lobby)
 	await process_frame
-	check(Input.emulate_mouse_from_touch, "A sala deve habilitar entrada nativa para campos de texto no celular.")
-	lobby.code_input.text = "ab?12cd"
-	lobby._on_code_changed(lobby.code_input.text)
+	# 0.1.6+: o launcher roteia toques para os campos de texto; o painel embutido
+	# não altera a emulação global de mouse definida no projeto.
+	check(Input.emulate_mouse_from_touch == bool(ProjectSettings.get_setting("input_devices/pointing/emulate_mouse_from_touch")),
+			"O painel embutido não altera a entrada global; o launcher trata o toque nos campos.")
+	# Digitação real: cada tecla passa pela normalização (o campo limita a 6).
+	lobby.code_input.text = ""
+	for character in "ab?12cd":
+		lobby.code_input.text += character
+		lobby._on_code_changed(lobby.code_input.text)
 	check(lobby.code_input.text == "AB12CD", "O campo deve normalizar códigos alfanuméricos.")
 	check(lobby.public_button != null and lobby.direct_section != null and not lobby.direct_section.visible, "Lobby preserva sala pública e mantém IP/VPN em uma aba opcional.")
 	# Deixa o mixer consumir o início da trilha antes de verificar a saída da cena.

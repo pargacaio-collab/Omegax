@@ -1,6 +1,7 @@
 extends SceneTree
 ## Autoridade cooperativa com transporte simulado e os mesmos handlers de RPC.
 const Direct = preload("res://network/direct_peer.gd")
+const Items = preload("res://scripts/item_catalog_011.gd")
 class SimulatedPeer:
 	extends "res://network/direct_peer.gd"
 	var clock := 100.0
@@ -36,7 +37,11 @@ func host() -> SimulatedPeer:
 	peer._rules.configure(func(_x: float, _z: float): return 0.0)
 	peer._zombies.configure(func(_x: float, _z: float): return 0.0)
 	peer._world_ready = true
+	peer._zombie_height = func(_x: float, _z: float) -> float: return 0.0
+	peer.configure_stage_world(7, [])
 	peer._receive_action(1, {"type": "start_match"})
+	# 0.1.6+: barreira de carregamento; o anfitrião confirma o mundo pronto.
+	peer._receive_action(1, {"type": "world_ready", "load_token": peer._match_id})
 	return peer
 
 func actor(peer: SimulatedPeer, id: int) -> Dictionary:
@@ -51,7 +56,7 @@ func messages(peer: SimulatedPeer, id: int, type: String) -> Array:
 func run() -> void:
 	var peer := host()
 	peer._peer_connected(20)
-	peer._receive_action(20, {"type": "hello", "version": "0.1.6-r1", "profile": {"nick": "CoopGuest", "profile_id": "coop_guest"}})
+	peer._receive_action(20, {"type": "hello", "version": Direct.VERSION, "profile": {"nick": "CoopGuest", "profile_id": "coop_guest"}})
 	var entry: Dictionary = messages(peer, 20, "joined")[0]
 	check(entry.game_mode == "zombies" and entry.zombie_snapshot.mode == "zombies", "O convidado recebe a modalidade real do anfitrião.")
 	check(entry.zombie_snapshot.has("sequence"), "Entrada fornece snapshot inicial ordenável dos NPCs.")
@@ -78,7 +83,11 @@ func run() -> void:
 	peer._zombies.enemies.clear()
 	peer._zombies._spawn(Vector3(0, 0, -5), peer.clock, 0)
 	peer.clock += 2.0
-	peer._receive_action(1, {"type": "equip", "weapon_id": "shotgun", "revision": 1})
+	# Com o palco de itens, só se equipa arma que está no inventário real.
+	var host_actor := int(peer._peer_to_actor[1])
+	peer._stage.inventories[host_actor].slots[3] = Items.make_stack("shotgun")
+	peer._stage.inventories[host_actor].slots[3].magazine = 6
+	peer._receive_action(1, {"type": "stage_action", "action": {"type": "select", "slot": 3}})
 	peer._receive_action(1, {"type": "shot", "direction": [0, -0.15, -1], "sequence": 5, "generation": 0})
 	check(peer._zombies.alive_count() == 0 and actor(peer, 1).ammo == 5, "Escopeta aplica seus pellets completos ao NPC sem descontar um cartucho por pellet.")
 	peer._zombies.enemies.clear()

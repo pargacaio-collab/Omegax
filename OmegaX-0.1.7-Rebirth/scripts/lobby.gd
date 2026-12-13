@@ -438,7 +438,8 @@ func _new_input(placeholder: String, max_length: int) -> LineEdit:
 func _new_button(text: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size.y = 40
+	# 48 px: alvo de toque confortável no celular.
+	button.custom_minimum_size.y = 48
 	button.add_theme_font_size_override("font_size", 14)
 	button.mouse_entered.connect(func():
 		if is_instance_valid(_lobby_audio): _lobby_audio.play("hover"))
@@ -783,9 +784,9 @@ func _public_health_message(response_code: int, body: PackedByteArray) -> String
 			or int(payload.get("max_players", 0)) != 32 or not bool(payload.get("online", false)):
 		return "O endereço respondeu, mas não reconheci o servidor Omega X. Confira o deploy."
 	if str(payload.get("version", "")) != LAN_VERSION:
-		return "Atualize o servidor para a versão atual da 0.1.6. Rede local e IP / VPN continuam disponíveis."
+		return "O servidor está na versão %s; este jogo usa %s. Atualize o serviço. Rede local e IP / VPN continuam disponíveis." % [str(payload.get("version", "?")), LAN_VERSION]
 	if not bool(payload.get("features_012", false)):
-		return "O servidor ainda não oferece os sistemas da Alpha 0.1.6. Atualize o serviço; Rede local e IP / VPN continuam disponíveis."
+		return "O servidor ainda não oferece os sistemas atuais da Alpha. Atualize o serviço; Rede local e IP / VPN continuam disponíveis."
 	_external_available = true
 	return "Servidor compatível confirmado. Crie ou entre em uma sala."
 
@@ -796,7 +797,7 @@ func _on_public_health_completed(result: int, response_code: int, _headers: Pack
 	_cancel_health_probe()
 	_external_available = false
 	status_label.text = _public_health_message(response_code, body) if result == HTTPRequest.RESULT_SUCCESS \
-			else "Servidor indisponível nesta rede (erro %d). Rede local e IP/VPN continuam disponíveis." % result
+			else "Não consegui alcançar o servidor nesta rede (erro %d). Rede local e IP/VPN continuam disponíveis." % result
 	_refresh_external_buttons()
 
 

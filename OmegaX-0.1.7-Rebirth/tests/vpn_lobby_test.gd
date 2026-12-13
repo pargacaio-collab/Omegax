@@ -33,6 +33,13 @@ class FakeSession:
 	func leave_room() -> void:
 		calls.append(["leave"])
 
+	# 0.1.6+: o painel embutido consulta sala e perfis da sessão.
+	func is_in_room() -> bool:
+		return false
+
+	func get_player_profiles() -> Array:
+		return []
+
 var checks := 0
 var failures := 0
 var lobby: Control
@@ -69,6 +76,8 @@ func run() -> void:
 	root.size = Vector2i(1280, 720)
 	lobby = load("res://scenes/lobby.tscn").instantiate()
 	lobby.initial_mode = "online"
+	# 0.1.6+: o painel online vive embutido no launcher; a cena solta só redireciona.
+	lobby.embedded = true
 	root.add_child(lobby)
 	await process_frame
 	await process_frame
@@ -146,28 +155,37 @@ func run() -> void:
 	fake.next_error = OK
 	fake.calls.clear()
 	lobby.online_tab.pressed.emit()
+	# 0.1.6+: salas do serviço só abrem depois de o servidor ser confirmado.
+	lobby._external_available = true
 	lobby.create_button.pressed.emit()
 	check(fake.calls == [["create"]], "Criar sala Online continua usando o serviço automático.")
 	ready_again()
-	lobby.code_input.text = "ab?12cd"
-	lobby._on_code_changed(lobby.code_input.text)
+	lobby._external_available = true
+	# Digitação real: cada tecla passa pela normalização (o campo limita a 6).
+	lobby.code_input.text = ""
+	for character in "ab?12cd":
+		lobby.code_input.text += character
+		lobby._on_code_changed(lobby.code_input.text)
 	lobby.join_button.pressed.emit()
 	check(fake.calls.back() == ["join", "AB12CD"], "Entrar por código permanece normalizado e independente do IP.")
 	ready_again()
+	lobby._external_available = true
 	lobby.public_button.pressed.emit()
 	check(fake.calls.back() == ["public"], "Sala pública continua sendo uma opção separada.")
 	ready_again()
 	check(lobby._health_url() == "https://omega-x-online.onrender.com/health", "Diagnóstico usa o endpoint HTTP correto do serviço WSS.")
-	var health := {"service": "Omega X", "version": "0.1.0", "protocol": "websocket-json", "max_players": 32, "online": true, "features_009": true, "game_modes": ["explore", "zombies", "pvp"]}
+	var current_version: String = lobby.LAN_VERSION
+	var health := {"service": "Omega X", "version": current_version, "protocol": "websocket-json", "max_players": 32, "online": true, "features_009": true, "features_012": true, "game_modes": ["explore", "zombies", "pvp", "battle_royale"]}
 	var text: String = lobby._public_health_message(200, response(health))
-	check(text.contains("respondeu corretamente") and text.contains("testar a partida"),
+	check(text.contains("compatível confirmado") and text.contains("sala") and not text.contains("conectou"),
 			"Health válido confirma o serviço sem alegar que uma partida conectou.")
 	fake.calls.clear()
+	# A verificação nunca roda com uma conexão pendente (_verify_public_server recusa).
+	ready_again()
 	lobby._health_probe_active = true
-	lobby._set_busy(true)
 	lobby._on_public_health_completed(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), response(health))
 	check(not lobby._busy and not lobby._health_probe_active and fake.calls.is_empty()
-			and lobby.status_label.text.contains("respondeu corretamente"),
+			and lobby.status_label.text.contains("compatível confirmado") and lobby._external_available,
 			"Health bem-sucedido atualiza o diagnóstico sem criar ou entrar em sala.")
 	var service_url: String = fake.service_url
 	fake.service_url = ""
@@ -179,11 +197,11 @@ func run() -> void:
 	check(lobby._public_health_message(200, "<html>Render</html>".to_utf8_buffer()).contains("não reconheci"), "Uma página HTML não é aceita como servidor válido.")
 	health.version = "0.0.4"
 	check(lobby._public_health_message(200, response(health)).contains("versão 0.0.4"), "Versão incorreta recebe diagnóstico próprio.")
-	health.version = "0.1.0"
+	health.version = current_version
 	health.protocol = "outro"
 	check(lobby._public_health_message(200, response(health)).contains("não reconheci"), "Protocolo desconhecido não é anunciado como disponível.")
+	ready_again()
 	lobby._health_probe_active = true
-	lobby._set_busy(true)
 	lobby._on_public_health_completed(HTTPRequest.RESULT_CANT_CONNECT, 0, PackedStringArray(), PackedByteArray())
 	check(not lobby._busy and not lobby._health_probe_active and lobby.status_label.text.to_lower().contains("não consegui"),
 			"Erro de rede no diagnóstico libera os controles e não inventa resposta HTTP.")
@@ -193,7 +211,7 @@ func run() -> void:
 		lobby.direct_tab.pressed.emit()
 		await process_frame
 		await process_frame
-		var scroll: ScrollContainer = lobby.find_child("LobbyScroll", true, false)
+		var scroll: ScrollContainer = lobby.find_child("ConnectionOptionsScroll", true, false)
 		check(scroll.get_global_rect().size.x <= root.get_visible_rect().size.x,
 				"O menu não extrapola a largura em %dx%d." % [resolution.x, resolution.y])
 		check(lobby.host_button.size.y >= 48 and lobby.direct_join_button.size.y >= 48,

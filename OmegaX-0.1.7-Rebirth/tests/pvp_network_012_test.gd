@@ -36,6 +36,13 @@ func join(id: int) -> void:
 	host._hello_profiles[id] = {"nick": "Human_%d" % id};host._complete_hello(id)
 func send(peer: int, message: Dictionary) -> void:
 	host.clock += .1;host._receive_action(peer,message)
+	if str(message.get("type", "")) == "start_match": finish_loading()
+
+## 0.1.6+: depois de start_match, cada cliente confirma o mundo carregado.
+func finish_loading() -> void:
+	if not host._loading_active: return
+	for peer_id in host._peer_to_actor.keys():
+		host._receive_action(int(peer_id), {"type": "world_ready", "load_token": host._match_id})
 func run() -> void:
 	terrain = Terrain.new();forest = Forest.new();root.add_child(terrain);root.add_child(forest)
 	fixture({"max_players": 32, "team_mode": "auto", "team_count": 16})

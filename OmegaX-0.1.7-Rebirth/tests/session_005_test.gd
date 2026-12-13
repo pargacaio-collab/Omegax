@@ -74,6 +74,8 @@ func run() -> void:
 	session.service_url = previous_url
 	var lobby = load("res://scenes/lobby.tscn").instantiate()
 	lobby.initial_mode = "online"
+	# 0.1.6+: o painel online vive embutido no launcher; a cena solta só redireciona.
+	lobby.embedded = true
 	root.add_child(lobby)
 	await process_frame
 	check(lobby.public_button != null and lobby.code_input.max_length <= 24, "Lobby disponibiliza entrada pública e código curto.")

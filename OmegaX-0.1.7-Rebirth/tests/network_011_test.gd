@@ -51,9 +51,11 @@ func run() -> void:
 	var state: Dictionary = host._rules.get_state(actor)
 	var inventory: RefCounted = host._stage.inventories[actor]
 	host._receive_action(1, {"type": "start_match"})
-	check(host.match_started and host._stage_ready, "A sala usa a autoridade de itens e partida existente.")
+	# 0.1.6+: a partida só começa quando todos confirmam o mundo carregado.
+	host._receive_action(1, {"type": "world_ready", "load_token": host._match_id})
+	check(host.match_started and host._stage_ready and not host._loading_active, "A sala usa a autoridade de itens e partida existente.")
 	var joined := host._joined_message(1)
-	check(bool(joined.features_011) and str(joined.version) == "0.1.6-r1", "Handshake preserva 0.1.1 e exige protocolo atual 0.1.5.")
+	check(bool(joined.features_011) and str(joined.version) == Direct.VERSION, "Handshake preserva 0.1.1 e exige o protocolo atual.")
 	check((joined.stage.inventory as Array).size() == 6, "A entrada entrega seis slots privados.")
 	var initial := float(host._match_clock.snapshot(host.clock).hours)
 	host.clock += 15.0
