@@ -1,4 +1,5 @@
 extends SceneTree
+const Cosmetics = preload("res://scripts/cosmetic_catalog.gd")
 const BR = preload("res://network/battle_royale_rules_012.gd")
 const Rooms = preload("res://network/room_registry.gd")
 const Stage = preload("res://scripts/stage_authority_011.gd")
@@ -46,7 +47,7 @@ func run() -> void:
 		empty_inventory=empty_inventory and state.health==100 and state.shield==0 and state.weapon_id=="" and state.ammo==0
 		for slot in f.stage.inventories[id].slots:empty_inventory=empty_inventory and slot.is_empty()
 		for reserve in f.stage.inventories[id].reserves.values():empty_inventory=empty_inventory and reserve==0
-	check(appearances.size()==5,"Bots usam exatamente as cinco skins existentes.")
+	check(appearances.size()==Cosmetics.SKINS.size(),"Bots usam todas as skins existentes.")
 	check(empty_inventory,"Todos começam100HP,0escudo,semarmas/consumíveis/munição.")
 	battle._sync_bot_magazine(100001)
 	check(f.stage.inventories[100001].slots[0].is_empty(),"Sincronizar arma vazia preserva slot realmente vazio.")

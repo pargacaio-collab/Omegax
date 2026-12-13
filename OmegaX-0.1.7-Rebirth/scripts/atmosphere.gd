@@ -229,7 +229,8 @@ func _update_lighting(force_sky: bool = false) -> void:
 	_sun.light_energy = maxf(0.0, _sun_direction.y) * 1.05 + _daylight * 0.45
 	_sun.light_angular_distance = 1.0
 	_sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
-	_set_light_shadows(_sun, _quality_level >= 1 and _sun_direction.y > 0.02)
+	# Equilibrado (meta: 30 FPS no Galaxy A07) não liga sombra do sol.
+	_set_light_shadows(_sun, _quality_level >= 2 and _sun_direction.y > 0.02)
 	if is_instance_valid(_moon):
 		_orient_light(_moon, -_sun_direction)
 		_moon.light_color = Color(0.46, 0.61, 1.0)
