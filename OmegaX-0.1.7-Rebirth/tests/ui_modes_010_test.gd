@@ -3,6 +3,7 @@ extends SceneTree
 const UI = preload("res://scripts/match_ui_009.gd")
 const Layout = preload("res://scripts/hud_layout.gd")
 const Cosmetics = preload("res://scripts/cosmetic_catalog.gd")
+const Profile = preload("res://scripts/profile_009.gd")
 const HUD = preload("res://scripts/game_hud.gd")
 
 class Controls extends Node:
@@ -85,7 +86,7 @@ func tap(point: Vector2) -> void:
 	await frames()
 func button(node: Node, caption: String) -> BaseButton:
 	for candidate in node.find_children("*", "BaseButton", true, false):
-		if candidate.is_visible_in_tree() and str(candidate.text) == caption: return candidate
+		if candidate.is_visible_in_tree() and (str(candidate.text) == caption or candidate.tooltip_text == caption): return candidate
 	return null
 func change_mode(ui: Control, session: SessionFake, mode: String, room: bool) -> void:
 	session.game_mode = mode
@@ -93,7 +94,15 @@ func change_mode(ui: Control, session: SessionFake, mode: String, room: bool) ->
 	ui._place()
 	ui._stats_signature = ""
 	ui.set_match_stats(ui._stats)
+## O minimapa guarda um PNG em user:// pela assinatura do layout; a assinatura
+## do terreno falso se repete entre execuções, então o cache é limpo para medir
+## o bake de verdade (o jogo recria o cache quando precisa).
+func clear_minimap_cache() -> void:
+	for file in DirAccess.get_files_at("user://"):
+		if file.begins_with("omega_minimap_") and file.ends_with(".png"):
+			DirAccess.remove_absolute("user://" + file)
 func run() -> void:
+	clear_minimap_cache()
 	root.size = Vector2i(1280, 720)
 	root.content_scale_size = root.size
 	Input.emulate_mouse_from_touch = false
@@ -144,6 +153,8 @@ func run() -> void:
 	ui.set_match_stats({"alive": false, "downed": false, "respawn_remaining": 0.0})
 	check(ui._death_panel.visible and not ui._previous_button.visible and not ui._next_button.visible, "Morte em Exploração oferece renascimento sem tela de espectador.")
 	check(not ui._death_detail.text.to_lower().contains("espect"), "O texto de morte não manda espectar no modo solo.")
+	# O jogador só toca depois que a tela de morte foi posicionada e desenhada.
+	await frames()
 	await tap(ui._respawn_button.get_global_rect().get_center())
 	await tap(ui._respawn_button.get_global_rect().get_center())
 	check(_respawns == 2 and not ui._respawn_button.disabled, "Um pedido sem confirmação não prende RENASCER desativado para sempre.")
@@ -153,7 +164,8 @@ func run() -> void:
 	check(not ui._respawn_button.disabled, "Fim da espera torna RENASCER tocável novamente.")
 	ui.set_match_stats({"alive": true})
 	change_mode(ui, session, "zombies", true)
-	check(not ui._chat_toggle.visible and not ui._feed_panel.visible and ui._widgets.squad_button.visible, "Sobrevivência em coop mantém resgate/convites, sem chat/feed.")
+	# 0.1.2+: toda sala online tem chat (ver ui_results_012); o feed segue competitivo.
+	check(ui._chat_toggle.visible and not ui._feed_panel.visible and ui._widgets.squad_button.visible, "Sobrevivência em coop mantém resgate/convites e chat da sala, sem feed competitivo.")
 	ui._on_invite({"id": 8, "nick": "Aliado"})
 	await frames()
 	await tap(button(ui, "Aceitar").get_global_rect().get_center())
@@ -193,17 +205,19 @@ func run() -> void:
 	check(Vector2(exact.x, exact.z).distance_to(Vector2(restored.x, restored.z)) < 0.001, "Fechar/ampliar conserva escala e coordenadas exatas.")
 	await tap(ui.minimap.global_position + ui.minimap.get_close_rect().get_center())
 	check(not ui.minimap.visible and not player.controls.input_blocked, "X também fecha o mapa ampliado e devolve o controle.")
+	# 0.1.6+: a partida usa a roda de 8 favoritos (escolhidos no armário).
 	var expected_emotes: Array[String] = []
-	for entry in Cosmetics.EMOTES:
+	for wheel_id in Profile.get_emote_wheel():
+		var entry: Dictionary = Cosmetics.get_emote(str(wheel_id))
 		await tap(ui._widgets.emote_button.get_global_rect().get_center())
 		var chosen := button(ui, str(entry.name))
-		check(is_instance_valid(chosen), "O inventário permite escolher livremente: %s." % entry.name)
+		check(is_instance_valid(chosen), "A roda permite escolher o favorito: %s." % entry.name)
 		if is_instance_valid(chosen): await tap(chosen.get_global_rect().get_center())
 		expected_emotes.append(str(entry.id))
 	await tap(ui._widgets.emote_button.get_global_rect().get_center())
-	await tap(button(ui, "PARAR EMOTE").get_global_rect().get_center())
+	await tap(button(ui, "PARAR").get_global_rect().get_center())
 	expected_emotes.append("")
-	check(_emotes == expected_emotes, "Todas as oito novas danças adquiridas podem ser alternadas e interrompidas.")
+	check(expected_emotes.size() == 9 and _emotes == expected_emotes, "Os oito favoritos da roda podem ser alternados e interrompidos.")
 	var second := UI.new()
 	root.add_child(second)
 	await frames()
@@ -217,4 +231,5 @@ func run() -> void:
 	stage.queue_free()
 	await frames()
 	print("HUD e modos 0.1.0: ", _checks - _failed, "/", _checks, " verificações aprovadas.")
+	clear_minimap_cache()
 	quit(1 if _failed else 0)

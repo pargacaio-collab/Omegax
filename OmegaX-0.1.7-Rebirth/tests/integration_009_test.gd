@@ -64,7 +64,8 @@ func _swipe(start: Vector2, finish: Vector2) -> void:
 
 func _button(node: Node, caption: String) -> BaseButton:
 	for candidate in node.find_children("*", "BaseButton", true, false):
-		if str(candidate.get("text")) == caption and candidate.is_visible_in_tree():
+		# 0.1.6+: cartões da roda de emotes identificam o nome pela dica.
+		if (str(candidate.get("text")) == caption or candidate.tooltip_text == caption) and candidate.is_visible_in_tree():
 			return candidate
 	return null
 

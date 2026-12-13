@@ -69,6 +69,8 @@ func refresh() -> void:
 		_cards[index].disabled = index >= _ids.size()
 		var id := str(_ids[index]) if index < _ids.size() else ""
 		_labels[index].text = str(Catalog.get_emote(id).get("name", "Vazio")).left(19) if not id.is_empty() else "Vazio"
+		# Nome completo como dica: identifica o cartão (PC/acessibilidade/testes).
+		_cards[index].tooltip_text = str(Catalog.get_emote(id).get("name", "")) if not id.is_empty() else ""
 		var path := "res://art/ui/wardrobe/emote_" + id + ".png"
 		_icons[index].texture = load(path) if not id.is_empty() and ResourceLoader.exists(path) else null
 	_layout()

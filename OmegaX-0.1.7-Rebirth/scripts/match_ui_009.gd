@@ -425,6 +425,7 @@ func _build() -> void:
 			minimap.toggle_zoom())
 	_widgets["map_toggle"] = _map_toggle
 	_widgets["minimap"] = minimap
+	minimap.touch_blocker = _button_over_map
 	_results = ResultPanel.new()
 	_results.name = "MatchResults012"
 	add_child(_results)
@@ -1090,6 +1091,15 @@ func clear_match_result() -> void:
 	_set_victory_widgets_hidden(false)
 	_terminal_result = false
 	if _results != null: _results.hide()
+
+
+## A visible HUD button (not the map itself) under this point.
+func _button_over_map(point: Vector2) -> bool:
+	for control in _interactive:
+		if is_instance_valid(control) and control != minimap and control is BaseButton and not control.disabled \
+				and control.is_visible_in_tree() and control.get_global_rect().has_point(point):
+			return true
+	return false
 
 
 func _ui_at(point: Vector2) -> bool:

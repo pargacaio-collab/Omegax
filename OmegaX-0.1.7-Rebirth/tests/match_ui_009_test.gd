@@ -118,7 +118,8 @@ func _key(code: Key) -> void:
 
 func _button(node: Node, caption: String) -> BaseButton:
 	for candidate in node.find_children("*", "BaseButton", true, false):
-		if str(candidate.get("text")) == caption and candidate.is_visible_in_tree():
+		# 0.1.6+: cartões da roda de emotes identificam o nome pela dica.
+		if (str(candidate.get("text")) == caption or candidate.tooltip_text == caption) and candidate.is_visible_in_tree():
 			return candidate
 	return null
 
@@ -290,7 +291,7 @@ func _run() -> void:
 			"O idioma inglês aplica vida e lotação real de 32 jogadores.")
 	_check(english_hud._weapon_label.text == "Shotgun" and english_hud._reload_label.text.begins_with("Reloading"),
 			"O idioma inglês aplica nomes de armas e estado de recarga.")
-	_check(english_hud._zombie_full_text.begins_with("WAVE 2") and english_hud._zombie_compact_text.contains("zombies"),
+	_check(english_hud._zombie_full_text.begins_with("WAVE 2") and english_hud._zombie_compact_text.contains("remaining"),
 			"As ondas e os contadores também respeitam o idioma selecionado.")
 	var actual_session := root.get_node_or_null("Session")
 	if actual_session != null:

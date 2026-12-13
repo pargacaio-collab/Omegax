@@ -26,6 +26,15 @@ func run()->void:
   check(session.is_in_room() and session.is_direct_host(),"Host joined through real Session/DirectPeer")
   session.start_match();await frames()
   world=load("res://scenes/main.tscn").instantiate();root.add_child(world);current_scene=world
+  # O mundo real carrega em etapas e só então confirma world_ready; espera a
+  # autoridade criar a partida BR em vez de supor um número fixo de quadros.
+  await frames(8)
+  # Sem a tela de carregamento (Loader009), o teste confirma o mundo pronto
+  # como loading_overlay_010 faz ao concluir a preparação.
+  session.notify_world_ready()
+  for _wait in 300:
+   await process_frame
+   if session._direct!=null and session._direct._battle!=null:break
   await frames(8)
   var direct:Node=session._direct
   direct.set_process(false)

@@ -7,6 +7,9 @@ signal marker_requested(position: Vector3)
 signal expanded_changed(expanded: bool)
 signal marker_cancel_requested
 signal close_requested
+## Optional: returns true when another HUD button covers this screen point.
+## Buttons placed over the collapsed map (HUD editor) keep their tap.
+var touch_blocker: Callable
 
 const Settings = preload("res://scripts/user_settings.gd")
 const TEXTURE_SIZE := 192
@@ -580,6 +583,8 @@ func _input(event: InputEvent) -> void:
 		pressed = event.pressed
 		released = not pressed
 	else:
+		return
+	if pressed and not expanded and touch_blocker.is_valid() and bool(touch_blocker.call(point)):
 		return
 	if pressed and get_global_rect().has_point(point) and _finger == -99:
 		_finger = id
