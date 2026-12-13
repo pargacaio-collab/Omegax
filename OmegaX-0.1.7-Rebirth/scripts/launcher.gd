@@ -858,6 +858,7 @@ func _build_settings(parent: Control) -> void:
 	column.add_child(status_label)
 	distance_option = _choice(column, _tr("DISTÂNCIA DO MUNDO", "WORLD DISTANCE"), ["120 m", "220 m", "360 m", "480 m"])
 	grass_option = _choice(column, _tr("DISTÂNCIA DA GRAMA", "GRASS DISTANCE"), ["16 m", "32 m", "48 m", "64 m", "96 m", "128 m"])
+	_build_graphics_overrides(column)
 	_clock_settings = TimeSettings.new()
 	_clock_settings.name = "LauncherWorldClock016"
 	_clock_settings.configure(get_node_or_null("/root/Session"), _next_game_mode)
@@ -875,6 +876,28 @@ func _build_settings(parent: Control) -> void:
 	about.custom_minimum_size.y = 44
 	about.pressed.connect(_open_about)
 	column.add_child(about)
+
+
+## 0.1.9: opções gráficas individuais; "AUTO" segue a qualidade visual escolhida.
+func _build_graphics_overrides(column: VBoxContainer) -> void:
+	var saved := GraphicsOverrides019.load_all()
+	var auto := _tr("AUTO", "AUTO")
+	var off := _tr("DESLIGADO", "OFF")
+	var on := _tr("LIGADO", "ON")
+	for spec in [
+		["shadows", _tr("SOMBRAS", "SHADOWS"), [auto, off, on]],
+		["resolution", _tr("RESOLUÇÃO 3D", "3D RESOLUTION"), [auto, "50%", "75%", "100%"]],
+		["antialias", _tr("ANTISSERRILHADO", "ANTI-ALIASING"), [auto, off, "2x", "4x"]],
+		["effects", _tr("EFEITOS DE LUZ (BRILHO E COR)", "LIGHT EFFECTS (GLOW AND COLOR)"), [auto, off, on]],
+		["water", _tr("ÁGUA", "WATER"), [auto, _tr("SIMPLES", "SIMPLE"), _tr("COMPLETA", "FULL")]]]:
+		var key := str(spec[0])
+		var choice := _choice(column, str(spec[1]), spec[2])
+		choice.name = "Graphics019_" + key
+		choice.select(maxi(0, GraphicsOverrides019.OPTIONS[key].find(str(saved[key]))))
+		choice.selection_changed.connect(func(index: int): GraphicsOverrides019.set_value(key, GraphicsOverrides019.OPTIONS[key][index]))
+	var hint := _label(_tr("Vale na próxima partida. Desligar sombras e efeitos e usar resolução 75% ou 50% deixa o jogo mais leve.", "Applies to the next match. Turning shadows and effects off and using 75% or 50% resolution makes the game lighter."), 13, MUTED)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(hint)
 
 
 func _setting_toggle(parent: VBoxContainer, caption: String, key: String) -> void:

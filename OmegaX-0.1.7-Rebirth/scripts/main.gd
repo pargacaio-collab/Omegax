@@ -51,6 +51,7 @@ var _transitioning := false
 ## Mundo 0.1.0: efeitos e qualidade preservados com atualizações limitadas a mudanças.
 
 @export_range(0.5, 1.0, 0.05) var render_scale: float = 0.75
+var graphics_overrides: Dictionary = {}
 @export var terrain_material: Material
 @export_range(120.0, 480.0, 20.0) var view_distance: float = 220.0
 var graphics_profile: String = "balanced"
@@ -109,14 +110,20 @@ func _ready() -> void:
 	window.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 	window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	window.content_scale_size = Vector2i(960, 540) if graphics_level == 0 else Vector2i(1280, 720)
-	get_viewport().msaa_3d = Viewport.MSAA_4X if graphics_level == 3 else (Viewport.MSAA_2X if graphics_level == 2 else Viewport.MSAA_DISABLED)
+	# 0.1.9: opções individuais (Sombras, Resolução, Antisserrilhado, Efeitos, Água); "auto" = preset.
+	graphics_overrides = GraphicsOverrides019.resolve(graphics_level)
+	get_viewport().msaa_3d = int(graphics_overrides.msaa)
+	get_viewport().scaling_3d_scale = float(graphics_overrides.scale)
+	atmosphere.configure_overrides(bool(graphics_overrides.shadows), bool(graphics_overrides.effects))
 	RenderingServer.directional_shadow_atlas_set_size(2048 if graphics_level == 3 else (1024 if graphics_level >= 1 else 512), true)
-	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if graphics_level >= 2 else RenderingServer.SHADOW_QUALITY_HARD)
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if graphics_level >= 2 or bool(graphics_overrides.shadows) else RenderingServer.SHADOW_QUALITY_HARD)
 	if terrain_material is ShaderMaterial:
 		terrain_material.set_shader_parameter("quality_level", float(graphics_level))
 	terrain.setup(terrain_material)
-	_set_geometry_shadows(terrain, graphics_level >= 2)
+	_set_geometry_shadows(terrain, bool(graphics_overrides.shadows))
 	water.setup(terrain)
+	if water.get("_material") is ShaderMaterial:
+		water._material.set_shader_parameter("quality_level", float(graphics_overrides.water_quality))
 	atmosphere.setup($Sun, $WorldEnvironment)
 	if atmosphere.has_method("bind_water_material"):
 		atmosphere.bind_water_material(water._material)
@@ -157,14 +164,14 @@ func _ready() -> void:
 	Settings.apply_audio()
 	Session.set_local_profile(Profile.data())
 	online_world.configure(player, terrain, camera_rig, controls, $HUD)
-	_set_geometry_shadows(player, graphics_level >= 2)
+	_set_geometry_shadows(player, bool(graphics_overrides.shadows))
 	Session.configure_zombies(Session.game_mode, settlements.get_zombie_spawn_points(), settlements.get_walkable_height, world_props.is_spawn_clear)
 	Session.configure_direct_world(terrain, forest)
 	zombie_world = ZombieWorldScript.new()
 	zombie_world.name = "ZombieWorld"
 	add_child(zombie_world)
 	zombie_world.configure(terrain, settlements, player, online_world, world_props.is_spawn_clear)
-	_set_geometry_shadows(zombie_world, graphics_level >= 2)
+	_set_geometry_shadows(zombie_world, bool(graphics_overrides.shadows))
 	match_ui = MatchUIScript.new()
 	match_ui.name = "MatchUI009"
 	$HUD.add_child(match_ui)

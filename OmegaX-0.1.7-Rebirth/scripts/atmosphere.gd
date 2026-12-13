@@ -24,6 +24,9 @@ const DEFAULT_CYCLE_SECONDS := 1200.0
 var _built: bool = false
 var _quality: String = "balanced"
 var _quality_level: int = 1
+## 0.1.9: -1 segue o preset; 0/1 forçam (opções gráficas individuais).
+var shadow_override := -1
+var effects_override := -1
 var _cloud_meshes: Array[ArrayMesh] = []
 var _cloud_batches: Array[MultiMeshInstance3D] = []
 var _cloud_transforms: Array[Transform3D] = []
@@ -52,6 +55,22 @@ func _ready() -> void:
 	visible = enabled
 	set_process(_built and cycle_enabled)
 	set_physics_process(false)
+
+
+func _shadows_active() -> bool:
+	return _quality_level >= 2 if shadow_override < 0 else shadow_override == 1
+
+
+func _effects_active() -> bool:
+	return _quality_level >= 2 if effects_override < 0 else effects_override == 1
+
+
+func configure_overrides(shadows: bool, effects: bool) -> void:
+	shadow_override = 1 if shadows else 0
+	effects_override = 1 if effects else 0
+	if _built and _environment != null:
+		_configure_environment()
+		_update_lighting(true)
 
 
 func configure_quality(profile: String) -> void:
@@ -199,11 +218,11 @@ func _configure_environment() -> void:
 	_environment.tonemap_white = 5.0
 	# 0.1.9: no OpenGL móvel o ajuste de cor força um passe extra de tela cheia
 	# a cada quadro; só vale a pena em Alto/Ultra.
-	_environment.adjustment_enabled = _quality_level >= 2
+	_environment.adjustment_enabled = _effects_active()
 	_environment.adjustment_brightness = 1.0
 	_environment.adjustment_contrast = 1.06
 	_environment.adjustment_saturation = 1.06
-	_environment.glow_enabled = _quality_level >= 2
+	_environment.glow_enabled = _effects_active()
 	_environment.glow_intensity = 0.35
 	_environment.glow_strength = 0.9
 	_environment.glow_bloom = 0.04
@@ -232,13 +251,13 @@ func _update_lighting(force_sky: bool = false) -> void:
 	_sun.light_angular_distance = 1.0
 	_sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	# Equilibrado (meta: 30 FPS no Galaxy A07) não liga sombra do sol.
-	_set_light_shadows(_sun, _quality_level >= 2 and _sun_direction.y > 0.02)
+	_set_light_shadows(_sun, _shadows_active() and _sun_direction.y > 0.02)
 	if is_instance_valid(_moon):
 		_orient_light(_moon, -_sun_direction)
 		_moon.light_color = Color(0.46, 0.61, 1.0)
 		_moon.light_energy = (1.0 - _daylight) * 0.24
 		_moon.light_angular_distance = 0.75
-		_set_light_shadows(_moon, _quality_level >= 2 and _sun_direction.y < -0.16)
+		_set_light_shadows(_moon, _shadows_active() and _sun_direction.y < -0.16)
 	# Sombras azuladas e preenchidas (nunca pretas), como em BRs cartoon.
 	_environment.ambient_light_color = Color(0.30, 0.38, 0.66).lerp(Color(0.62, 0.74, 1.0), _daylight)
 	_environment.ambient_light_energy = lerpf(0.38, 0.78, _daylight)
