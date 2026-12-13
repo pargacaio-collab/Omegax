@@ -251,7 +251,17 @@ static func default_rect(id: String, viewport_size: Vector2) -> Rect2:
 		rect = rectangles[id]
 	else:
 		return Rect2()
-	return Rect2(safe.position + rect.position * f, rect.size * f)
+	var result := Rect2(safe.position + rect.position * f, rect.size * f)
+	# Em telas estreitas (4:3) a coluna direita alcança o centro. Nenhum
+	# controle padrão pode cobrir o retículo: ele se afasta na vertical, para
+	# cima ou para baixo conforme o lado em que já estava, mantendo a coluna.
+	var reticle := Rect2(viewport_size * 0.5 - Vector2(24, 24) * f, Vector2(48, 48) * f)
+	if result.intersects(reticle):
+		if result.get_center().y < reticle.get_center().y:
+			result.position.y = reticle.position.y - 6.0 * f - result.size.y
+		else:
+			result.position.y = reticle.end.y + 6.0 * f
+	return result
 
 
 static func legacy_center(id: String) -> Vector2:

@@ -105,7 +105,8 @@ func _migration() -> void:
 	check(layout.get_state("fire").center.is_equal_approx(Vector2(0.75,0.70)) and is_equal_approx(layout.get_opacity("fire"),0.7),"A posição e opacidade personalizadas permanecem salvas.")
 	layout.save()
 	config.load(Layout.PATH)
-	check(int(config.get_value("meta","layout_revision",0))==1,"A migração registra a revisão do layout.")
+	# A revisão 2 (0.1.7) reposiciona o HUD minimalista; basta registrar >= 1.
+	check(int(config.get_value("meta","layout_revision",0))>=1,"A migração registra a revisão do layout.")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Layout.PATH))
 func _runtime() -> void:
 	root.size=Vector2i(1280,720)
@@ -241,7 +242,8 @@ func _runtime() -> void:
 	controls.set_input_blocked(false)
 	session.last_states={1:{"alive":true},2:{"alive":false},3:{"alive":true}}
 	ui._update_stats_text()
-	check(ui._stats_label.text.contains("2 VIVOS"),"O contador usa vivos autoritativos, não o total conectado.")
+	# Desde 0.1.2 o rótulo de vivos é separado do contador de eliminações.
+	check(ui._living_label.text.contains("2 VIVOS"),"O contador usa vivos autoritativos, não o total conectado.")
 	session.last_states={};session.room_code="";session.game_mode="explore"
 	ui.queue_free()
 	var marker:=Marker.new();root.add_child(marker)

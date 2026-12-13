@@ -2,6 +2,7 @@ extends SceneTree
 ## Orquestração ENet e regras reais, com entrega de mensagens simulada (sem sockets).
 
 const Direct = preload("res://network/direct_peer.gd")
+const Catalog = preload("res://scripts/item_catalog_011.gd")
 
 class SimulatedPeer:
 	extends "res://network/direct_peer.gd"
@@ -53,10 +54,21 @@ func host() -> SimulatedPeer:
 	peer._rules.configure(func(_x: float, _z: float): return 0.0)
 	peer._world_ready = true
 	peer._receive_action(1, {"type": "start_match"})
+	finish_loading(peer)
 	return peer
 
 
-func join(peer: SimulatedPeer, peer_id: int, version: String = "0.1.1") -> void:
+# 0.1.7: depois de start_match a sala só libera o jogo quando todos os
+# membros confirmam o mapa carregado (barreira de carregamento).
+func finish_loading(peer: SimulatedPeer) -> void:
+	if not peer._stage_ready:
+		peer._zombie_height = func(_x: float, _z: float): return 0.0
+		peer.configure_stage_world(16, [])
+	for member in peer._loading_peers.keys():
+		peer._receive_action(int(member), {"type": "world_ready", "load_token": peer._match_id})
+
+
+func join(peer: SimulatedPeer, peer_id: int, version: String = Direct.VERSION) -> void:
 	peer._peer_connected(peer_id)
 	peer._receive_action(peer_id, {"type": "hello", "version": version, "profile": {"nick": "TestGuest%d" % peer_id, "profile_id": "test_%d" % peer_id}})
 
@@ -113,13 +125,14 @@ func _test_handshake_and_protocol() -> void:
 	check(int(actor(peer, 20).ammo) == initial_ammo, "A autoridade recusa combate enquanto todos aguardam no lobby.")
 	peer._world_ready = true
 	peer._receive_action(1, {"type": "start_match"})
+	finish_loading(peer)
 	check(peer.match_started, "O início exige a ação explícita do anfitrião.")
 	var joined_packet: Dictionary = peer.output[20][0].message
 	check(joined_packet.type == "joined" and joined_packet.peer_id == 20 and joined_packet.states.size() == 2,
 			"Resposta de entrada segue o contrato usado pelo cliente online.")
 	check(joined_packet.weapon.weapon_id == "rifle" and joined_packet.weapon.ammo == 30, "Entrada entrega o carregador autoritativo inicial.")
 	join(peer, 21, "0.0.4")
-	check(not peer._peer_to_actor.has(21) and last(peer, 21).message.contains("0.1.1"), "Versão incompatível é recusada antes de ocupar vaga.")
+	check(not peer._peer_to_actor.has(21) and last(peer, 21).type == "error" and last(peer, 21).message.contains("revisão"), "Versão incompatível é recusada antes de ocupar vaga.")
 	peer._receive_action(999, {"type": "shot", "direction": [0, 0, -1], "sequence": 1, "generation": 0})
 	check(not peer._peer_to_actor.has(999), "Uma ação sem handshake nunca cria jogador.")
 	peer.queue_free()
@@ -129,6 +142,11 @@ func _test_movement_and_equipment() -> void:
 	var peer := host()
 	join(peer, 40)
 	var state: Dictionary = actor(peer, 40)
+	# Desde 0.1.1 só se equipa o que existe no inventário autoritativo.
+	var bag: RefCounted = peer._stage.inventories[int(peer._peer_to_actor[40])]
+	var free_slot := 0
+	while free_slot < bag.slots.size() and not (bag.slots[free_slot] as Dictionary).is_empty(): free_slot += 1
+	bag.slots[mini(free_slot, bag.slots.size() - 1)] = Catalog.make_stack("smg", 1)
 	var original: Vector3 = state.position
 	peer.clock += .2
 	peer._receive_action(40, {"type": "move", "p": [original.x + .5, original.y, original.z], "yaw": .4,
@@ -156,9 +174,13 @@ func _test_movement_and_equipment() -> void:
 	check(state.ammo == 12, "Reequipar conserva o carregador da arma.")
 	peer._send_weapon(40, true)
 	check(peer.output[40].back().reliable, "Munição/recarga percorrem o canal confiável.")
+	# 0.1.5+: vida/arma/respawn seguem confiáveis e só quando mudam; posições
+	# vão no fluxo binário de pose, cujo RPC é não confiável e ordenado.
+	state.health = 77
 	peer._broadcast_snapshot()
 	var native: Dictionary = peer.output[1].back()
-	check(native.message.type == "snapshot" and not native.reliable,
+	var pose_rpc: Dictionary = ((Direct as Script).get_rpc_config() as Dictionary).get(&"_server_pose", {})
+	check(native.message.type in ["snapshot", "weapon"] and native.reliable and int(pose_rpc.get("transfer_mode", -1)) == MultiplayerPeer.TRANSFER_MODE_UNRELIABLE_ORDERED,
 			"Snapshots periódicos usam entrega não confiável ordenada para evitar filas.")
 	peer.queue_free()
 
@@ -232,7 +254,7 @@ func _test_leave_and_limits() -> void:
 	peer._receive_action(101, {"type": "leave"})
 	check(peer.disconnected.has(101) and peer._states().size() == 1, "Saída remove o convidado e libera a vaga.")
 	peer._peer_connected(102)
-	peer.clock += 13.0
+	peer.clock += Direct.HELLO_TIMEOUT + 1.0
 	peer._process(.1)
 	check(peer.disconnected.has(102) and not peer._pending_peers.has(102), "Conexão sem handshake expira sem ocupar uma vaga permanentemente.")
 	var accepted := 0
@@ -269,8 +291,12 @@ func _test_snapshot_order() -> void:
 func _test_local_deferred_ack() -> void:
 	var peer := host()
 	peer.defer_local = true
+	# A barreira de carregamento já enfileirou a primeira pose compacta; o
+	# contrato aqui é só a ordem dos ACKs locais.
+	await process_frame
 	delivered.clear()
-	peer.message_received.connect(func(message: Dictionary): delivered.append(message))
+	peer.message_received.connect(func(message: Dictionary):
+		if str(message.get("type", "")) == "reload_ack": delivered.append(message))
 	peer._send_to_peer(1, {"type": "reload_ack", "request_id": 8}, true)
 	check(delivered.is_empty(), "ACK local não chega antes de send_reload retornar o nonce.")
 	await process_frame

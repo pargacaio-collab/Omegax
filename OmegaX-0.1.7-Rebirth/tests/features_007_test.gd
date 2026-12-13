@@ -144,13 +144,18 @@ func _test_melee() -> void:
 	await steps(2)
 	align_camera()
 	combat._fire_clock = 0.0
+	# 0.1.7: o corte é previsto já, mas o dano sai no quadro de contato
+	# (KnifeMotion.IMPACT, 0,13 s) — _tick_knife_contact simula esse quadro.
 	game.controls.melee_requested.emit()
+	combat._tick_knife_contact(0.2)
 	check(combat._weapon_id == "melee" and enemy.hp == 20,
 			"O botão melee equipa a faca e causa seu dano ao zumbi.")
 	game.controls.melee_requested.emit()
+	combat._tick_knife_contact(0.2)
 	check(enemy.hp == 20, "Pressionar melee novamente durante o intervalo não duplica dano.")
 	combat._process(0.75)
 	game.controls.melee_requested.emit()
+	combat._tick_knife_contact(0.2)
 	check(not enemy.alive and enemy.hp == 0, "Outro golpe após o intervalo elimina o inimigo.")
 	check(zombie_world._presentation._blood.get_active_count() > 6,
 			"Os golpes confirmados e a morte também produzem sangue.")
@@ -165,8 +170,11 @@ func _test_player_damage_and_respawn() -> void:
 	zombie_world._process(0.2)
 	check(combat._solo_health == before - int(enemy.damage),
 			"Um ataque do simulador real reduz a vida do personagem local.")
-	for tick in 100:
+	# O dano da primeira onda foi rebalanceado (4 por golpe): espera a morte
+	# real com um teto de 120 s simulados, em vez de um número fixo de golpes.
+	for tick in 600:
 		zombie_world._process(0.2)
+		if not combat.is_local_alive(): break
 	check(not combat.is_local_alive() and combat._solo_health == 0,
 			"Ataques repetidos de zumbi causam morte no modo solo.")
 	check(not game.player.is_physics_processing() and not combat._view_gun.visible,

@@ -81,7 +81,12 @@ func run() -> void:
 	var audio: Node3D = houses._audio
 	audio.set_process(false)
 	audio._process(0.3)
-	check(audio._play_count == 1 and audio._voices.size() == 2, "Entrar reproduz um rangido no pool fixo de duas vozes.")
+	# Desde a 0.1.6 a porta já fica aberta: cruzar o vão não range. O rangido
+	# é ambiente e só toca depois de 13 s ou mais dentro da casa.
+	check(audio._play_count == 0 and audio._voices.size() == 2, "Entrar não dispara rangido; o pool fixo tem duas vozes.")
+	for tick in 64:
+		audio._process(0.25)
+	check(audio._play_count == 1, "Permanecer dentro reproduz um único rangido ambiente no pool.")
 	for tick in 20:
 		audio._process(0.25)
 	check(audio._play_count == 1, "Permanecer andando dentro não repete rangidos por frame.")

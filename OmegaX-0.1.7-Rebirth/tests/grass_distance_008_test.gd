@@ -124,8 +124,11 @@ func run() -> void:
 	scroll.scroll_vertical = roundi(scroll.get_v_scroll_bar().max_value)
 	await frames()
 	var hidden: Button = menu.quality_option.buttons[0]
-	check(not scroll.get_global_rect().has_point(hidden.get_global_rect().get_center())
-			and menu._control_at(hidden.get_global_rect().get_center()) != hidden,
+	# O painel 0.1.7 é mais longo: a opção pode ficar só parcialmente recortada.
+	# Vale o mesmo contrato para a parte que está fora do recorte.
+	var clipped_point := Vector2(hidden.get_global_rect().get_center().x, hidden.get_global_rect().position.y + 4.0)
+	check(not scroll.get_global_rect().has_point(clipped_point)
+			and menu._control_at(clipped_point) != hidden,
 			"Uma opção fora do recorte do painel não pode capturar toque.")
 	check(menu.grass_option.get_item_count() == 6, "O lobby mantém os seis alcances de grama.")
 	menu.grass_option.select(3)
