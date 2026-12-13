@@ -19,6 +19,9 @@ defaults:
   run:
     working-directory: OmegaX-0.1.7-Rebirth
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -132,3 +135,18 @@ jobs:
         with:
           name: OmegaX-0.1.8-apk-padrao
           path: OmegaX-0.1.7-Rebirth/builds/OmegaX-0.1.8-padrao-debug.apk
+
+      # Link direto e fixo (abre o instalador de pacotes no celular):
+      #   https://github.com/<dono>/<repo>/releases/download/omegax-apk/OmegaX-padrao.apk
+      #   https://github.com/<dono>/<repo>/releases/download/omegax-apk/OmegaX-gradle.apk
+      # Cada execução substitui a release "omegax-apk" pelos APKs do commit atual.
+      - name: Publicar link direto (release omegax-apk)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp builds/OmegaX-0.1.8-padrao-debug.apk builds/OmegaX-padrao.apk
+          cp builds/OmegaX-0.1.8-gradle-debug.apk builds/OmegaX-gradle.apk
+          gh release delete omegax-apk --yes --cleanup-tag 2>/dev/null || true
+          gh release create omegax-apk builds/OmegaX-padrao.apk builds/OmegaX-gradle.apk \
+            --target "$GITHUB_SHA" --prerelease --title "Omega X ALPHA 0.1.8 (APK de teste)" \
+            --notes "APKs de debug gerados automaticamente do commit $GITHUB_SHA (branch $GITHUB_REF_NAME). OmegaX-padrao.apk é o recomendado; OmegaX-gradle.apk é a variante com Gradle. Assinatura de debug: se não instalar por cima, desinstale a versão anterior."
