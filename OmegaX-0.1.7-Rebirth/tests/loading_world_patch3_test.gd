@@ -27,7 +27,7 @@ func run()->void:
    var world:Node3D=current_scene
    if world.battle!=null and world.get_meta("loading_visuals",false):
     saw_held=true
-    held_correctly=held_correctly and world.battle.elapsed==0 and not world.battle.is_processing()
+    held_correctly=held_correctly and world.battle.elapsed==0 and not world.battle.is_physics_processing()
    if world.get("_prepared_for_gameplay") and overlay==null:break
  var world:Node3D=current_scene
  check(saw_overlay and saw_held and held_correctly,"Tela opaca e nave solo parada durante preparação procedural")
@@ -35,10 +35,10 @@ func run()->void:
  check(world._prepared_for_gameplay,"Preparação finaliza antes de liberar partida")
  check(world.match_ui.minimap.is_map_ready(),"Minimapa completo ao mostrar HUD")
  check(world.grass.is_initial_prepared(),"Área inicial pronta sem bloquear toda a ilha")
- check(not world.controls.input_blocked and world.battle.is_processing(),"Controles e nave liberados somente ao concluir")
+ check(not world.controls.input_blocked and world.battle.is_physics_processing(),"Controles e nave liberados somente ao concluir")
  var stats:Dictionary=world.grass.get_preload_stats()
  var before_jobs:=int(stats.background_builds)
- world.battle.set_process(false);world.player.set_physics_process(false)
+ world.battle.set_physics_process(false);world.player.set_physics_process(false)
  # A área à frente ganha prioridade e é preparada sob orçamento durante o voo.
  world.grass.set_aerial_view(false)
  for point in [Vector3(-160,0,-160),Vector3(160,0,160),Vector3(100,0,-100),Vector3(-100,0,100)]:

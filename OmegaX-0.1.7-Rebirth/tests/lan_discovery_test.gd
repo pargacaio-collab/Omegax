@@ -43,7 +43,7 @@ func run() -> void:
 	check(service._accept_room(data, "192.168.1.9", 10.0), "Anúncio do host é aceito.")
 	var rows: Array = service.get_servers()
 	check(rows.size() == 1 and rows[0].ip == "192.168.1.9", "IP vem do remetente UDP e ignora o campo falsificado do anúncio.")
-	check(rows[0].count == 2 and rows[0].max_players == 32 and rows[0].version == "0.1.1", "Lista fornece contagem, limite e versão ao lobby.")
+	check(rows[0].count == 2 and rows[0].max_players == 32 and rows[0].version == Discovery.VERSION, "Lista fornece contagem, limite e versão ao lobby.")
 	check(not rows[0].has("seen"), "A lista pública não expõe estado interno do relógio.")
 	check(updates.size() == 1, "O primeiro host atualiza a interface uma vez.")
 	service._accept_room(data, "192.168.1.9", 13.0)
