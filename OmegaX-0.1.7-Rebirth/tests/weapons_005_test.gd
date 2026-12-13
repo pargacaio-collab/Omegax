@@ -64,8 +64,9 @@ func _test_inventory() -> void:
 	check(rules.equip(2, "melee", 10.0) and state.ammo == 0, "Faca não usa munição.")
 	check(not rules.request_reload(2, 10.1), "Faca não possui recarga.")
 	var stats: Dictionary = Catalog.get_weapon("smg")
+	var original_damage: int = int(Catalog.get_weapon("smg").damage)
 	stats.damage = 99999
-	check(Catalog.get_weapon("smg").damage == 17, "Consumidor não pode modificar catálogo compartilhado.")
+	check(Catalog.get_weapon("smg").damage == original_damage and original_damage < 99999, "Consumidor não pode modificar catálogo compartilhado.")
 	check(Catalog.get_weapon("heavy").reload_time > Catalog.get_weapon("smg").reload_time,
 			"Arma pesada rápida compensa dano alto com recarga maior.")
 	var equipment: Dictionary = rules.equipment_snapshot(rules.get_room_code(2))
@@ -96,13 +97,16 @@ func _test_combat() -> void:
 	victim.position = Vector3(0, 0, -150)
 	victim.health = 100
 	var sniper: Dictionary = rules.shoot(2, Vector3.FORWARD, 3, 8.0)
-	check(sniper.ok and sniper.target == 3 and sniper.killed, "Sniper alcança 150 metros e causa dano muito alto.")
+	# Rebalanceamento 0.1.x: queda por distância (90 → 280 m) — no corpo a
+	# 150 m ainda tira ~99, mas não elimina sozinho sem tiro na cabeça.
+	check(sniper.ok and sniper.target == 3 and int(sniper.damage) >= 95, "Sniper alcança 150 metros e causa dano muito alto.")
 	check(not rules.shoot(2, Vector3.FORWARD, 4, 8.3).ok, "Sniper respeita baixa cadência.")
 	rules.tick(11.0)
 	check(victim.alive and victim.magazines.sniper == 5 and victim.magazines.heavy == 60,
 			"Respawn restaura munição de todas as armas.")
 	victim.position = Vector3(0, 0, -8)
 	victim.protected_until = 0.0
+	victim.health = 100
 	rules.configure(Callable(), func(_a: Vector3, _b: Vector3) -> float: return 2.0)
 	var blocked: Dictionary = rules.shoot(2, Vector3.FORWARD, 5, 12.0)
 	check(blocked.ok and blocked.target == 0 and victim.health == 100, "Muro bloqueia dano de sniper.")
