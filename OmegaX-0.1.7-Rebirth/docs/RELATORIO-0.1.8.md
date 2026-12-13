@@ -141,9 +141,32 @@ Também passam:
 | `test_android_standard_export` | OK |
 | `test_inspect_android_apk` | OK |
 
-## 5. Limites honestos
+## 5. APK compilado no GitHub Actions
 
-- **Não** houve teste em aparelho físico, nem exportação e instalação do APK. Os 30 FPS no Galaxy A07 continuam **não medidos**.
+O workflow `.github/workflows/omegax-apk.yml` ("Omega X APK") compila dois APKs de debug, confere cada um por dentro e publica os dois como artefatos.
+
+| Artefato | Preset |
+| --- | --- |
+| `OmegaX-0.1.8-apk-padrao` | "Omega X Android Debug" (sem Gradle) |
+| `OmegaX-0.1.8-apk-gradle` | "Omega X Seletor (Gradle)" |
+
+Na conferência, os dois APKs mostraram:
+- versão 0.1.8 e código 38;
+- target SDK 36;
+- arm64-v8a;
+- permissão INTERNET presente;
+- os scripts de rede e o `service.cfg` dentro do pacote.
+
+O primeiro build real expôs três problemas, todos corrigidos:
+- Os presets sem Gradle definiam `min_sdk="24"`, e o Godot 4.7 recusa exportar assim. Agora o campo fica vazio, e o mínimo vem do template.
+- O template Gradle do Godot 4.7 abre o app por um `activity-alias`, e o patcher `tools/configure_android_launcher.py` não o reconhecia. Agora mantém o alias, que o exportador regenera, e força o OpenGL no próprio `GodotApp`. O teste de regressão está em `android_launcher/test_patcher.py`.
+- `tests/test_android_export_policy.py` falhava desde a 0.1.5 (também na 0.1.6): a âncora de injeção tinha mudado. Ele agora usa a âncora atual e falha com mensagem clara se ela sumir de novo.
+
+A assinatura é de **debug**, com uma chave gerada a cada execução. Para atualizar uma versão já instalada, pode ser preciso desinstalar a anterior. O APK não serve para publicar na loja.
+
+## 6. Limites honestos
+
+- O APK foi compilado e conferido no GitHub Actions, mas **não** foi instalado nem testado em aparelho físico. Os 30 FPS no Galaxy A07 continuam **não medidos**.
 - Os sons novos foram validados por medição (pico, RMS, DC, emendas, espectrograma) e pelos testes de áudio do jogo. A **avaliação de gosto** é de quem ouve: vale testar com fone no celular.
 - A rede foi testada com processos locais na mesma máquina, sem perda nem latência reais de internet móvel. O backend não foi publicado num servidor externo.
 - Passar nos testes não prova ausência de defeitos. O jogo **não** está livre de bugs.

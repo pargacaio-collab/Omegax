@@ -59,7 +59,7 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
 
 ## Limites honestos
 
-- Não houve teste em aparelho físico (Galaxy A07 ou outro), nem exportação e instalação do APK. A meta de 30 FPS **não foi medida** no aparelho.
+- O APK é compilado no GitHub Actions (workflow "Omega X APK"), mas não foi instalado nem testado em aparelho físico (Galaxy A07 ou outro). A meta de 30 FPS **não foi medida** no aparelho.
 - Os personagens são procedurais e melhoraram muito, mas ainda ficam abaixo de skins feitas à mão por artistas (Fortnite/Free Fire).
 - O backend remoto não foi publicado nem testado contra servidor externo.
 - O jogo **não** está livre de bugs. Documentos antigos ficam em `docs/` e `docs/historico/`.
