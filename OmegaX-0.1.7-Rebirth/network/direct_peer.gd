@@ -17,7 +17,7 @@ const PvpRules = preload("res://network/pvp_rules_012.gd")
 const PoseCodec = preload("res://network/pose_codec_017.gd")
 ## 0.1.7-r1: fluxo de pose binário a 20 Hz, estado lento confiável só quando
 ## muda, correção explícita do jogador local e validação por orçamento.
-const VERSION := "0.1.7-r1"
+const VERSION := "0.1.8-r1"
 const POSE_INTERVAL := 0.05
 ## Canais: 1 snapshots legados, 2 confiável, 3 poses, 4 movimento BR.
 const ENET_CHANNELS := 5
@@ -574,7 +574,7 @@ func _receive_action(peer_id: int, message: Dictionary) -> void:
 		if not _pending_peers.has(peer_id) or _peer_to_actor.has(peer_id):
 			return
 		if str(message.get("version", "")) != VERSION:
-			_send_to_peer(peer_id, {"type": "error", "message": "Todos precisam usar esta revisão Omega X 0.1.7 Rebirth."}, true)
+			_send_to_peer(peer_id, {"type": "error", "message": "Todos precisam usar esta revisão Omega X 0.1.8."}, true)
 			return
 		_hello_profiles[peer_id] = message.get("profile", {}) if message.get("profile") is Dictionary else {}
 		_complete_hello(peer_id)

@@ -7,7 +7,7 @@ signal servers_changed(servers: Array)
 signal diagnostic(message: String)
 
 const APP_MAGIC := "omega_x_lan"
-const VERSION := "0.1.7-r1"
+const VERSION := "0.1.8-r1"
 const DISCOVERY_PORT := 7001
 const REFRESH_INTERVAL := 1.0
 const SERVER_TTL := 4.5

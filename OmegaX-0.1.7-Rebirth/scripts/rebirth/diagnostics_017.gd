@@ -207,7 +207,7 @@ func export_report(reason: String = "manual") -> String:
 		"motivo": reason,
 		"horario": Time.get_datetime_string_from_system(),
 		"versao": str(ProjectSettings.get_setting("application/config/version", "")),
-		"protocolo": "0.1.7-r1",
+		"protocolo": DirectPeer.VERSION,
 		"aparelho": {"modelo": OS.get_model_name(), "so": OS.get_name() + " " + OS.get_version(), "gpu": RenderingServer.get_video_adapter_name(), "driver": RenderingServer.get_current_rendering_driver_name(), "processadores": OS.get_processor_count()},
 		"cena": str(world.scene_file_path) if world != null else "",
 		"modo": str(session.game_mode) if session != null else "",

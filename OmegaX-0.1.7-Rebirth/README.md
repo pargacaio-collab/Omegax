@@ -1,10 +1,24 @@
-# Omega X — ALPHA 0.1.7 REBIRTH
+# Omega X — ALPHA 0.1.8
 
-Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.1.7, código 37. Abra `project.godot` e aguarde a importação.
+Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.1.8, código 38. Abra `project.godot` e aguarde a importação.
 
 Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
 
-## O que mudou
+## Novidades da 0.1.8
+
+- **Sons:** os 134 efeitos sonoros foram sintetizados de novo em 44,1 kHz (`tools/rebirth/audio018/`), com som próprio por arma e superfície e volume calibrado por categoria. As músicas foram mantidas.
+- **Telas novas:** vitória, derrota e espectador, no estilo vidro do HUD.
+- **Testes herdados:** as 55 falhas e os 18 estouros de tempo que vinham da 0.1.6 foram resolvidos pela causa. No caminho apareceram defeitos reais, todos corrigidos:
+  - consumíveis atravessando a mão;
+  - retículo coberto em telas 4:3;
+  - câmera voando após teleporte;
+  - bônus pago em partida de exatamente 15 s;
+  - mapa do servidor desatualizado;
+  - BR/PvP inválidos recusados só depois do carregamento.
+- **Servidor Node:** 169/169 (era 81/169).
+- Detalhes em `docs/RELATORIO-0.1.8.md`.
+
+## O que mudou na 0.1.7
 
 **Rede (protocolo `0.1.7-r1`)**
 - Poses binárias (PoseCodec) a 20 Hz, com interpolação com buffer e correção explícita do servidor. Canais ENet confiáveis/não confiáveis separados e ping visível no HUD.
@@ -33,13 +47,15 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
 
 ## Testes
 
-- Os testes foram rodados nas duas versões (0.1.6 e 0.1.7), e os resultados da 0.1.7 foram comparados com os da 0.1.6.
-- Muitos testes históricos já falhavam ou estouravam o tempo na 0.1.6. Esses continuam iguais e estão listados no relatório da entrega.
-- Testes alterados por mudança intencional:
-  - `cosmetics_009` e `presentation_idle_015`: 9 skins em vez de 5;
-  - `storm_balance_012`: rodízio equilibrado de 25 bots entre 9 skins.
-- Novos testes: `camera_wall_017`, `rebirth_pose_codec_017`, `rebirth_diagnostics_017` e `rebirth_diagnostics_toggle_017`.
-- Suíte completa (limite de 120 s por teste): na 0.1.6, 106 passam, 56 falham e 19 estouram o tempo (181 testes); na 0.1.7, 112 passam, 55 falham e 18 estouram o tempo (185 testes). Detalhes em `docs/RELATORIO-0.1.7.md`.
+- **Godot (185 testes):** rode cada um com `godot --headless --script res://tests/<nome>.gd`.
+  - Os testes que leem pixels precisam de tela: `xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --script …`.
+  - Os testes de dois processos rodam com `bash tests/run_pair_016.sh <modo>`.
+- **Servidor:** dentro de `server_backend`, rode `npm ci` e depois `npm test`. No Node 22, use `node --test --experimental-test-isolation=none <arquivos>`.
+- **Integração real:**
+  - `python3 tests/test_online.py` (WebSocket);
+  - `python3 tests/test_lan_integration.py` (UDP + ENet).
+- **Áudio:** `python3 -m unittest tests.test_audio_018`.
+- Resultados e comparação com a 0.1.6/0.1.7: `docs/RELATORIO-0.1.8.md`.
 
 ## Limites honestos
 
@@ -56,3 +72,5 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
 | `build_trees_017.py` | Gera as árvores |
 | `render_portraits.gd` | Retratos e ícones do armário |
 | `capture_*.gd` | Capturas de validação visual (lobby, armário, mundo, poses, árvores) |
+| `audio018/build.py` | Sintetiza os 134 efeitos sonoros e grava `audio/SFX_018.json`. Precisa de numpy e scipy: `python3 tools/rebirth/audio018/build.py` |
+| `capture_results_018.gd` | Capturas das telas de vitória, derrota e espectador |
