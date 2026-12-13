@@ -92,8 +92,9 @@ func run() -> void:
 	var step_before := int(audio.played.get("step",0))
 	actor._flight_state = "ground"; actor._motion = 2
 	audio._last_at = actor.global_position; audio._last_grounded = true; audio._step_distance = 0.0
-	actor.global_position += Vector3(.7,0,0); audio._process(.1)
-	actor.global_position += Vector3(.7,0,0); audio._process(.1)
+	# Correndo (motion 2) a passada é a mesma do jogador local: 1,48 m (MovementAudio.stride_for_motion).
+	actor.global_position += Vector3(.8,0,0); audio._process(.1)
+	actor.global_position += Vector3(.8,0,0); audio._process(.1)
 	check(int(audio.played.get("step",0)) == step_before+1,"Foley segue distância real percorrida pelo observado")
 	check(audio._voices.size() == 10,"Pool fixo limita custo do áudio multiplayer")
 	# The same camera path is used by real online/PVP remotes, not bot-only code.

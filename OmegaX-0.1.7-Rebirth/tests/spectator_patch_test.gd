@@ -37,7 +37,9 @@ func run()->void:
 	check(world.spectator.target_id==0,"A animação de morte precede a mudança de câmera")
 	world.spectator._process(1.1)
 	check(world.spectator.target_id==a,"Câmera segue o eliminador verdadeiro")
-	check(not world.controls.visible and not world.online_world._hud.visible,"Espectador oculta controles e HUD do personagem eliminado")
+	# Desde a 0.1.5 p2 o HUD continua visível mostrando o jogador observado (vida, escudo,
+	# munição e espaços dele); só os controles do eliminado somem.
+	check(not world.controls.visible and int(world.online_world._hud._observed_actor)==a,"Espectador oculta controles e HUD passa a mostrar o observado")
 	check(world.match_ui.minimap._player==world.flight.get_actor(a),"Minimapa acompanha a entidade observada")
 	check(world.camera_rig.is_spectating(),"Câmera observa a réplica real")
 	check(world.controls.input_blocked and not world.player.is_physics_processing(),"Espectador não controla a entidade observada")

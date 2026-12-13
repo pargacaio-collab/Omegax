@@ -65,3 +65,26 @@ static func text_centered(item: CanvasItem, font: Font, center: Vector2, caption
 ## Barra fina com trilho translúcido (vida/escudo).
 static func bar_styles(fill: Color) -> Array:
 	return [box(Color(1, 1, 1, 0.10), 3), box(fill, 3)]
+
+
+## Botão de vidro (0.1.8): primário com acento sólido, secundário translúcido.
+static func style_button(button: Button, accent: Color = ACCENT, primary: bool = false) -> void:
+	var fill := Color(accent, 0.92) if primary else GLASS_STRONG
+	var edge := Color(accent, 0.0) if primary else Color(1, 1, 1, 0.22)
+	var normal := box(fill, 12, edge, 0 if primary else 1).duplicate() as StyleBoxFlat
+	normal.set_content_margin_all(8)
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = fill.lightened(0.12)
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = fill.darkened(0.18)
+	var disabled := normal.duplicate() as StyleBoxFlat
+	disabled.bg_color = Color(0.1, 0.11, 0.14, 0.5)
+	disabled.border_color = Color(1, 1, 1, 0.08)
+	for state in ["normal", "focus"]: button.add_theme_stylebox_override(state, normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("disabled", disabled)
+	var ink := Color(0.06, 0.05, 0.08) if primary else TEXT
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		button.add_theme_color_override(state, ink)
+	button.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.32))

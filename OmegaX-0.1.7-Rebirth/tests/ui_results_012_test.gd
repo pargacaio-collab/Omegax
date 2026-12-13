@@ -23,6 +23,7 @@ class Terrain extends Node3D:
 class FlightCaption extends Node:
 	var last:Dictionary={}
 	func set_flight_status(data:Dictionary):last=data
+	func set_spectator_state(_data:Dictionary):pass
 var checks:=0
 var failures:=0
 var ui:Control
@@ -74,7 +75,8 @@ func run():
 	ui.set_match_stats({"alive":true})
 	mode.game_mode="battle_royale"
 	ui.set_match_stats({"alive":true,"participants_alive":26,"kills":3})
-	check(ui._stats_label.text.contains("26"),"BR shows real 26 participants")
+	# Desde a 0.1.5 os vivos ficam num rótulo próprio, separado das eliminações.
+	check(ui._living_label.text.contains("26"),"BR shows real 26 participants")
 	ui._place()
 	check(not ui._chat_toggle.visible,"Solo BR has no chat without other players")
 	mode.room=true;ui._place()
@@ -99,16 +101,18 @@ func run():
 	ui.show_match_result(result);await frames()
 	check(ui._results.get_child_count()==count and Profile.get_xp()==before,"Repeated result doesn't duplicate UI or rewards")
 	check(Layout.safe_rect(ui.size).encloses(ui._results._panel.get_global_rect()),"Results fit small safe viewport")
-	_touch_result(ui._results._lobby.get_global_rect().get_center())
+	_touch_result(ui._results._lobby.get_global_rect().get_center());await frames()
 	check(lobby_requests==1,"One touch invokes lobby once")
-	_touch_result(ui._results._replay.get_global_rect().get_center())
+	# Uma tela aceita só uma transição; o replay é testado numa nova apresentação.
+	ui.clear_match_result();result.match_id="test_012_replay";ui.show_match_result(result);await frames()
+	_touch_result(ui._results._replay.get_global_rect().get_center());await frames()
 	check(replay_requests==1,"Offline replay touch invokes once")
 	mode.room=true
 	ui.clear_match_result();ui.show_match_result({"match_id":"online_012","won":true,"xp":3000});await frames()
 	check(ui._results._replay.disabled,"Online replay requires explicit authorization")
-	_touch_result(ui._results._replay.get_global_rect().get_center())
+	_touch_result(ui._results._replay.get_global_rect().get_center());await frames()
 	check(replay_requests==1,"Unauthorized online replay cannot invoke restart")
-	_touch_result(Vector2(3,3))
+	_touch_result(Vector2(3,3));await frames()
 	check(lobby_requests==1 and replay_requests==1,"Outside overlay touches cannot activate buttons")
 	ui.queue_free();player.queue_free();terrain.queue_free();mode.queue_free()
 	await frames();await create_timer(0.3,true).timeout
@@ -123,6 +127,8 @@ func run():
 	menu.queue_free();await frames();await create_timer(0.3,true).timeout
 	print("UI/results0.1.5: ",checks-failures,"/",checks," checks passed.")
 	quit(1 if failures else 0)
+# A transição é emitida com call_deferred (correção de travamento da 0.1.2 patch4):
+# as verificações aguardam um quadro depois do toque.
 func _touch_result(point:Vector2):
 	for pressed in [true,false]:
 		var event:=InputEventScreenTouch.new();event.index=0;event.position=point;event.pressed=pressed

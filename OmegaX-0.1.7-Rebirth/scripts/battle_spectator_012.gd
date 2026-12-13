@@ -39,7 +39,7 @@ func begin(data: Dictionary) -> void:
 	_world.controls.reset_input()
 	_world.controls.set_input_blocked(true)
 	_world.controls.hide()
-	if is_instance_valid(_combat._hud): _combat._hud.set_spectator_state({"active":true,"peer_id":0,"phase":"death"})
+	if is_instance_valid(_combat._hud) and _combat._hud.has_method("set_spectator_state"): _combat._hud.set_spectator_state({"active":true,"peer_id":0,"phase":"death"})
 	_world.camera_rig.set_first_person(false)
 	if _world.camera_rig.has_method("set_transport_target"):
 		_world.camera_rig.set_transport_target(null,false)

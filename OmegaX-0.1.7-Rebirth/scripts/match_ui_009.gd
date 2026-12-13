@@ -894,7 +894,7 @@ func _restore_life_overlay() -> void:
 
 
 func _process(delta: float) -> void:
-	if _is_compact_victory():
+	if _terminal_result and is_instance_valid(_results) and _results.visible:
 		_set_victory_widgets_hidden(true)
 		return
 	if not _configured:
@@ -1047,7 +1047,8 @@ func show_match_result(result: Dictionary) -> void:
 	if is_instance_valid(_game_hud): _game_hud.set_spectator_state({"active":false})
 	_set_victory_widgets_hidden(false)
 	_results.present(display)
-	if bool(display.get("won",display.get("victory",false))): _set_victory_widgets_hidden(true)
+	# 0.1.8: vitória e derrota usam a mesma tela limpa; o HUD de combate sai de cena.
+	_set_victory_widgets_hidden(true)
 	_update_input_block()
 
 
@@ -1078,9 +1079,13 @@ func _set_victory_widgets_hidden(hidden: bool) -> void:
 			if is_instance_valid(node): node.visible = bool(_victory_hidden[node])
 		_victory_hidden.clear()
 		return
-	var items: Array = get_children()
-	items.append(_game_hud)
-	if is_instance_valid(_player): items.append(_player.get("controls"))
+	# Lista sem tipo: get_children() é Array[Node] e rejeita objetos já liberados.
+	var items: Array = []
+	items.append_array(get_children())
+	if is_instance_valid(_game_hud): items.append(_game_hud)
+	if is_instance_valid(_player):
+		var player_controls: Variant = _player.get("controls")
+		if is_instance_valid(player_controls): items.append(player_controls)
 	for node in items:
 		if not is_instance_valid(node) or not node is CanvasItem or node == _results: continue
 		if not _victory_hidden.has(node): _victory_hidden[node] = node.visible

@@ -88,10 +88,12 @@ func run()->void:
 		await frames()
 		check(spectator._title.text.contains("RealKiller"),"Death shows killer nickname")
 		check(spectator._replay.disabled,"Spectator replay requires authority")
-		spectator.set_state({"active":true,"phase":"spectating","nick":"Survivor","peer_id":19,"health":67,"shield":35,"weapon_id":"rifle","alive":12,"can_replay":true})
+		spectator.set_state({"active":true,"phase":"spectating","nick":"Survivor","peer_id":19,"health":67,"shield":35,"kills":3,"weapon_id":"rifle","alive":12,"can_replay":true})
 		await frames()
 		check(Layout.safe_rect(Vector2(dimensions)).encloses(spectator._actions.get_global_rect()),"Spectator footer fits safe area "+str(dimensions))
-		check(spectator._detail.text.contains("67") and spectator._detail.text.contains("35") and spectator._title.text.contains("Survivor"),"Spectator exposes authoritative target state")
+		# Contrato 0.1.5 p2 (hud_spectator_p2_015): o cabeçalho mostra só apelido e eliminações;
+		# vida/escudo do observado aparecem nas barras reais do HUD, não no cabeçalho.
+		check(spectator._detail.text.contains("3") and not spectator._detail.text.contains("67") and spectator._title.text.contains("Survivor"),"Spectator exposes authoritative target state")
 		if dimensions.x in [1280,640]:save_image("spectator-"+str(dimensions.x))
 		spectator.hide()
 	check(load("res://scripts/profile_009.gd").get_xp()==xp_before,"Presentation never mutates XP")
