@@ -49,6 +49,42 @@ Esta versão atende dois pedidos:
 - **Sons sintetizados:** os outros 46 continuam com a síntese da 0.1.8.
 - **Reconstrução:** `tools/rebirth/audio019/`.
 
+## 1b. Segunda rodada: FPS no Mínimo, grama caindo do céu, sons e bots
+
+### Por que o jogo ficava em 2–8 FPS no celular
+Medindo o processador sem a "pausa" do modo servidor, a lógica do jogo gasta ~1 ms por passo de física com 25 bots e ~0,34 ms por quadro no chão. Ou seja: **quem trava é a placa de vídeo**, não a lógica. O maior culpado eram as figueiras gigantes: ~195 mil triângulos desenhados sempre, mesmo longe.
+
+| O que mudou | Efeito |
+| --- | --- |
+| Figueiras com níveis de detalhe (LOD) e distância máxima de desenho; no Mínimo a copa não faz sombra | copa cai de 23,9 mil para 3,7 mil triângulos de longe |
+| Shaders "leves" para chão, grama e árvores no Mínimo (sem mapa de relevo, sem brilho especular, menos leituras de textura) | menos trabalho por pixel |
+| Resolução 3D automática de 80% no Mínimo (a opção "100" força 100%) | 36% menos pixels 3D |
+| Grama no Mínimo limitada a 48 m | menos lâminas |
+| Sol e lua desligados quando não iluminam (noite/dia) | uma luz a menos com sombra |
+| Minimapa redesenhado 15 vezes por segundo no Mínimo (antes, todo quadro) | menos desenho de interface |
+
+**Triângulos por quadro no Mínimo (cena de referência): de ~244 mil para ~75–81 mil (−67%).** Esse número é exato, não depende da placa emulada.
+
+### Grama aparecendo de uma vez ao cair do céu
+Antes, ao chegar perto do chão a grama inteira aparecia num quadro só. Agora ela "cresce" do centro para fora em pouco mais de 1 segundo, enquanto os blocos de grama são ligados aos poucos. Medido na descida: nenhum passo passou de 4 ms (`render_budget_019`, 28/28).
+
+### Sons
+- **Motor da nave:** refeito com gravações CC0 de máquina e ventilação, sem o grave que estourava (energia abaixo de 80 Hz: de 92% para 0%) e sem o apito em 5,2 kHz.
+- **Sons agudos/estranhos:** filtros contra agudo excessivo na interface, saque, cura, equipar e recarga; volume de todos nivelado por audição (K-weighting), não só por pico.
+- **Armas:** cada arma tem sua própria mistura de gravações CC0 (incluindo o pacote plinkfx, CC0): SMG curta e rápida (0,15 s), rifle seco (0,21 s), escopeta com estrondo (0,48 s), sniper com estalo e eco (0,57 s), pesada grave (0,46 s). A semelhança máxima entre duas armas caiu de 0,97 para 0,89.
+
+### Bots
+Mesmas regras no jogo offline/host direto e no servidor online:
+- **esquiva em zigue-zague** durante o tiroteio, trocando de lado a cada 0,7–1,8 s;
+- **distância ideal por arma** (escopeta 7 m, SMG 12 m, pesada 20 m, rifle 28 m, sniper 55 m): avançam atirando quando longe e recuam com rifle/sniper/pesada quando o inimigo chega muito perto;
+- **mira progressiva:** os primeiros tiros num alvo novo erram mais e a precisão melhora em ~1,4 s; alvo correndo é 25% mais difícil;
+- **pressão:** bot com vida cheia corre para cima de inimigo fraco.
+
+Testes: `bot_ai_019` 9/9, servidor `bot_tactics019` (3 testes); `bot_ai_014`, `battle_royale_012`, `bot_budget_015`, `bot_navigation_patch2` continuam passando.
+
+### Sobre 120 FPS no Galaxy A07
+A tela do A07 é de ~90 Hz, então o máximo que ele **mostra** é 90 quadros por segundo; 120 não aparece na tela dele. A meta realista é 60 estável no Mínimo. **O FPS no aparelho não foi medido** (não há celular aqui); os números acima são de triângulos e de tempo de processador.
+
 ## 2. Conferência do prompt original: o que faltava e foi feito
 
 Cada item abaixo foi confirmado como ausente procurando no código (scripts, cenas, rede e servidor) antes de ser feito. O que já existia não foi alterado.
@@ -86,7 +122,8 @@ Estes itens são grandes e mexem em várias partes ao mesmo tempo: servidor Node
   Hoje existem faca, rifle, submetralhadora, escopeta, sniper, arma pesada e granada.
 - **Novos locais do mapa:** laboratório, bunker, usina, armazéns, posto de observação e floresta corrompida.
 - **Reconexão automática a uma partida em andamento:** o servidor ainda diz "Reconexão/espectador tardio indisponíveis nesta versão" (`server_backend/game.mjs`).
-- **Escalar janelas:** a escalada nova só funciona onde o personagem cabe em pé em cima do obstáculo. Aberturas de janela baixas não passam no teste de espaço livre.
+
+**Já feito depois:** pular pelas janelas quebradas das casas abandonadas (`window_vault_019`) e exclusão dos sons de porta.
 
 ## 4. Testes
 
@@ -107,7 +144,7 @@ Estes itens são grandes e mexem em várias partes ao mesmo tempo: servidor Node
 
 | Suíte | Resultado |
 | --- | --- |
-| Servidor Node | 170/170 (com o teste novo de dano de queda) |
+| Servidor Node | 173/173 (com os testes novos de dano de queda e táticas dos bots) |
 | `test_audio_018` (Python) | 8/8 |
 
 A varredura completa do Godot está na seção 5.

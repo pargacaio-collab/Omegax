@@ -8,7 +8,11 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
 
 - **Personagens:** luz corrigida (fim do interior do cabelo branco e do brilho exagerado). Bots e outros jogadores usam uma malha leve.
 - **Desempenho:** ruído do terreno pré-calculado, um passe de tela cheia a menos e grama mais leve no Mínimo/Equilibrado. Novas opções gráficas individuais: sombras, resolução 3D, antisserrilhado, efeitos e água.
-- **Grama nova:** tufos cheios, com a cor do chão.
+- **FPS no Mínimo:** figueiras com nível de detalhe, shaders leves, resolução 3D automática de 80%, sol/lua desligados quando apagados e minimapa a 15 Hz. Triângulos por quadro: ~244 mil → ~80 mil.
+- **Grama nova:** tufos cheios, com a cor do chão; ao cair do céu ela cresce aos poucos em vez de aparecer de uma vez.
+- **Bots renovados:** esquiva em zigue-zague, distância ideal por arma, mira que melhora com o tempo e pressão em inimigo fraco (offline e online).
+- **Sons:** motor da nave sem estouro, menos agudos, tiro próprio para cada arma.
+- **Pular janelas** quebradas das casas abandonadas; sons de porta excluídos.
 - **Sons reais CC0:** 86 sons trocados por gravações de domínio público. Licenças em `audio/LICENSES.txt`.
 - **Itens do prompt original que faltavam:**
   - volumes de interface e ambiente;
@@ -18,7 +22,7 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
   - estatísticas, histórico e missões diárias/semanais;
   - partículas de vento;
   - escalada de obstáculos pequenos.
-- **Ainda pendentes:** armas novas, novos locais do mapa, reconexão e escalada de janelas.
+- **Ainda pendentes:** armas novas, novos locais do mapa e reconexão.
 - Detalhes em `docs/RELATORIO-0.1.9.md`.
 
 ## Novidades da 0.1.8
