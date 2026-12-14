@@ -136,7 +136,7 @@ func _run() -> void:
 	# O emote deve sair da interface e esconder as armas reais de ambas as perspectivas.
 	await _tap(ui._widgets.emote_button.get_global_rect().get_center())
 	_check(ui._emote_panel.visible and controls.input_blocked, "Toque abre o seletor de emotes e bloqueia as ações por baixo.")
-	await _tap(_button(ui, "Fusão orbital").get_global_rect().get_center())
+	await _tap(_button(ui, "Meditação Flutuante").get_global_rect().get_center())
 	_check(player.is_emoting() and str(combat._active_emote) == "fusion_011", "O emote escolhido chega ao jogador e ao estado de combate.")
 	_check(not combat._gun.visible and not combat._view_gun.visible, "O emote esconde armas de primeira e terceira pessoa.")
 	combat.stop_emote()

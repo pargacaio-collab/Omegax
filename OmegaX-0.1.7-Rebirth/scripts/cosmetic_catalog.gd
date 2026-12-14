@@ -15,27 +15,28 @@ const SKINS := [
 	{"id": "raven", "name": "Raven", "rarity": "epic", "portrait": "res://art/models/raven_portrait.png", "model": "res://art/models/raven.glb"},
 	{"id": "vex", "name": "Vex", "rarity": "rare", "portrait": "res://art/models/vex_portrait.png", "model": "res://art/models/vex.glb"},
 ]
+## 0.2.1: envelopes e facas novos (os códigos internos ficam iguais para não perder o que já foi equipado).
 const WRAPS := [
 	{"id": "classic", "name": "Original", "rarity": "common", "color": Color(0.26, 0.30, 0.36), "accent": Color(0.12, 0.15, 0.18)},
-	{"id": "ember", "name": "Brasa", "rarity": "uncommon", "color": Color(0.67, 0.055, 0.03), "accent": Color(1.0, 0.48, 0.06)},
-	{"id": "arctic", "name": "Polar", "rarity": "rare", "color": Color(0.70, 0.90, 0.98), "accent": Color(0.035, 0.40, 0.85)},
-	{"id": "nebula", "name": "Nebulosa X", "rarity": "epic", "color": Color(0.30, 0.055, 0.57), "accent": Color(0.82, 0.24, 1.0)},
+	{"id": "ember", "name": "Magma Fendido", "rarity": "uncommon", "color": Color(0.11, 0.075, 0.07), "accent": Color(1.0, 0.42, 0.05)},
+	{"id": "arctic", "name": "Glacial Digital", "rarity": "rare", "color": Color(0.84, 0.92, 0.97), "accent": Color(0.16, 0.40, 0.66)},
+	{"id": "nebula", "name": "Galáxia X", "rarity": "epic", "color": Color(0.07, 0.03, 0.20), "accent": Color(0.78, 0.36, 1.0)},
 ]
 const MELEE_SKINS := [
-	{"id": "classic", "name": "Lâmina de campo", "rarity": "common", "color": Color(0.68, 0.73, 0.78), "accent": Color(0.16, 0.18, 0.23)},
-	{"id": "circuit", "name": "Circuito", "rarity": "rare", "color": Color(0.10, 0.32, 0.46), "accent": Color(0.11, 0.89, 1.0)},
-	{"id": "solstice", "name": "Solstício", "rarity": "epic", "color": Color(0.32, 0.10, 0.49), "accent": Color(1.0, 0.62, 0.10)},
+	{"id": "classic", "name": "Corte Omega", "rarity": "common", "color": Color(0.78, 0.82, 0.86), "accent": Color(0.95, 0.42, 0.10)},
+	{"id": "circuit", "name": "Garra Neon", "rarity": "rare", "color": Color(0.08, 0.30, 0.45), "accent": Color(0.10, 0.95, 1.0)},
+	{"id": "solstice", "name": "Aurora", "rarity": "epic", "color": Color(0.30, 0.08, 0.55), "accent": Color(1.0, 0.74, 0.18)},
 ]
 const MELEE := MELEE_SKINS
 const EMOTES := [
-	{"id": "shuffle_011", "name": "Shuffle X", "rarity": "rare"},
-	{"id": "robot_011", "name": "Pulso robótico", "rarity": "uncommon"},
-	{"id": "moonwalk_011", "name": "Passo lunar", "rarity": "epic"},
-	{"id": "disco_011", "name": "Disco X", "rarity": "rare"},
-	{"id": "sync_011", "name": "Braços em sintonia", "rarity": "uncommon"},
-	{"id": "hiphop_011", "name": "Hip-hop X", "rarity": "epic"},
-	{"id": "festival_011", "name": "Festa X", "rarity": "rare"},
-	{"id": "fusion_011", "name": "Fusão orbital", "rarity": "legendary"},
+	{"id": "shuffle_011", "name": "Passinho Turbo", "rarity": "rare"},
+	{"id": "robot_011", "name": "Mímica Parede", "rarity": "uncommon"},
+	{"id": "moonwalk_011", "name": "Laço de Vaqueiro", "rarity": "epic"},
+	{"id": "disco_011", "name": "Guitarra Aérea", "rarity": "rare"},
+	{"id": "sync_011", "name": "Polichinelo", "rarity": "uncommon"},
+	{"id": "hiphop_011", "name": "Onda Elétrica", "rarity": "epic"},
+	{"id": "festival_011", "name": "Torcida", "rarity": "rare"},
+	{"id": "fusion_011", "name": "Meditação Flutuante", "rarity": "legendary"},
 ]
 const GLIDER_COLORS := [
 	{"id": "violet", "name": "Violeta Omega", "rarity": "epic"},

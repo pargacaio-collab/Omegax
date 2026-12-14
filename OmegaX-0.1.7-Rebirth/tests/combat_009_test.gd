@@ -44,14 +44,14 @@ func run() -> void:
 	wrapped.set_cosmetics("classic", "classic")
 	check(wrapped.get_node("Model/Receiver").material_override == normal_material, "Voltar ao original remove o envelope.")
 	wrapped.set_weapon("melee")
+	# 0.2.1: cada faca é um modelo inteiro próprio (não enfeites sobre a mesma lâmina).
+	var classic_blade: Mesh = wrapped.get_node("Model/Blade").mesh
 	wrapped.set_cosmetics("classic", "circuit")
-	check(wrapped.get_node("Model").find_children("Circuit*", "MeshInstance3D", false, false).size() == 3,
-			"Faca Circuito tem três detalhes geométricos próprios.")
+	check(wrapped.get_node("Model").has_node("Ring") and wrapped.get_node("Model/Blade").mesh != classic_blade,
+			"Garra Neon tem lâmina curva e anel próprios.")
 	wrapped.set_cosmetics("classic", "solstice")
-	check(wrapped.get_node("Model").find_children("Solstice*", "MeshInstance3D", false, false).size() == 3,
-			"Faca Solstício tem guarda e incrustação próprias.")
-	check(wrapped.get_node("Model").find_children("Circuit*", "MeshInstance3D", false, false).is_empty(),
-			"Trocar a faca remove todos os detalhes do cosmético anterior.")
+	check(not wrapped.get_node("Model").has_node("Ring") and wrapped.get_node("Model/Guard").get_meta("material_key") == "melee_accent",
+			"Aurora tem guarda em meia-lua própria e troca remove o anel da faca anterior.")
 	var lengths := {}
 	for id in Catalog.all_ids():
 		wrapped.set_weapon(str(id))

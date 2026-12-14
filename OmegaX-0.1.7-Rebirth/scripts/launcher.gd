@@ -590,7 +590,7 @@ func _cosmetic_entry(kind: String, id: String) -> Dictionary:
 
 func _cosmetic_name(kind: String, id: String) -> String:
 	if str(Settings.get_value("language", "pt")) == "en":
-		return {"classic": "Classic", "ember": "Ember", "arctic": "Arctic", "nebula": "Nebula", "circuit": "Circuit", "solstice": "Solstice", "wave": "Greeting", "orbit_step": "Orbit step", "shuffle_x": "Shuffle X", "original": "Omega X Original — Classic", "remix": "Omega X Remix", "shuffle_011": "Shuffle X", "robot_011": "Robotic pulse", "moonwalk_011": "Lunar step", "disco_011": "Disco X", "sync_011": "Arms in sync", "hiphop_011": "Hip-hop X", "festival_011": "X Celebration", "fusion_011": "Orbital fusion"}.get(id, str(_cosmetic_entry(kind, id).name))
+		return {"classic": "Omega Edge" if kind == "melee" else "Classic", "ember": "Cracked Magma", "arctic": "Digital Glacier", "nebula": "Galaxy X", "circuit": "Neon Claw", "solstice": "Aurora", "wave": "Greeting", "orbit_step": "Orbit step", "shuffle_x": "Shuffle X", "original": "Omega X Original — Classic", "remix": "Omega X Remix", "shuffle_011": "Turbo Steps", "robot_011": "Mime Wall", "moonwalk_011": "Cowboy Lasso", "disco_011": "Air Guitar", "sync_011": "Jumping Jacks", "hiphop_011": "Electric Wave", "festival_011": "Cheer", "fusion_011": "Floating Meditation"}.get(id, str(_cosmetic_entry(kind, id).name))
 	return str(_cosmetic_entry(kind, id).name)
 
 

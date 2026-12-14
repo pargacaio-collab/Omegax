@@ -55,7 +55,7 @@ func run() -> void:
 		a.free();b.free()
 	for skin in ["circuit", "solstice"]:
 		var expected := 0
-		for part in Gun._shared_meshes.melee + Gun._melee_cosmetic_parts(skin):
+		for part in Gun.melee_parts(skin):
 			solid(part[1], "melee/"+skin+"/"+str(part[0]))
 			expected += part[1].get_faces().size()
 		var loot := Loot.create_weapon("melee", "classic", skin)

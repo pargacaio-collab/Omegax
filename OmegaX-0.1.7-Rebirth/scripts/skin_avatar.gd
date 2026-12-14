@@ -1293,7 +1293,7 @@ func _leg_frame(side: String, foot: Vector3, body: Transform3D, toe_pitch: float
 
 func _make_emote(id: String) -> Animation:
 	var animation := Animation.new()
-	var duration: float = {"shuffle_011": 4.8, "robot_011": 6.4, "moonwalk_011": 6.4, "disco_011": 6.0, "sync_011": 5.6, "hiphop_011": 6.4, "festival_011": 4.8, "fusion_011": 8.0}.get(id, 6.4)
+	var duration: float = {"shuffle_011": 4.0, "robot_011": 6.0, "moonwalk_011": 5.2, "disco_011": 4.8, "sync_011": 4.0, "hiphop_011": 5.6, "festival_011": 4.8, "fusion_011": 8.0}.get(id, 6.4)
 	animation.length = duration
 	animation.loop_mode = Animation.LOOP_LINEAR
 	_upper_body_tracks(animation, false, duration)
@@ -1312,50 +1312,49 @@ func _make_emote(id: String) -> Animation:
 		var torso := Vector3.ZERO
 		var neck := Vector3.ZERO
 		var head := Vector3.ZERO
-		# Eight separate phrases: feet establish the rhythm, the torso leads
-		# each gesture and the head settles a fraction of a beat afterwards.
+		# 0.2.1: oito coreografias novas (do zero). Os códigos internos continuam os mesmos
+		# para o que já foi equipado; nomes novos ficam em cosmetic_catalog.gd.
 		match id:
-			"shuffle_011":
-				body_at += Vector3(sway * 0.035, -absf(beat) * 0.025, 0)
-				body_rot = Vector3(-0.055, sin(phase * 4.0) * 0.11, sway * 0.035)
-				torso.y = -body_rot.y * 0.5
-				head = Vector3(0.025 * sin(phase * 4.0 - 0.4), -body_rot.y * 0.35, 0)
-			"robot_011":
-				var lock := snappedf(sin(phase * 2.0) * 0.18, 0.09)
-				body_at.y -= (1.0 - cos(phase * 8.0)) * 0.012
-				body_rot = Vector3(0, lock, snappedf(sin(phase * 4.0) * 0.05, 0.05))
-				torso.y = -lock * 0.25
-				head = Vector3(0, snappedf(sin(phase * 2.0 - 0.4) * 0.22, 0.11), 0)
-			"moonwalk_011":
-				body_at += Vector3(sway * 0.022, -0.012 + cos(phase * 4.0) * 0.009, 0)
-				body_rot = Vector3(0.06, sin(phase) * 0.10, sway * 0.035)
-				torso.x = -0.025
-				head = Vector3(-0.07, -sin(phase) * 0.12, -sway * 0.02)
-			"disco_011":
-				body_at += Vector3(sway * 0.045, -absf(beat) * 0.025, 0)
-				body_rot = Vector3(-0.025, sin(phase * 2.0) * 0.16, -sway * 0.065)
-				torso.y = sin(phase * 2.0) * 0.10
-				head = Vector3(-0.045, sin(phase * 2.0) * 0.18, sway * 0.045)
-			"sync_011":
-				body_at.y -= 0.025 + (1.0 - cos(phase * 4.0)) * 0.022
-				body_rot = Vector3(-0.025, sway * 0.045, 0)
-				torso = Vector3(0.035 * sin(phase * 2.0), -sway * 0.05, 0)
-				head = Vector3(0.025 * sin(phase * 4.0 - 0.3), sway * 0.07, 0)
-			"hiphop_011":
-				body_at += Vector3(sway * 0.06, -0.085 - (1.0 - cos(phase * 4.0)) * 0.035, 0)
-				body_rot = Vector3(-0.09, sway * 0.16, sin(phase * 2.0 - 0.3) * 0.075)
-				torso = Vector3(beat * 0.07, -sway * 0.10, -body_rot.z * 0.5)
-				head = Vector3(0.07 * sin(phase * 4.0 - 0.35), -sway * 0.10, -body_rot.z * 0.4)
-			"festival_011":
-				body_at += Vector3(sway * 0.055, -0.045 + maxf(0.0, beat) * 0.055, 0)
-				body_rot = Vector3(-0.035, sin(phase) * 0.08, -sway * 0.07)
-				torso.z = sway * 0.035
-				head = Vector3(-0.06 + beat * 0.025, sin(phase) * 0.08, sway * 0.045)
-			"fusion_011":
-				body_at += Vector3(sin(phase) * 0.045, -0.045 - absf(sin(phase * 2.0)) * 0.035, cos(phase) * 0.025)
-				body_rot = Vector3(-0.06 + cos(phase * 2.0) * 0.04, sin(phase) * 0.23, sin(phase * 2.0) * 0.06)
-				torso = Vector3(sin(phase * 2.0) * 0.06, -sin(phase) * 0.16, -body_rot.z * 0.5)
-				head = Vector3(-0.035, sin(phase + 0.4) * 0.18, -body_rot.z * 0.35)
+			"shuffle_011": # Passinho Turbo: pés rápidos, quadril quicando
+				body_at += Vector3(sin(phase * 8.0) * 0.03, -0.06 - absf(sin(phase * 8.0)) * 0.03, 0)
+				body_rot = Vector3(-0.08, sin(phase * 4.0) * 0.20, 0)
+				torso.y = -body_rot.y * 0.6
+				head = Vector3(0.05 * absf(sin(phase * 8.0)), -body_rot.y * 0.4, 0)
+			"robot_011": # Mímica Parede: empurra uma parede invisível
+				body_at += Vector3(sway * 0.05, -0.04, 0)
+				body_rot = Vector3(0.05, 0, sway * 0.05)
+				torso = Vector3(0.06, sway * 0.12, 0)
+				head = Vector3(-0.05, -sway * 0.25, 0)
+			"moonwalk_011": # Laço de Vaqueiro: gira o laço acima da cabeça
+				body_at += Vector3(0, -0.05 - absf(sin(phase * 4.0)) * 0.02, 0)
+				body_rot = Vector3(-0.03, sin(phase) * 0.35, 0)
+				torso = Vector3(0, sin(phase * 2.0) * 0.08, -0.04)
+				head = Vector3(-0.15, sin(phase * 2.0 + 0.5) * 0.2, 0)
+			"disco_011": # Guitarra Aérea: palhetada com o corpo inclinado
+				body_at += Vector3(0, -0.10 - absf(beat) * 0.04, 0)
+				body_rot = Vector3(-0.18 + absf(beat) * 0.08, 0.30, 0.05)
+				torso = Vector3(absf(beat) * 0.12, 0.10, 0)
+				head = Vector3(0.22 * absf(beat) - 0.05, -0.15, 0)
+			"sync_011": # Polichinelo: salto abrindo braços e pernas
+				var jump := absf(sin(phase * 4.0))
+				body_at.y += jump * 0.16 - 0.02
+				body_rot = Vector3(-0.02, 0, 0)
+				head = Vector3(-0.05 * jump, 0, 0)
+			"hiphop_011": # Onda Elétrica: onda passa de um braço ao outro
+				body_at += Vector3(sin(phase * 2.0) * 0.04, -0.05, 0)
+				body_rot = Vector3(0, 0, sin(phase * 2.0) * 0.06)
+				torso = Vector3(0, 0, -sin(phase * 2.0 - 0.4) * 0.10)
+				head = Vector3(0, 0, -sin(phase * 2.0 - 0.8) * 0.12)
+			"festival_011": # Torcida: pulinhos com socos no ar alternados
+				body_at += Vector3(0, -0.03 + maxf(0.0, beat) * 0.09, 0)
+				body_rot = Vector3(-0.06, sin(phase * 2.0) * 0.12, 0)
+				torso.z = sin(phase * 2.0) * 0.06
+				head = Vector3(-0.12, sin(phase * 2.0) * 0.10, 0)
+			"fusion_011": # Meditação Flutuante: sobe e desce de pernas cruzadas
+				body_at += Vector3(0, -0.36 + sin(phase) * 0.07, 0)
+				body_rot = Vector3(0, sin(phase * 0.5) * 0.25, 0)
+				torso = Vector3(0.04, 0, sin(phase) * 0.03)
+				head = Vector3(0.10, 0, 0)
 		poses["Body:position"].append(body_at)
 		poses["Body:rotation"].append(body_rot)
 		poses["Body/Torso:rotation"].append(torso)
@@ -1374,65 +1373,73 @@ func _make_emote(id: String) -> Animation:
 			var hand := Vector3.ZERO
 			match id:
 				"shuffle_011":
-					var shuffle_phase := phase * 4.0 + (PI if side == "Right" else 0.0)
-					var stride := sin(shuffle_phase)
-					foot.z += stride * 0.17
-					lift = maxf(0.0, cos(shuffle_phase)) * 0.085
-					foot.x += sign_x * maxf(0.0, stride) * 0.035
-					toe = maxf(0.0, -cos(shuffle_phase)) * -0.12
-					arm = Vector3(-0.45 - stride * 0.42, sign_x * 0.12, sign_x * 0.22)
-					elbow = Vector3(1.05 + cos(shuffle_phase) * 0.25, 0, 0)
-					hand.z = sign_x * stride * 0.12
+					var step := phase * 8.0 + (PI if side == "Right" else 0.0)
+					foot.z += sin(step) * 0.14
+					foot.x += sign_x * maxf(0.0, cos(step)) * 0.06
+					lift = maxf(0.0, cos(step)) * 0.10
+					toe = maxf(0.0, -sin(step)) * -0.25
+					arm = Vector3(0.15, sign_x * 0.2, sign_x * 0.55)
+					elbow = Vector3(1.6, 0, 0)
+					hand = Vector3(0, 0, sign_x * 0.4)
 				"robot_011":
-					var lock := smoothstep(-0.12, 0.12, sin(p * 2.0))
-					foot.z += snappedf(wave * 0.08, 0.04)
-					lift = maxf(0.0, cos(p * 2.0)) * 0.025
-					arm = Vector3(-0.55 - lock * 0.45, sign_x * (lock - 0.5) * 0.5, sign_x * 0.62)
-					elbow = Vector3(1.35, sign_x * (0.5 - lock) * 0.55, sign_x * (lock - 0.5) * 0.45)
-					hand = Vector3(snappedf(sin(p * 4.0) * 0.35, 0.175), 0, sign_x * (lock - 0.5) * 0.65)
+					var push := (sin(phase * 2.0 + (0.0 if side == "Left" else PI * 0.5)) + 1.0) * 0.5
+					foot.z += (0.05 if side == "Left" else -0.06)
+					arm = Vector3(-1.35 - push * 0.15, sign_x * 0.10, sign_x * 0.15)
+					elbow = Vector3(0.25 + (1.0 - push) * 0.9, 0, 0)
+					hand = Vector3(-1.2, 0, 0)
 				"moonwalk_011":
-					foot.z += wave * 0.21
-					toe = maxf(0.0, cos(p * 2.0)) * -0.48
-					lift = maxf(0.0, cos(p * 2.0)) * 0.025
-					arm = Vector3(0.14 - wave * 0.22, 0, sign_x * 0.10)
-					elbow.x = 0.32 + wave * 0.1
-					hand.x = -0.12
+					foot.x += sign_x * 0.06
+					lift = maxf(0.0, sin(phase * 4.0 + (PI if side == "Right" else 0.0))) * 0.03
+					if side == "Right":
+						var spin := phase * 6.0
+						arm = Vector3(-0.2 + sin(spin) * 0.25, cos(spin) * 0.3, 2.6)
+						elbow = Vector3(0.35, 0, 0)
+						hand = Vector3(sin(spin) * 0.6, 0, cos(spin) * 0.6)
+					else:
+						arm = Vector3(-0.3, -0.1, -0.35)
+						elbow = Vector3(1.3, 0, 0)
+						hand = Vector3(0, 0, -0.3)
 				"disco_011":
-					var point := (sin(phase * 2.0) + 1.0) * 0.5 if side == "Right" else (1.0 - sin(phase * 2.0)) * 0.5
-					foot.x += sign_x * maxf(0.0, wave) * 0.08
-					lift = maxf(0.0, -wave) * 0.035
-					arm = Vector3(-0.28, -sign_x * 0.20, sign_x * (0.28 + point * 2.10))
-					elbow.x = 0.12 + (1.0 - point) * 0.55
-					hand = Vector3(0, 0, sign_x * point * 0.18)
+					foot.x += sign_x * 0.10
+					foot.z += (-0.08 if side == "Left" else 0.07)
+					if side == "Right":
+						var strum := sin(phase * 16.0)
+						arm = Vector3(-0.55 + strum * 0.25, 0.2, 0.25)
+						elbow = Vector3(1.1 + strum * 0.2, 0, 0)
+						hand = Vector3(strum * 0.5, 0, 0)
+					else:
+						arm = Vector3(-1.05, -0.35, -0.35)
+						elbow = Vector3(0.65, 0, 0)
+						hand = Vector3(0.2, 0, -0.5 + sin(phase * 4.0) * 0.15)
 				"sync_011":
-					foot.z += sin(p * 2.0) * 0.075
-					lift = maxf(0.0, cos(p * 2.0)) * 0.045
-					var open := (cos(phase * 2.0) + 1.0) * 0.5
-					arm = Vector3(-1.25 + sin(phase * 2.0) * 0.35, sign_x * (0.30 - open * 0.5), sign_x * (0.05 + open * 0.95))
-					elbow = Vector3(0.40 + (1.0 - open) * 0.95, 0, -sign_x * (1.0 - open) * 0.35)
-					hand = Vector3(sin(phase * 4.0) * 0.18, 0, sign_x * sin(phase * 2.0) * 0.25)
+					var open := absf(sin(phase * 4.0))
+					foot.x += sign_x * open * 0.14
+					arm = Vector3(0.0, 0, sign_x * (0.25 + open * 2.6))
+					elbow = Vector3(0.15, 0, 0)
+					hand = Vector3(0, 0, sign_x * open * 0.3)
 				"hiphop_011":
-					foot.x += sign_x * 0.035 + wave * 0.045
-					foot.z += sin(p * 2.0) * 0.13
-					lift = maxf(0.0, cos(p * 2.0)) * 0.07
-					var cross_beat := (cos(phase * 2.0) + 1.0) * 0.5
-					arm = Vector3(-0.6 - beat * 0.28, -sign_x * 0.32, sign_x * (0.75 - cross_beat * 0.5))
-					elbow = Vector3(1.30, sign_x * cross_beat * 0.30, -sign_x * cross_beat * 0.65)
-					hand.z = sign_x * beat * 0.18
+					var delay := 0.0 if side == "Left" else 1.4
+					var wave_at := sin(phase * 2.0 - delay)
+					foot.x += sign_x * 0.05
+					lift = maxf(0.0, sin(phase * 4.0 + (PI if side == "Right" else 0.0))) * 0.02
+					arm = Vector3(0, 0, sign_x * (1.45 + wave_at * 0.25))
+					elbow = Vector3(0, 0, sign_x * wave_at * 0.75)
+					hand = Vector3(0, 0, -sign_x * wave_at * 0.7)
 				"festival_011":
-					foot.x += sign_x * maxf(0.0, wave) * 0.075
-					lift = maxf(0.0, -wave) * 0.07
-					arm = Vector3(-0.10 - beat * 0.15, sign_x * sin(phase * 2.0) * 0.15, sign_x * (2.20 + sway * 0.18))
-					elbow.x = 0.30 + (1.0 - cos(phase * 4.0)) * 0.30
-					hand = Vector3(beat * 0.12, sign_x * beat * 0.15, sign_x * sin(phase * 4.0) * 0.20)
+					var punch := maxf(0.0, sin(phase * 4.0 + (0.0 if side == "Left" else PI)))
+					foot.x += sign_x * 0.03
+					lift = maxf(0.0, beat) * 0.03
+					arm = Vector3(-0.2, 0, sign_x * (0.6 + punch * 2.3))
+					elbow = Vector3(1.4 - punch * 1.2, 0, 0)
+					hand = Vector3(0, 0, sign_x * 0.2)
 				"fusion_011":
-					foot.x += sign_x * maxf(0.0, sin(p * 2.0)) * 0.07
-					foot.z += sin(p * 2.0) * 0.13
-					lift = maxf(0.0, cos(p * 2.0)) * 0.055
-					var orbit := phase * 2.0 + (PI if side == "Right" else 0.0)
-					arm = Vector3(-0.90 + cos(orbit) * 0.65, sign_x * sin(orbit) * 0.45, sign_x * (0.70 + sin(orbit) * 0.55))
-					elbow = Vector3(0.80 + sin(orbit + 0.6) * 0.55, sign_x * cos(orbit) * 0.20, 0)
-					hand = Vector3(cos(orbit) * 0.2, sin(orbit) * 0.20, sign_x * cos(orbit) * 0.3)
+					# Pernas cruzadas: os pés trocam de lado sob o corpo.
+					foot = Vector3(-sign_x * 0.06, 0.30, -0.02)
+					toe = -0.3
+					var circle := phase * 2.0 + (PI if side == "Right" else 0.0)
+					arm = Vector3(-0.4 + cos(circle) * 0.12, sign_x * 0.1, sign_x * (0.75 + sin(circle) * 0.12))
+					elbow = Vector3(0.9, 0, 0)
+					hand = Vector3(0.5, 0, sign_x * 0.6)
 			foot.y += lift
 			var leg := _leg_frame(side, foot, body_pose, toe)
 			poses["Body/" + side + "Hip:rotation"].append(leg.hip)
@@ -1440,8 +1447,7 @@ func _make_emote(id: String) -> Animation:
 			poses["Body/" + side + "Hip/Knee/Foot:rotation"].append(leg.foot)
 			# The rig faces -Z: a positive shoulder X reaches forwards.
 			# Keep the moonwalk's relaxed rearward arm trail as its own motif.
-			if id != "moonwalk_011":
-				arm.x = -arm.x
+			arm.x = -arm.x
 			poses["Body/" + side + "Shoulder:rotation"].append(arm)
 			poses["Body/" + side + "Shoulder/Elbow:rotation"].append(elbow)
 			poses["Body/" + side + "Shoulder/Elbow/Hand:rotation"].append(hand)

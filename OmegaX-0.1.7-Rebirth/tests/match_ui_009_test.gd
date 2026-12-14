@@ -210,7 +210,7 @@ func _run() -> void:
 			"Tocar um botão atrás do seletor modal não abre outro painel.")
 	_key(KEY_M)
 	_check(not ui.minimap.expanded, "M não abre o mapa por cima do seletor de emotes.")
-	await _tap(_button(ui, "Shuffle X").get_global_rect().get_center())
+	await _tap(_button(ui, "Passinho Turbo").get_global_rect().get_center())
 	_check(_emote == "shuffle_011" and not ui._emote_panel.visible and not player.controls.input_blocked, "Um toque escolhe o emote original e retorna à partida.")
 	session.squad_invite_received.emit({"id": "invite_1", "from": 3, "nick": "Convidado"})
 	await _frames()

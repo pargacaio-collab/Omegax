@@ -819,7 +819,7 @@ func _build_weapon() -> void:
 	# The last gun exiting releases the cache even if that node is retained.
 	_prepare_resources()
 	_preload_weapon_sounds()
-	var definitions: Array = _shared_meshes[weapon_id]
+	var definitions: Array = melee_parts(_melee_skin_id) if weapon_id == "melee" else _shared_meshes[weapon_id]
 	for child in _model.get_children():
 		child.free()
 	_collision_bounds.clear()
@@ -833,8 +833,6 @@ func _build_weapon() -> void:
 			part.set_meta("collision_boxes", definition[5])
 		if str(part.name) in ["Magazine", "Handguard", "Bolt", "FeedCover"]:
 			_reload_nodes.append(part)
-	if weapon_id == "melee" and _melee_skin_id != "classic":
-		_build_melee_details()
 	_muzzle = Marker3D.new()
 	_muzzle.name = "Muzzle"
 	_muzzle.position = _muzzle_offset(weapon_id)
@@ -983,24 +981,6 @@ func _apply_materials() -> void:
 			child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not _viewmodel and child != _flash and quality in ["high", "ultra"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-func _build_melee_details() -> void:
-	for part in _melee_cosmetic_parts(_melee_skin_id):
-		_part(part[0], part[1], part[2], part[3], part[4])
-
-
-static func _melee_cosmetic_parts(id: String) -> Array:
-	var parts: Array = []
-	if id == "circuit":
-		for side in [-1.0, 1.0]:
-			parts.append(["CircuitFin"+str(side), _sculpted_shell(Vector3(.034,.045,.16), "guard"), "melee_accent", Vector3(side*.055,0,-.21), Vector3(0,side*.16,0)])
-		parts.append(["CircuitSpine", _beveled_box(Vector3(.012,.018,.22)), "melee_accent", Vector3(0,.024,-.21), Vector3.ZERO])
-	elif id == "solstice":
-		for side in [-1.0, 1.0]:
-			parts.append(["SolsticeGuard"+str(side), _sculpted_shell(Vector3(.15,.027,.035), "guard"), "melee_accent", Vector3(side*.065,0,-.08), Vector3(0,side*.45,0)])
-		parts.append(["SolsticeInlay", _beveled_box(Vector3(.020,.014,.24)), "melee_accent", Vector3(0,.020,-.22), Vector3.ZERO])
-	return parts
-
-
 static func _muzzle_offset(id: String) -> Vector3:
 	var lengths := {"rifle": -0.62, "smg": -0.40, "shotgun": -0.76, "sniper": -0.94, "heavy": -0.73, "melee": -0.40,
 		"dmr": -0.80, "tactical_shotgun": -0.76, "compact_smg": -0.40}
@@ -1030,6 +1010,12 @@ static func _prepare_resources() -> void:
 	_shared_materials["blade"] = _material(Color(0.75, 0.85, 0.88), 0.82, 0.25)
 	_shared_materials["blade"].cull_mode = BaseMaterial3D.CULL_BACK
 	_shared_materials["white"] = _material(Color(0.95, 0.96, 0.97))
+	_shared_materials["glow"] = _material(Color(0.20, 0.85, 1.0), 0.10, 0.30)
+	_shared_materials["glow"].emission_enabled = true
+	_shared_materials["glow"].emission = Color(0.10, 0.62, 0.85)
+	_shared_materials["melee_accent"] = _material(Color(0.95, 0.42, 0.10), 0.45, 0.32)
+	_shared_materials["melee_accent"].emission_enabled = true
+	_shared_materials["melee_accent"].emission = Color(0.30, 0.10, 0.02)
 	var flash_material := _material(Color.WHITE)
 	flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	flash_material.vertex_color_use_as_albedo = true
@@ -1055,16 +1041,44 @@ static func _prepare_resources() -> void:
 		_shared_meshes[id] = _weapon_parts(id)
 
 
-static func _weapon_parts(id: String) -> Array:
+## 0.2.1: armas antigas e facas refeitas do zero no Blender (tools/rebirth/build_weapons_021.py).
+## As 4 armas da 0.1.9 continuam com o modelo próprio (procedural, abaixo).
+const MODELS_021 := {"melee": "knife_classic", "rifle": "rifle", "smg": "smg", "shotgun": "shotgun",
+	"sniper": "sniper", "heavy": "heavy"}
+const MODEL_DIR_021 := "res://art/weapons_021/"
+
+
+static func _model_parts(file: String) -> Array:
 	var parts: Array = []
-	if id == "melee":
-		parts.append(["Grip", _beveled_box(Vector3(0.066, 0.066, 0.16)), "grip", Vector3(0, 0, 0.035), Vector3.ZERO])
-		parts.append(["Guard", _beveled_box(Vector3(0.15, 0.035, 0.035)), "metal", Vector3(0, 0, -0.065), Vector3.ZERO])
-		parts.append(["Blade", _blade_mesh(), "blade", Vector3(0, 0, -0.08), Vector3.ZERO])
-		for z in [0.0, 0.03, 0.06, 0.09]:
-			parts.append(["DetailWrap" + str(z), _beveled_box(Vector3(0.071, 0.071, 0.010)), "rubber", Vector3(0, 0, z), Vector3.ZERO])
-		parts.append(["DetailPommel", _beveled_box(Vector3(0.073, 0.073, 0.023)), "steel", Vector3(0, 0, 0.122), Vector3.ZERO])
-		return _merge_details(parts)
+	var scene: PackedScene = load(MODEL_DIR_021 + file + ".glb")
+	if scene == null:
+		push_error("Modelo de arma ausente: " + file)
+		return parts
+	var root := scene.instantiate()
+	var nodes := root.find_children("*", "MeshInstance3D", true, false)
+	nodes.sort_custom(func(a, b): return str(a.name) < str(b.name))
+	for node in nodes:
+		var label := str(node.name)
+		var split := label.find("__")
+		if split <= 0: continue
+		parts.append([label.substr(0, split), node.mesh, label.substr(split + 2), node.position, node.rotation])
+	root.free()
+	return parts
+
+
+## Peças da faca equipada: cada visual de faca é um modelo inteiro.
+static func melee_parts(skin: String) -> Array:
+	_prepare_resources()
+	skin = str(Cosmetics.get_melee(skin).id)
+	if skin == "classic": return _shared_meshes["melee"]
+	var key := "melee:" + skin
+	if not _shared_meshes.has(key): _shared_meshes[key] = _merge_details(_model_parts("knife_" + skin))
+	return _shared_meshes[key]
+
+
+static func _weapon_parts(id: String) -> Array:
+	if MODELS_021.has(id):
+		return _merge_details(_model_parts(str(MODELS_021[id])))
 	return _merge_details(_gun_raw_parts(id))
 
 
@@ -1438,34 +1452,6 @@ static func _flash_mesh() -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
-
-
-static func _blade_mesh() -> ArrayMesh:
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# Espinha espessa, dois gumes e ponta fechada; o perfil reage à luz pelos chanfros.
-	for side in [-1.0, 1.0]:
-		for edge in [-1.0, 1.0]:
-			var root_ridge := Vector3(0, side * 0.014, 0)
-			var mid_ridge := Vector3(0, side * 0.009, -0.225)
-			var root_edge := Vector3(edge * 0.045, 0, 0)
-			var mid_edge := Vector3(edge * 0.028, 0, -0.225)
-			var tip := Vector3(0, 0, -0.32)
-			var faces := [[root_ridge, root_edge, mid_edge], [root_ridge, mid_edge, mid_ridge], [mid_ridge, mid_edge, tip]]
-			for face in faces:
-				if side * edge < 0:
-					face.reverse()
-				var normal: Vector3 = -(face[1] - face[0]).cross(face[2] - face[0]).normalized()
-				tool.set_normal(normal)
-				for vertex in face:
-					tool.set_uv(Vector2(vertex.x / 0.09 + 0.5, -vertex.z / 0.32))
-					tool.add_vertex(vertex)
-	var root_top := Vector3(0, 0.014, 0)
-	var root_bottom := Vector3(0, -0.014, 0)
-	_surface_triangle(tool, root_top, root_bottom, Vector3(0.045, 0, 0))
-	_surface_triangle(tool, root_top, Vector3(-0.045, 0, 0), root_bottom)
-	tool.index()
-	return tool.commit()
 
 
 static func _box(size: Vector3) -> BoxMesh:
