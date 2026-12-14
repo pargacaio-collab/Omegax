@@ -71,7 +71,7 @@ export class StageAuthority011 {
     const candidates = positions === null ? (world?.lootCandidates?.length ? world.lootCandidates : CHEST_POINTS) : positions.map(position => ({position,kind:'custom'}));
     const valid = candidates.map((candidate,index) => ({...candidate,id:index+1,position:[...candidate.position],region:candidate.region??regionFor(candidate.position),yaw:Number(candidate.yaw)||0}))
       .filter(candidate=>finite(candidate.position)&&Math.abs(candidate.position[0])<=280&&Math.abs(candidate.position[2])<=280);
-    for (const candidate of selectFixedChests(valid)) this.chests.set(candidate.id,{...copy(candidate),position:[candidate.position[0],this.height(candidate.position[0],candidate.position[2],candidate.position[1]),candidate.position[2]],opened:false});
+    for (const candidate of selectFixedChests(valid)) this.chests.set(candidate.id,{...copy(candidate),position:[candidate.position[0],candidate.indoor?candidate.position[1]:this.height(candidate.position[0],candidate.position[2],candidate.position[1]),candidate.position[2]],opened:false});
   }
   random(){let x=this.rng;x^=x<<13;x^=x>>>17;x^=x<<5;this.rng=x>>>0;return this.rng/4294967296;}
   height(x,z,fallback=0){const h=this.world?.height(x,z);return Number.isFinite(h)?h:fallback;}

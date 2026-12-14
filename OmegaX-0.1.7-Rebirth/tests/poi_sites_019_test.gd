@@ -67,14 +67,32 @@ func run() -> void:
 	check(loot.size() == 11, "Onze baús nos locais novos (%d)" % loot.size())
 	var all_boxes: Array = props.get_obstacle_boxes()
 	var space := world.get_world_3d().direct_space_state
+	var indoor_chests := 0
 	for point in loot:
 		var at: Vector3 = point.position
 		check(Loot._clear_box(at, all_boxes, 0.55, 1.1), "Baú em %s não está dentro de parede" % str(at))
 		check(Loot._segment_clear(point.approach, at, all_boxes), "Caminho até o baú em %s é livre" % str(at))
 		var slab := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.0, at + Vector3.UP * 0.05))
-		check(slab.is_empty() and absf(terrain.get_height(at.x, at.z) - at.y) < 0.05, "Baú em %s apoiado no chão, sem piso por cima" % str(at))
+		# 0.2.0: baú no terreno OU sobre o piso de um prédio com entrada aberta.
+		var on_ground := absf(terrain.get_height(at.x, at.z) - at.y) < 0.05
+		var floor_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.05, at + Vector3.DOWN * 0.3))
+		var on_floor: bool = not floor_hit.is_empty() and absf(float(floor_hit.position.y) - at.y) < 0.05
+		check(slab.is_empty() and (on_ground or on_floor), "Baú em %s apoiado no chão, sem piso por cima" % str(at))
+		if on_floor and not on_ground:
+			indoor_chests += 1
+			var roof := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.2, at + Vector3.UP * 12.0))
+			check(not roof.is_empty(), "Baú interno em %s fica sob o teto do prédio" % str(at))
 		var above := space.intersect_ray(PhysicsRayQueryParameters3D.create(point.approach + Vector3.UP * 0.4, point.approach + Vector3.UP * 1.9))
 		check(above.is_empty(), "Jogador cabe em pé no ponto de chegada %s" % str(point.approach))
+	check(indoor_chests == 3, "0.2.0: laboratório, bunker e usina têm um baú por dentro (%d)" % indoor_chests)
+	# 0.2.0: as entradas são vãos abertos (sem porta): passa-se em pé pelo vão.
+	var entrances: Array = poi.get_entrances()
+	check(entrances.size() == 3, "Três prédios com entrada aberta (%d)" % entrances.size())
+	for entrance in entrances:
+		for height in [0.6, 1.7]:
+			var from: Vector3 = entrance.outside + Vector3.UP * height
+			var to: Vector3 = entrance.inside + Vector3.UP * height
+			check(space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to)).is_empty(), "Vão da entrada livre a %.1f m em %s" % [height, str(entrance.inside)])
 	# blocks(): dentro bloqueia, longe libera; spawn evita os locais.
 	var inside_spawn := 0
 	for footprint in poi._footprints:

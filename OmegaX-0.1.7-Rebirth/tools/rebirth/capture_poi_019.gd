@@ -31,4 +31,19 @@ func run() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("%s/poi_%s.png" % [out, site.id])
 		print("POI_SHOT ", site.id)
+	# 0.2.0: entrada e interior dos prédios com porta aberta (coordenadas locais do local).
+	var inside := {"lab": [Vector3(0, 2.0, 7.0), Vector3(0, 1.2, -4.0), Vector3(-1.5, 1.6, -1.0), Vector3(-2.2, 0.6, -6.9)],
+		"bunker": [Vector3(0, 2.0, -9.0), Vector3(0, 1.2, 0.0), Vector3(-1.0, 1.5, -2.8), Vector3(1.5, 0.6, 2.2)],
+		"power_plant": [Vector3(7, 2.2, 7.0), Vector3(7, 1.4, -3.0), Vector3(7.0, 1.7, -0.2), Vector3(4.2, 0.6, -1.6)]}
+	for site in Layout.POI_SITES:
+		if not inside.has(site.id): continue
+		var base := Transform3D(Basis(Vector3.UP, float(site.yaw)), Vector3(site.at.x, terrain.get_height(site.at.x, site.at.y), site.at.y))
+		var spec: Array = inside[site.id]
+		for shot in [["porta", spec[0], spec[1]], ["dentro", spec[2], spec[3]]]:
+			cam.position = base * (shot[1] as Vector3)
+			cam.look_at(base * (shot[2] as Vector3))
+			for i in 6: await process_frame
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("%s/poi_%s_%s.png" % [out, site.id, shot[0]])
+			print("POI_SHOT ", site.id, " ", shot[0])
 	quit()

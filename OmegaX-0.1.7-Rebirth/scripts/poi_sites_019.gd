@@ -23,6 +23,7 @@ var _convex: Array = []
 var _footprints: Array = [] # {"transform", "half": Vector2} no plano, para spawn/loot/props.
 var _loot: Array = []
 var _sites: Array = [] # {"id", "transform", "radius"}
+var _entrances: Array = [] # 0.2.0: {"outside", "inside"} no mundo, no nível do piso.
 var _shapes := 0
 var _triangles := 0
 # Estado do local em construção.
@@ -58,6 +59,7 @@ func get_obstacle_boxes() -> Array: return _obstacles.duplicate(true)
 func get_convex_obstacles() -> Array: return _convex.duplicate(true)
 func get_loot_points() -> Array: return _loot.duplicate(true)
 func get_sites() -> Array: return _sites.duplicate(true)
+func get_entrances() -> Array: return _entrances.duplicate(true)
 func get_collision_shape_count() -> int: return _shapes
 func get_triangle_count() -> int: return _triangles
 func get_draw_instance_count() -> int: return _instances.size()
@@ -269,7 +271,7 @@ func _footprint(center: Vector3, half: Vector2, yaw: float) -> void:
 
 
 ## Ponto de baú no chão do local (coordenadas locais); "approach" é por onde se chega.
-func _loot_point(x: float, z: float, approach_x: float, approach_z: float, facing := 0.0) -> void:
+func _loot_point(x: float, z: float, approach_x: float, approach_z: float, facing := 0.0, floor := NAN) -> void:
 	var at := _site_transform * Vector3(x, 0, z)
 	var from := _site_transform * Vector3(approach_x, 0, approach_z)
 	# A chegada fica no mesmo rumo, mas a 2.2 m: dentro do alcance real (3 m) de abrir o baú.
@@ -277,6 +279,12 @@ func _loot_point(x: float, z: float, approach_x: float, approach_z: float, facin
 	if flat.length() > 2.2: from = Vector3(at.x, 0, at.z) + flat.normalized() * 2.2
 	at.y = _terrain.get_height(at.x, at.z)
 	from.y = _terrain.get_height(from.x, from.z)
+	if not is_nan(floor):
+		# 0.2.0: baú dentro de um prédio fica sobre o piso, e a chegada também.
+		at.y = _site_transform.origin.y + floor
+		from.y = at.y
+		_loot.append({"position": at, "approach": from, "yaw": _site_transform.basis.get_euler().y + facing, "indoor": true})
+		return
 	_loot.append({"position": at, "approach": from, "yaw": _site_transform.basis.get_euler().y + facing})
 
 
@@ -334,6 +342,62 @@ func _fence(from: Vector2, to: Vector2, gap_center := -1.0, gap := 0.0) -> void:
 			_block(post.x, post.y, Vector3(0.18, 2.4, 0.18), Color(0.30, 0.33, 0.36), "metal", false)
 
 
+## 0.2.0: prédio oco com porta aberta (sem folha de porta), piso, paredes, teto e
+## colisão em cada parede. "door" é o lado da entrada: "+z", "-z", "+x" ou "-x".
+## Devolve {"floor": altura do piso, "top": topo do telhado} no espaço do local.
+func _hollow(cx: float, cz: float, size: Vector3, wall: Color, floor_color: Color, roof_color: Color, door := "+z",
+		door_width := 2.4, door_height := 2.7, material := "matte") -> Dictionary:
+	const T := 0.3
+	var span := _ground_span(cx, cz, size.x, size.z, 0.0)
+	var floor := span.y + 0.12
+	var top := floor + size.y
+	# Piso: cobre o terreno inteiro por dentro (sem grama atravessando).
+	_box(Vector3(cx, (floor + span.x - SINK) * 0.5, cz), Vector3(size.x, floor - span.x + SINK, size.z), floor_color, "matte", true)
+	var hx := size.x * 0.5
+	var hz := size.z * 0.5
+	var walls := {"+z": [Vector3(cx, 0, cz + hz - T * 0.5), size.x, true], "-z": [Vector3(cx, 0, cz - hz + T * 0.5), size.x, true],
+		"+x": [Vector3(cx + hx - T * 0.5, 0, cz), size.z, false], "-x": [Vector3(cx - hx + T * 0.5, 0, cz), size.z, false]}
+	var wall_height := top - floor
+	for side in walls:
+		var center: Vector3 = walls[side][0]
+		var length: float = walls[side][1]
+		var along_x: bool = walls[side][2]
+		var mid_y := floor + wall_height * 0.5
+		if side != door:
+			_box(Vector3(center.x, mid_y, center.z), Vector3(length, wall_height, T) if along_x else Vector3(T, wall_height, length), wall, material, true)
+			continue
+		# Parede da entrada: dois trechos e a verga acima do vão.
+		var piece := (length - door_width) * 0.5
+		for sign in [-1.0, 1.0]:
+			var offset: float = (door_width * 0.5 + piece * 0.5) * float(sign)
+			var at := center + (Vector3(offset, 0, 0) if along_x else Vector3(0, 0, offset))
+			_box(Vector3(at.x, mid_y, at.z), Vector3(piece, wall_height, T) if along_x else Vector3(T, wall_height, piece), wall, material, true)
+		var lintel := wall_height - door_height
+		_box(Vector3(center.x, floor + door_height + lintel * 0.5, center.z), Vector3(door_width, lintel, T) if along_x else Vector3(T, lintel, door_width), wall, material, true)
+		# Batente escuro em volta do vão (marca a entrada de longe).
+		var frame := wall.darkened(0.45)
+		_box(Vector3(center.x, floor + door_height + 0.08, center.z), Vector3(door_width + 0.3, 0.16, T + 0.06) if along_x else Vector3(T + 0.06, 0.16, door_width + 0.3), frame, "matte", false)
+		var outward_dir := (Vector3(0, 0, 1) if side == "+z" else Vector3(0, 0, -1)) if along_x else (Vector3(1, 0, 0) if side == "+x" else Vector3(-1, 0, 0))
+		_entrances.append({"outside": _site_transform * (center + outward_dir * 3.2 + Vector3(0, floor, 0)),
+			"inside": _site_transform * (center - outward_dir * 2.0 + Vector3(0, floor, 0))})
+		# Degrau/rampa curta quando o piso fica acima do chão na porta.
+		var outward := (Vector3(0, 0, 1) if side == "+z" else Vector3(0, 0, -1)) if along_x else (Vector3(1, 0, 0) if side == "+x" else Vector3(-1, 0, 0))
+		var step := center + outward * 0.9
+		var rise := floor - _ground(step.x, step.z)
+		if rise > 0.08:
+			var yaw := atan2(-outward.x, -outward.z)
+			_ramp(step.x, step.z, door_width, 1.5, rise, yaw, floor_color.darkened(0.15))
+	# Teto (dá para andar em cima) e beiral.
+	_box(Vector3(cx, top + 0.15, cz), Vector3(size.x + 0.4, 0.3, size.z + 0.4), roof_color, "matte", true)
+	_footprint(Vector3(cx, 0, cz), Vector2(size.x, size.z) * 0.5, 0.0)
+	return {"floor": floor, "top": top + 0.3}
+
+
+## Luminária de teto (painel que brilha, sem luz real: barato no celular).
+func _ceiling_light(x: float, z: float, y: float, length := 2.4) -> void:
+	_box(Vector3(x, y - 0.06, z), Vector3(length, 0.08, 0.4), Color(0.95, 0.98, 1.0), "glow", false)
+
+
 func _crate(x: float, z: float, size := 1.2, yaw := 0.0, lift := 0.0) -> float:
 	return _block(x, z, Vector3.ONE * size, Color(0.62, 0.45, 0.26), "matte", true, yaw, lift)
 
@@ -353,16 +417,29 @@ func _build_lab() -> void:
 	var white := Color(0.86, 0.89, 0.90)
 	var teal := Color(0.16, 0.55, 0.60)
 	var glass := Color(0.35, 0.95, 1.0)
-	# Prédio principal lacrado com faixa de janelas iluminadas e marquise.
-	var top := _block(0, -4, Vector3(16, 6.2, 9), white)
-	_box(Vector3(0, top - 2.6, 0.55), Vector3(15.2, 1.2, 0.08), glass, "glow", false)
-	_box(Vector3(0, top - 2.6, -8.55), Vector3(15.2, 1.2, 0.08), glass, "glow", false)
-	_box(Vector3(0, top + 0.25, -4), Vector3(16.6, 0.5, 9.6), teal, "matte", true)
-	_box(Vector3(0, top - 4.4, 1.4), Vector3(6, 0.25, 2.6), teal, "matte", false)
-	_box(Vector3(0, top - 5.6, 0.53), Vector3(2.2, 2.4, 0.08), Color(0.08, 0.12, 0.14), "matte", false)
+	# 0.2.0: prédio principal com entrada aberta e laboratório por dentro.
+	var room := _hollow(0, -4, Vector3(16, 5.6, 9), white, Color(0.72, 0.76, 0.78), teal, "+z", 2.6, 2.8)
+	var floor: float = room.floor
+	var top: float = room.top
+	_box(Vector3(-4.6, floor + 2.6, 0.53), Vector3(5.2, 1.1, 0.06), glass, "glow", false)
+	_box(Vector3(4.6, floor + 2.6, 0.53), Vector3(5.2, 1.1, 0.06), glass, "glow", false)
+	_box(Vector3(0, floor + 2.6, -8.53), Vector3(15.2, 1.1, 0.06), glass, "glow", false)
+	_box(Vector3(0, floor + 3.25, 1.4), Vector3(6, 0.25, 2.6), teal, "matte", false)
+	# Por dentro: bancadas, armários, tanque de amostras brilhando e luminárias.
+	for x in [-5.0, 5.0]:
+		_box(Vector3(float(x), floor + 0.5, -4.0), Vector3(3.6, 1.0, 1.2), Color(0.80, 0.83, 0.85), "metal", true)
+		_box(Vector3(float(x), floor + 1.08, -4.0), Vector3(3.4, 0.12, 1.0), Color(0.20, 0.24, 0.26), "matte", false)
+		_box(Vector3(float(x) - 0.8, floor + 1.35, -4.0), Vector3(0.35, 0.45, 0.35), Color(0.4, 1.0, 0.7), "glow", false)
+	_box(Vector3(-7.45, floor + 1.4, -6.5), Vector3(0.7, 2.8, 2.4), Color(0.62, 0.66, 0.70), "metal", true)
+	_box(Vector3(7.45, floor + 1.4, -6.5), Vector3(0.7, 2.8, 2.4), Color(0.62, 0.66, 0.70), "metal", true)
+	_column(0, -6.6, 0.9, 0.9, 0.3, Color(0.3, 0.32, 0.35), "metal", false, 12, floor - _ground(0, -6.6))
+	_box(Vector3(0, floor + 1.4, -6.6), Vector3(1.1, 2.2, 1.1), Color(0.45, 0.95, 1.0), "glow", true)
+	for x in [-4.0, 0.0, 4.0]:
+		_ceiling_light(float(x), -4.0, top - 0.3)
+	_loot_point(-2.2, -6.9, -2.2, -3.5, 0.0, floor)
 	# Cúpula de pesquisa e antena com prato no telhado.
 	_sphere(Vector3(-4, top + 0.5, -5), 2.3, Color(0.78, 0.84, 0.88), "metal")
-	_box(Vector3(5, top + 4.5, -6), Vector3(0.28, 8.5, 0.28), Color(0.4, 0.42, 0.45), "metal", false)
+	_box(Vector3(5, top + 4.25, -6), Vector3(0.28, 8.5, 0.28), Color(0.4, 0.42, 0.45), "metal", false)
 	_box(Vector3(5, top + 7.5, -5.4), Vector3(2.4, 2.4, 0.18), Color(0.80, 0.82, 0.84), "metal", false, Vector3(-0.5, 0, 0))
 	_box(Vector3(5, top + 8.9, -6), Vector3(0.35, 0.35, 0.35), Color(1.0, 0.25, 0.2), "glow", false)
 	# Tanques químicos e contêineres de pesquisa (cobertura no pátio).
@@ -381,7 +458,6 @@ func _build_lab() -> void:
 	_fence(Vector2(half, -half), Vector2(half, half), half, 6.0)
 	_fence(Vector2(half, half), Vector2(-half, half), half, 6.0)
 	_fence(Vector2(-half, half), Vector2(-half, -half), half, 6.0)
-	_loot_point(0, 6.5, 0, 9.5, PI)
 	_loot_point(-12, 6, -12, 9)
 
 
@@ -389,13 +465,20 @@ func _build_bunker() -> void:
 	var concrete := Color(0.56, 0.57, 0.55)
 	var earth := Color(0.40, 0.42, 0.26)
 	var sand := Color(0.70, 0.62, 0.42)
-	# Casamata de concreto; dá para subir no teto pelas rampas de terra laterais.
-	var top := _block(0, 0, Vector3(11, 3.2, 8), concrete)
-	_box(Vector3(0, top - 1.1, 4.03), Vector3(8.5, 0.35, 0.08), Color(0.05, 0.05, 0.06), "matte", false)
-	_box(Vector3(0, top - 1.6, -4.03), Vector3(2.0, 2.4, 0.1), Color(0.18, 0.20, 0.17), "metal", false)
-	_box(Vector3(0, top + 0.15, 0), Vector3(11.6, 0.3, 8.6), concrete.darkened(0.1), "matte", true)
-	_ramp(-8.6, 0, 3.2, 6.2, top - _ground(-8.6, 0) + 0.3, PI * 0.5, earth)
-	_ramp(8.6, 0, 3.2, 6.2, top - _ground(8.6, 0) + 0.3, -PI * 0.5, earth)
+	# 0.2.0: casamata com entrada aberta nos fundos e sala de comando por dentro;
+	# dá para subir no teto pelas rampas de terra laterais.
+	var room := _hollow(0, 0, Vector3(11, 3.0, 8), concrete, concrete.darkened(0.25), concrete.darkened(0.1), "-z", 2.2, 2.4)
+	var floor: float = room.floor
+	var top: float = room.top
+	_box(Vector3(0, floor + 1.9, 4.03), Vector3(8.5, 0.35, 0.08), Color(0.05, 0.05, 0.06), "matte", false)
+	_box(Vector3(-3.6, floor + 0.45, 2.9), Vector3(2.6, 0.9, 1.0), Color(0.24, 0.27, 0.22), "metal", true)
+	_box(Vector3(-3.6, floor + 1.1, 3.25), Vector3(2.4, 0.5, 0.1), Color(0.3, 1.0, 0.45), "glow", false)
+	_box(Vector3(4.6, floor + 0.9, 1.5), Vector3(1.0, 1.8, 3.2), Color(0.30, 0.32, 0.28), "metal", true)
+	for x in [-2.5, 2.5]:
+		_ceiling_light(float(x), 0.0, top - 0.3, 1.8)
+	_loot_point(1.5, 2.2, 1.5, -0.8, PI, floor)
+	_ramp(-8.6, 0, 3.2, 6.2, top - _ground(-8.6, 0), PI * 0.5, earth)
+	_ramp(8.6, 0, 3.2, 6.2, top - _ground(8.6, 0), -PI * 0.5, earth)
 	_box(Vector3(3.5, top + 2.6, -2.5), Vector3(0.18, 5.0, 0.18), Color(0.35, 0.36, 0.34), "metal", false)
 	_box(Vector3(3.5, top + 5.1, -2.5), Vector3(0.25, 0.25, 0.25), Color(1.0, 0.3, 0.2), "glow", false)
 	# Trincheira de sacos de areia (cobertura baixa, dá para escalar).
@@ -406,7 +489,6 @@ func _build_bunker() -> void:
 		for angle in [0.75, -0.75]:
 			_block(float(spec[0]), float(spec[1]), Vector3(2.6, 0.5, 0.5), Color(0.33, 0.30, 0.27), "metal", angle > 0.0, angle)
 	_loot_point(0, 6.5, 5.5, 6.5, PI)
-	_loot_point(-4, -6.5, -8, -6.5)
 
 
 func _build_warehouses() -> void:
@@ -443,11 +525,26 @@ func _build_power_plant() -> void:
 	# Torre de resfriamento (cone) e casa de turbinas com chaminé.
 	_column(-6, -6, 6.0, 4.3, 15.0, concrete, "matte", true, 16)
 	_column(-6, -6, 4.32, 4.6, 0.6, concrete.darkened(0.15), "matte", false, 16, 14.4)
-	var top := _block(7, -3, Vector3(9, 7, 7), brick)
-	_box(Vector3(7, top - 3.0, 0.53), Vector3(7.6, 1.0, 0.08), Color(1.0, 0.78, 0.35), "glow", false)
-	_box(Vector3(7, top + 0.2, -3), Vector3(9.4, 0.4, 7.4), Color(0.30, 0.31, 0.32), "metal", true)
-	_column(9.5, -5, 0.9, 0.75, 19.0, Color(0.70, 0.68, 0.66), "matte", true, 10)
-	_box(Vector3(9.5, _ground(9.5, -5) + 17.0, -5), Vector3(1.9, 0.5, 1.9), Color(0.85, 0.25, 0.22), "matte", false)
+	# 0.2.0: casa de turbinas com entrada aberta e a turbina por dentro.
+	var room := _hollow(7, -3, Vector3(9, 6.6, 7), brick, Color(0.45, 0.46, 0.46), Color(0.30, 0.31, 0.32), "+z", 2.6, 3.0)
+	var floor: float = room.floor
+	var top: float = room.top
+	_box(Vector3(4.2, floor + 4.2, 0.53), Vector3(2.6, 1.0, 0.06), Color(1.0, 0.78, 0.35), "glow", false)
+	_box(Vector3(9.8, floor + 4.2, 0.53), Vector3(2.6, 1.0, 0.06), Color(1.0, 0.78, 0.35), "glow", false)
+	var turbine := CylinderMesh.new()
+	turbine.top_radius = 1.25
+	turbine.bottom_radius = 1.25
+	turbine.height = 5.0
+	turbine.radial_segments = 14
+	turbine.rings = 1
+	_append(turbine, Transform3D(Basis(Vector3(0, 0, 1), PI * 0.5), Vector3(7, floor + 1.45, -4.6)), Color(0.55, 0.60, 0.40), "metal")
+	_box(Vector3(7, floor + 0.55, -4.6), Vector3(5.2, 1.1, 2.6), Color(0.30, 0.32, 0.30), "metal", true)
+	_box(Vector3(10.8, floor + 0.7, -1.4), Vector3(0.9, 1.4, 2.4), Color(0.26, 0.28, 0.30), "metal", true)
+	_box(Vector3(10.36, floor + 1.15, -1.4), Vector3(0.06, 0.6, 2.0), Color(1.0, 0.65, 0.2), "glow", false)
+	for x in [5.0, 9.0]:
+		_ceiling_light(float(x), -3.0, top - 0.3)
+	_column(12.6, -5, 0.9, 0.75, 19.0, Color(0.70, 0.68, 0.66), "matte", true, 10)
+	_box(Vector3(12.6, _ground(12.6, -5) + 17.0, -5), Vector3(1.9, 0.5, 1.9), Color(0.85, 0.25, 0.22), "matte", false)
 	# Pátio de transformadores cercado e torres de transmissão.
 	for x in [-3.0, 0.5, 4.0]:
 		_block(float(x), 8.5, Vector3(2.2, 2.3, 1.8), Color(0.40, 0.48, 0.38), "metal")
@@ -464,7 +561,7 @@ func _build_power_plant() -> void:
 		_box(Vector3(px, g + 5.5, pz), Vector3(1.6, 1.6, 1.6), Color(0.45, 0.47, 0.50), "metal", true)
 	# Tubulação baixa entre a torre e a casa de turbinas (dá para pular por cima).
 	_box(Vector3(1.0, _ground(1.0, -3) + 0.9, -3), Vector3(4.5, 0.7, 0.7), Color(0.62, 0.64, 0.66), "metal", true)
-	_loot_point(0, 3.5, 0, 0.8)
+	_loot_point(4.2, -1.6, 7.0, -1.6, 0.0, floor)
 	_loot_point(-12, 8, -12, 11)
 
 

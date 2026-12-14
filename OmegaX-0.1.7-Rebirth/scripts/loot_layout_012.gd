@@ -119,7 +119,10 @@ static func build(terrain:Node,settlements:Node,forest:Node=null,props:Node=null
 	if props!=null and props.has_method("get_poi_loot_points"):
 		for point in props.get_poi_loot_points():
 			var at:Vector3=point.position
-			result.append({"position":at,"region":_region(at),"kind":"poi","approach":point.approach,"yaw":float(point.yaw)})
+			var entry:={"position":at,"region":_region(at),"kind":"poi","approach":point.approach,"yaw":float(point.yaw)}
+			# 0.2.0: baú dentro de prédio fica sobre o piso, não no terreno embaixo dele.
+			if bool(point.get("indoor",false)):entry["indoor"]=true
+			result.append(entry)
 	return result
 
 static func select_fixed(candidates: Array) -> Array:

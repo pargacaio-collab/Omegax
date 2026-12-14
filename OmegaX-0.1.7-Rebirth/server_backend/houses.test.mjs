@@ -53,7 +53,7 @@ test('exportação 0.0.9 conserva metros, relevo completo e props da partida',()
   assert.equal(data.props.filter(p=>p.type==='bush').length,257); // 0.1.9: arbustos dentro dos novos locais do mapa saem.
   assert.equal(data.props.filter(p=>p.type==='rock').length,48);
   assert.equal(data.props.filter(p=>p.type==='car').length,18);
-  assert.equal(data.convexes.length,21+48+17); // 0.1.9: +17 peças inclinadas/cilíndricas dos novos locais.
+  assert.equal(data.convexes.length,21+48+20); // 0.1.9: +17 peças inclinadas/cilíndricas dos novos locais; 0.2.0: +3 (turbina e rampas das entradas).
   const world=createWorld(data);
   assert.equal(world.halfExtent,288);
   assert.equal(world.height(-288,-288),data.heights[0]);
