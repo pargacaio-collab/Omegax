@@ -245,8 +245,19 @@ func find_interior(point: Vector3) -> int:
 	return -1
 
 
+## 0.2.1: pisos de outros prédios (laboratório, bunker, usina) informados pelos locais.
+var _floor_provider: Callable
+
+
+func set_floor_provider(provider: Callable) -> void:
+	_floor_provider = provider
+
+
 func get_walkable_height(x: float, z: float) -> float:
 	var height: float = float(_terrain.get_height(x, z)) if is_instance_valid(_terrain) else 0.0
+	if _floor_provider.is_valid():
+		var floor_y := float(_floor_provider.call(x, z))
+		if is_finite(floor_y): height = maxf(height, floor_y)
 	for building in _buildings:
 		var transform: Transform3D = building.transform
 		var local: Vector3 = transform.affine_inverse() * Vector3(x, transform.origin.y, z)

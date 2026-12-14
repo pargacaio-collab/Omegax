@@ -72,6 +72,9 @@ func setup(terrain: Node3D, settlements: Node3D, forest: Node3D = null) -> void:
 	poi_sites.name = "PoiSites019"
 	add_child(poi_sites)
 	poi_sites.setup(terrain, _trees)
+	# 0.2.1: o piso dos prédios entra na "altura onde se pisa" (baús, drops, zumbis, bots).
+	if is_instance_valid(settlements) and settlements.has_method("set_floor_provider"):
+		settlements.set_floor_provider(poi_sites.get_floor_height)
 	# Gerar colisores depois da validação; nenhum bloco invisível permanece na praia.
 	for record in _records:
 		if record.type == "car": _add_car_collision(record)

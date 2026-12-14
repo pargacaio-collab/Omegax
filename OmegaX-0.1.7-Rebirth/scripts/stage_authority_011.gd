@@ -62,8 +62,13 @@ func configure(seed_value: int, game_mode: String, positions: Array = [], height
 		var spec: Dictionary = points[index] if points[index] is Dictionary else {}
 		var point := _vector(spec.get("position", points[index]))
 		if not point.is_finite() or absf(point.x) > 280.0 or absf(point.z) > 280.0: continue
-		point.y = _height(point.x, point.z, point.y)
-		_candidates.append({"id": index + 1, "position": point, "region": str(spec.get("region", LootLayout._region(point))), "kind": str(spec.get("kind", "custom" if spec.is_empty() else "clearing")), "house_id": int(spec.get("house_id", 0)), "yaw": float(spec.get("yaw", 0.0)), "approach": _vector(spec.get("approach", point))})
+		# 0.2.1: baú dentro de prédio (laboratório, bunker, usina) fica no piso real do
+		# prédio; antes ele era "colado" no terreno e nascia enterrado embaixo do piso.
+		var indoor := bool(spec.get("indoor", false))
+		if not indoor: point.y = _height(point.x, point.z, point.y)
+		var candidate := {"id": index + 1, "position": point, "region": str(spec.get("region", LootLayout._region(point))), "kind": str(spec.get("kind", "custom" if spec.is_empty() else "clearing")), "house_id": int(spec.get("house_id", 0)), "yaw": float(spec.get("yaw", 0.0)), "approach": _vector(spec.get("approach", point))}
+		if indoor: candidate["indoor"] = true
+		_candidates.append(candidate)
 	_select_chests()
 	revision += 1
 

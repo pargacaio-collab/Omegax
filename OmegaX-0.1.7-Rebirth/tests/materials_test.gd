@@ -84,8 +84,8 @@ func run() -> void:
 			check(mesh != null and tris > 0 and tris <= int(spec[1]), "Árvore 0.1.7 %s/%s respeita o orçamento (%d triângulos)" % [kind, spec[0], tris])
 			node.free()
 	var atmosphere: CartoonAtmosphere = load("res://scripts/atmosphere.gd").new()
-	check_mesh(atmosphere._build_cloud_mesh(false), "Nuvem redonda", 6000, false)
-	check_mesh(atmosphere._build_cloud_mesh(true), "Nuvem longa", 6000, false)
+	# 0.2.1: os volumes de nuvem 3D baixos saíram; as nuvens ficam no shader do céu.
+	check(atmosphere.get_cloud_count() == 0 and atmosphere.get_triangle_count() == 0, "Sem volumes de nuvem 3D baixos sobre o mapa (0.2.1).")
 	forest.free()
 	atmosphere.free()
 	print("Materiais: ", checks - failures, "/", checks, " verificações aprovadas (dados; sem validação visual de GPU).")

@@ -46,7 +46,7 @@ func run()->void:
  world.atmosphere.set_time_of_day(12)
  world.storm_presentation.hide()
  lens.global_position=Vector3(0,85,0)
- var cloud:Transform3D=world.atmosphere._cloud_transforms[0]
+ var cloud:=Transform3D(Basis.IDENTITY,Vector3(-225.0,113.0,-225.0)) # 0.2.1: sem nuvens 3D; mesmo alvo alto
  lens.look_at(cloud.origin)
  print("CLIP_PROBE ",lens.global_position," cloud=",cloud.origin," dir=",-lens.global_basis.z," cloudsvisible=",world.atmosphere.is_visible_in_tree())
  lens.far=120

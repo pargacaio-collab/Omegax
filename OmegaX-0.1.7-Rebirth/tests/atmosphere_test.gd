@@ -30,34 +30,18 @@ func run() -> void:
 	atmosphere.configure_quality("balanced")
 	atmosphere.setup(sun, world_environment)
 	atmosphere.set_cycle_enabled(false)
-	check(atmosphere.get_cloud_count() == 18, "Equilibrado constrói 18 volumes de nuvens.")
-	check(atmosphere.get_batch_count() == 2, "As nuvens mantêm dois lotes compartilhados.")
-	check(atmosphere.get_triangle_count() <= 6000, "O perfil padrão preserva o orçamento de 6 mil triângulos de nuvens.")
+	# 0.2.1: sem volumes de nuvem 3D baixos (o jogador pediu para tirar); só as nuvens do céu.
+	check(atmosphere.get_cloud_count() == 0 and atmosphere.get_batch_count() == 0 and atmosphere.get_triangle_count() == 0,
+			"Não há blocos de nuvem 3D sobre o mapa.")
+	check(atmosphere.find_children("CloudBank*", "", true, false).is_empty(), "Nenhum lote CloudBank é criado.")
+	check(FileAccess.get_file_as_string("res://art/omega_sky.gdshader").contains("cloud_noise"), "As nuvens continuam no shader do céu.")
 	check(world_environment.environment.sky.sky_material is ShaderMaterial,
 			"O céu foi substituído por um shader atmosférico próprio.")
 	check(not atmosphere.is_physics_processing() and not atmosphere.is_processing(),
 			"Pausar o ciclo suspende a atualização de iluminação sem criar física.")
-	var valid_geometry := true
-	for index in atmosphere._cloud_transforms.size():
-		var transform: Transform3D = atmosphere._cloud_transforms[index]
-		var mesh: ArrayMesh = atmosphere._cloud_meshes[atmosphere._cloud_varieties[index]]
-		var arrays: Array = mesh.surface_get_arrays(0)
-		for point in arrays[Mesh.ARRAY_VERTEX]:
-			var at: Vector3 = transform * point
-			valid_geometry = valid_geometry and at.is_finite() and at.y > 95.0 and at.y < 145.0
-	check(valid_geometry, "Volumes de nuvens têm geometria finita acima do relevo.")
-	for batch in atmosphere._cloud_batches:
-		check(batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				and batch.material_override == atmosphere._material,
-				"Nuvens compartilham material e não adicionam mapas de sombra.")
-	var resources: Array[int] = []
-	for batch in atmosphere._cloud_batches:
-		resources.append(batch.get_instance_id())
+	var moons := atmosphere.find_children("MoonLight", "DirectionalLight3D", true, false).size()
 	atmosphere.setup(sun, world_environment)
-	var reused := atmosphere.get_batch_count() == resources.size()
-	for index in resources.size():
-		reused = reused and resources[index] == atmosphere._cloud_batches[index].get_instance_id()
-	check(reused, "Repetir setup mantém os lotes e uma única lua.")
+	check(atmosphere.find_children("MoonLight", "DirectionalLight3D", true, false).size() == moons and moons == 1, "Repetir setup mantém uma única lua.")
 	var water := ShaderMaterial.new()
 	water.shader = load("res://art/water.gdshader")
 	atmosphere.bind_water_material(water)

@@ -28,19 +28,24 @@ func run() -> void:
  for first_person in [false,true]:
   world.camera_rig.set_first_person(first_person)
   camera.global_position=Vector3(0,2,0)
-  for transform: Transform3D in world.atmosphere._cloud_transforms:
+  # 0.2.1: sem nuvens 3D; os mesmos alvos altos e distantes (onde ficavam) continuam no frustum.
+  var far_targets: Array[Transform3D] = []
+  for index in 8:
+   var angle := float(index)*TAU/8.0+0.35
+   far_targets.append(Transform3D(Basis.IDENTITY,Vector3(cos(angle)*290.0,117.0,sin(angle)*290.0)))
+  for transform: Transform3D in far_targets:
    camera.look_at(transform.origin)
    camera.far=120.0
    if not camera.is_position_in_frustum(transform.origin):old_clipped+=1
    world.camera_rig.ensure_world_clip()
-   check(camera.is_position_in_frustum(transform.origin),"Nuvem à frente permanece no frustum em primeira/terceira pessoa")
+   check(camera.is_position_in_frustum(transform.origin),"Alvo alto e distante à frente permanece no frustum em primeira/terceira pessoa")
    cloud_checks+=1
   for yaw in 12:
    for height in [30.0,150.0,400.0]:
     var at:=Vector3(cos(float(yaw)*TAU/12.0)*405.0,height,sin(float(yaw)*TAU/12.0)*405.0)
     camera.look_at(at)
     check(camera.is_position_in_frustum(at),"Parede da tempestade permanece no frustum em toda direção/inclinação")
- check(old_clipped==cloud_checks,"Reprodução: a antiga lente120m cortava as nuvens frontais testadas")
+ check(old_clipped==cloud_checks,"Reprodução: a antiga lente120m cortava os alvos distantes testados")
  check(FileAccess.get_file_as_string("res://shaders/storm_wall_012.gdshader").contains("depth_draw_never"),"Parede translúcida não cria uma barreira de profundidade")
  world.queue_free();await process_frame;await create_timer(.2).timeout
  print("RenderClipPatch4: ",checks-failures,"/",checks," old_clipped=",old_clipped)

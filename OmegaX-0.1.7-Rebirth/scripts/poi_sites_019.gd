@@ -25,6 +25,7 @@ var _footprints: Array = [] # {"transform", "half": Vector2} no plano, para spaw
 var _loot: Array = []
 var _sites: Array = [] # {"id", "transform", "radius"}
 var _entrances: Array = [] # 0.2.0: {"outside", "inside"} no mundo, no nível do piso.
+var _floors: Array = [] # 0.2.1: pisos internos {"transform", "half": Vector2, "y"} para baús, drops e bots.
 var _shapes := 0
 var _triangles := 0
 # Estado do local em construção.
@@ -64,6 +65,16 @@ func get_loot_points() -> Array: return _loot.duplicate(true)
 func get_sites() -> Array: return _sites.duplicate(true)
 func get_entrances() -> Array: return _entrances.duplicate(true)
 func get_footprints() -> Array: return _footprints.duplicate(true)
+func get_floors() -> Array: return _floors.duplicate(true)
+
+
+## 0.2.1: altura do piso interno (laboratório, bunker, usina) em x/z, ou NAN fora deles.
+func get_floor_height(x: float, z: float) -> float:
+	for item in _floors:
+		var local: Vector3 = (item.transform as Transform3D).affine_inverse() * Vector3(x, (item.transform as Transform3D).origin.y, z)
+		var half: Vector2 = item.half
+		if absf(local.x) <= half.x and absf(local.z) <= half.y: return float(item.y)
+	return NAN
 
 
 func set_aerial_view(value: bool) -> void:
@@ -365,6 +376,8 @@ func _hollow(cx: float, cz: float, size: Vector3, wall: Color, floor_color: Colo
 	var span := _ground_span(cx, cz, size.x, size.z, 0.0)
 	var floor := span.y + 0.12
 	var top := floor + size.y
+	_floors.append({"transform": _site_transform * Transform3D(Basis.IDENTITY, Vector3(cx, 0, cz)),
+		"half": Vector2(size.x, size.z) * 0.5, "y": (_site_transform * Vector3(cx, floor, cz)).y})
 	# Piso: cobre o terreno inteiro por dentro (sem grama atravessando).
 	_box(Vector3(cx, (floor + span.x - SINK) * 0.5, cz), Vector3(size.x, floor - span.x + SINK, size.z), floor_color, "matte", true)
 	var hx := size.x * 0.5
