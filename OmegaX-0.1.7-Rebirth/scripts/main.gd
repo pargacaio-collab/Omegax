@@ -14,6 +14,9 @@ const SpectatorController = preload("res://scripts/battle_spectator_012.gd")
 const ControlledLayout = preload("res://scripts/controlled_layout_012.gd")
 const WorldRules = preload("res://scripts/world_rules_012.gd")
 const WorldEnvironment012 = preload("res://scripts/world_environment_012.gd")
+const MAX_GRASS_QUALITY_ECONOMY := 2
+const TERRAIN_SHADER: Shader = preload("res://art/grass_ground.gdshader")
+const TERRAIN_SHADER_LITE: Shader = preload("res://art/grass_ground_lite.gdshader")
 const FlightPresentation012 = preload("res://scripts/flight_presentation_012.gd")
 const Rewards012 = preload("res://scripts/match_rewards_012.gd")
 const TimeRules = preload("res://scripts/time_rules_011.gd")
@@ -81,7 +84,10 @@ func _enter_tree() -> void:
 	graphics_level = profiles.find(graphics_profile)
 	get_tree().set_meta("graphics_quality", graphics_profile)
 	# O pool e a densidade são configurados antes do _ready dos filhos.
-	$Grass.distance_quality = clampi(int(get_tree().get_meta("grass_quality", 1)), 0, 5)
+	# 0.1.9: no Mínimo a grama vai no máximo a 48 m (cada passo além disso multiplica
+	# os chunks desenhados); os outros perfis respeitam a escolha do jogador.
+	var grass_choice := clampi(int(get_tree().get_meta("grass_quality", 1)), 0, 5)
+	$Grass.distance_quality = mini(grass_choice, MAX_GRASS_QUALITY_ECONOMY) if graphics_profile == "economy" else grass_choice
 	$Grass.blades_per_side = [4, 8, 10, 12][graphics_level]
 	for component in [$Grass, $Forest, $Atmosphere]:
 		if component.has_method("configure_quality"):
@@ -118,6 +124,9 @@ func _ready() -> void:
 	RenderingServer.directional_shadow_atlas_set_size(2048 if graphics_level == 3 else (1024 if graphics_level >= 1 else 512), true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if graphics_level >= 2 or bool(graphics_overrides.shadows) else RenderingServer.SHADOW_QUALITY_HARD)
 	if terrain_material is ShaderMaterial:
+		# 0.1.9: o Mínimo usa a variante leve (mesmos parâmetros, menos leituras e luz Lambert).
+		# O material é da cena (compartilhado entre partidas): escolher sempre, nos dois sentidos.
+		terrain_material.shader = TERRAIN_SHADER_LITE if graphics_level == 0 else TERRAIN_SHADER
 		terrain_material.set_shader_parameter("quality_level", float(graphics_level))
 	terrain.setup(terrain_material)
 	_set_geometry_shadows(terrain, bool(graphics_overrides.shadows))

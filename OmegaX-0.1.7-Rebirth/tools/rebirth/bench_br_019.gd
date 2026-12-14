@@ -13,6 +13,10 @@ var _bots := 25
 var _world: Node
 var _headless := false
 var _breakdown := false
+var _render_breakdown := false
+var _time_of_day := 9.0
+var _grass_quality := 1
+var _shot := ""
 
 
 func _initialize() -> void:
@@ -22,6 +26,10 @@ func _initialize() -> void:
 		elif arg.begins_with("--warmup="): _warmup = maxi(0, int(arg.trim_prefix("--warmup=")))
 		elif arg.begins_with("--bots="): _bots = clampi(int(arg.trim_prefix("--bots=")), 0, 25)
 		elif arg == "--breakdown": _breakdown = true
+		elif arg.begins_with("--grass="): _grass_quality = clampi(int(arg.trim_prefix("--grass=")), 0, 5)
+		elif arg.begins_with("--shot="): _shot = arg.trim_prefix("--shot=")
+		elif arg == "--render-breakdown": _render_breakdown = true
+		elif arg.begins_with("--time="): _time_of_day = float(arg.trim_prefix("--time="))
 	_headless = DisplayServer.get_name() == "headless"
 	call_deferred("_run")
 
@@ -30,8 +38,12 @@ func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
+	# Headless liga o modo de baixo consumo (dorme 6,9 ms por quadro): desligar para medir CPU.
+	OS.low_processor_usage_mode = false
+	OS.low_processor_usage_mode_sleep_usec = 0
 	set_meta("graphics_quality", _profile)
-	set_meta("time_of_day", 9.0)
+	set_meta("time_of_day", _time_of_day)
+	set_meta("grass_quality", _grass_quality)
 	set_meta("day_night_enabled", false)
 	var session := root.get_node_or_null("Session")
 	session.set_game_mode("battle_royale")
@@ -68,6 +80,11 @@ func _run() -> void:
 	var result := {"version": str(ProjectSettings.get_setting("application/config/version", "")),
 		"profile": _profile, "bots": _bots, "scene_ready_ms": ready_ms,
 		"adapter": RenderingServer.get_video_adapter_name(), "phases": {}}
+	var grass = _world.get("grass")
+	if grass != null and grass.has_method("get_preload_stats"):
+		var visible_chunks := 0
+		for chunk in grass.get_children(): if chunk is MultiMeshInstance3D and chunk.is_visible_in_tree(): visible_chunks += 1
+		result["grass"] = {"distance_quality": grass.distance_quality, "visible_chunks": visible_chunks, "stats": grass.get_preload_stats()}
 	for phase in samples.keys():
 		var out := {}
 		for key in keys: out[key] = _stats(samples[phase][key])
@@ -75,24 +92,80 @@ func _run() -> void:
 		out["frames_over_33ms"] = frames.filter(func(v): return v > 33.4).size()
 		out["frames_over_50ms"] = frames.filter(func(v): return v > 50.0).size()
 		result.phases[phase] = out
-	if _breakdown: result["breakdown_ms"] = await _measure_breakdown()
+	if _breakdown:
+		# Um tick por quadro e sem espera: o tempo de parede é o custo real do tick.
+		Engine.physics_ticks_per_second = 1000
+		Engine.max_physics_steps_per_frame = 1
+		result["breakdown_ms"] = await _measure_breakdown()
+	if _render_breakdown: result["render_breakdown_ms"] = await _measure_render_breakdown()
+	if _shot != "" and not _headless:
+		await _frame()
+		root.get_texture().get_image().save_png(_shot)
 	print("OMEGA_BR_BENCH ", JSON.stringify(result))
 	quit()
 
 
 ## Quanto o quadro médio cai ao pausar cada filho direto da cena principal (60 quadros cada).
 func _measure_breakdown() -> Dictionary:
-	var base := await _mean_frame(60)
-	var out := {"_base": snappedf(base, 0.01)}
+	var base := await _mean_cpu(90)
+	var out := {"_base": base}
+	var targets: Array[Node] = []
 	for child in _world.get_children():
-		if not child is Node or child.name == "Player": continue
+		if child.name == "Player": continue
+		targets.append(child)
+		if child.name == "OnlineWorld":
+			for sub in child.get_children(): targets.append(sub)
+	for child in targets:
 		var before: int = child.process_mode
 		child.process_mode = Node.PROCESS_MODE_DISABLED
-		var without := await _mean_frame(60)
+		var without := await _mean_cpu(90)
 		child.process_mode = before
-		var gain := base - without
-		if gain > 0.3: out[str(child.name)] = snappedf(gain, 0.01)
+		var gain := {"process": snappedf(base.process - without.process, 0.01), "physics": snappedf(base.physics - without.physics, 0.01)}
+		if gain.process > 0.15 or gain.physics > 0.15: out[str(_world.get_path_to(child))] = gain
 	return out
+
+
+## Tempo de parede por quadro com exatamente um tick de física por quadro
+## (headless, sem GPU): os monitores do Godot só se atualizam ~1x por segundo.
+func _mean_cpu(count: int) -> Dictionary:
+	await _frame()
+	var start := Time.get_ticks_usec()
+	for _i in count:
+		await physics_frame
+		_keep_running()
+	var per_tick := float(Time.get_ticks_usec() - start) / 1000.0 / count
+	return {"process": 0.0, "physics": snappedf(per_tick, 0.01)}
+
+
+## Quanto o quadro médio cai ao ESCONDER cada parte visual (custo de desenho, não de script).
+func _measure_render_breakdown() -> Dictionary:
+	var base := await _render_sample()
+	var out := {"_base": base}
+	var targets: Array[Node] = []
+	for child in _world.get_children():
+		if child.name == "Player": continue
+		if child is Node3D or child is CanvasLayer: targets.append(child)
+		if child.name == "OnlineWorld":
+			for sub in child.get_children():
+				if sub is Node3D: targets.append(sub)
+	for node in targets:
+		var was: bool = node.visible
+		node.visible = false
+		var without := await _render_sample()
+		node.visible = was
+		var gain := {"draw_calls": base.draw_calls - without.draw_calls, "primitives": base.primitives - without.primitives, "ms": snappedf(base.ms - without.ms, 0.1)}
+		if gain.draw_calls > 2 or gain.primitives > 2000 or gain.ms > 1.0: out[str(_world.get_path_to(node))] = gain
+	return out
+
+
+## Primitivas e draw calls são determinísticos (não dependem do ruído do llvmpipe).
+func _render_sample() -> Dictionary:
+	for _i in 3:
+		await _frame()
+		_keep_running()
+	var ms := await _mean_frame(40)
+	return {"ms": snappedf(ms, 0.1), "draw_calls": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+		"primitives": int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))}
 
 
 func _mean_frame(count: int) -> float:

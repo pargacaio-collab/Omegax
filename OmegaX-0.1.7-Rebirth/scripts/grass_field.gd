@@ -14,6 +14,7 @@ const BLADE_DETAIL: Texture2D = preload("res://art/grass_blade_detail.png")
 const CHUNKS_PER_TICK: int = 4
 const UNASSIGNED := Vector2i(2147483647, 2147483647)
 const GRASS_SHADER: Shader = preload("res://art/grass_blades.gdshader")
+const GRASS_SHADER_LITE: Shader = preload("res://art/grass_blades_lite.gdshader")
 const NOISE_FBM: Texture2D = preload("res://art/noise_fbm_019.png")
 
 @export var enabled: bool = true:
@@ -76,6 +77,7 @@ func configure_quality(profile: String) -> void:
 	blades_per_side = [4, 8, 10, 12][_quality_level]
 	wind_strength = [0.025, 0.045, 0.065, 0.08][_quality_level]
 	if is_instance_valid(_material):
+		_material.shader = GRASS_SHADER_LITE if _quality_level == 0 else GRASS_SHADER
 		_material.set_shader_parameter("quality_level", float(_quality_level))
 		_material.set_shader_parameter("wind_strength", wind_strength)
 
@@ -147,8 +149,11 @@ func _physics_process(delta: float) -> void:
 	if air_visible and not _last_air_visible: _arrival_visibility = 0.0
 	_last_air_visible = air_visible
 	visible = true
-	_arrival_visibility = move_toward(_arrival_visibility,1.0,delta*1.5)
+	var arriving := _arrival_visibility < 1.0
+	_arrival_visibility = move_toward(_arrival_visibility,1.0,delta*0.9)
 	_material.set_shader_parameter("arrival_visibility",_arrival_visibility)
+	# Durante a chegada, chunks fora do raio atual nem são enviados à GPU.
+	if arriving: _last_center = Vector3(INF, 0.0, INF)
 	_refresh()
 
 
@@ -342,7 +347,8 @@ func _update_chunk_visibility(index: int, center: Vector3) -> void:
 		var high := low + bounds.size
 		var dx := maxf(low.x-center.x,maxf(0.0,center.x-high.x))
 		var dz := maxf(low.z-center.z,maxf(0.0,center.z-high.z))
-		shown = dx*dx+dz*dz < get_render_distance()*get_render_distance()
+		var reach := get_render_distance() * maxf(_arrival_visibility, 0.08)
+		shown = dx*dx+dz*dz < reach*reach
 	if chunk.visible != shown: chunk.visible = shown
 
 
@@ -403,7 +409,7 @@ func _build_pool() -> void:
 	_grid_radius = _grid_width / 2
 	_mesh = _build_tuft_mesh()
 	_material = ShaderMaterial.new()
-	_material.shader = GRASS_SHADER
+	_material.shader = GRASS_SHADER_LITE if _quality_level == 0 else GRASS_SHADER
 	_material.set_shader_parameter("blade_detail", BLADE_DETAIL)
 	_material.set_shader_parameter("noise_fbm", NOISE_FBM)
 	_material.set_shader_parameter("quality_level", float(_quality_level))

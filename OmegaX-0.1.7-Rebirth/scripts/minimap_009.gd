@@ -39,6 +39,7 @@ var _texture: Texture2D
 var _next_row := 0
 var _trees := PackedVector3Array()
 var _buildings: Array = []
+var _live_clock := 0.0
 var _props: Array = []
 var _markers: Dictionary = {}
 var _refresh := 0.0
@@ -288,6 +289,11 @@ func set_marker(data: Dictionary) -> void:
 	queue_redraw()
 
 
+func _live_interval() -> float:
+	if not is_inside_tree(): return 0.0
+	return 1.0 / 15.0 if str(get_tree().get_meta("graphics_quality", "balanced")) == "economy" else 0.0
+
+
 func get_map_half_extent() -> float:
 	return _half_extent
 
@@ -308,10 +314,15 @@ func _process(delta: float) -> void:
 		_storm_render_radius = lerpf(_storm_from_radius, _storm_target_radius, blend)
 		queue_redraw()
 	# Camera-only turns (notably inside the transport) still update at render rate.
-	var live := hash([_player.global_position if is_instance_valid(_player) else Vector3.ZERO, get_view_yaw(), _ship_transform(), size, expanded, local_half_extent])
-	if live != _live_signature:
-		_live_signature = live
-		queue_redraw()
+	# 0.1.9: no Mínimo o minimapa redesenha a 15 Hz (casas, zumbis e textos são
+	# refeitos a cada redesenho); nos outros perfis segue a taxa de quadros.
+	_live_clock += delta
+	if _live_clock >= _live_interval():
+		var live := hash([_player.global_position if is_instance_valid(_player) else Vector3.ZERO, get_view_yaw(), _ship_transform(), size, expanded, local_half_extent])
+		if live != _live_signature:
+			_live_signature = live
+			_live_clock = 0.0
+			queue_redraw()
 	if _image != null and _texture == null:
 		_build_rows(8)
 	_refresh += delta

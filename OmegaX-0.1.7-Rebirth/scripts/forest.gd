@@ -4,6 +4,7 @@ extends Node3D
 ## Toda a distribuição e a geometria são geradas uma vez, ao chamar setup().
 
 const TREE_SHADER: Shader = preload("res://art/tree.gdshader")
+const TREE_SHADER_LITE: Shader = preload("res://art/tree_lite.gdshader")
 const Layout = preload("res://scripts/world_layout.gd")
 const Controlled = preload("res://scripts/controlled_layout_012.gd")
 const BARK_TEXTURE: Texture2D = preload("res://art/tree_bark.png")
@@ -66,6 +67,7 @@ func configure_quality(profile: String) -> void:
 	_quality_level = ["economy", "balanced", "high", "ultra"].find(_quality_profile)
 	near_distance = [34.0, 55.0, 80.0, 105.0][_quality_level]
 	if is_instance_valid(_material):
+		_material.shader = TREE_SHADER_LITE if _quality_level == 0 else TREE_SHADER
 		_material.set_shader_parameter("quality_level", float(_quality_level))
 		_material.set_shader_parameter("wind_strength", [0.06, 0.12, 0.18, 0.24][_quality_level])
 	for batch in _batches:
@@ -109,7 +111,7 @@ func setup(terrain: CartoonTerrain) -> void:
 	_fig_clearings=Controlled.reserved_fig_sites(terrain)
 	_create_distribution()
 	_material = ShaderMaterial.new()
-	_material.shader = TREE_SHADER
+	_material.shader = TREE_SHADER_LITE if _quality_level == 0 else TREE_SHADER
 	_material.set_shader_parameter("bark_texture", BARK_TEXTURE)
 	_material.set_shader_parameter("bark_normal", BARK_NORMAL)
 	_material.set_shader_parameter("foliage_texture", FOLIAGE_TEXTURE)

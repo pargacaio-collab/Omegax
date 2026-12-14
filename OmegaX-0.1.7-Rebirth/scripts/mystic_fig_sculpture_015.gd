@@ -123,9 +123,11 @@ static func _ensure_resources() -> void:
 	_wood_tool.index()
 	_leaf_tool.index()
 	_light_tool.index()
-	_wood = _wood_tool.commit()
-	_leaves = _leaf_tool.commit()
-	_light = _light_tool.commit()
+	# 0.1.9: níveis de detalhe automáticos. Longe da câmera a copa cai de ~24 mil
+	# para ~3,7 mil triângulos (antes as 6 figueiras somavam 195 mil por quadro).
+	_wood = _with_lods(_wood_tool.commit())
+	_leaves = _with_lods(_leaf_tool.commit())
+	_light = _with_lods(_light_tool.commit())
 	_wood_tool = null
 	_leaf_tool = null
 	_light_tool = null
@@ -136,6 +138,37 @@ static func _ensure_resources() -> void:
 	_light_material = _material(VEIN_SHADER)
 	_burn_material = _material(VEIN_SHADER)
 	_burn_material.set_shader_parameter("burning",1.0)
+
+static func _with_lods(mesh: ArrayMesh) -> ArrayMesh:
+	if mesh == null or mesh.get_surface_count() == 0: return mesh
+	var importer := ImporterMesh.new()
+	for surface in mesh.get_surface_count():
+		importer.add_surface(mesh.surface_get_primitive_type(surface), mesh.surface_get_arrays(surface))
+	importer.generate_lods(25.0, 60.0, [])
+	# Sem simplificador disponível, manter a malha original (mesma aparência).
+	if importer.get_surface_lod_count(0) == 0: return mesh
+	var result := importer.get_mesh()
+	return result if result != null and result.get_surface_count() == mesh.get_surface_count() else mesh
+
+
+## Alcance de desenho por qualidade: no Mínimo a árvore distante some com fade suave.
+static func apply_draw_range(root: Node3D, quality_level: int) -> void:
+	var limit: float = [240.0, 420.0, 0.0, 0.0][clampi(quality_level, 0, 3)]
+	for child in root.get_children():
+		if child is GeometryInstance3D:
+			var visual := child as GeometryInstance3D
+			visual.visibility_range_end = limit
+			visual.visibility_range_end_margin = 20.0 if limit > 0.0 else 0.0
+			visual.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+			if quality_level == 0 and child.name == "FigLeafCanopy":
+				visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+static func lod_count(mesh: Mesh) -> int:
+	if mesh == null or mesh.get_surface_count() == 0: return 0
+	var surface: Dictionary = RenderingServer.mesh_get_surface(mesh.get_rid(), 0)
+	return (surface.get("lods", []) as Array).size()
+
 
 static func _catmull(a: Vector3, b: Vector3, c: Vector3, d: Vector3, t: float) -> Vector3:
 	return (b*2.0+(c-a)*t+(a*2.0-b*5.0+c*4.0-d)*t*t+(-a+b*3.0-c*3.0+d)*t*t*t)*.5

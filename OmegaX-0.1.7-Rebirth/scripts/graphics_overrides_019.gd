@@ -46,8 +46,11 @@ static func resolve(level: int, values: Dictionary = {}) -> Dictionary:
 	match str(values.get("shadows", "auto")):
 		"off": shadows = false
 		"on": shadows = true
-	var scale := 1.0
+	# 0.1.9: no Mínimo o 3D é desenhado a 80% e ampliado (HUD continua nítido):
+	# 36% menos pixels para a GPU de entrada. "100%" volta ao tamanho cheio.
+	var scale := 0.8 if level == 0 else 1.0
 	match str(values.get("resolution", "auto")):
+		"100": scale = 1.0
 		"50": scale = 0.5
 		"75": scale = 0.75
 	var msaa := Viewport.MSAA_4X if level == 3 else (Viewport.MSAA_2X if level == 2 else Viewport.MSAA_DISABLED)

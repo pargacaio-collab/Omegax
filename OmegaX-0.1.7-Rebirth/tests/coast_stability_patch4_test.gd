@@ -29,7 +29,8 @@ func run()->void:
      footprint_valid=footprint_valid and Coast.signed_distance(point.x,point.z)<-Coast.INNER_BLEND-7.0 and not terrain.is_water(point.x,point.z)
  check(footprint_valid,"Toda a base visual dos objetos restantes fica longe da faixa esculpida da praia")
  var shared:=FileAccess.get_file_as_string("res://art/coastline_mask_014.gdshaderinc")
- var terrain_shader:=FileAccess.get_file_as_string("res://art/grass_ground.gdshader")
+ # 0.1.9: o shader do chão é dividido em cabeçalho + corpo compartilhado com a variante leve.
+ var terrain_shader:=FileAccess.get_file_as_string("res://art/grass_ground.gdshader")+FileAccess.get_file_as_string("res://art/grass_ground_body.gdshaderinc")
  var ocean_shader:=FileAccess.get_file_as_string("res://art/ocean_012.gdshader")
  check(not shared.contains("TIME*") and terrain_shader.contains("coastline_mask_014.gdshaderinc") and ocean_shader.contains("coastline_mask_014.gdshaderinc"),"Praia e mar usam a mesma fronteira estável sem animação da posição")
  check(terrain_shader.contains("omega_coast_distance(world_xz)>=0.0) discard") and ocean_shader.contains("if(coast<0.0)discard"),"Um único material possui cada pixel do litoral; sem disputa de profundidade")

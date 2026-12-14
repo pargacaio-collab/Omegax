@@ -208,6 +208,9 @@ func _create_fig(id:int,point:Vector3) -> void:
 	var slope := Vector2(_terrain.get_height(point.x+1.5,point.z)-_terrain.get_height(point.x-1.5,point.z),_terrain.get_height(point.x,point.z+1.5)-_terrain.get_height(point.x,point.z-1.5))/3.0
 	FigSculpture.conform_roots(healthy,slope)
 	FigSculpture.conform_roots(charred,slope)
+	var quality_level:=int(_world.get("graphics_level")) if is_instance_valid(_world) and _world.get("graphics_level")!=null else 1
+	FigSculpture.apply_draw_range(healthy,quality_level)
+	FigSculpture.apply_draw_range(charred,quality_level)
 	charred.hide()
 	var body:=StaticBody3D.new()
 	body.set_meta("fig_id",id)

@@ -248,6 +248,8 @@ func _update_lighting(force_sky: bool = false) -> void:
 	_orient_light(_sun, _sun_direction)
 	_sun.light_color = _sun_color
 	_sun.light_energy = maxf(0.0, _sun_direction.y) * 1.05 + _daylight * 0.45
+	# 0.1.9: luz apagada não entra no shader de nenhum objeto (sol à noite, lua de dia).
+	_sun.visible = _sun.light_energy > 0.002
 	_sun.light_angular_distance = 1.0
 	_sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	# Equilibrado (meta: 30 FPS no Galaxy A07) não liga sombra do sol.
@@ -256,6 +258,7 @@ func _update_lighting(force_sky: bool = false) -> void:
 		_orient_light(_moon, -_sun_direction)
 		_moon.light_color = Color(0.46, 0.61, 1.0)
 		_moon.light_energy = (1.0 - _daylight) * 0.24
+		_moon.visible = _moon.light_energy > 0.002
 		_moon.light_angular_distance = 0.75
 		_set_light_shadows(_moon, _shadows_active() and _sun_direction.y < -0.16)
 	# Sombras azuladas e preenchidas (nunca pretas), como em BRs cartoon.
