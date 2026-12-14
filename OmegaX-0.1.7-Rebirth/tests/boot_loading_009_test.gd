@@ -1,6 +1,7 @@
 extends SceneTree
 ## Caminho real do Project X até o lobby, passando pelo carregador por thread.
 const Profile=preload("res://scripts/profile_009.gd")
+const Prepare=preload("res://scripts/game_prepare_020.gd")
 var checks:=0
 var failures:=0
 var backup:Variant
@@ -14,6 +15,9 @@ func run()->void:
  backup=FileAccess.get_file_as_bytes(Profile.PATH) if FileAccess.file_exists(Profile.PATH) else null
  if backup!=null:DirAccess.remove_absolute(ProjectSettings.globalize_path(Profile.PATH))
  Profile.reload()
+ # A preparação da primeira abertura (0.2.0) tem teste próprio; aqui o caminho é o de quem já preparou.
+ var prep_backup:Variant=FileAccess.get_file_as_bytes(Prepare.FLAG) if FileAccess.file_exists(Prepare.FLAG) else null
+ Prepare.mark_prepared(0.0,0)
  root.size=Vector2i(1280,720)
  root.content_scale_size=root.size
  var boot:Control=load("res://scenes/boot.tscn").instantiate()
@@ -54,5 +58,10 @@ func run()->void:
   var f:=FileAccess.open(Profile.PATH,FileAccess.WRITE)
   f.store_buffer(backup)
  Profile.reload()
+ if prep_backup==null:
+  Prepare.forget()
+ else:
+  var pf:=FileAccess.open(Prepare.FLAG,FileAccess.WRITE)
+  pf.store_buffer(prep_backup)
  print("Boot/loading 0.0.9: ",checks-failures,"/",checks," verificações aprovadas.")
  quit(1 if failures else 0)

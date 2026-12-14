@@ -1,8 +1,23 @@
-# Omega X — ALPHA 0.1.9
+# Omega X — ALPHA 0.2.0
 
-Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.1.9, código 39. Abra `project.godot` e aguarde a importação.
+Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.2.0, código 40. Abra `project.godot` e aguarde a importação.
 
 Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
+
+## Novidades da 0.2.0
+
+- **Ícone adaptável:** camadas de frente, fundo e monocromática (Android 8+), com a arte dentro da área segura: não corta em celular nem tablet.
+- **Sem o logo do Godot** na abertura (tela preta até a abertura Project X).
+- **Tablet:** telas conferidas em 4:3, 16:10 e 20:9; o mapa aberto fica acima de todo o HUD, com fundo opaco.
+- **Sons novos (CC0)** para abrir/fechar o inventário (zíper e alça de mochila) e para andar na água (respingo real, sem chiado agudo).
+- **Minimapa:** cada construção dos locais aparece com o formato real; a Floresta Corrompida aparece em roxo com a borda irregular; os nomes dos locais aparecem também no minimapa pequeno.
+- **Laboratório, Bunker e Usina com entrada aberta** e ambiente interno com baú (bancadas, armários, console, turbina e luzes).
+- **Floresta Corrompida nova:** região maior (~42 m de raio, borda irregular), árvores místicas corrompidas feitas no Blender (`tools/rebirth/build_corrupted_trees_020.py`) com veias, cipós e frutos que brilham em roxo, árvore-mãe gigante (~21 m) no centro e faíscas roxas no ar.
+- **Zumbis corrompidos** (roxos, com aura) vivem na floresta no Battle Royale (solo, IP/LAN e online). Só perseguem quem entra nela e largam munição em 55% das mortes.
+- **Preparação geral na primeira abertura** (e depois de cada atualização ou troca de gráfico): o jogo passa pelo mapa do Battle Royale atrás da tela de carregamento e guarda os shaders prontos no aparelho.
+- **Queda do céu com detalhe contínuo:** a ilha inteira aparece do avião; ao descer, árvores e casas ganham detalhe pela distância, sem trocar tudo de uma vez numa altura fixa.
+- Protocolos de rede sem mudança (IP/LAN `0.1.9-r2`).
+- Detalhes em `docs/RELATORIO-0.2.0.md`.
 
 ## Novidades da 0.1.9
 
