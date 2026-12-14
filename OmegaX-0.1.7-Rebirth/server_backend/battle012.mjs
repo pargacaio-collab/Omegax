@@ -191,6 +191,20 @@ export class BattleRules012{
   for(const id of priorities){const index=inventory.slots.findIndex(stack=>stack.id===id);if(index<0||!this.stage.canUse(id,s)||id==='medkit'&&s.health>=75)continue;this.botState(a,'heal',now);this.service.stageAction(s,{type:'use',slot:index},now);return this.stage.actions.has(a.id);}
   return false;
  }
+ // 0.2.1: zumbi corrompido vivo, visível e a até 24 m do bot (o mais perto).
+ botZombie(s){let best=null,bestDistance=24;for(const enemy of this.room.zombies?.enemies?.values?.()||[]){if(!enemy.alive||!enemy.corrupted||!Array.isArray(enemy.position))continue;if(Math.abs(enemy.position[1]-s.position[1])>5)continue;const d=dist(s.position,enemy.position);if(d>=bestDistance||!this.clear(add(s.position,[0,1.1,0]),add(enemy.position,[0,1,0])))continue;best=enemy;bestDistance=d;}return best?{enemy:best,distance:bestDistance}:null;}
+ botFightZombie(a,s,weapon,tuning,dt,now){
+  const found=this.botZombie(s);if(!found)return false;const {enemy,distance}=found;this.botState(a,'zombie',now);
+  const delta=sub(add(enemy.position,[0,1,0]),add(s.position,[0,1.35,0])),desired=Math.atan2(-delta[0],-delta[2]),turn=((desired-s.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;
+  s.yaw+=Math.max(-tuning.turn_speed*dt,Math.min(tuning.turn_speed*dt,turn));const pitch=Math.atan2(delta[1],Math.hypot(delta[0],delta[2]));s.pitch=(s.pitch||0)+Math.max(-tuning.turn_speed*dt,Math.min(tuning.turn_speed*dt,pitch-(s.pitch||0)));s.aiming=true;
+  const reach=Math.min(24,botWeaponRange(s.weapon_id,this.difficulty));
+  if(distance>reach){this.moveBot(a,s,enemy.position,dt,now);return true;}
+  if(now>=a.nextShot&&s.reloadUntil<=now&&Math.abs(turn)<.2){const facing=[-Math.sin(s.yaw)*Math.cos(s.pitch),Math.sin(s.pitch),-Math.cos(s.yaw)*Math.cos(s.pitch)],spread=tuning.spread,direction=norm(add(facing,[(this.random()-.5)*spread,(this.random()-.5)*spread,(this.random()-.5)*spread])),fired=this.service.attack(s,direction,++a.sequence,now);if(fired)this.service.sendRoom(this.room,{type:'shot',event:fired});a.nextShot=now+weapon.interval;a.zombieShots=(a.zombieShots||0)+1;}
+  if(s.magazines[s.weapon_id]<=0)this.service.reload(s,now);
+  // Zumbi bate de perto: recua andando de costas.
+  if(distance<6){const away=[s.position[0]-enemy.position[0],0,s.position[2]-enemy.position[2]],length=Math.hypot(away[0],away[2]);if(length>.01){const yaw=s.yaw;this.moveBot(a,s,add(s.position,[away[0]/length*3,0,away[2]/length*3]),dt*.6,now);s.yaw=yaw;return true;}}
+  s.motion=0;a.velocity=[0,0,0];return true;
+ }
  bot(a,s,dt,now){
   if(s.downed)return;a.personality??=['aggressive','defensive','explorer','long_range'][Math.abs(a.id+this.room.seed)%4];a.rejected??=new Map();
   const inventory=this.botInventory(a,s),tuning=DIFFICULTY[this.difficulty],guidance=this.storm.guidance(s.position,now,tuning.speed);
@@ -222,6 +236,8 @@ export class BattleRules012{
    const move=combatMoveDirection(sub(target.position,s.position),s.weapon_id,a.personality,a.strafeSign,pushWeak);
    if(move[0]||move[2])this.moveBot(a,s,add(s.position,[move[0]*3,0,move[2]*3]),dt*.8,now);else{s.motion=0;a.velocity=[0,0,0];}return;
   }
+  // 0.2.1: sem inimigo à vista, o bot enfrenta zumbis corrompidos próximos.
+  if(!visible&&weapon&&s.weapon_id!=='melee'&&hasGun&&this.botFightZombie(a,s,weapon,tuning,dt,now))return;
   s.aiming=false;
   if(this.botHeal(a,s,inventory,now,now-a.lastSeenAt<4))return;
   if(weapon&&s.weapon_id!=='melee'&&s.magazines[s.weapon_id]<weapon.capacity*.45&&(inventory.reserves[AMMO[s.weapon_id]]||0)>0&&now-a.lastSeenAt>3){this.service.reload(s,now);this.botState(a,'reload',now);}

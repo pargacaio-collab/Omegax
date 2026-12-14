@@ -293,6 +293,20 @@ func eliminate(actor: int, reason: String = "ocean", attacker := 0) -> bool:
 	return accepted
 
 
+## 0.2.1: liga a horda corrompida aos bots (eles se enxergam e se atacam).
+func bind_zombies(zombies: Node) -> void:
+	if rules == null or not is_instance_valid(zombies) or not zombies.has_method("bot_attack"): return
+	rules._callbacks.zombie_targets = zombies.corrupted_targets
+	rules._callbacks.zombie_hit = zombies.bot_attack
+	zombies.bind_bot_targets(rules.zombie_target_players, _damage_bot_from_zombie)
+
+
+func _damage_bot_from_zombie(id: int, amount: int) -> void:
+	if not _configured or rules == null or rules.phase == "finished" or id == LOCAL_ACTOR: return
+	# A vida/escudo novos seguem no próximo retrato; a eliminação passa pelas regras.
+	rules.damage_from_zombie(id, amount, elapsed)
+
+
 func _height(x: float,z: float) -> float:
 	var settlements: Node = _world.get("settlements")
 	if is_instance_valid(settlements): return float(settlements.get_walkable_height(x,z))

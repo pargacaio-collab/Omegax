@@ -29,6 +29,9 @@ var _last_snapshot: Dictionary = {}
 var _spawn_validator := Callable()
 var _match_id := ""
 var _result: Dictionary = {}
+## 0.2.1: bots do Battle Royale solo também são alvo (e caçadores) da horda corrompida.
+var _bot_targets := Callable()
+var _bot_damage := Callable()
 
 
 func _ready() -> void:
@@ -105,8 +108,12 @@ func _process(delta: float) -> void:
 		steps += 1
 		var attacks: Array = _rules.step(TICK_INTERVAL, _players(), _elapsed)
 		for event in attacks:
-			if event is Dictionary and int(event.get("target", 0)) == 1 and int(event.get("damage", 0)) > 0:
+			if not event is Dictionary or int(event.get("damage", 0)) <= 0:
+				continue
+			if int(event.get("target", 0)) == 1:
 				_combat.apply_enemy_damage(int(event.damage))
+			elif _bot_damage.is_valid():
+				_bot_damage.call(int(event.target), int(event.damage))
 		_consume_rule_events()
 	if steps > 0:
 		_publish_solo_snapshot()
@@ -115,7 +122,50 @@ func _process(delta: float) -> void:
 func _players() -> Dictionary:
 	if not is_instance_valid(_player) or not is_instance_valid(_combat):
 		return {}
-	return {1: {"position": _player.global_position, "alive": bool(_combat.is_local_alive())}}
+	var players := {1: {"position": _player.global_position, "alive": bool(_combat.is_local_alive())}}
+	if _bot_targets.is_valid():
+		var bots: Variant = _bot_targets.call()
+		if bots is Dictionary:
+			for id in bots:
+				if int(id) != 1: players[int(id)] = bots[id]
+	return players
+
+
+func bind_bot_targets(targets: Callable, damage: Callable) -> void:
+	_bot_targets = targets
+	_bot_damage = damage
+
+
+## Zumbis corrompidos vivos que um bot pode enxergar e atacar.
+func corrupted_targets() -> Array:
+	var result: Array = []
+	if _online or not _configured or _rules == null or str(_rules.mode) != "battle_royale":
+		return result
+	for id in _rules.enemies:
+		var enemy: Dictionary = _rules.enemies[id]
+		if bool(enemy.get("alive", false)) and bool(enemy.get("corrupted", false)):
+			result.append({"id": int(id), "position": enemy.position})
+	return result
+
+
+## Um bot atirou (ou golpeou) na direção de um zumbi: mesma regra de dano do jogador.
+func bot_attack(owner: int, weapon_id: String, origin: Vector3, direction: Vector3, sequence: int,
+		max_distance: float, melee: bool) -> Array:
+	if _online or not _configured or _rules == null or not is_finite(max_distance) or max_distance <= 0.0:
+		return []
+	var hits: Array = _rules.melee(origin, direction, sequence, _elapsed, max_distance) if melee \
+			else _rules.shoot(origin, direction, weapon_id, sequence, _elapsed, max_distance)
+	for event in hits:
+		if not event is Dictionary or int(event.get("damage", 0)) <= 0:
+			continue
+		if is_instance_valid(_presentation): _presentation.play_event(event)
+		if bool(event.get("killed", false)):
+			var eliminated: Dictionary = event.duplicate(true)
+			eliminated.owner = owner
+			_emit_enemy_eliminated(eliminated)
+	if not hits.is_empty():
+		_publish_solo_snapshot()
+	return hits
 
 
 func _height_at(x: float, z: float) -> float:

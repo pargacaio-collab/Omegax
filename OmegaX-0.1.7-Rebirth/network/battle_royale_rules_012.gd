@@ -780,6 +780,8 @@ func _think_bot(id: int, dt: float, now: float) -> void:
 				return
 			_set_bot_move_goal(id, target_state.position, elapsed)
 			return
+	# 0.2.1: sem inimigo à vista, o bot enfrenta zumbis corrompidos próximos.
+	if hostile.is_empty() and not weapon.is_empty() and _engage_zombie(id, weapon, reloading, elapsed, now): return
 	var resource := _resource_goal(id)
 	var hearing: Vector3 = actor.heard_position
 	if not weapon.is_empty() and weapon != "melee" and hearing.is_finite() and now - float(actor.heard_at) < 6.0 and (resource.is_empty() or float(resource.get("priority", 0.0)) < 90.0):
@@ -1018,6 +1020,103 @@ static func combat_move_direction(offset: Vector3, weapon: String, personality: 
 static func accuracy_scale(seconds_on_target: float, target_running: bool) -> float:
 	var warm := lerpf(1.5, 1.0, clampf(seconds_on_target / 1.4, 0.0, 1.0))
 	return warm * (1.25 if target_running else 1.0)
+
+
+## 0.2.1: bots x zumbis corrompidos. Os callbacks vêm de quem roda os zumbis:
+## "zombie_targets" -> Array[{id, position}] e
+## "zombie_hit" -> (bot, arma, origem, direção, sequência, alcance, faca) -> Array.
+const BOT_ZOMBIE_RANGE := 24.0
+var bot_zombie_shots := 0
+
+
+func _nearest_zombie(id: int) -> Dictionary:
+	var source: Callable = _callbacks.get("zombie_targets", Callable())
+	if not source.is_valid(): return {}
+	var state: Dictionary = registry.get_state(id)
+	var at: Vector3 = state.position
+	var best := BOT_ZOMBIE_RANGE
+	var result := {}
+	for zombie in source.call():
+		if not zombie is Dictionary: continue
+		var point: Vector3 = zombie.get("position", Vector3.INF)
+		if not point.is_finite() or absf(point.y - at.y) > 5.0: continue
+		var distance := at.distance_to(point)
+		if distance >= best: continue
+		if not _segment_clear(at + Vector3.UP * 1.1, point + Vector3.UP * 1.0): continue
+		best = distance
+		result = {"id": int(zombie.get("id", 0)), "position": point, "distance": distance}
+	return result
+
+
+func _engage_zombie(id: int, weapon: String, reloading: bool, dt: float, now: float) -> bool:
+	var zombie := _nearest_zombie(id)
+	if zombie.is_empty(): return false
+	var actor: Dictionary = actors[id]
+	var state: Dictionary = registry.get_state(id)
+	var at: Vector3 = state.position
+	var point: Vector3 = zombie.position
+	var distance := float(zombie.distance)
+	actor.ai_state = "zombie"
+	_aim_bot(id, point + Vector3.UP * 1.0, dt)
+	var reach := 1.8 if weapon == "melee" else minf(_bot_range(weapon), BOT_ZOMBIE_RANGE)
+	if distance > reach:
+		_set_bot_move_goal(id, point, dt)
+		return true
+	if not reloading: _fire_bot_zombie(id, point, distance, now)
+	# Zumbi bate de perto: quem tem arma de fogo recua andando de costas.
+	if weapon != "melee" and distance < 6.0:
+		var away := at - point
+		away.y = 0.0
+		if away.length_squared() > 0.01:
+			_set_bot_move_goal(id, at + away.normalized() * 3.0, dt)
+			actor.move_face_target = false
+			actor.move_scale = 0.6
+	return true
+
+
+func _fire_bot_zombie(id: int, point: Vector3, distance: float, now: float) -> void:
+	var hit: Callable = _callbacks.get("zombie_hit", Callable())
+	if not hit.is_valid(): return
+	var state: Dictionary = registry.get_state(id)
+	var origin: Vector3 = (state.position as Vector3) + Vector3.UP * 1.35
+	var destination := point + Vector3.UP * 1.0
+	var yaw := float(state.get("yaw", 0.0))
+	var pitch := float(state.get("pitch", 0.0))
+	var direction := Vector3(-sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch))
+	if direction.dot((destination - origin).normalized()) < cos(deg_to_rad(9.0)): return
+	var spread := float(DIFFICULTIES[difficulty].spread) * (0.65 + distance / 45.0)
+	var side := Vector3(direction.z, 0, -direction.x).normalized()
+	direction = (direction + side * _random.randf_range(-spread, spread) + Vector3.UP * _random.randf_range(-spread, spread) * 0.65).normalized()
+	_sequence += 1
+	var weapon := str(state.weapon_id)
+	var melee := weapon == "melee"
+	var fired: Dictionary = registry.melee(id, direction, _sequence, now) if melee else registry.shoot(id, direction, _sequence, now)
+	_sync_bot_magazine(id)
+	if not bool(fired.get("ok", false)): return
+	# O tiro só segue até onde o mundo (ou um jogador) o parou.
+	var limit: float = (fired.origin as Vector3).distance_to(fired.end) + 0.05 if not melee else 2.25
+	var hits: Array = hit.call(id, weapon, fired.origin, direction, _sequence, limit, melee)
+	bot_zombie_shots += 1
+	fired.kind = "bot_shot"
+	fired.zombie_hits = hits
+	_events.append(fired)
+
+
+## Bots em terra e vivos, para a horda corrompida escolher alvo.
+func zombie_target_players() -> Dictionary:
+	var result := {}
+	for id in actors:
+		if not bool(actors[id].get("bot", false)) or str(actors[id].get("flight_state", "")) != "ground": continue
+		var state: Dictionary = registry.get_state(int(id))
+		if state.is_empty() or not bool(state.get("alive", false)): continue
+		result[int(id)] = {"position": state.position, "alive": true}
+	return result
+
+
+func damage_from_zombie(id: int, amount: int, now: float) -> Dictionary:
+	if not actors.has(id) or amount <= 0: return {}
+	if registry.match_finished or now < float(registry.get_state(id).get("protected_until", 0.0)): return {}
+	return registry._damage(id, mini(amount, 200), now, 0, false, "zombie")
 
 
 func _sync_bot_magazine(id: int) -> void:

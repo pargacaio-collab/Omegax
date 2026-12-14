@@ -937,6 +937,11 @@ func _zombie_players() -> Dictionary:
 	var players: Dictionary = {}
 	for peer_id in _peer_to_actor:
 		players[int(peer_id)] = _rules.get_state(int(_peer_to_actor[peer_id]))
+	# 0.2.1: bots em terra também atraem (e enfrentam) a horda corrompida.
+	if _battle != null and game_mode == "battle_royale":
+		var bots: Dictionary = _battle.zombie_target_players()
+		for actor in bots:
+			if not players.has(int(actor)): players[int(actor)] = bots[actor]
 	return players
 
 
@@ -945,6 +950,8 @@ func _tick_zombies(delta: float, now: float) -> void:
 		var wire_target: int = int(attack.target)
 		if _peer_to_actor.has(wire_target):
 			_rules.damage_player(int(_peer_to_actor[wire_target]), int(attack.damage), now)
+		elif _battle != null and _battle.actors.has(wire_target):
+			_battle.damage_from_zombie(wire_target, int(attack.damage), now)
 	_flush_life_events()
 	if game_mode == "zombies":
 		if _zombies.has_method("take_events"):
@@ -1499,7 +1506,7 @@ func _ensure_battle() -> void:
 		state.glider_color = str(_social.profiles.get(peer, {}).get("glider_color", "violet"))
 		state.nick = str(_social.profiles.get(peer, {}).get("nick", "Jogador"))
 	var code := _rules.get_room_code(int(_peer_to_actor.get(1, 2)))
-	var callbacks := {"height": _battle_height, "blocked": _blocked_distance, "safe": _battle_safe, "ocean": _battle_ocean, "nav_points": _battle_nav_points(), "navigation_cache_id":NavCache.MAP_ID, "nav_exclude": _battle_nav_exclude}
+	var callbacks := {"height": _battle_height, "blocked": _blocked_distance, "safe": _battle_safe, "ocean": _battle_ocean, "nav_points": _battle_nav_points(), "navigation_cache_id":NavCache.MAP_ID, "nav_exclude": _battle_nav_exclude, "zombie_targets": _battle_zombie_targets, "zombie_hit": _battle_zombie_hit}
 	_battle.configure(_rules, _stage, code, _room_seed, str(battle_options.get("difficulty", "normal")), callbacks)
 	_battle.start(_now(), _peer_to_actor.values(), mini(int(battle_options.get("bot_count", 0)), Rules.MAX_PLAYERS - _peer_to_actor.size()))
 	_broadcast_battle()
@@ -1520,6 +1527,30 @@ func _battle_safe(x: float, z: float) -> bool:
 		if _battle_height(x,z) > ground + 0.04: return true
 		if _terrain.has_method("get_normal") and Vector3(_terrain.get_normal(x,z)).y < 0.68: return false
 	return true
+
+
+func _battle_zombie_targets() -> Array:
+	var result: Array = []
+	if _zombies == null or game_mode != "battle_royale": return result
+	for id in _zombies.enemies:
+		var enemy: Dictionary = _zombies.enemies[id]
+		if bool(enemy.get("alive", false)) and bool(enemy.get("corrupted", false)):
+			result.append({"id": int(id), "position": enemy.position})
+	return result
+
+
+func _battle_zombie_hit(owner: int, weapon: String, origin: Vector3, direction: Vector3, sequence: int, max_distance: float, melee: bool) -> Array:
+	if _zombies == null: return []
+	var now := _now()
+	var hits: Array = _zombies.melee(origin, direction, sequence, now, max_distance) if melee \
+			else _zombies.shoot(origin, direction, weapon, sequence, now, max_distance)
+	for hit in hits:
+		if bool(hit.killed): _zombie_kill_resources(hit, weapon, owner)
+		var blood: Dictionary = hit.duplicate(true)
+		blood.kind = "death" if bool(hit.killed) else "hit"
+		blood.shooter = _wire_actor(owner)
+		_broadcast_zombie_event(blood)
+	return hits
 
 
 func _battle_nav_exclude(x: float, z: float) -> bool:

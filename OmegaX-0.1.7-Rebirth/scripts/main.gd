@@ -596,6 +596,7 @@ func _configure_stage_two() -> void:
 			flight.action_requested.connect(battle.send_battle_action)
 			online_world.local_attack.connect(func(_weapon: String,_origin: Vector3,direction: Vector3,sequence: int,_range: float,melee: bool): battle.attack(direction,sequence,melee))
 			battle.configure(self,stage_one,online_world)
+			battle.bind_zombies(zombie_world)
 		else:
 			Session.battle_state_received.connect(_apply_battle_state)
 			_apply_battle_state(Session.get_battle_state())
