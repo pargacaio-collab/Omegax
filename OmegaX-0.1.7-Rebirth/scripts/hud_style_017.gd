@@ -40,6 +40,10 @@ static func panel(item: CanvasItem, rect: Rect2, fill: Color = GLASS, radius: fl
 	if rect.size.x <= 1 or rect.size.y <= 1:
 		return
 	var r := minf(rect.size.y * 0.5, 12.0) if radius < 0 else minf(radius, minf(rect.size.x, rect.size.y) * 0.5)
+	# 0.2.1: canto com raio igual à metade do botão deixa uma faixa central de largura
+	# zero e o antialias desenha ali um "tracinho" escuro (botões COLETAR/ABRIR/GRANADA).
+	# 1 px a menos no raio mantém o botão redondo sem a emenda.
+	r = minf(r, minf(rect.size.x, rect.size.y) * 0.5 - 1.0)
 	item.draw_style_box(box(fill, r, border, border_width), rect)
 
 
