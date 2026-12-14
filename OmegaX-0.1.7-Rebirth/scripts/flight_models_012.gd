@@ -41,10 +41,10 @@ static func _box(tool: SurfaceTool, at: Vector3, scale: Vector3, color: Color, y
 	mesh.size = scale
 	_append(tool,mesh,Transform3D(Basis(Vector3.UP,yaw),at),color)
 
-static func _sphere(tool: SurfaceTool, at: Vector3, size: Vector3, color: Color) -> void:
+static func _sphere(tool: SurfaceTool, at: Vector3, size: Vector3, color: Color, radial := 12, rings := 6) -> void:
 	var mesh := SphereMesh.new()
-	mesh.radial_segments = 12
-	mesh.rings = 6
+	mesh.radial_segments = radial
+	mesh.rings = rings
 	mesh.radius = 0.5
 	mesh.height = 1.0
 	_append(tool,mesh,Transform3D(Basis.IDENTITY.scaled(size),at),color)
@@ -185,7 +185,7 @@ static func _rod(tool: SurfaceTool, start: Vector3, end: Vector3, radius: float,
 	mesh.bottom_radius = radius
 	mesh.height = start.distance_to(end)
 	mesh.radial_segments = 6
-	mesh.rings = 1
+	mesh.rings = 0
 	var direction := (end-start).normalized()
 	var right := Vector3.FORWARD.cross(direction).normalized()
 	if right.length_squared()<.01: right=Vector3.RIGHT
@@ -273,63 +273,149 @@ static func ship() -> Node3D:
 	root.rotation = Vector3.ZERO
 	return root
 
+# ASA-DELTA OMEGA (0.2.1): asa-delta de verdade, feita do zero. Vela com
+# curvatura e faixas em V, tubo de bordo de ataque, quilha, mastro, trapézio
+# com barra de controle (as mãos seguram nela) e luzes na borda de fuga.
+# Valores de cor: ~0.40 = cor principal da paleta, ~0.85 = faixa/acabamento,
+# quase preto = recesso (mantém a cor do vértice). Frente do planador = -Z.
+const SAIL_MAIN := Color(0.40, 0.40, 0.40)
+const SAIL_STRIPE := Color(0.86, 0.86, 0.86)
+const SAIL_UNDER := Color(0.30, 0.30, 0.30)
+const GLIDER_SPAN := 2.25
+const GLIDER_BREAK := 1.29
+
+static func _glider_leading(x: float) -> Vector3:
+	return Vector3(x, 0.20 - 0.035 * x, -1.0 + 0.72 * x)
+
+static func _glider_trailing(x: float) -> Vector3:
+	# Recortes suaves entre as varetas, como o bordo de fuga de uma vela real.
+	var scallop := 0.045 * absf(sin(x / GLIDER_SPAN * PI * 4.0))
+	return Vector3(x, 0.15 - 0.03 * x, 0.92 - 0.06 * x - scallop)
+
+static func _glider_point(x: float, u: float) -> Vector3:
+	var lead := _glider_leading(x)
+	var trail := _glider_trailing(x)
+	var point := lead.lerp(trail, u)
+	var chord := lead.distance_to(trail)
+	point.y += sin(PI * pow(u, 0.8)) * chord * 0.075
+	return point
+
+static func _glider_sail_color(column: int, columns: int, row: int) -> Color:
+	# Faixa no bordo de ataque e uma faixa larga no meio de cada painel.
+	return SAIL_STRIPE if row == 0 or column == columns / 2 else SAIL_MAIN
+
+# Painel de vela com espessura, entre as envergaduras x0..x1 (lado positivo),
+# espelhado por side e escrito no espaço local do pivô (offset).
+static func _glider_sail(tool: SurfaceTool, side: float, x0: float, x1: float, offset: Vector3, columns: int, rows := 5) -> void:
+	var thickness := Vector3(0, -0.014, 0)
+	var grid: Array = []
+	for i in columns + 1:
+		var x := lerpf(x0, x1, float(i) / columns)
+		var line: Array = []
+		for j in rows + 1:
+			var point := _glider_point(x, float(j) / rows)
+			point.x *= side
+			line.append(point - offset)
+		grid.append(line)
+	for i in columns:
+		for j in rows:
+			var a: Vector3 = grid[i][j]
+			var b: Vector3 = grid[i + 1][j]
+			var c: Vector3 = grid[i + 1][j + 1]
+			var d: Vector3 = grid[i][j + 1]
+			var color := _glider_sail_color(i, columns, j)
+			_quad(tool, a, b, c, d, color, Vector3.UP)
+			_quad(tool, a + thickness, b + thickness, c + thickness, d + thickness, SAIL_UNDER, Vector3.DOWN)
+	# Bordas fechadas: a vela é um sólido fino, sem faces soltas.
+	for i in columns:
+		for j in [0, rows]:
+			var a: Vector3 = grid[i][j]
+			var b: Vector3 = grid[i + 1][j]
+			_quad(tool, a, b, b + thickness, a + thickness, SAIL_UNDER, Vector3.FORWARD if j == 0 else Vector3.BACK)
+	for j in rows:
+		for i in [0, columns]:
+			var a: Vector3 = grid[i][j]
+			var b: Vector3 = grid[i][j + 1]
+			_quad(tool, a, b, b + thickness, a + thickness, SAIL_UNDER, Vector3.RIGHT * side * (1.0 if i == columns else -1.0))
+
+static func _glider_frame(tool: SurfaceTool, glow: SurfaceTool, side: float, x0: float, x1: float, offset: Vector3, battens: Array) -> void:
+	var steps := 3
+	for k in steps:
+		var a := _glider_leading(lerpf(x0, x1, float(k) / steps))
+		var b := _glider_leading(lerpf(x0, x1, float(k + 1) / steps))
+		a.x *= side
+		b.x *= side
+		_rod(tool, a - offset + Vector3(0, 0.012, 0), b - offset + Vector3(0, 0.012, 0), 0.032, TITANIUM)
+	for x: float in battens:
+		var last := Vector3.ZERO
+		for k in 3:
+			var point := _glider_point(x, 0.08 + 0.84 * float(k) / 2.0) + Vector3(0, 0.012, 0)
+			point.x *= side
+			if k > 0: _rod(tool, last - offset, point - offset, 0.011, SHADOW)
+			last = point
+	for k in steps:
+		var a := _glider_trailing(lerpf(x0, x1, float(k) / steps)) + Vector3(0, 0.004, 0.006)
+		var b := _glider_trailing(lerpf(x0, x1, float(k + 1) / steps)) + Vector3(0, 0.004, 0.006)
+		a.x *= side
+		b.x *= side
+		_rod(glow, a - offset, b - offset, 0.012, VIOLET)
+
 static func _build_glider() -> void:
 	var metal := _surface()
 	var energy := _surface()
-	_hull(metal,[[-.69,.12,-.075,.045],[-.42,.39,-.14,.13],
-		[.27,.41,-.14,.15],[.60,.21,-.07,.06]],GRAPHITE)
-	_ring(metal,Vector3(0,.15,-.015),.305,.215,.065,TITANIUM,true)
-	_ring(metal,Vector3(0,.17,-.015),.216,.162,.055,SHADOW,true)
-	_disc(energy,Vector3(0,.178,-.015),.157,CORE,true)
-	_ring(energy,Vector3(0,-.154,-.015),.25,.196,.025,VIOLET,true)
-	_disc(energy,Vector3(0,-.17,-.015),.13,VIOLET,true)
-	for side in [-1.0,1.0]:
-		# Rigid triangular suspension terminates exactly at the shared hand IK.
-		for z in [-.14,.10]:
-			_rod(metal,Vector3(side*.23,-.06,z),Vector3(side*.32,-.27,z),.024,TITANIUM)
-		_rod(metal,Vector3(side*.32,-.27,-.14),Vector3(side*.32,-.27,.10),.031,SHADOW)
-		_rod(metal,Vector3(side*.32,-.27,-.08),Vector3(side*.32,-.27,.04),.035,TITANIUM.darkened(.26))
-		_box(metal,Vector3(side*.35,.03,.08),Vector3(.12,.14,.28),TITANIUM.darkened(.12))
-		for vent in 3:
-			_box(metal,Vector3(side*.285,.135,.22+vent*.075),Vector3(.09,.025,.028),SHADOW)
+	# Quilha (keel) do nariz à cauda, com ponteira e capa de cauda.
+	_rod(metal, Vector3(0, .205, -1.04), Vector3(0, .17, .98), .03, TITANIUM)
+	_sphere(metal, Vector3(0, .215, -1.06), Vector3(.13, .1, .17), ARMOR, 6, 3)
+	_box(metal, Vector3(0, .17, .98), Vector3(.07, .06, .07), ARMOR)
+	# Mastro (king post) com o emblema Omega aceso no topo.
+	_rod(metal, Vector3(0, .2, -.02), Vector3(0, .56, .02), .022, TITANIUM)
+	_ring(metal, Vector3(0, .6, .02), .085, .055, .03, ARMOR, false, 12)
+	_disc(energy, Vector3(0, .6, .02), .055, CORE, false, 12)
+	for side in [-1.0, 1.0]:
+		# Cabos de estai do mastro às pontas do bordo de ataque.
+		_rod(metal, Vector3(0, .56, .02), Vector3(side * GLIDER_BREAK, .17, -.07), .006, SHADOW)
+		# Trapézio: tubos descendo até a barra de controle.
+		_rod(metal, Vector3(side * .05, .16, -.02), Vector3(side * .47, -.27, -.02), .024, TITANIUM)
+		_sphere(metal, Vector3(side * .47, -.27, -.02), Vector3(.06, .06, .06), ARMOR, 6, 3)
+		# Manoplas de espuma exatamente sob as mãos (GripLeft/GripRight).
+		_rod(metal, Vector3(side * .25, -.27, -.02), Vector3(side * .39, -.27, -.02), .036, SHADOW)
+		_rod(metal, Vector3(side * .245, -.27, -.02), Vector3(side * .255, -.27, -.02), .042, TITANIUM)
+		_rod(metal, Vector3(side * .385, -.27, -.02), Vector3(side * .395, -.27, -.02), .042, TITANIUM)
+		# Luz de navegação no nariz.
+		_sphere(energy, Vector3(side * .05, .2, -1.08), Vector3(.03, .03, .03), CORE, 6, 3)
+	_rod(metal, Vector3(-.47, -.27, -.02), Vector3(.47, -.27, -.02), .022, TITANIUM)
+	# Ponto de suspensão do piloto.
+	_box(metal, Vector3(0, .13, -.02), Vector3(.12, .06, .14), ARMOR)
 	_meshes.glider_core = _finish(metal)
 	_meshes.glider_core_energy = _finish(energy)
-	for side in [-1.0,1.0]:
-		var suffix := "left" if side<0 else "right"
+	for side in [-1.0, 1.0]:
+		var suffix := "left" if side < 0 else "right"
 		var inner := _surface()
 		var inner_glow := _surface()
-		_plate(inner,[Vector3(0,.03,-.30),Vector3(side*.83,.055,-.18),
-			Vector3(side*1.05,.025,.33),Vector3(side*.91,.005,.52),
-			Vector3(side*.09,.005,.31)],Vector3(0,-.10,0),ARMOR)
-		_plate(inner,[Vector3(side*.13,.086,-.22),Vector3(side*.74,.11,-.12),
-			Vector3(side*.86,.07,.24),Vector3(side*.31,.06,.19)],Vector3(0,-.035,0),GRAPHITE)
-		_rod(inner,Vector3(side*.1,.09,-.25),Vector3(side*.80,.12,-.13),.018,TITANIUM)
-		_rod(inner_glow,Vector3(side*.2,.09,.25),Vector3(side*.80,.065,.38),.014,VIOLET)
-		_ring(inner,Vector3(side*.89,.02,.24),.102,.045,.125,TITANIUM,true,12)
-		for vent in 4:
-			_box(inner,Vector3(side*(.45+vent*.092),.07,.31),Vector3(.035,.025,.11),SHADOW)
-		_meshes["glider_inner_"+suffix] = _finish(inner)
-		_meshes["glider_inner_glow_"+suffix] = _finish(inner_glow)
+		var inner_offset := Vector3(side * .35, .02, 0)
+		_glider_sail(inner, side, 0.0, GLIDER_BREAK, inner_offset, 6)
+		_glider_frame(inner, inner_glow, side, 0.0, GLIDER_BREAK, inner_offset, [0.38, 0.78, 1.15])
+		_meshes["glider_inner_" + suffix] = _finish(inner)
+		_meshes["glider_inner_glow_" + suffix] = _finish(inner_glow)
 		var outer := _surface()
 		var outer_glow := _surface()
-		_plate(outer,[Vector3(0,.015,-.34),Vector3(side*.68,.05,-.16),
-			Vector3(side*1.06,.12,.25),Vector3(side*.92,.09,.48),
-			Vector3(side*.12,-.015,.26)],Vector3(0,-.10,0),GRAPHITE)
-		_plate(outer,[Vector3(side*.12,.07,-.25),Vector3(side*.62,.095,-.10),
-			Vector3(side*.84,.13,.18),Vector3(side*.43,.06,.11)],Vector3(0,-.035,0),TITANIUM.darkened(.12))
-		_ring(outer,Vector3(side*.62,-.095,.20),.215,.16,.06,ARMOR,true,12)
-		_ring(outer_glow,Vector3(side*.62,-.129,.20),.158,.104,.015,VIOLET,true,12)
-		_disc(outer_glow,Vector3(side*.62,-.142,.20),.075,CORE,true,12)
-		_rod(outer_glow,Vector3(side*.20,.045,.27),Vector3(side*.86,.12,.41),.015,VIOLET)
-		_rod(outer,Vector3(side*.14,.08,-.28),Vector3(side*.65,.10,-.14),.018,TITANIUM)
-		_meshes["glider_outer_"+suffix] = _finish(outer)
-		_meshes["glider_outer_glow_"+suffix] = _finish(outer_glow)
+		var outer_offset := Vector3(side * GLIDER_BREAK, .02, .26)
+		_glider_sail(outer, side, GLIDER_BREAK, GLIDER_SPAN, outer_offset, 4)
+		_glider_frame(outer, outer_glow, side, GLIDER_BREAK, GLIDER_SPAN, outer_offset, [1.55, 1.9])
+		# Winglet na ponta e luz de ponta de asa.
+		var tip := _glider_point(GLIDER_SPAN, 0.45)
+		tip.x *= side
+		tip -= outer_offset
+		_plate(outer, [tip + Vector3(0, 0, -.16), tip + Vector3(0, .2, .02), tip + Vector3(0, .16, .16), tip + Vector3(0, 0, .2)], Vector3(side * .02, 0, 0), ARMOR)
+		_sphere(outer_glow, tip + Vector3(side * .015, .17, .1), Vector3(.045, .045, .045), CORE, 6, 3)
+		_meshes["glider_outer_" + suffix] = _finish(outer)
+		_meshes["glider_outer_glow_" + suffix] = _finish(outer_glow)
 
 static func glider(color_id: String = "violet") -> Node3D:
 	if not _meshes.has("glider_core"): _build_glider()
 	var root := Node3D.new()
 	root.name = "OmegaGravityGlider"
-	root.set_meta("design_name","PLANADOR GRAVITACIONAL OMEGA")
+	root.set_meta("design_name","ASA-DELTA OMEGA")
 	root.set_meta("deployment",1.0)
 	var core := _node(_meshes.glider_core)
 	core.name = "GliderCore"
