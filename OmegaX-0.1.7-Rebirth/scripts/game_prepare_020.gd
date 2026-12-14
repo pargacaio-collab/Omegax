@@ -56,6 +56,11 @@ static func forget() -> void:
 ## Abre o mapa do Battle Royale só para preparar (chamado pela abertura).
 static func start(tree: SceneTree) -> void:
 	tree.set_meta(META, true)
+	# 0.2.1: nada do Battle Royale (música, vento, nave) toca durante a instalação.
+	var master := AudioServer.get_bus_index("Master")
+	if not tree.has_meta("omega_prepare_was_muted"):
+		tree.set_meta("omega_prepare_was_muted", AudioServer.is_bus_mute(master))
+	AudioServer.set_bus_mute(master, true)
 	var graphics := saved_graphics()
 	tree.set_meta("graphics_quality", graphics.quality)
 	tree.set_meta("view_distance", graphics.view_distance)
@@ -64,11 +69,16 @@ static func start(tree: SceneTree) -> void:
 	if session != null:
 		tree.set_meta("omega_prepare_previous_mode", str(session.get("game_mode")))
 		if session.has_method("set_game_mode"): session.set_game_mode("battle_royale")
-	tree.set_meta("omega_load_tip", Settings.tr_text(
-		"Só na primeira vez (e depois de atualizar): o jogo prepara mapa, efeitos e personagens para o Battle Royale não travar.",
-		"Only the first time (and after updates): the game prepares the map, effects and characters so Battle Royale doesn't stutter."))
 	preload("res://scripts/scene_loader.gd").go(tree, "res://scenes/main.tscn",
-		Settings.tr_text("Preparando o jogo…", "Preparing the game…"))
+		Settings.tr_text("Instalando conteúdo…", "Installing content…"))
+
+
+## Devolve o som como estava antes da instalação.
+static func restore_audio(tree: SceneTree) -> void:
+	if not tree.has_meta("omega_prepare_was_muted"): return
+	var master := AudioServer.get_bus_index("Master")
+	AudioServer.set_bus_mute(master, bool(tree.get_meta("omega_prepare_was_muted", false)))
+	if tree.has_meta("omega_prepare_was_muted"): tree.remove_meta("omega_prepare_was_muted")
 
 
 ## Passeio de câmera pelo mundo já carregado (a tela de carregamento cobre tudo).

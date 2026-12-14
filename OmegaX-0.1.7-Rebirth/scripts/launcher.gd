@@ -170,6 +170,8 @@ func _ready() -> void:
 		return
 	get_tree().quit_on_go_back = false
 	get_tree().auto_accept_quit = false
+	# 0.2.1: se a instalação de conteúdo foi interrompida, o som volta no lobby.
+	preload("res://scripts/game_prepare_020.gd").restore_audio(get_tree())
 	_restore_ui_resolution()
 	Settings.apply_display()
 	var saved_mode := str(get_tree().get_meta("game_mode", "explore"))

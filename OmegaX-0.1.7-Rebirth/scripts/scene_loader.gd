@@ -5,6 +5,8 @@ extends Control
 const COPYRIGHT := "© 2026 Project X. Todos os direitos reservados."
 const Settings = preload("res://scripts/user_settings.gd")
 const LoadingOverlay = preload("res://scripts/loading_overlay_010.gd")
+const InstallScreen = preload("res://scripts/install_screen_021.gd")
+const Prepare = preload("res://scripts/game_prepare_020.gd")
 var _target := "res://scenes/launcher.tscn"
 var _bar: ProgressBar
 var _status: Label
@@ -12,6 +14,7 @@ var _elapsed := 0.0
 var _loaded: PackedScene
 var _failed := false
 var _requested := false
+var _install: Control # 0.2.1: tela própria da instalação de conteúdo
 
 
 static func go(tree: SceneTree, path: String, caption: String = "") -> Error:
@@ -30,6 +33,9 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_target = str(get_tree().get_meta("omega_load_target", _target))
+	if bool(get_tree().get_meta(Prepare.META, false)):
+		await _build_install_screen()
+		return
 	var background := ColorRect.new()
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.color = Color(0.022, 0.012, 0.063)
@@ -88,6 +94,30 @@ func _ready() -> void:
 		_requested = true
 
 
+## 0.2.1: na instalação de conteúdo a tela é outra (X ao fundo, barra com porcentagem).
+func _build_install_screen() -> void:
+	if get_tree().has_meta("omega_load_tip"): get_tree().remove_meta("omega_load_tip")
+	_install = InstallScreen.new()
+	add_child(_install)
+	# Barra e texto internos (o texto só aparece se o carregamento falhar).
+	_bar = ProgressBar.new()
+	_bar.name = "LoadingProgress"
+	_bar.visible = false
+	add_child(_bar)
+	_status = Label.new()
+	_status.name = "LoadingStatus"
+	_status.visible = false
+	_status.position = Vector2(50, 120)
+	add_child(_status)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var error := ResourceLoader.load_threaded_request(_target, "PackedScene")
+	if error != OK:
+		_fail(error)
+	else:
+		_requested = true
+
+
 func _process(delta: float) -> void:
 	_elapsed += minf(delta, 0.1)
 	if _failed or _bar == null or not _requested:
@@ -96,8 +126,10 @@ func _process(delta: float) -> void:
 	var state := ResourceLoader.load_threaded_get_status(_target, progress)
 	if state == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		_bar.value = lerpf(_bar.value, float(progress[0]) * 95.0 if not progress.is_empty() else 15.0, 0.12)
+		if _install != null: _install.set_phase("load", _bar.value / 100.0, Settings.tr_text("Carregando o mapa do Battle Royale", "Loading the Battle Royale map"))
 	elif state == ResourceLoader.THREAD_LOAD_LOADED:
 		_bar.value = 100
+		if _install != null: _install.set_phase("load", 1.0)
 		if _elapsed > 0.5:
 			set_process(false)
 			_loaded = ResourceLoader.load_threaded_get(_target) as PackedScene
@@ -133,6 +165,7 @@ func _finish() -> void:
 
 func _fail(error: int) -> void:
 	_failed = true
+	_status.visible = true
 	_status.text = "Não foi possível carregar a cena (%d). Volte ao lobby." % error
 	var back := Button.new()
 	back.text = "VOLTAR AO LOBBY"

@@ -62,11 +62,18 @@ func finish_after_scene() -> void:
 	# 0.2.0: preparação geral (primeira abertura): passeia pelo mapa e volta ao lobby.
 	if bool(tree.get_meta(Prepare.META, false)) and not (is_instance_valid(session) and session.is_in_room()):
 		tree.set_meta(Prepare.META, false)
-		await Prepare.sweep(scene, _update_preparation)
+		await Prepare.sweep(scene, _update_install_sweep)
 		_update_preparation(Settings.tr_text("Pronto", "Ready"), 1.0)
+		var install := find_child("InstallScreen021", true, false)
+		if install != null:
+			install.complete()
+			install.set_phase("sweep", 1.0, Settings.tr_text("Conteúdo instalado", "Content installed"))
+			for i in 20: await tree.process_frame
 		if is_instance_valid(session) and session.has_method("set_game_mode"):
 			session.set_game_mode(str(tree.get_meta("omega_prepare_previous_mode", "explore")))
 		tree.paused = was_paused
+		# 0.2.1: o som do jogo volta só depois da instalação inteira.
+		Prepare.restore_audio(tree)
 		preload("res://scripts/scene_loader.gd").go(tree, "res://scenes/launcher.tscn", Settings.tr_text("Carregando lobby…", "Loading lobby…"))
 		queue_free()
 		return
@@ -90,7 +97,16 @@ func finish_after_scene() -> void:
 	queue_free()
 
 
+func _update_install_sweep(stage: String, value: float) -> void:
+	var install := find_child("InstallScreen021", true, false)
+	if install != null: install.set_phase("sweep", value, Settings.tr_text("Instalando mapa, efeitos e personagens", "Installing map, effects and characters"))
+	_update_preparation(stage, value)
+
+
 func _update_preparation(stage: String, value: float) -> void:
+	var install := find_child("InstallScreen021", true, false)
+	if install != null and bool(get_tree().get_meta(Prepare.META, false)):
+		install.set_phase("world", value, Settings.tr_text("Preparando o mundo", "Preparing the world"))
 	var status := find_child("LoadingStatus",true,false) as Label
 	var bar := find_child("LoadingProgress",true,false) as ProgressBar
 	if status != null: status.text = "%s — %d%%" % [stage,roundi(value*100.0)]
