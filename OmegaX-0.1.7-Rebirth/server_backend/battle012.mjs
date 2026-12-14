@@ -6,6 +6,7 @@ import {oceanFatal} from './world012.mjs';
 import {coastContains} from './coastline012.mjs';
 import {AMMO} from './stage011.mjs';
 import {BotNavigation012} from './bot_navigation012.mjs';
+import {combatMoveDirection,accuracyScale} from './bot_tactics019.mjs';
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),dist=(a,b)=>Math.hypot(...sub(a,b)),norm=a=>{const n=Math.hypot(...a)||1;return a.map(v=>v/n);};
 const moveToward=(from,to,amount)=>from+Math.max(-amount,Math.min(amount,to-from));
 export function flightVelocity012(previous,steer,glide,dt,config) {
@@ -206,11 +207,17 @@ export class BattleRules012{
   if(visible&&weapon&&s.weapon_id!=='melee'&&hasGun){
    this.botState(a,'combat',now);const distance=dist(s.position,target.position),delta=sub(add(target.position,[0,1.05,0]),add(s.position,[0,1.35,0])),desired=Math.atan2(-delta[0],-delta[2]),turn=((desired-s.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;
    s.yaw+=Math.max(-tuning.turn_speed*dt,Math.min(tuning.turn_speed*dt,turn));const pitch=Math.atan2(delta[1],Math.hypot(delta[0],delta[2]));s.pitch=(s.pitch||0)+Math.max(-tuning.turn_speed*dt,Math.min(tuning.turn_speed*dt,pitch-(s.pitch||0)));s.aiming=true;
-   if(now>=a.nextShot&&distance<botWeaponRange(s.weapon_id,this.difficulty)&&Math.abs(turn)<.18){const facing=[-Math.sin(s.yaw)*Math.cos(s.pitch),Math.sin(s.pitch),-Math.cos(s.yaw)*Math.cos(s.pitch)],direction=norm(add(facing,[(this.random()-.5)*tuning.spread,(this.random()-.5)*tuning.spread,(this.random()-.5)*tuning.spread])),fired=this.service.attack(s,direction,++a.sequence,now);if(fired)this.service.sendRoom(this.room,{type:'shot',event:fired});a.nextShot=now+weapon.interval;}
+   if(a.combatTarget!==target.id){a.combatTarget=target.id;a.combatSince=now;}
+   const spread=tuning.spread*accuracyScale(now-a.combatSince-tuning.reaction,target.motion===2);
+   if(now>=a.nextShot&&distance<botWeaponRange(s.weapon_id,this.difficulty)&&Math.abs(turn)<.18){const facing=[-Math.sin(s.yaw)*Math.cos(s.pitch),Math.sin(s.pitch),-Math.cos(s.yaw)*Math.cos(s.pitch)],direction=norm(add(facing,[(this.random()-.5)*spread,(this.random()-.5)*spread,(this.random()-.5)*spread])),fired=this.service.attack(s,direction,++a.sequence,now);if(fired)this.service.sendRoom(this.room,{type:'shot',event:fired});a.nextShot=now+weapon.interval;}
    if(s.magazines[s.weapon_id]<=0)this.service.reload(s,now);
    if(now>=a.nextGrenade&&distance>10&&distance<24&&inventory.slots.some(stack=>stack.id==='grenade')&&![...this.room.members.values()].some(other=>other.alive&&this.service.social.same(s,other)&&other.id!==s.id&&dist(other.position,target.position)<9)){const lob=norm(add(norm(delta),[0,.2,0]));this.service.stageAction(s,{type:'throw_grenade',direction:lob},now);a.nextGrenade=now+8;}
-   const ideal=Math.min(botWeaponRange(s.weapon_id,this.difficulty)*.65,a.personality==='aggressive'?19:a.personality==='long_range'?60:29);
-   if(distance>ideal)this.moveBot(a,s,target.position,dt,now);else{s.motion=0;a.velocity=[0,0,0];}return;
+   // 0.1.9: esquiva em zigue-zague + distância ideal da arma (avança atirando ou recua);
+   // inimigo fraco e bot saudável: pressiona para finalizar.
+   if(now>=(a.nextStrafeFlip??0)){a.strafeSign=-(a.strafeSign??a.avoid??1);a.nextStrafeFlip=now+.7+this.random()*1.1;}
+   const pushWeak=(target.health+(target.shield||0))<60&&(s.health+(s.shield||0))>=80;
+   const move=combatMoveDirection(sub(target.position,s.position),s.weapon_id,a.personality,a.strafeSign,pushWeak);
+   if(move[0]||move[2])this.moveBot(a,s,add(s.position,[move[0]*3,0,move[2]*3]),dt*.8,now);else{s.motion=0;a.velocity=[0,0,0];}return;
   }
   s.aiming=false;
   if(this.botHeal(a,s,inventory,now,now-a.lastSeenAt<4))return;

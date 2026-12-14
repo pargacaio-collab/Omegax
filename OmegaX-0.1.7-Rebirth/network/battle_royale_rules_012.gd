@@ -18,6 +18,9 @@ const DIFFICULTIES := {
 	"normal": {"reaction": 0.70, "spread": 0.016, "range": 75.0, "speed": 4.6, "turn_speed": 3.1, "fov": 120.0, "range_scale": 1.0},
 	"hard": {"reaction": 0.42, "spread": 0.010, "range": 100.0, "speed": 5.2, "turn_speed": 4.2, "fov": 130.0, "range_scale": 1.22}}
 const BOT_WEAPON_RANGE := {"melee": 2.1, "rifle": 48.0, "smg": 26.0, "shotgun": 16.0, "sniper": 80.0, "heavy": 38.0}
+## 0.1.9: distância em que cada arma é mais forte. O bot avança atirando quando
+## está longe demais e recua (sniper/fuzil) quando o inimigo encosta.
+const BOT_PREFERRED_DISTANCE := {"melee": 1.6, "shotgun": 7.0, "smg": 12.0, "heavy": 20.0, "rifle": 28.0, "sniper": 55.0}
 
 var config := {"intro_seconds": 3.0, "jump_countdown": 5.0, "ship_speed": 14.0,
 	"ship_altitude": 110.0, "ship_departure_distance": 2600.0, "fall_gravity": 10.0, "fall_speed": 18.0,
@@ -760,10 +763,15 @@ func _think_bot(id: int, dt: float, now: float) -> void:
 					if inventory.find_item("grenade") >= 0 and threat_distance > 9.0 and threat_distance < 26.0 and _random.randf() < float(config.bot_grenade_chance):
 						var direction := (offset + Vector3.UP * 3.0).normalized()
 						_forward_stage(stage.action(id, {"type": "throw_grenade", "direction": _array(direction)}, now))
-				var side := Vector3(-offset.z, 0, offset.x).normalized() * float(actor.avoid_sign)
-				if str(actor.personality) in ["defensive", "long_range"] and threat_distance < range_limit * 0.48:
-					side = (side - offset.normalized()).normalized()
-				_set_bot_move_goal(id, (state.position as Vector3) + side * 3.0, elapsed)
+				# Esquiva em zigue-zague: o lado da esquiva troca em ritmo irregular.
+				# (campo próprio: avoid_sign continua fixo para os desvios de navegação)
+				if now >= float(actor.get("next_strafe_flip", 0.0)):
+					actor.strafe_sign = -float(actor.get("strafe_sign", actor.avoid_sign))
+					actor.next_strafe_flip = now + _random.randf_range(0.7, 1.8)
+				var target_weak := int(target_state.get("health", 100)) + int(target_state.get("shield", 0)) < 60
+				var bot_healthy := int(state.health) + int(state.shield) >= 80
+				var move_dir := combat_move_direction(offset, weapon, str(actor.personality), float(actor.get("strafe_sign", actor.avoid_sign)), target_weak and bot_healthy)
+				_set_bot_move_goal(id, (state.position as Vector3) + move_dir * 3.0, elapsed)
 				actor.move_face_target = false
 				actor.move_scale = 0.55
 				return
@@ -971,6 +979,10 @@ func _fire_bot(id: int, target: int, now: float) -> void:
 	# Wait for a real turn rather than snapping a ray onto a newly seen target.
 	if direction.dot((destination - origin).normalized()) < cos(deg_to_rad(7.0)): return
 	var spread := float(DIFFICULTIES[difficulty].spread) * (0.65 + distance / 45.0)
+	# 0.1.9: os primeiros tiros num alvo novo erram mais (como um jogador ajustando a
+	# mira) e um alvo correndo é mais difícil; nunca mais preciso que o perfil base.
+	var on_target := now - float(actors[id].get("target_seen_at", now)) - float(DIFFICULTIES[difficulty].reaction)
+	spread *= accuracy_scale(on_target, int(victim.get("motion", 0)) == 2)
 	var side := Vector3(direction.z, 0, -direction.x).normalized()
 	direction = (direction + side * _random.randf_range(-spread, spread) + Vector3.UP * _random.randf_range(-spread, spread) * 0.65).normalized()
 	_sequence += 1
@@ -979,6 +991,30 @@ func _fire_bot(id: int, target: int, now: float) -> void:
 	if bool(fired.get("ok", false)):
 		fired.kind = "bot_shot"
 		_events.append(fired)
+
+
+## Direção de movimento em combate (unitária, no plano). offset = alvo - bot.
+static func combat_move_direction(offset: Vector3, weapon: String, personality: String, side_sign: float, push_weak: bool) -> Vector3:
+	var flat := Vector3(offset.x, 0.0, offset.z)
+	var distance := flat.length()
+	if distance < 0.01: return Vector3.ZERO
+	var toward := flat / distance
+	var side := Vector3(-toward.z, 0.0, toward.x) * side_sign
+	var preferred := float(BOT_PREFERRED_DISTANCE.get(weapon, 20.0))
+	if personality == "aggressive": preferred *= 0.8
+	elif personality in ["defensive", "long_range"]: preferred *= 1.15
+	if push_weak: preferred = minf(preferred, 6.0)
+	var approach := 0.0
+	if distance > preferred * 1.3: approach = 0.75
+	elif distance < preferred * 0.6 and weapon in ["rifle", "sniper", "heavy"]: approach = -0.7
+	return (side + toward * approach).normalized()
+
+
+## Multiplicador do espalhamento do tiro do bot: 1,5 no primeiro tiro, 1,0 após ~1,4 s
+## mirando o mesmo alvo; +25% se o alvo está correndo.
+static func accuracy_scale(seconds_on_target: float, target_running: bool) -> float:
+	var warm := lerpf(1.5, 1.0, clampf(seconds_on_target / 1.4, 0.0, 1.0))
+	return warm * (1.25 if target_running else 1.0)
 
 
 func _sync_bot_magazine(id: int) -> void:

@@ -6,7 +6,7 @@
   "description": "Servidor autoritativo Omega X: 32 humanos, PVP em equipes, Battle Royale e tempestade",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test --test-isolation=none game.test.mjs features009.test.mjs features011.test.mjs houses.test.mjs zombies009.test.mjs zombie_waves013.test.mjs websocket009.test.mjs websocket011.test.mjs features012.test.mjs websocket012.test.mjs storm012.test.mjs storm_fig013.test.mjs storm_geometry_patch6.test.mjs patch012.test.mjs patch2_012.test.mjs patch3_012.test.mjs patch4_clock_loot.test.mjs ship_patch4.test.mjs websocket_pvp_load012.test.mjs bot_flight014.test.mjs elimination015.test.mjs outbound015.test.mjs chest_patch2_015.test.mjs spectator_inventory_p2.test.mjs pvp_spectator_p2.test.mjs clock016.test.mjs fall019.test.mjs"
+    "test": "node --test --test-isolation=none game.test.mjs features009.test.mjs features011.test.mjs houses.test.mjs zombies009.test.mjs zombie_waves013.test.mjs websocket009.test.mjs websocket011.test.mjs features012.test.mjs websocket012.test.mjs storm012.test.mjs storm_fig013.test.mjs storm_geometry_patch6.test.mjs patch012.test.mjs patch2_012.test.mjs patch3_012.test.mjs patch4_clock_loot.test.mjs ship_patch4.test.mjs websocket_pvp_load012.test.mjs bot_flight014.test.mjs elimination015.test.mjs outbound015.test.mjs chest_patch2_015.test.mjs spectator_inventory_p2.test.mjs pvp_spectator_p2.test.mjs clock016.test.mjs fall019.test.mjs bot_tactics019.test.mjs"
   },
   "engines": {
     "node": ">=22"
