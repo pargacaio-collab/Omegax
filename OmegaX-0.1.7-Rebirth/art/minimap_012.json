@@ -2,10 +2,10 @@
 	"format": 4,
 	"half_extent": 288.0,
 	"houses": 9,
-	"layout_signature": "abbe07c903ec877f3e221c32f832b69cb90292a8e3fe8e67e5f383f8809a313c",
-	"pixel_sha256": "d9cc40c57e69e3ca86c24c8e17e4129f653a4f45bed9b598d2ba2e5d7579cb5f",
-	"props": 353,
+	"layout_signature": "152543443420d0adceeb376bd2b70a8b3d4f30093fb8bea55a29599a0c1d6812",
+	"pixel_sha256": "3def7e9b6aaa6b730c2b7a11b7c1416fbb9922c8dc7aa6908d8be03342da32d3",
+	"props": 323,
 	"terrain_heights": 16641,
 	"texture_size": 512,
-	"trees": 750
+	"trees": 725
 }

@@ -4,15 +4,19 @@ extends RefCounted
 
 const Weapons = preload("res://scripts/weapon_catalog.gd")
 const Rarities = preload("res://scripts/rarity_catalog_011.gd")
-const WEAPON_AMMO := {"rifle": "medium", "smg": "light", "shotgun": "shells", "sniper": "heavy", "heavy": "belt"}
+const WEAPON_AMMO := {"rifle": "medium", "smg": "light", "shotgun": "shells", "sniper": "heavy", "heavy": "belt",
+	"dmr": "medium", "tactical_shotgun": "shells", "compact_smg": "light"}
 const AMMO_DROPS := ["ammo_light", "ammo_medium", "ammo_shells", "ammo_heavy", "ammo_belt"]
 const ZOMBIE_AMMO_DROP_CHANCE := 0.62
-const WEAPON_RARITIES := {"melee": "common", "rifle": "uncommon", "smg": "rare", "shotgun": "epic", "sniper": "legendary", "heavy": "epic"}
+const WEAPON_RARITIES := {"melee": "common", "rifle": "uncommon", "smg": "rare", "shotgun": "epic", "sniper": "legendary", "heavy": "epic",
+	"dmr": "epic", "tactical_shotgun": "rare", "compact_smg": "uncommon"}
 const ITEMS := {
 	"mini_shield": {"name": "Mini Escudo", "kind": "consumable", "rarity": "rare", "stack": 6, "duration": 2.0, "shield": 25, "limit": 50, "drop_count": 3},
 	"big_shield": {"name": "Escudo Grande", "kind": "consumable", "rarity": "rare", "stack": 3, "duration": 5.0, "shield": 50, "limit": 100, "drop_count": 1},
 	"medkit": {"name": "Kit Médico", "kind": "consumable", "rarity": "rare", "stack": 3, "duration": 8.0, "health": 100, "drop_count": 1},
 	"grenade": {"name": "Granada", "kind": "grenade", "rarity": "uncommon", "stack": 6, "drop_count": 2, "fuse": 3.0, "radius": 7.5, "damage": 100},
+	# Sem dano: empurra quem estiver no raio para longe do centro (inclusive quem jogou, para saltos).
+	"impulse_grenade": {"name": "Granada de Impulso", "kind": "grenade", "rarity": "rare", "stack": 4, "drop_count": 2, "fuse": 1.2, "radius": 6.0, "damage": 0, "impulse": 17.0},
 	"ammo_light": {"name": "Munição leve", "kind": "ammo", "rarity": "common", "caliber": "light", "stack": 500, "drop_count": 40},
 	"ammo_medium": {"name": "Munição média", "kind": "ammo", "rarity": "common", "caliber": "medium", "stack": 500, "drop_count": 30},
 	"ammo_shells": {"name": "Cartuchos", "kind": "ammo", "rarity": "common", "caliber": "shells", "stack": 100, "drop_count": 8},
@@ -21,9 +25,13 @@ const ITEMS := {
 }
 # Chest categories are equiprobable, including the collectible match knife.
 # The secondary slot keeps its original total weapon weight (25.8).
-const WEAPON_WEIGHTS := {"rifle": 1.0, "smg": 1.0, "shotgun": 1.0, "sniper": 1.0, "heavy": 1.0, "melee": 1.0}
+# 0.1.9: as 3 armas novas entram com o mesmo peso das outras (categorias continuam equiprováveis).
+const WEAPON_WEIGHTS := {"rifle": 1.0, "smg": 1.0, "shotgun": 1.0, "sniper": 1.0, "heavy": 1.0, "melee": 1.0,
+	"dmr": 1.0, "tactical_shotgun": 1.0, "compact_smg": 1.0}
 const CHEST_WEIGHTS := {"rifle": 4.3, "smg": 4.3, "shotgun": 4.3, "sniper": 4.3, "heavy": 4.3, "melee": 4.3,
-	"mini_shield": 20.0, "big_shield": 12.0, "medkit": 12.0, "grenade": 15.0}
+	"dmr": 4.3, "tactical_shotgun": 4.3, "compact_smg": 4.3,
+	"mini_shield": 20.0, "big_shield": 12.0, "medkit": 12.0, "grenade": 15.0, "impulse_grenade": 8.0}
+const CONSUMABLE_WEIGHTS := {"mini_shield": 3.0, "big_shield": 2.0, "medkit": 2.0, "grenade": 2.0, "impulse_grenade": 1.5}
 const DEFAULT_RESERVES := {"light": 105, "medium": 90, "shells": 18, "heavy": 10, "belt": 120}
 const COLORS = Rarities.COLORS
 

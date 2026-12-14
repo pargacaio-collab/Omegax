@@ -207,10 +207,10 @@ func play_shot(origin: Vector3, target: Vector3, weapon_id: String, hit: bool, n
 	var visual_target: Vector3 = water_hit if water_hit.is_finite() else target
 	var endpoint: Vector3 = origin + direction * minf(origin.distance_to(visual_target), MAX_TRACE_LENGTH)
 	if origin.distance_squared_to(endpoint) > 0.0001:
-		_spawn_trace(origin, endpoint, weapon_id == "sniper")
+		_spawn_trace(origin, endpoint, weapon_id in ["sniper", "dmr"])
 	_spawn_smoke(origin + direction * 0.075, direction * 0.22 + Vector3.UP * 0.30)
 	_spawn_spark(origin + direction * 0.08, direction * 1.2 + _jitter() * 0.50, 0.10)
-	if weapon_id == "shotgun" or weapon_id == "heavy":
+	if weapon_id in ["shotgun", "heavy", "tactical_shotgun"]:
 		_spawn_smoke(origin + direction * 0.12, direction * 0.30 + Vector3.UP * 0.35)
 		_spawn_spark(origin + direction * 0.07, direction * 1.5 + _jitter() * 0.85, 0.13)
 	if water_hit.is_finite():

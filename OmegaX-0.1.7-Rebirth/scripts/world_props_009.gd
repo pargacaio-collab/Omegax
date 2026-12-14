@@ -5,6 +5,8 @@ extends Node3D
 
 const Controlled = preload("res://scripts/controlled_layout_012.gd")
 const Coast = preload("res://scripts/coastline_012.gd")
+const Layout = preload("res://scripts/world_layout.gd")
+const PoiSites = preload("res://scripts/poi_sites_019.gd")
 const COAST_PROP_MARGIN := 8.0
 const BATCH_SIZE := 72.0
 const BUSH_COUNT := 360
@@ -32,6 +34,8 @@ var _meshes: Dictionary = {}
 var _materials: Dictionary = {}
 var _buffers: Dictionary = {}
 var _coast_removed := {"car":0,"rock":0,"bush":0}
+## 0.1.9: locais novos do mapa (laboratório, bunker, armazéns, usina, posto e floresta corrompida).
+var poi_sites: Node3D
 
 
 func _ready() -> void:
@@ -47,6 +51,7 @@ func configure_quality(profile: String) -> void:
 		batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if level >= 2 and batch.get_meta("kind", "") != "bush" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for material in _materials.values():
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX if level == 0 else BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	if is_instance_valid(poi_sites): poi_sites.configure_quality(_quality)
 	set_aerial_view(_aerial_view)
 
 
@@ -61,6 +66,11 @@ func setup(terrain: Node3D, settlements: Node3D, forest: Node3D = null) -> void:
 	_prepare_meshes()
 	_distribute()
 	_filter_coastal_props()
+	_filter_poi_props()
+	poi_sites = PoiSites.new()
+	poi_sites.name = "PoiSites019"
+	add_child(poi_sites)
+	poi_sites.setup(terrain, _trees)
 	# Gerar colisores depois da validação; nenhum bloco invisível permanece na praia.
 	for record in _records:
 		if record.type == "car": _add_car_collision(record)
@@ -142,11 +152,31 @@ func get_prop_records() -> Array[Dictionary]:
 
 
 func get_obstacle_boxes() -> Array:
-	return _obstacles.duplicate(true)
+	var result: Array = _obstacles.duplicate(true)
+	if is_instance_valid(poi_sites): result.append_array(poi_sites.get_obstacle_boxes())
+	return result
 
 
 func get_convex_obstacles() -> Array:
-	return _convex.duplicate(true)
+	var result: Array = _convex.duplicate(true)
+	if is_instance_valid(poi_sites): result.append_array(poi_sites.get_convex_obstacles())
+	return result
+
+
+## 0.1.9: pontos de baú dos locais novos (sempre ativos em toda partida).
+func get_poi_loot_points() -> Array:
+	return poi_sites.get_loot_points() if is_instance_valid(poi_sites) else []
+
+
+## 0.1.9: pedras, arbustos e carros dentro de um local novo são retirados depois
+## do sorteio (sem refazer o sorteio, que mudaria todos os outros objetos).
+func _filter_poi_props() -> void:
+	var kept: Array[Dictionary] = []
+	for record in _records:
+		var at: Vector3 = record.position
+		if Layout.poi_at(Vector2(at.x, at.z), 3.0) >= 0: continue
+		kept.append(record)
+	_records = kept
 
 
 func get_exclusion_regions() -> Array[AABB]:
@@ -160,6 +190,7 @@ func get_exclusion_regions() -> Array[AABB]:
 		else:
 			local = AABB(Vector3(-0.78, -0.2, -0.66) * record.scale, Vector3(1.7, 1.4, 1.45) * record.scale)
 		regions.append(Transform3D(Basis(Vector3.UP, record.yaw), record.position) * local)
+	if is_instance_valid(poi_sites): regions.append_array(poi_sites.get_exclusion_regions())
 	return regions
 
 
@@ -172,6 +203,8 @@ func get_counts() -> Dictionary:
 
 func is_spawn_clear(x: float, z: float) -> bool:
 	if not is_instance_valid(_settlements) or not _settlements.is_spawn_clear(x, z):
+		return false
+	if is_instance_valid(poi_sites) and poi_sites.blocks(x, z):
 		return false
 	for record in _records:
 		if record.type == "bush":

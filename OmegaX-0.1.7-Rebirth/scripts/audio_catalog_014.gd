@@ -3,7 +3,7 @@ extends RefCounted
 ## Complete format/hash proof of the 0.1.8 bank: audio/SFX_018.json (tools/rebirth/audio018).
 const ROOT := "res://audio/omega_014/"
 const NEW_ROOT := "res://audio/omega_015/"
-const WEAPONS := ["melee", "rifle", "smg", "shotgun", "sniper", "heavy"]
+const WEAPONS := ["melee", "rifle", "smg", "shotgun", "sniper", "heavy", "dmr", "tactical_shotgun", "compact_smg"]
 const EVENTS := {
 	"knife_hit":"res://audio/sfx/weapons/sfx_knife_impact_016.wav",
 	"ui_hover":"res://audio/menu/hover.wav", "ui_confirm":"res://audio/menu/confirm.wav",

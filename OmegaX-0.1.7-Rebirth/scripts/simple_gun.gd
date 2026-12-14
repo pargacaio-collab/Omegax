@@ -11,7 +11,10 @@ const VIEW_HIP_POSITION := Vector3(0.21, -0.235, -0.55)
 const VIEW_AIM_POSITION := Vector3(0.0, -0.19, -0.52)
 const MUZZLE_POSITION := MODEL_ORIGIN + Vector3(0, 0.09, -0.62)
 const AIM_SPEED := 16.0
-const WEAPON_IDS := ["melee", "rifle", "smg", "shotgun", "sniper", "heavy"]
+const WEAPON_IDS := ["melee", "rifle", "smg", "shotgun", "sniper", "heavy", "dmr", "tactical_shotgun", "compact_smg"]
+const Weapons = preload("res://scripts/weapon_catalog.gd")
+## Chaves de material da carcaça que recebem a pintura (wrap) cosmética.
+const BODY_KEYS := ["body", "smg", "shotgun", "sniper", "heavy", "dmr", "tactical_shotgun", "compact_smg"]
 const Cosmetics = preload("res://scripts/cosmetic_catalog.gd")
 const KnifeMotion = preload("res://scripts/knife_motion_016.gd")
 const AudioCatalog = preload("res://scripts/audio_catalog_014.gd")
@@ -207,7 +210,7 @@ func set_cosmetics(wrap_id: String, melee_id: String = "classic") -> void:
 		material.set_shader_parameter("base_color", wrap_data.color)
 		material.set_shader_parameter("accent_color", wrap_data.accent)
 		material.set_shader_parameter("pattern", {"ember": 0, "arctic": 1, "nebula": 2}.get(_wrap_id, 0))
-		for key in ["body", "smg", "shotgun", "sniper", "heavy"]:
+		for key in BODY_KEYS:
 			_cosmetic_materials[key] = material
 	if _melee_skin_id != "classic":
 		_cosmetic_materials["blade"] = _material(melee.color, 0.65, 0.32)
@@ -373,9 +376,9 @@ func flash_shot(play_sound: bool = true) -> void:
 	_flash.show()
 	_flash_left = FLASH_DURATION
 	_flash.rotation.z = randf_range(-PI, PI)
-	var strength := 1.35 if weapon_id in ["shotgun", "sniper"] else 1.0
+	var strength := 1.35 if weapon_id in ["shotgun", "sniper", "tactical_shotgun"] else (1.15 if weapon_id == "dmr" else (0.8 if weapon_id == "compact_smg" else 1.0))
 	_flash.scale = Vector3.ONE * strength
-	_recoil = (0.045 if weapon_id in ["shotgun", "sniper"] else 0.022)
+	_recoil = (0.045 if weapon_id in ["shotgun", "sniper"] else (0.034 if weapon_id in ["dmr", "tactical_shotgun"] else (0.016 if weapon_id == "compact_smg" else 0.022)))
 	_update_pose()
 	_update_processing()
 	if play_sound:
@@ -501,7 +504,7 @@ func _update_pose() -> void:
 	var reload_drop := sin(_reload_progress * PI)
 	if _reload_progress <= 0.0 or _reload_progress >= 1.0:
 		reload_drop = 0.0
-	var sight_height := 0.225 if weapon_id == "sniper" else (0.205 if weapon_id == "heavy" else 0.19)
+	var sight_height := 0.225 if weapon_id in ["sniper", "dmr"] else (0.205 if weapon_id == "heavy" else (0.20 if weapon_id == "tactical_shotgun" else 0.19))
 	var aim_position := Vector3(0.0, -sight_height, VIEW_AIM_POSITION.z)
 	var at := VIEW_HIP_POSITION.lerp(aim_position, _aim_blend) if _viewmodel else MODEL_ORIGIN
 	if weapon_id == "melee":
@@ -672,6 +675,8 @@ func _clear_body(pose: Transform3D) -> Transform3D:
 
 static func _nominal_support_grip(id: String) -> Vector3:
 	# O apoio fica no guarda-mão, separado da empunhadura do gatilho.
+	if id == "compact_smg": return Vector3(-0.02, -0.075, -0.25)
+	id = Weapons.archetype(id)
 	var forward := -0.19 if id == "smg" else (-0.27 if id == "shotgun" else -0.24)
 	return Vector3(-0.075 if id == "heavy" else -0.045, -0.015, forward)
 
@@ -995,7 +1000,8 @@ static func _melee_cosmetic_parts(id: String) -> Array:
 
 
 static func _muzzle_offset(id: String) -> Vector3:
-	var lengths := {"rifle": -0.62, "smg": -0.40, "shotgun": -0.76, "sniper": -0.94, "heavy": -0.73, "melee": -0.40}
+	var lengths := {"rifle": -0.62, "smg": -0.40, "shotgun": -0.76, "sniper": -0.94, "heavy": -0.73, "melee": -0.40,
+		"dmr": -0.80, "tactical_shotgun": -0.76, "compact_smg": -0.40}
 	return Vector3(0.0, 0.09, float(lengths[id]))
 
 
@@ -1007,6 +1013,13 @@ static func _prepare_resources() -> void:
 	_shared_materials["shotgun"] = _material(Color(0.65, 0.26, 0.11), 0.18, 0.53)
 	_shared_materials["sniper"] = _material(Color(0.37, 0.29, 0.57), 0.42, 0.40)
 	_shared_materials["heavy"] = _material(Color(0.36, 0.43, 0.19), 0.40, 0.48)
+	_shared_materials["dmr"] = _material(Color(0.13, 0.42, 0.52), 0.55, 0.36)
+	_shared_materials["tactical_shotgun"] = _material(Color(0.20, 0.21, 0.24), 0.50, 0.44)
+	_shared_materials["compact_smg"] = _material(Color(0.42, 0.55, 0.18), 0.35, 0.45)
+	_shared_materials["accent_red"] = _material(Color(0.78, 0.16, 0.14), 0.30, 0.40)
+	_shared_materials["lens"] = _material(Color(0.25, 0.75, 0.95), 0.10, 0.10)
+	_shared_materials["lens"].emission_enabled = true
+	_shared_materials["lens"].emission = Color(0.10, 0.35, 0.45)
 	_shared_materials["grip"] = _material(Color(0.59, 0.41, 0.23), 0.0, 0.83)
 	_shared_materials["metal"] = _material(Color(0.12, 0.16, 0.20), 0.80, 0.32)
 	_shared_materials["steel"] = _material(Color(0.54, 0.65, 0.70), 0.85, 0.28)
@@ -1050,6 +1063,14 @@ static func _weapon_parts(id: String) -> Array:
 			parts.append(["DetailWrap" + str(z), _beveled_box(Vector3(0.071, 0.071, 0.010)), "rubber", Vector3(0, 0, z), Vector3.ZERO])
 		parts.append(["DetailPommel", _beveled_box(Vector3(0.073, 0.073, 0.023)), "steel", Vector3(0, 0, 0.122), Vector3.ZERO])
 		return _merge_details(parts)
+	return _merge_details(_gun_raw_parts(id))
+
+
+## Peças de uma arma de fogo antes de juntar os detalhes por material.
+static func _gun_raw_parts(id: String) -> Array:
+	var base := Weapons.archetype(id)
+	if base != id: return _variant_parts(id, _gun_raw_parts(base))
+	var parts: Array = []
 	var body_key := "body" if id == "rifle" else id
 	var wide := 0.19 if id == "heavy" else (0.12 if id == "smg" else 0.14)
 	var receiver_length := 0.23 if id == "smg" else (0.34 if id == "heavy" else 0.30)
@@ -1146,7 +1167,55 @@ static func _weapon_parts(id: String) -> Array:
 	if id in ["rifle","smg"]:
 		for n in 4:
 			parts.append(["DetailMagazineFlute"+str(n),_beveled_box(Vector3(.006,.13,.008)),"steel",Vector3((.04 if id=="rifle" else .028),-.1,-.16+n*.022),Vector3(.12,0,0)])
-	return _merge_details(parts)
+	return parts
+
+
+## 0.1.9: armas novas partem da carcaça da arma base (mesma empunhadura e
+## animações), com cor própria e peças que mudam a silhueta.
+static func _variant_parts(id: String, base_parts: Array) -> Array:
+	var base := Weapons.archetype(id)
+	var base_key := "body" if base == "rifle" else base
+	var removed: Array = []
+	match id:
+		"dmr": removed = ["RearSight-1.0", "RearSight1.0", "FrontSight", "DetailRearRail", "DetailSightBlock", "MuzzleBrake", "DetailGasTube", "DetailGasBlock"]
+		"tactical_shotgun": removed = ["ShellTube", "DetailShell-0.11", "DetailShell-0.15", "DetailShell-0.19"]
+		"compact_smg": removed = ["Stock", "StockPad", "DetailStockTube"]
+	var parts: Array = []
+	for part in base_parts:
+		if str(part[0]) in removed: continue
+		var copy: Array = part.duplicate()
+		if str(copy[2]) == base_key: copy[2] = id
+		if id == "tactical_shotgun" and str(copy[0]) == "Handguard":
+			copy[1] = _sculpted_shell(Vector3(0.14 * 0.88, 0.105, 0.25), "guard")
+			copy[2] = "rubber"
+		parts.append(copy)
+	var muzzle := _muzzle_offset(id)
+	match id:
+		"dmr":
+			# Cano longo com freio, luneta curta e carregador reto de 10 tiros.
+			var extension_start := _muzzle_offset("rifle").z + 0.02
+			parts.append(["BarrelExtension", _tube(0.025, 0.016, extension_start - muzzle.z), "metal", Vector3(0, 0.09, (extension_start + muzzle.z) * 0.5), Vector3(PI * 0.5, 0, 0)])
+			parts.append(["MuzzleBrake", _tube(0.036, 0.016, 0.07), "steel", muzzle + Vector3(0, 0, 0.035), Vector3(PI * 0.5, 0, 0)])
+			parts.append(["ScopeTube", _tube(.040, .033, .20, 16), "metal", Vector3(0, .225, -.15), Vector3(PI * .5, 0, 0)])
+			parts.append(["ScopeRail", _beveled_box(Vector3(0.05, 0.07, 0.20)), "metal", Vector3(0, 0.155, -0.11), Vector3.ZERO])
+			parts.append(["DetailScopeLens", _cylinder(0.031, 0.006), "lens", Vector3(0, 0.225, -0.252), Vector3(PI * 0.5, 0, 0)])
+			parts.append(["DetailScopeCap", _tube(0.046, 0.034, 0.03, 16), id, Vector3(0, 0.225, -0.245), Vector3(PI * 0.5, 0, 0)])
+			parts.append(["DetailHandguardStripe", _beveled_box(Vector3(0.128, 0.02, 0.24)), "lens", Vector3(0, 0.008, -0.30), Vector3.ZERO])
+		"tactical_shotgun":
+			# Semiautomática: carregador destacável, mira de ponto vermelho e cano com proteção ventilada.
+			parts.append(["Magazine", _sculpted_shell(Vector3(0.07, 0.16, 0.11), "box_mag"), "metal", Vector3(0, -0.09, -0.13), Vector3(0.05, 0, 0)])
+			parts.append(["DetailRedDotBase", _beveled_box(Vector3(0.05, 0.03, 0.07)), "metal", Vector3(0, 0.168, -0.07), Vector3.ZERO])
+			parts.append(["DetailRedDotHood", _tube(0.03, 0.022, 0.05, 12), id, Vector3(0, 0.205, -0.07), Vector3(PI * 0.5, 0, 0)])
+			parts.append(["DetailRedDotLens", _cylinder(0.022, 0.004), "accent_red", Vector3(0, 0.205, -0.096), Vector3(PI * 0.5, 0, 0)])
+			for index in range(5):
+				parts.append(["DetailBarrelShroud" + str(index), _beveled_box(Vector3(0.075, 0.018, 0.045)), "accent_red" if index % 2 == 0 else "metal", Vector3(0, 0.128, -0.48 - index * 0.06), Vector3.ZERO])
+		"compact_smg":
+			# Sem coronha, com punho frontal vertical e supressor curto.
+			parts.append(["ForeGrip", _sculpted_shell(Vector3(0.05, 0.12, 0.05), "pistol_grip"), "rubber", Vector3(0, -0.035, -0.25), Vector3.ZERO])
+			parts.append(["DetailRearCap", _beveled_box(Vector3(0.10, 0.10, 0.03)), "rubber", Vector3(0, 0.075, 0.04), Vector3.ZERO])
+			parts.append(["Suppressor", _tube(0.034, 0.016, 0.12, 12), id, muzzle + Vector3(0, 0, -0.04), Vector3(PI * 0.5, 0, 0)])
+			parts.append(["DetailSling", _cylinder(0.006, 0.09), "steel", Vector3(0.05, 0.04, 0.02), Vector3(0, 0, PI * 0.5)])
+	return parts
 
 
 static func _merge_details(parts: Array) -> Array:

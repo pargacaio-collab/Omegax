@@ -3,6 +3,7 @@ extends RefCounted
 ## Autoridade da partida. Compartilha jogadores, armas e itens com os registros
 ## existentes; bots nunca inventam dano, munição, loot ou vitórias.
 
+const Impulse = preload("res://scripts/impulse_grenade_019.gd")
 const Weapons = preload("res://scripts/weapon_catalog.gd")
 const Cosmetics = preload("res://scripts/cosmetic_catalog.gd")
 const Items = preload("res://scripts/item_catalog_011.gd")
@@ -17,10 +18,12 @@ const DIFFICULTIES := {
 	"easy": {"reaction": 1.10, "spread": 0.024, "range": 55.0, "speed": 3.7, "turn_speed": 2.2, "fov": 110.0, "range_scale": 0.75},
 	"normal": {"reaction": 0.70, "spread": 0.016, "range": 75.0, "speed": 4.6, "turn_speed": 3.1, "fov": 120.0, "range_scale": 1.0},
 	"hard": {"reaction": 0.42, "spread": 0.010, "range": 100.0, "speed": 5.2, "turn_speed": 4.2, "fov": 130.0, "range_scale": 1.22}}
-const BOT_WEAPON_RANGE := {"melee": 2.1, "rifle": 48.0, "smg": 26.0, "shotgun": 16.0, "sniper": 80.0, "heavy": 38.0}
+const BOT_WEAPON_RANGE := {"melee": 2.1, "rifle": 48.0, "smg": 26.0, "shotgun": 16.0, "sniper": 80.0, "heavy": 38.0,
+	"dmr": 62.0, "tactical_shotgun": 15.0, "compact_smg": 22.0}
 ## 0.1.9: distância em que cada arma é mais forte. O bot avança atirando quando
 ## está longe demais e recua (sniper/fuzil) quando o inimigo encosta.
-const BOT_PREFERRED_DISTANCE := {"melee": 1.6, "shotgun": 7.0, "smg": 12.0, "heavy": 20.0, "rifle": 28.0, "sniper": 55.0}
+const BOT_PREFERRED_DISTANCE := {"melee": 1.6, "shotgun": 7.0, "smg": 12.0, "heavy": 20.0, "rifle": 28.0, "sniper": 55.0,
+	"dmr": 38.0, "tactical_shotgun": 6.0, "compact_smg": 10.0}
 
 var config := {"intro_seconds": 3.0, "jump_countdown": 5.0, "ship_speed": 14.0,
 	"ship_altitude": 110.0, "ship_departure_distance": 2600.0, "fall_gravity": 10.0, "fall_speed": 18.0,
@@ -762,7 +765,7 @@ func _think_bot(id: int, dt: float, now: float) -> void:
 					_fire_bot(id, target_id, now)
 					if inventory.find_item("grenade") >= 0 and threat_distance > 9.0 and threat_distance < 26.0 and _random.randf() < float(config.bot_grenade_chance):
 						var direction := (offset + Vector3.UP * 3.0).normalized()
-						_forward_stage(stage.action(id, {"type": "throw_grenade", "direction": _array(direction)}, now))
+						_forward_stage(stage.action(id, {"type": "throw_grenade", "item": "grenade", "direction": _array(direction)}, now))
 				# Esquiva em zigue-zague: o lado da esquiva troca em ritmo irregular.
 				# (campo próprio: avoid_sign continua fixo para os desvios de navegação)
 				if now >= float(actor.get("next_strafe_flip", 0.0)):
@@ -1006,7 +1009,7 @@ static func combat_move_direction(offset: Vector3, weapon: String, personality: 
 	if push_weak: preferred = minf(preferred, 6.0)
 	var approach := 0.0
 	if distance > preferred * 1.3: approach = 0.75
-	elif distance < preferred * 0.6 and weapon in ["rifle", "sniper", "heavy"]: approach = -0.7
+	elif distance < preferred * 0.6 and weapon in ["rifle", "sniper", "heavy", "dmr"]: approach = -0.7
 	return (side + toward * approach).normalized()
 
 
@@ -1114,10 +1117,10 @@ func _bot_stack_value(id: int, stack: Dictionary) -> float:
 		if item == "melee": return 8.0
 		var rarity := ["common", "uncommon", "rare", "epic", "legendary", "mythic"].find(str(stack.get("rarity", _item_rarity(item))))
 		var available := int(stack.get("magazine", 0)) + int(inventory.reserves.get(_ammo_kind(item), 0))
-		var value := float({"rifle": 46, "smg": 42, "shotgun": 40, "sniper": 40, "heavy": 44}.get(item, 35)) + maxf(0, rarity) * 7.0
+		var value := float({"rifle": 46, "smg": 42, "shotgun": 40, "sniper": 40, "heavy": 44, "dmr": 45, "tactical_shotgun": 43, "compact_smg": 41}.get(item, 35)) + maxf(0, rarity) * 7.0
 		value += 15.0 + minf(float(available), 60.0) * 0.2 if available > 0 else -28.0
-		if str(actors[id].personality) == "aggressive" and item in ["smg", "shotgun"]: value += 8.0
-		if str(actors[id].personality) == "long_range" and item == "sniper": value += 8.0
+		if str(actors[id].personality) == "aggressive" and item in ["smg", "shotgun", "compact_smg", "tactical_shotgun"]: value += 8.0
+		if str(actors[id].personality) == "long_range" and item in ["sniper", "dmr"]: value += 8.0
 		return value
 	if item == "medkit": return 110.0 if int(state.health) < 65 else 38.0
 	if item == "mini_shield": return 95.0 if int(state.shield) < 50 else 26.0
@@ -1275,6 +1278,28 @@ func _move_bot(id: int, target: Vector3, dt: float) -> void:
 		actor.path_progress_at = _now
 		actor.path_progress_distance = INF
 		actor.stuck = 0.0
+
+
+## 0.1.9: Granada de Impulso lança bots no chão como uma queda curta balística.
+func apply_impulse(center: Vector3, radius: float, impulse: float) -> int:
+	var pushed := 0
+	if not center.is_finite(): return pushed
+	for id in actors:
+		var actor: Dictionary = actors[id]
+		if not bool(actor.bot) or str(actor.flight_state) != "ground": continue
+		var state: Dictionary = registry.get_state(int(id))
+		if not bool(state.get("alive", false)) or bool(state.get("downed", false)): continue
+		var body: Vector3 = (state.position as Vector3) + Vector3.UP * 0.9
+		var distance := center.distance_to(body)
+		if distance >= radius or _blocked_distance(center + Vector3.UP * 0.12, body) < distance - 0.25: continue
+		var push := Impulse.push_for(center, body, radius, impulse)
+		if push == Vector3.ZERO: continue
+		actor.flight_state = "fall"
+		actor.ground_fall = true
+		actor.velocity = push
+		actor.landing = state.position
+		pushed += 1
+	return pushed
 
 
 func _tick_short_bot_fall(id: int, dt: float, now: float) -> void:

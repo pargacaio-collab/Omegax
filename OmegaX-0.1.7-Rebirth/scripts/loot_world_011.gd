@@ -21,6 +21,8 @@ const SOUNDS := {
 	"grenade_thrown": preload("res://audio/loot_011/grenade_throw.wav"),
 	"explosion": preload("res://audio/loot_011/grenade_explode.wav")
 }
+## 0.1.9: Granada de Impulso tem estouro de ar próprio (sem estilhaços).
+const IMPULSE_BURST = preload("res://audio/loot_011/impulse_burst.wav")
 const HUM = preload("res://audio/loot_011/chest_hum.wav")
 const MEDKIT = preload("res://audio/loot_011/medkit.wav")
 const MAX_DROPS := 128
@@ -195,7 +197,7 @@ func apply_state(state: Dictionary) -> void:
 		present[id] = true
 		var point := _vector(value.position)
 		if not _grenades.has(id):
-			var node := Models.create_item("grenade")
+			var node := Models.create_item("impulse_grenade" if str(value.get("item", "grenade")) == "impulse_grenade" else "grenade")
 			node.position = point
 			add_child(node)
 			_grenades[id] = node
@@ -383,7 +385,7 @@ func play_event(event: Dictionary, local_position: Vector3 = Vector3.ZERO) -> vo
 	var voice := _voices[_voice_cursor]
 	_voice_cursor = (_voice_cursor+1)%_voices.size()
 	voice.position = point
-	voice.stream = MEDKIT if kind == "consume_started" and str(event.get("item","")) == "medkit" else SOUNDS[kind]
+	voice.stream = MEDKIT if kind == "consume_started" and str(event.get("item","")) == "medkit" else (IMPULSE_BURST if kind == "explosion" and float(event.get("impulse",0.0)) > 0.0 else SOUNDS[kind])
 	voice.volume_db = -13.0 if kind == "explosion" else -20.0
 	voice.play()
 

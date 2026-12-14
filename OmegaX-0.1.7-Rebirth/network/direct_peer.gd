@@ -15,9 +15,10 @@ const WorldRules = preload("res://scripts/world_rules_012.gd")
 const ControlledLayout = preload("res://scripts/controlled_layout_012.gd")
 const PvpRules = preload("res://network/pvp_rules_012.gd")
 const PoseCodec = preload("res://network/pose_codec_017.gd")
+const Items011 = preload("res://scripts/item_catalog_011.gd")
 ## 0.1.7-r1: fluxo de pose binário a 20 Hz, estado lento confiável só quando
 ## muda, correção explícita do jogador local e validação por orçamento.
-const VERSION := "0.1.9-r1"
+const VERSION := "0.1.9-r2"
 const POSE_INTERVAL := 0.05
 ## Canais: 1 snapshots legados, 2 confiável, 3 poses, 4 movimento BR.
 const ENET_CHANNELS := 5
@@ -1246,7 +1247,7 @@ func _stage_reserves(actor: int) -> Dictionary:
 
 
 func _stage_ammo_available(actor: int, weapon: String) -> int:
-	var caliber := str({"rifle": "medium", "smg": "light", "shotgun": "shells", "sniper": "heavy", "heavy": "belt"}.get(weapon, ""))
+	var caliber := Items011.ammo_for_weapon(weapon)
 	return int(_stage_reserves(actor).get(caliber, 0))
 
 
@@ -1385,6 +1386,18 @@ func _apply_explosion(event: Dictionary) -> void:
 		return
 	var radius := clampf(float(event.get("radius", 7.5)), 0.1, 12.0)
 	var source_actor := int(event.get("owner", 0))
+	if float(event.get("impulse", 0.0)) > 0.0:
+		# Granada de Impulso: sem dano. Libera o deslocamento extra de quem foi
+		# lançado (o cliente se empurra) e lança os bots da partida.
+		for actor in _rules.peer_rooms:
+			var pushed := _rules.get_state(int(actor))
+			if bool(pushed.get("alive", false)) and _rules.has_method("grant_impulse"):
+				var body: Vector3 = pushed.position + Vector3.UP * 0.9
+				if at.distance_to(body) < radius and _blocked_distance(at + Vector3.UP * 0.12, body) >= at.distance_to(body) - 0.25:
+					_rules.grant_impulse(int(actor), _now())
+		if _battle != null and _battle.has_method("apply_impulse"):
+			_battle.apply_impulse(at, radius, float(event.get("impulse", 17.0)))
+		return
 	var wire_owner := int(_actor_to_peer.get(source_actor, 0))
 	for actor in _rules.peer_rooms:
 		var state := _rules.get_state(int(actor))

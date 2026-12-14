@@ -43,6 +43,9 @@ var terrain: CartoonTerrain
 var _movement_yaw: float = 0.0
 var _was_moving: bool = false
 var _gravity: float = 9.8
+## 0.1.9: Granada de Impulso. Enquanto ativo, o ar mantém o empurrão (pouco controle)
+## e o pouso não causa dano de queda.
+var _impulse_left := 0.0
 var _jump_buffer_left: float = 0.0
 var _coyote_left: float = 0.0
 var _has_been_grounded: bool = false
@@ -245,6 +248,22 @@ func is_emoting() -> bool:
 
 func is_rock_sliding() -> bool:
 	return _rock_sliding
+
+
+## Empurrão da Granada de Impulso (velocidade em m/s). Ignorado no voo/paraquedas.
+func apply_impulse(push: Vector3) -> void:
+	if not push.is_finite() or push.length() < 0.1: return
+	if flight_state != "ground": return
+	_end_slide()
+	_jump_preparing = false
+	_ground_jump_active = false
+	velocity += push.limit_length(22.0)
+	_impulse_left = 2.5
+	play_action("jump", 0.2)
+
+
+func is_impulse_protected() -> bool:
+	return _impulse_left > 0.0
 
 
 func is_sliding() -> bool:
@@ -711,7 +730,11 @@ func _physics_process(delta: float) -> void:
 		_sprinting = false
 	floor_stop_on_slope = not _rock_sliding and not is_sliding()
 	var horizontal: Vector2 = Vector2(velocity.x, velocity.z)
-	horizontal = Vector2(desired.x, desired.z) if is_sliding() else horizontal.move_toward(Vector2(desired.x, desired.z), (acceleration if moving or _rock_sliding else braking) * delta)
+	var horizontal_rate: float = acceleration if moving or _rock_sliding else braking
+	if _impulse_left > 0.0:
+		_impulse_left = maxf(0.0, _impulse_left - delta)
+		if not grounded or _impulse_left > 2.3: horizontal_rate = acceleration * 0.12
+	horizontal = Vector2(desired.x, desired.z) if is_sliding() else horizontal.move_toward(Vector2(desired.x, desired.z), horizontal_rate * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.y
 	_coyote_left = maxf(coyote_time, 0.001) if grounded else maxf(_coyote_left - delta, 0.0)
@@ -756,7 +779,7 @@ func _physics_process(delta: float) -> void:
 		jumped.emit()
 	else:
 		if grounded: _ground_jump_active = false
-		velocity.y = -0.1 if grounded else velocity.y
+		velocity.y = -0.1 if grounded and not _impulse_left > 2.3 else velocity.y
 	# A grounded jump has its own ballistic arc; skydiving/gliding keep their
 	# independent 10 m/s² authority integrator. Sweep the midpoint velocity so
 	# the launch/apex height does not depend on the physics tick rate.

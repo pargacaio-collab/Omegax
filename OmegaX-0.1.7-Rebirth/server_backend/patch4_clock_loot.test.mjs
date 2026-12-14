@@ -49,8 +49,9 @@ test('Hotfix chest sample gives every firearm and knife the same chance without 
   const guns=[...stage.drops.values()].filter(drop=>data.weapons[drop.item]).map(drop=>drop.item);
   assert.equal(new Set(guns).size,guns.length);
  }
- assert.deepEqual(WEAPON_WEIGHTS,{rifle:1,smg:1,shotgun:1,sniper:1,heavy:1,melee:1});
- for(const amount of Object.values(counts))assert.ok(Math.abs(amount-10000/6)<220,JSON.stringify(counts));
+ // 0.1.9: as 3 armas novas entram com o mesmo peso (continuam equiprováveis).
+ assert.deepEqual(WEAPON_WEIGHTS,{rifle:1,smg:1,shotgun:1,sniper:1,heavy:1,melee:1,dmr:1,tactical_shotgun:1,compact_smg:1});
+ for(const amount of Object.values(counts))assert.ok(Math.abs(amount-10000/9)<190,JSON.stringify(counts));
  console.log('PATCH4_NODE_WEAPON_SELECTION',JSON.stringify(counts));
 });
 
@@ -72,9 +73,9 @@ test('Patch4 two joined players receive the same liveauthoritativeclock and cann
 });
 
 test('Patch4 canonical props keep beach footprints open and shared figure/loot exports valid',()=>{
- assert.equal(data.props.length,353);
+ assert.equal(data.props.length,323); // 0.1.9: props que caíam dentro dos novos locais do mapa saem.
  for(const record of data.props)assert.ok(coastDistance(record.position[0],record.position[2]) < -40,JSON.stringify(record));
- assert.equal(data.figs.length,6);assert.equal(data.loot_candidates.length,101);
+ assert.equal(data.figs.length,6);assert.equal(data.loot_candidates.length,112); // 0.1.9: 11 baús dos novos locais; 5 candidatos antigos ficaram dentro deles.
  const points=JSON.parse(readFileSync(new URL('./chest_points_012.json',import.meta.url)));
  assert.deepEqual(points,data.loot_candidates);
 });

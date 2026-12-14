@@ -6,11 +6,12 @@ import {createWorld} from './game.mjs';
 const data=JSON.parse(readFileSync(new URL('./world.json',import.meta.url))),world=createWorld(data);
 const make=seed=>new StageAuthority011({world,weapons:data.weapons,mode:'battle_royale',seed});
 test('28 permanent chest positions, exactly one per house, independent of loot seed',()=>{
- const baseline=[...make(1).chests.values()];assert.equal(baseline.length,28);
+ // 0.1.9: 28 baús originais + 11 dos novos locais do mapa (kind 'poi').
+ const baseline=[...make(1).chests.values()];assert.equal(baseline.length,39);assert.equal(baseline.filter(c=>c.kind==='poi').length,11);
  for(const seed of [2,3,1515,99991,2147483646])assert.deepEqual([...make(seed).chests.values()],baseline);
  const houses=new Map();for(const c of baseline.filter(c=>c.kind==='house'))houses.set(c.house_id,(houses.get(c.house_id)||0)+1);
  assert.equal(houses.size,9);assert.ok([...houses.values()].every(n=>n===1));
- assert.equal(new Set(baseline.filter(c=>c.kind!=='house').map(c=>c.region)).size,9);
+ assert.equal(new Set(baseline.filter(c=>c.kind!=='house'&&c.kind!=='poi').map(c=>c.region)).size,9);
  assert.ok(baseline.some(c=>c.kind==='mountain'));assert.ok(baseline.some(c=>c.kind==='forest'));
 });
 test('fixed native export and backend choose the same ids and chest yaw',()=>{

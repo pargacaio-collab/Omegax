@@ -1,6 +1,6 @@
 // 0.1.9: táticas de combate dos bots, idênticas às do host direto/offline
 // (network/battle_royale_rules_012.gd: combat_move_direction e accuracy_scale).
-export const BOT_PREFERRED_DISTANCE=Object.freeze({melee:1.6,shotgun:7,smg:12,heavy:20,rifle:28,sniper:55});
+export const BOT_PREFERRED_DISTANCE=Object.freeze({melee:1.6,shotgun:7,smg:12,heavy:20,rifle:28,sniper:55,dmr:38,tactical_shotgun:6,compact_smg:10});
 
 // Direção unitária no plano: esquiva lateral + avançar/recuar até a distância da arma.
 export function combatMoveDirection(offset,weapon,personality,sideSign,pushWeak){
@@ -11,7 +11,7 @@ export function combatMoveDirection(offset,weapon,personality,sideSign,pushWeak)
  if(personality==='aggressive')preferred*=.8;else if(personality==='defensive'||personality==='long_range')preferred*=1.15;
  if(pushWeak)preferred=Math.min(preferred,6);
  let approach=0;
- if(distance>preferred*1.3)approach=.75;else if(distance<preferred*.6&&['rifle','sniper','heavy'].includes(weapon))approach=-.7;
+ if(distance>preferred*1.3)approach=.75;else if(distance<preferred*.6&&['rifle','sniper','heavy','dmr'].includes(weapon))approach=-.7;
  const x=side[0]+toward[0]*approach,z=side[2]+toward[2]*approach,length=Math.hypot(x,z)||1;
  return [x/length,0,z/length];
 }

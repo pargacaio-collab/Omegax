@@ -12,6 +12,7 @@ signal close_requested
 var touch_blocker: Callable
 
 const Settings = preload("res://scripts/user_settings.gd")
+const WorldLayout = preload("res://scripts/world_layout.gd")
 const TEXTURE_SIZE := 192
 const INSTALLED_SIZE := 512
 const INSTALLED_MAP := "res://art/minimap_012.png"
@@ -205,6 +206,9 @@ func get_layout_signature() -> String:
 	for prop in _props:
 		if prop is Dictionary and prop.get("position") is Vector3:
 			data.append([str(prop.get("type","")),_point_signature(prop.position),_point_signature(prop.get("scale",Vector3.ONE)),_quantize(float(prop.get("yaw",0)),1000),int(prop.get("variant",0))])
+	# 0.1.9: os locais nomeados (laboratório, bunker...) também são pintados no mapa.
+	for site in WorldLayout.POI_SITES:
+		data.append([str(site.id),_quantize(site.at.x),_quantize(site.at.y),_quantize(float(site.radius)),_quantize(float(site.yaw),1000)])
 	return JSON.stringify(data).sha256_text()
 
 
@@ -446,6 +450,14 @@ func _bake_static_features() -> void:
 			var point: Variant = building.get("position", Vector3.ZERO) if building is Dictionary else building
 			if point is Vector3:
 				_paint_disc(_texture_point(point), 1, Color("e0b89a"))
+	for site in WorldLayout.POI_SITES:
+		# Base de concreto escura de cada local nomeado, girada como no mundo.
+		var half := float(site.radius) * 0.62
+		var basis := Basis(Vector3.UP, float(site.yaw))
+		var poly := PackedVector2Array()
+		for corner in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]:
+			poly.append(_texture_point(Vector3(site.at.x, 0, site.at.y) + basis * (corner * half)))
+		_paint_polygon(poly, Color("4b3f63") if str(site.id) == "corrupted_forest" else Color("8c8f99"))
 	for prop in _props:
 		if prop is Dictionary and prop.get("position") is Vector3 and str(prop.get("type", "")) in ["rock", "car"]:
 			_paint_disc(_texture_point(prop.position), 1, Color("a4a4a0") if str(prop.type) == "rock" else Color("d89d6d"))
@@ -674,6 +686,20 @@ func _draw_locations(font: Font, rect: Rect2) -> void:
 		var title := Settings.tr_text("Casas", "Houses")
 		_foreground.draw_string_outline(font, point + Vector2(-14, -5), title, HORIZONTAL_ALIGNMENT_LEFT, 60, 10, 3, Color(0.03, 0.05, 0.08, 0.9))
 		_foreground.draw_string(font, point + Vector2(-14, -5), title, HORIZONTAL_ALIGNMENT_LEFT, 60, 10, Color(0.95, 0.98, 1.0))
+	# 0.1.9: nomes dos locais novos. No mapa pequeno só o marcador, no grande o nome.
+	for site in WorldLayout.POI_SITES:
+		var point := world_to_map(Vector3(site.at.x, 0, site.at.y))
+		if not rect.grow(-6).has_point(point):
+			continue
+		_foreground.draw_circle(point, 4.5 if expanded else 3.0, Color(0.05, 0.03, 0.10, 0.85))
+		_foreground.draw_circle(point, 3.0 if expanded else 2.0, Color("d9a8ff"))
+		if not expanded:
+			continue
+		var name := Settings.tr_text(str(site.name), str(site.name_en))
+		var width := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var at := (point + Vector2(-width * 0.5, -8)).clamp(rect.position + Vector2(4, 14), rect.end - Vector2(width + 4, 4))
+		_foreground.draw_string_outline(font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color(0.05, 0.02, 0.10, 0.92))
+		_foreground.draw_string(font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f0dcff"))
 
 
 func set_storm_state(state: Dictionary) -> void:

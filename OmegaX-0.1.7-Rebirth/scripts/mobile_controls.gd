@@ -740,7 +740,7 @@ func _draw() -> void:
 		if _element_visible("crosshair"):
 			var center := _crosshair_rect.get_center()
 			var factor := _crosshair_rect.size.x / 36.0
-			if _equipped_weapon == "shotgun":
+			if _equipped_weapon in ["shotgun", "tactical_shotgun"]:
 				# Quatro cantos deixam clara a região maior de dispersão da escopeta.
 				for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 					var at: Vector2 = center + corner * 25 * factor

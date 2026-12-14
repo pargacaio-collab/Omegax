@@ -4,7 +4,8 @@ extends RefCounted
 const Controlled=preload("res://scripts/controlled_layout_012.gd")
 const REGION_MIN:=2
 const REGION_MAX:=2
-const TOTAL_MAX:=28
+# 0.1.9: 9 casas + 19 externos + baús fixos dos 6 locais novos.
+const TOTAL_MAX:=40
 const MIN_DISTANCE:=10.0
 const FIXED_CHEST_DISTANCE:=24.0
 const OUTDOOR_ACTIVATION:=0.78
@@ -114,13 +115,18 @@ static func build(terrain:Node,settlements:Node,forest:Node=null,props:Node=null
 				if not approach.is_finite():continue
 				result.append({"position":at,"region":region,"kind":"forest" if nearest<22 else ("mountain" if at.y>30 else "clearing"),"approach":approach})
 				counts[region]=int(counts.get(region,0))+1
+	# 0.1.9: baús dos locais novos entram no fim (não mudam a contagem por região).
+	if props!=null and props.has_method("get_poi_loot_points"):
+		for point in props.get_poi_loot_points():
+			var at:Vector3=point.position
+			result.append({"position":at,"region":_region(at),"kind":"poi","approach":point.approach,"yaw":float(point.yaw)})
 	return result
 
 static func select_fixed(candidates: Array) -> Array:
 	var selected: Array = []
 	var houses: Dictionary = {}
 	for candidate in candidates:
-		if str(candidate.get("kind", "")) == "custom":
+		if str(candidate.get("kind", "")) in ["custom", "poi"]:
 			selected.append(candidate)
 			continue
 		if str(candidate.get("kind", "")) != "house": continue
@@ -133,7 +139,7 @@ static func select_fixed(candidates: Array) -> Array:
 			var best: Dictionary = {}
 			var nearest := INF
 			for candidate in candidates:
-				if str(candidate.get("kind", "")) in ["house", "custom"] or str(candidate.get("region", "")) != region: continue
+				if str(candidate.get("kind", "")) in ["house", "custom", "poi"] or str(candidate.get("region", "")) != region: continue
 				var at: Vector3 = candidate.position
 				var separated := true
 				for existing in selected:

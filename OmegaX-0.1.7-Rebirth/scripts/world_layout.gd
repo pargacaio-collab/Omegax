@@ -28,8 +28,32 @@ const SITES := [
 	{"at": Vector2(130, -96), "size": Vector2(9.8, 8.8), "yaw": -0.17, "style": 2}
 ]
 
+# 0.1.9: locais novos do mapa (pontos de interesse). Lotes planos escolhidos com
+# tools/rebirth/probe_poi_019.gd: longe das casas, figueiras e baús fixos.
+# "clear" é o raio sem árvores; a floresta corrompida só abre o círculo de pedras.
+const POI_SITES := [
+	{"id": "lab", "name": "Laboratório Omega", "name_en": "Omega Lab", "at": Vector2(4, -100), "radius": 20.0, "yaw": 0.0, "clear": 24.0},
+	{"id": "bunker", "name": "Bunker", "name_en": "Bunker", "at": Vector2(-204, 44), "radius": 18.0, "yaw": 0.35, "clear": 22.0},
+	{"id": "warehouses", "name": "Armazéns", "name_en": "Warehouses", "at": Vector2(-220, -56), "radius": 20.0, "yaw": -0.2, "clear": 24.0},
+	{"id": "power_plant", "name": "Usina", "name_en": "Power Plant", "at": Vector2(-98, 16), "radius": 18.0, "yaw": 0.6, "clear": 22.0},
+	{"id": "outpost", "name": "Posto de Observação", "name_en": "Lookout Post", "at": Vector2(70, -32), "radius": 12.0, "yaw": -0.5, "clear": 15.0},
+	{"id": "corrupted_forest", "name": "Floresta Corrompida", "name_en": "Corrupted Forest", "at": Vector2(-55, 134), "radius": 22.0, "yaw": 0.0, "clear": 8.0}
+]
+
+
 static func get_building_clearings() -> Array[Rect2]:
 	var regions: Array[Rect2] = []
 	for site in SITES:
 		regions.append(Rect2(site.at - Vector2(32, 32), Vector2(64, 64)))
+	for site in POI_SITES:
+		var clear: float = site.clear
+		regions.append(Rect2(site.at - Vector2(clear, clear), Vector2(clear, clear) * 2.0))
 	return regions
+
+
+## Índice do local cujo raio (mais margem) contém o ponto, ou -1.
+static func poi_at(point: Vector2, margin: float = 0.0) -> int:
+	for index in POI_SITES.size():
+		if point.distance_to(POI_SITES[index].at) < float(POI_SITES[index].radius) + margin:
+			return index
+	return -1

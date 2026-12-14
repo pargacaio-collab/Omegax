@@ -187,6 +187,8 @@ export function createWorld(data) {
   return {height,block,supportHeight,safe,navPoints,halfExtent:half,spawnPoints:data.zombie_spawns||[],figs:data.figs||[],lootCandidates:data.loot_candidates||[]};
 }
 
+// 0.1.9: Granada de Impulso (mesmos números de scripts/impulse_grenade_019.gd).
+const IMPULSE_GRACE=2.6,IMPULSE_SPEED=19;
 export class GameService {
   constructor({weapons,world,maxRooms=128,maxConnections=768}={}) {
     if(!weapons?.rifle||!world) throw new Error('Armas e mapa são obrigatórios.');
@@ -294,7 +296,8 @@ export class GameService {
     const ground=this.world.height(p[0],p[2]);
     const pose=m.locomotion===undefined?m.motion:m.locomotion;
     if(!Number.isInteger(pose)||pose<0||pose>7)return false;
-    if((Math.max(Math.abs(p[0]),Math.abs(p[2]))<287&&(p[1]<ground-.30||p[1]>ground+12))||p[1]<-90||p[1]>ground+12||Math.hypot(p[0]-a.position[0],p[2]-a.position[2])>0.30+clamp(now-a.lastMove,0,0.5)*(pose===7?12:8.2))return false;
+    const launched=now<(a.impulseUntil??-1),ceiling=launched?20:12;
+    if((Math.max(Math.abs(p[0]),Math.abs(p[2]))<287&&(p[1]<ground-.30||p[1]>ground+ceiling))||p[1]<-90||p[1]>ground+ceiling||Math.hypot(p[0]-a.position[0],p[2]-a.position[2])>0.30+clamp(now-a.lastMove,0,0.5)*(launched?IMPULSE_SPEED:pose===7?12:8.2))return false;
     if(room.battle){const from=add(a.position,[0,.65,0]),to=add(p,[0,.65,0]),d=length(sub(to,from));if(d>.01&&this.world.block(from,norm(sub(to,from)),d).distance<d-.15)return false;}
     a.position=p.map(v=>round(v));a.yaw=((m.yaw+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
     a.pitch=clamp(m.pitch,-1.4,1.4);a.aiming=!!m.aiming;a.motion=pose;if(pose>0||m.aiming)this.social.stopEmote(a);a.lastMove=now;return true;
@@ -439,8 +442,18 @@ export class GameService {
     for(const event of events){if(event.kind==='explosion')this.explode(room,event,now);this.sendRoom(room,{type:'stage_event',data:event});}
   }
   explode(room,event,now) {
-    this.stageEvents(room,room.world?.explode(event.position,event.radius,event.damage,now)||[],now);
     const origin=event.position,owner=room.members.get(event.owner),radius=event.radius;
+    if(event.impulse>0){
+      // 0.1.9: Granada de Impulso. Sem dano: libera o deslocamento rápido de quem
+      // foi lançado (o próprio cliente se empurra) e lança os bots da partida.
+      for(const target of room.members.values()){
+        if(!target.alive||target.downed)continue;const at=add(target.position,[0,.9,0]),distance=length(sub(at,origin));
+        if(distance>=radius||this.world.block(add(origin,[0,.12,0]),norm(sub(at,origin)),distance).distance<distance-.25)continue;
+        if(target.bot)room.battle?.applyImpulse?.(target.id,origin,radius,event.impulse);else target.impulseUntil=now+IMPULSE_GRACE;
+      }
+      return;
+    }
+    this.stageEvents(room,room.world?.explode(event.position,event.radius,event.damage,now)||[],now);
     for(const target of room.members.values()){
       if(!target.alive||(target.id!==event.owner&&(room.game_mode==='zombies'||(owner&&this.social.same(owner,target)))))continue;
       const at=add(target.position,[0,.9,0]),distance=length(sub(at,origin));

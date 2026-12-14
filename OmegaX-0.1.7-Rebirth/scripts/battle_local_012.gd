@@ -178,7 +178,9 @@ func _sync_magazine(id: int) -> void:
 
 
 func _stage_event(event: Dictionary) -> void:
-	if str(event.get("kind","")) == "explosion":
+	if str(event.get("kind","")) == "explosion" and float(event.get("impulse",0.0)) > 0.0:
+		rules.apply_impulse(_vector(event.get("position",[])),float(event.get("radius",6.0)),float(event.get("impulse",17.0)))
+	elif str(event.get("kind","")) == "explosion":
 		var at := _vector(event.get("position",[]))
 		var radius := float(event.get("radius",7.5))
 		var maximum := int(event.get("damage",100))

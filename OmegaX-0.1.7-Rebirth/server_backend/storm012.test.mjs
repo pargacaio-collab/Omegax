@@ -101,7 +101,7 @@ test('safe zone guidance starts before closure and chooses walkable terrain',()=
 test('weapon bases agree with Godot and all distances share central falloff',()=>{
   const catalog=readFileSync(new URL('../scripts/weapon_catalog.gd',import.meta.url),'utf8');
   const entries=[...catalog.matchAll(/"(\w+)": \{"name": "[^"]+", "capacity": \d+, "damage": ([\d.]+), "interval": ([\d.]+), "reload_time": [\d.]+,\s+"range": ([\d.]+)/g)];
-  assert.equal(entries.length,6);
+  assert.equal(entries.length,9); // 0.1.9: + rifle de precisão, escopeta tática, SMG compacta
   for(const [,id,damage,interval,range] of entries) {
     assert.deepEqual(WEAPON_BALANCE[id],{damage:Number(damage),range:Number(range),interval:Number(interval)});
     assert.equal(damageAtDistance(id,1),Number(damage));assert.equal(damageAtDistance(id,Number(range)+1),0);

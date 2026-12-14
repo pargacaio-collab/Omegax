@@ -7,6 +7,7 @@ import {coastContains} from './coastline012.mjs';
 import {AMMO} from './stage011.mjs';
 import {BotNavigation012} from './bot_navigation012.mjs';
 import {combatMoveDirection,accuracyScale} from './bot_tactics019.mjs';
+import {impulsePush} from './impulse019.mjs';
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),dist=(a,b)=>Math.hypot(...sub(a,b)),norm=a=>{const n=Math.hypot(...a)||1;return a.map(v=>v/n);};
 const moveToward=(from,to,amount)=>from+Math.max(-amount,Math.min(amount,to-from));
 export function flightVelocity012(previous,steer,glide,dt,config) {
@@ -64,6 +65,8 @@ export class BattleRules012{
  if(next[1]<=toFloor&&Math.max(Math.abs(next[0]),Math.abs(next[2]))<288){next[1]=toFloor;a.flight_state='ground';}
  if(a.flight_state==='ground'){a.velocity=[0,0,0];s.motion=0;this.events.push({kind:'landed',player:a.id,position:[...next]});}else s.motion=glide?0:3;
  s.position=next;s.lastMove=now;}
+ // 0.1.9: Granada de Impulso lança o bot numa queda curta balística.
+ applyImpulse(id,center,radius,impulse){const a=this.actors.get(id),s=this.room.members.get(id);if(!a||!s?.alive||s.downed||a.flight_state!=='ground')return false;const push=impulsePush(center,add(s.position,[0,.9,0]),radius,impulse);if(!push[1])return false;a.flight_state='fall';a.ground_fall=true;a.velocity=push;a.landing=[...s.position];return true;}
  shortFall(a,s,dt,now){
   const before=[...s.position],previous=[...a.velocity];a.velocity[1]=Math.max(-this.config.fall_speed,a.velocity[1]-this.config.fall_gravity*dt);
   const next=before.map((v,i)=>v+(a.velocity[i]+previous[i])*.5*dt),support=this.world.height(next[0],next[2]),delta=sub(next,before),range=Math.hypot(...delta),hit=range>.001?this.world.block(add(before,[0,.08,0]),norm(delta),range):null;
@@ -211,7 +214,7 @@ export class BattleRules012{
    const spread=tuning.spread*accuracyScale(now-a.combatSince-tuning.reaction,target.motion===2);
    if(now>=a.nextShot&&distance<botWeaponRange(s.weapon_id,this.difficulty)&&Math.abs(turn)<.18){const facing=[-Math.sin(s.yaw)*Math.cos(s.pitch),Math.sin(s.pitch),-Math.cos(s.yaw)*Math.cos(s.pitch)],direction=norm(add(facing,[(this.random()-.5)*spread,(this.random()-.5)*spread,(this.random()-.5)*spread])),fired=this.service.attack(s,direction,++a.sequence,now);if(fired)this.service.sendRoom(this.room,{type:'shot',event:fired});a.nextShot=now+weapon.interval;}
    if(s.magazines[s.weapon_id]<=0)this.service.reload(s,now);
-   if(now>=a.nextGrenade&&distance>10&&distance<24&&inventory.slots.some(stack=>stack.id==='grenade')&&![...this.room.members.values()].some(other=>other.alive&&this.service.social.same(s,other)&&other.id!==s.id&&dist(other.position,target.position)<9)){const lob=norm(add(norm(delta),[0,.2,0]));this.service.stageAction(s,{type:'throw_grenade',direction:lob},now);a.nextGrenade=now+8;}
+   if(now>=a.nextGrenade&&distance>10&&distance<24&&inventory.slots.some(stack=>stack.id==='grenade')&&![...this.room.members.values()].some(other=>other.alive&&this.service.social.same(s,other)&&other.id!==s.id&&dist(other.position,target.position)<9)){const lob=norm(add(norm(delta),[0,.2,0]));this.service.stageAction(s,{type:'throw_grenade',item:'grenade',direction:lob},now);a.nextGrenade=now+8;}
    // 0.1.9: esquiva em zigue-zague + distância ideal da arma (avança atirando ou recua);
    // inimigo fraco e bot saudável: pressiona para finalizar.
    if(now>=(a.nextStrafeFlip??0)){a.strafeSign=-(a.strafeSign??a.avoid??1);a.nextStrafeFlip=now+.7+this.random()*1.1;}

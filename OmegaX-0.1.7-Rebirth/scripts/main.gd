@@ -272,7 +272,7 @@ func warm_up_visuals() -> Node3D:
 		# overlay, rather than compiling them on a kill/drop/pickup frame.
 		var weapon_models = preload("res://scripts/weapon_models_015.gd")
 		var item_models = preload("res://scripts/item_models_011.gd")
-		for weapon_id in ["melee", "rifle", "smg", "shotgun", "sniper", "heavy"]:
+		for weapon_id in preload("res://scripts/weapon_catalog.gd").IDS:
 			var loot_model: Node3D = weapon_models.create_weapon(weapon_id)
 			effects.add_child(loot_model)
 			loot_model.global_position = at
@@ -282,7 +282,7 @@ func warm_up_visuals() -> Node3D:
 			held.set_weapon(weapon_id)
 			held.set_process(false)
 			held.global_position = at
-		for item_id in ["mini_shield", "big_shield", "medkit", "grenade", "ammo_light", "ammo_medium", "ammo_shells", "ammo_heavy", "ammo_belt"]:
+		for item_id in ["mini_shield", "big_shield", "medkit", "grenade", "impulse_grenade", "ammo_light", "ammo_medium", "ammo_shells", "ammo_heavy", "ammo_belt"]:
 			var model: Node3D = item_models.create_item(item_id)
 			effects.add_child(model)
 			model.global_position = at
@@ -698,7 +698,7 @@ func _on_battle_stage_event(event: Dictionary) -> void:
 
 
 func _on_environment_stage_event(event: Dictionary) -> void:
-	if world_rules == null or str(event.get("kind","")) != "explosion": return
+	if world_rules == null or str(event.get("kind","")) != "explosion" or int(event.get("damage",100)) <= 0: return
 	world_rules.damage_radius(_event_point(event),float(event.get("radius",7.5)),int(event.get("damage",100)),_world_elapsed)
 
 

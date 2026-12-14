@@ -71,7 +71,7 @@ test('chest races, pickup distance and explicit full-inventory swaps cannot dupl
   action(s,a,'open_chest',{id:chest.id},2);assert.equal(chest.opened,false);s.game.actor(a).position=[...chest.position];s.game.actor(b).position=[...chest.position];
   action(s,a,'open_chest',{id:chest.id},3);assert.equal(chest.opened,true);assert.equal(room.stage.drops.size,4);action(s,b,'open_chest',{id:chest.id},3.1);assert.equal(room.stage.drops.size,4);
   const drop=[...room.stage.drops.values()].find(d=>room.stage.item(d.item).kind==='weapon');s.game.actor(b).position=[200,0,200];action(s,b,'pickup',{id:drop.id},4);assert.ok(room.stage.drops.has(drop.id));
-  const inventory=room.stage.inventories.get(a);inventory.slots=Object.keys(weapons).map(id=>room.stage.stack(id));inventory.selected=inventory.slots.findIndex(s=>s.id==='rifle');s.game.actor(a).position=[...drop.position];
+  const inventory=room.stage.inventories.get(a);/* inventário cheio: 6 slots com as 6 armas originais (0.1.9 tem 9 armas) */inventory.slots=['melee','rifle','smg','shotgun','sniper','heavy'].map(id=>room.stage.stack(id));inventory.selected=inventory.slots.findIndex(s=>s.id==='rifle');s.game.actor(a).position=[...drop.position];
   action(s,a,'pickup',{id:drop.id},4.1);assert.ok(room.stage.drops.has(drop.id));const count=room.stage.drops.size;action(s,a,'pickup',{id:drop.id,slot:inventory.slots.findIndex(s=>s.id==='smg')},4.2);assert.equal(room.stage.drops.has(drop.id),false);assert.equal(room.stage.drops.size,count);
 });
 test('stage snapshots keep inventories private while exposing the same chest/drop state',()=>{

@@ -3,8 +3,8 @@ extends SceneTree
 ## godot --headless --path . --script tools/update_loot_bounds_015.gd
 const Weapons = preload("res://scripts/weapon_models_015.gd")
 const Models = preload("res://scripts/item_models_011.gd")
-const WEAPONS := ["melee", "rifle", "smg", "shotgun", "sniper", "heavy"]
-const ITEMS := ["mini_shield", "big_shield", "medkit", "grenade", "ammo_light", "ammo_medium", "ammo_shells", "ammo_heavy", "ammo_belt"]
+const WEAPONS := ["melee", "rifle", "smg", "shotgun", "sniper", "heavy", "dmr", "tactical_shotgun", "compact_smg"]
+const ITEMS := ["mini_shield", "big_shield", "medkit", "grenade", "impulse_grenade", "ammo_light", "ammo_medium", "ammo_shells", "ammo_heavy", "ammo_belt"]
 
 func _initialize() -> void:
 	var items: Dictionary = {}

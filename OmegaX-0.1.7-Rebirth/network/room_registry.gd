@@ -2,6 +2,7 @@ class_name RoomRegistry
 extends RefCounted
 ## Regras do servidor. Nenhum cliente informa vida, vítimas ou dano.
 
+const Impulse = preload("res://scripts/impulse_grenade_019.gd")
 const Catalog = preload("res://scripts/weapon_catalog.gd")
 const PUBLIC_CODE := "PUBLIC"
 const MAX_PLAYERS := 32
@@ -155,7 +156,12 @@ func movement(id: int, position: Vector3, yaw: float, motion: int, generation: i
 	# o cliente era puxado de volta (teletransporte). O orçamento cresce com o
 	# tempo real na velocidade máxima, com teto de MOVE_BUDGET_CAP metros.
 	var move_speed: float = 12.0 if motion == 7 else MAX_MOVE_SPEED
-	var budget: float = minf(float(state.get("move_budget", MOVE_BUDGET_CAP)) + elapsed * move_speed, MOVE_BUDGET_CAP)
+	var budget_cap := MOVE_BUDGET_CAP
+	# 0.1.9: lançado por Granada de Impulso, validada aqui mesmo na autoridade.
+	if now < float(state.get("impulse_until", -1.0)):
+		move_speed = Impulse.GRACE_SPEED
+		budget_cap = Impulse.GRACE_SPEED * 0.5
+	var budget: float = minf(float(state.get("move_budget", MOVE_BUDGET_CAP)) + elapsed * move_speed, budget_cap)
 	state.last_move = now
 	state.move_budget = budget
 	var beyond_shore := allow_ocean_travel and maxf(absf(position.x), absf(position.z)) >= 287.0
@@ -176,6 +182,12 @@ func movement(id: int, position: Vector3, yaw: float, motion: int, generation: i
 	state.yaw = wrapf(yaw, -PI, PI)
 	state.motion = motion
 	return true
+
+
+func grant_impulse(id: int, now: float) -> void:
+	var state := get_state(id)
+	if not state.is_empty() and bool(state.get("alive", false)):
+		state.impulse_until = now + Impulse.GRACE_SECONDS
 
 
 func public_room(id: int, now: float) -> Dictionary:

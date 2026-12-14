@@ -23,12 +23,13 @@ func run() -> void:
   var encoded := JSON.stringify(current)
   if signature.is_empty(): signature = encoded; fixed = current
   check(encoded == signature,"Every chest position, id and yaw is permanent across match seeds")
-  check(current.size()==28,"Reduced chest budget is exactly28 rather than random up-to64")
+  # 0.1.9: os 28 baús originais continuam; os 11 dos novos locais do mapa (kind "poi") somam 39.
+  check(current.size()==39 and current.filter(func(c):return c.kind!="poi").size()==28,"Reduced chest budget is exactly28 legacy plus 11 POI chests rather than random up-to64")
  var houses := {}; var regions := {}; var kinds := {}
  for chest in fixed:
   kinds[chest.kind] = true
   if chest.kind == "house": houses[chest.house_id] = int(houses.get(chest.house_id,0))+1
-  else: regions[chest.region] = true
+  elif chest.kind != "poi": regions[chest.region] = true
  check(houses.size()==9 and houses.values().all(func(n):return n==1),"All nine houses have exactly one chest")
  check(regions.size()==9 and kinds.has("forest") and kinds.has("mountain") and kinds.has("clearing"),"Fixed outdoor points retain nine sectors and forest, summit and clearings")
  var floors: Array = JSON.parse_string(FileAccess.get_file_as_string("res://server_backend/world.json")).floors

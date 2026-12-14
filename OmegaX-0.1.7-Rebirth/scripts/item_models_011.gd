@@ -252,6 +252,11 @@ static func mesh_for(id: String) -> ArrayMesh:
 		_cylinder(tool,Vector3(0,0.15,0),0.098,0.04,Color("64825D"))
 		_cylinder(tool,Vector3(0,0.26,0),0.04,0.06,steel)
 		_box(tool,Vector3(0.04,0.29,0),Vector3(0.14,0.018,0.03),steel)
+	elif id == "impulse_grenade":
+		_sphere(tool, Vector3(0,0.12,0),Vector3(0.10,0.10,0.10),Color("1F6FB8"))
+		_cylinder(tool,Vector3(0,0.12,0),0.104,0.035,Color("9ADBFF"))
+		_cylinder(tool,Vector3(0,0.225,0),0.035,0.05,steel)
+		_box(tool,Vector3(0,0.255,0),Vector3(0.08,0.016,0.03),steel)
 	elif id.begins_with("ammo_"):
 		_box(tool,Vector3(0,0.045,0),Vector3(0.25,0.09,0.16),dark)
 		for index in 3:
@@ -265,14 +270,14 @@ static func mesh_for(id: String) -> ArrayMesh:
 			_box(tool,Vector3(0.12,0,0),Vector3(0.36,0.025,0.085),steel)
 			_box(tool,Vector3(-0.045,0,0),Vector3(0.035,0.1,0.14),dark)
 		else:
-			var length: float = {"rifle":0.86,"smg":0.58,"shotgun":0.96,"sniper":1.12,"heavy":0.94}.get(id,0.8)
-			var body_color: Color = {"rifle":Color("484F5B"),"smg":Color("307375"),"shotgun":Color("744A32"),"sniper":Color("655477"),"heavy":Color("667044")}.get(id,dark)
+			var length: float = {"rifle":0.86,"smg":0.58,"shotgun":0.96,"sniper":1.12,"heavy":0.94,"dmr":1.0,"tactical_shotgun":0.92,"compact_smg":0.48}.get(id,0.8)
+			var body_color: Color = {"rifle":Color("484F5B"),"smg":Color("307375"),"shotgun":Color("744A32"),"sniper":Color("655477"),"heavy":Color("667044"),"dmr":Color("216B85"),"tactical_shotgun":Color("33363D"),"compact_smg":Color("6B8C2E")}.get(id,dark)
 			_box(tool,Vector3(-0.04,0.02,0),Vector3(length*0.43,0.105,0.095),body_color)
 			_box(tool,Vector3(-length*0.33,-0.005,0),Vector3(length*0.25,0.09,0.075),Color("735138"))
 			_box(tool,Vector3(length*0.31,0.035,0),Vector3(length*0.43,0.032,0.04),steel)
 			_box(tool,Vector3(-0.05,-0.10,0),Vector3(0.065,0.15,0.055),dark)
 			if id != "shotgun": _box(tool,Vector3(0.075,-0.10,0),Vector3(0.065,0.15,0.07),dark)
-			if id == "sniper": _box(tool,Vector3(0,0.13,0),Vector3(0.20,0.06,0.065),dark)
+			if id in ["sniper", "dmr"]: _box(tool,Vector3(0,0.13,0),Vector3(0.20 if id == "sniper" else 0.16,0.06,0.065),dark)
 			if id == "heavy": _box(tool,Vector3(0.04,-0.115,0),Vector3(0.2,0.16,0.14),Color("927A38"))
 	var mesh := tool.commit()
 	_meshes[id] = mesh

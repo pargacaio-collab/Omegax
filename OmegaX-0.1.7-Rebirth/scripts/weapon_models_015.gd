@@ -47,7 +47,7 @@ static func _bake(id: String, wrap: String, melee: String) -> ArrayMesh:
 		var transform := Transform3D(Basis.from_euler(part[4]),part[3])
 		var material: StandardMaterial3D = Gun._shared_materials.get(str(part[2]))
 		var tint := material.albedo_color if material != null else Color.WHITE
-		var wrapped := wrap != "classic" and str(part[2]) in ["body","smg","shotgun","sniper","heavy"]
+		var wrapped := wrap != "classic" and str(part[2]) in Gun.BODY_KEYS
 		if id == "melee" and melee != "classic":
 			if str(part[2]) == "blade": tint = Cosmetics.get_melee(melee).color
 			elif str(part[2]) == "melee_accent": tint = Cosmetics.get_melee(melee).accent

@@ -49,11 +49,11 @@ test('exportação 0.0.9 conserva metros, relevo completo e props da partida',()
   assert.equal(data.samples,129);
   assert.equal(data.heights.length,129*129);
   assert.equal(data.floors.length,9);
-  assert.equal(data.trees.length,750); // Six forest healing clearings and the irregular shoreline exclude invalid coastal trees.
-  assert.equal(data.props.filter(p=>p.type==='bush').length,284);
-  assert.equal(data.props.filter(p=>p.type==='rock').length,51);
+  assert.equal(data.trees.length,725); // Six forest healing clearings, the irregular shoreline and (0.1.9) the six new map locations exclude trees.
+  assert.equal(data.props.filter(p=>p.type==='bush').length,257); // 0.1.9: arbustos dentro dos novos locais do mapa saem.
+  assert.equal(data.props.filter(p=>p.type==='rock').length,48);
   assert.equal(data.props.filter(p=>p.type==='car').length,18);
-  assert.equal(data.convexes.length,21+51);
+  assert.equal(data.convexes.length,21+48+17); // 0.1.9: +17 peças inclinadas/cilíndricas dos novos locais.
   const world=createWorld(data);
   assert.equal(world.halfExtent,288);
   assert.equal(world.height(-288,-288),data.heights[0]);

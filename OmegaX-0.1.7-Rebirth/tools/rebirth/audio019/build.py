@@ -147,6 +147,28 @@ def render019(path):
 
 base.render = render019
 
+# 0.1.9: armas novas e Granada de Impulso herdam categoria/duração de um par existente.
+NEW_019 = {
+    "audio/weapons/dmr_shot.wav": "audio/weapons/rifle_shot.wav",
+    "audio/weapons/tactical_shotgun_shot.wav": "audio/weapons/shotgun_shot.wav",
+    "audio/weapons/compact_smg_shot.wav": "audio/weapons/smg_shot.wav",
+    "audio/weapons/dmr_empty.wav": "audio/weapons/rifle_empty.wav",
+    "audio/weapons/tactical_shotgun_empty.wav": "audio/weapons/shotgun_empty.wav",
+    "audio/weapons/compact_smg_empty.wav": "audio/weapons/smg_empty.wav",
+    "audio/weapons/dmr_reload.wav": "audio/weapons/rifle_reload.wav",
+    "audio/weapons/tactical_shotgun_reload.wav": "audio/weapons/shotgun_reload.wav",
+    "audio/weapons/compact_smg_reload.wav": "audio/weapons/smg_reload.wav",
+    "audio/omega_014/equip_dmr.wav": "audio/omega_014/equip_rifle.wav",
+    "audio/omega_014/equip_tactical_shotgun.wav": "audio/omega_014/equip_shotgun.wav",
+    "audio/omega_014/equip_compact_smg.wav": "audio/omega_014/equip_smg.wav",
+    "audio/loot_011/impulse_burst.wav": "audio/loot_011/grenade_explode.wav",
+}
+for path, twin in NEW_019.items():
+    base.SOUNDS[path] = base.SOUNDS[twin]
+# A duração da escopeta tática/rifle de precisão segue o caráter (mais curtas/longas que o par).
+_b, _c, _d, _l = base.SOUNDS["audio/weapons/dmr_shot.wav"]
+base.SOUNDS["audio/weapons/dmr_shot.wav"] = (_b, _c, max(_d, 0.75), _l)
+
 for path, recipe in cc0.RECIPES.items():
     _, category, duration, loop = base.SOUNDS[path]
     base.SOUNDS[path] = (recipe, category, duration, loop)

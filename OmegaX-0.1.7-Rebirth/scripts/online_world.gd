@@ -151,6 +151,8 @@ func _on_player_landed(impact_speed: float) -> void:
 		return
 	if str(_player.get("flight_state")) != "ground" or Time.get_ticks_msec() - _flight_landed_msec < 1500:
 		return
+	if _player.has_method("is_impulse_protected") and bool(_player.call("is_impulse_protected")):
+		return
 	var amount := CombatAssist019.fall_damage_for(impact_speed)
 	if amount <= 0:
 		return

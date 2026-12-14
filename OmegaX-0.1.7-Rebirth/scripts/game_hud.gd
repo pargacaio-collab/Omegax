@@ -121,7 +121,8 @@ func _t(portuguese: String, english: String) -> String:
 
 func _weapon_name(id: String) -> String:
 	if str(Settings.get_value("language", "pt")) == "en":
-		return str({"melee": "Knife", "rifle": "Assault rifle", "smg": "Submachine gun", "shotgun": "Shotgun", "sniper": "Sniper", "heavy": "Heavy machine gun"}.get(id, id))
+		return str({"melee": "Knife", "rifle": "Assault rifle", "smg": "Submachine gun", "shotgun": "Shotgun", "sniper": "Sniper", "heavy": "Heavy machine gun",
+			"dmr": "Omega marksman rifle", "tactical_shotgun": "Tactical shotgun", "compact_smg": "Compact SMG"}.get(id, id))
 	return str(Catalog.get_weapon(id).name)
 
 
@@ -1037,7 +1038,7 @@ func _draw_inventory(font: Font) -> void:
 	_modal_text(font, Vector2(30, 45), _t("EQUIPAMENTO", "EQUIPMENT"), 27)
 	_modal_text(font, Vector2(30, 72), _t("Selecione uma arma · use as setas para organizar os atalhos", "Select a weapon · use the arrows to arrange slots"), 15, Color(0.65, 0.82, 1))
 	var data := get_inventory_details()
-	var color: Color = SLOT_COLORS[_selected_weapon]
+	var color: Color = SLOT_COLORS.get(_selected_weapon, Catalog.get_weapon(_selected_weapon).color)
 	HudStyle.panel(self, _modal_rect(Rect2(30, 96, 418, 202)), Color(color.darkened(0.72), 0.9), 14 * _modal_factor, Color(color, 0.45), 1)
 	Icons.draw_icon(self, _selected_weapon, _modal_rect(Rect2(52, 120, 370, 134)))
 	_modal_text(font, Vector2(52, 278), _weapon_name(_selected_weapon).to_upper(), 22)
@@ -1159,7 +1160,7 @@ func _stage_action_visible(id: String) -> bool:
 		return not _stage_action.is_empty() or str(ItemCatalog.get_item(str(_selected_stage_item().get("id", ""))).get("kind", "")) == "consumable"
 	if id == "grenade":
 		for item in _stage_slots:
-			if str(item.get("id", "")) == "grenade" and int(item.get("count", 0)) > 0:
+			if str(item.get("id", "")) in ["grenade", "impulse_grenade"] and int(item.get("count", 0)) > 0:
 				return true
 	return false
 

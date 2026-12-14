@@ -7,6 +7,8 @@ const Catalog = preload("res://scripts/item_catalog_011.gd")
 const Inventory = preload("res://scripts/inventory_011.gd")
 const LootLayout = preload("res://scripts/loot_layout_012.gd")
 const Placement = preload("res://scripts/loot_placement_015.gd")
+const Impulse = preload("res://scripts/impulse_grenade_019.gd")
+const GRENADE_IDS := ["grenade", "impulse_grenade"]
 const MAX_DROPS := 128
 const MAX_GRENADES := 32
 const INTERACT_RANGE := 3.0
@@ -84,7 +86,7 @@ func _chest_items() -> Array:
 	var weapon := _draw_weapon()
 	var secondary := _weighted_pick(_weights)
 	if Catalog.is_weapon(secondary): secondary = _draw_weapon([weapon])
-	var consumable := _weighted_pick({"mini_shield": 3.0, "big_shield": 2.0, "medkit": 2.0, "grenade": 2.0})
+	var consumable := _weighted_pick(Catalog.CONSUMABLE_WEIGHTS)
 	var caliber := Catalog.ammo_for_weapon(weapon)
 	if caliber.is_empty(): caliber = Catalog.ammo_for_weapon(secondary)
 	# Uniform firearm categories imply uniform calibers. Knife-only chests
@@ -249,7 +251,7 @@ func action(id: int, request: Dictionary, now: float) -> Dictionary:
 			revision += 1
 			return _success()
 		"use": return _start_use(id, _integer(request.get("slot")), now)
-		"throw_grenade": return _throw_grenade(id, _vector(request.get("direction")), now)
+		"throw_grenade": return _throw_grenade(id, _vector(request.get("direction")), now, str(request.get("item", "")))
 	return _error("Ação desconhecida.")
 
 
@@ -510,11 +512,27 @@ func _start_use(id: int, slot: int, now: float) -> Dictionary:
 	return _success([{"kind": "consume_started", "player": id, "item": item_id, "duration": duration}])
 
 
-func _throw_grenade(id: int, direction: Vector3, now: float) -> Dictionary:
+## Qual granada lançar: a pedida (se válida), a selecionada, ou a primeira comum/de impulso.
+func grenade_slot(id: int, wanted: String = "") -> int:
+	if not inventories.has(id): return -1
+	var inventory = inventories[id]
+	if wanted in GRENADE_IDS:
+		var exact: int = inventory.find_item(wanted)
+		if exact >= 0: return exact
+	var selected := int(inventory.selected)
+	if selected >= 0 and selected < inventory.slots.size() and str(inventory.slots[selected].get("id", "")) in GRENADE_IDS: return selected
+	for item in GRENADE_IDS:
+		var slot: int = inventory.find_item(item)
+		if slot >= 0: return slot
+	return -1
+
+
+func _throw_grenade(id: int, direction: Vector3, now: float, wanted: String = "") -> Dictionary:
 	if not direction.is_finite() or direction.length_squared() < 0.5 or direction.length_squared() > 2.0: return _error("Direção inválida.")
 	if grenades.size() >= MAX_GRENADES: return _error("Limite de granadas em movimento.")
-	var slot: int = inventories[id].find_item("grenade")
+	var slot: int = grenade_slot(id, wanted)
 	if slot < 0: return _error("Sem granadas.")
+	var item := str(inventories[id].slots[slot].get("id", "grenade"))
 	direction = direction.normalized()
 	var origin := _position(id) + Vector3.UP * 1.35
 	var target := origin + direction * 0.6
@@ -524,9 +542,10 @@ func _throw_grenade(id: int, direction: Vector3, now: float) -> Dictionary:
 	actions.erase(id)
 	var grenade_id := _next_grenade
 	_next_grenade += 1
-	grenades[grenade_id] = {"id": grenade_id, "owner": id, "position": target, "velocity": direction * 13.0 + Vector3.UP * 4.5, "explode_at": now + 3.0}
+	var data: Dictionary = Catalog.get_item(item)
+	grenades[grenade_id] = {"id": grenade_id, "owner": id, "item": item, "position": target, "velocity": direction * 13.0 + Vector3.UP * 4.5, "explode_at": now + float(data.get("fuse", 3.0))}
 	revision += 1
-	return _success([{"kind": "grenade_thrown", "id": grenade_id, "owner": id, "position": _array(target)}])
+	return _success([{"kind": "grenade_thrown", "id": grenade_id, "owner": id, "item": item, "position": _array(target)}])
 
 
 func step(delta: float, now: float) -> Array:
@@ -564,10 +583,17 @@ func step(delta: float, now: float) -> Array:
 		var grenade: Dictionary = grenades[grenade_id]
 		for _step in substeps: _move_grenade(grenade, dt)
 		if now >= float(grenade.explode_at):
-			events.append({"kind": "explosion", "id": grenade_id, "owner": int(grenade.owner), "position": _array(grenade.position), "radius": 7.5, "damage": 100})
+			events.append(explosion_event(grenade_id, grenade))
 			grenades.erase(grenade_id)
 			revision += 1
 	return events
+
+
+static func explosion_event(grenade_id: int, grenade: Dictionary) -> Dictionary:
+	var event := {"kind": "explosion", "id": grenade_id, "owner": int(grenade.owner), "position": _array(grenade.position), "radius": 7.5, "damage": 100}
+	if str(grenade.get("item", "grenade")) == "impulse_grenade":
+		event.merge({"item": "impulse_grenade", "radius": Impulse.RADIUS, "damage": 0, "impulse": Impulse.IMPULSE}, true)
+	return event
 
 
 func _move_grenade(grenade: Dictionary, delta: float) -> void:

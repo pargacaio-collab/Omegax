@@ -95,7 +95,7 @@ func play_shot(event: Dictionary) -> void:
 	var at := _point(event.get("origin",null))
 	if not at.is_finite(): return
 	var weapon := str(event.get("weapon_id","rifle"))
-	var gain := -10.0 + (3.5 if weapon == "shotgun" else (1.5 if weapon == "sniper" else 0.0))
+	var gain := -10.0 + (3.5 if weapon in ["shotgun", "tactical_shotgun"] else (1.5 if weapon in ["sniper", "dmr"] else (-1.0 if weapon == "compact_smg" else 0.0)))
 	_play("shot",id,at,_weapon_sound(weapon,"shot"),gain,140.0)
 
 func play_stage_event(event: Dictionary) -> void:

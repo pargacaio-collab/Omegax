@@ -9,6 +9,7 @@ signal vitals_changed(health: int, shield: int)
 signal action_changed(info: Dictionary)
 signal interaction_changed(info: Dictionary)
 
+const Impulse = preload("res://scripts/impulse_grenade_019.gd")
 const Authority = preload("res://scripts/stage_authority_011.gd")
 const Catalog = preload("res://scripts/item_catalog_011.gd")
 const Models = preload("res://scripts/item_models_011.gd")
@@ -346,6 +347,7 @@ func _on_stage_event(event: Dictionary) -> void:
 		elif str(event.get("kind", "")) == "pickup" and int(event.get("player", 0)) == local_actor and str(event.get("item", "")) == str(_auto_ammo_pending.item):
 			_auto_ammo_pending.resolved = true
 	world_event.emit(event)
+	if str(event.get("kind", "")) == "explosion" and Impulse.is_impulse(event): _apply_local_impulse(event)
 	if presentation == null: return
 	var kind := str(event.get("kind",""))
 	var local_id := int(_session.get("peer_id")) if _networked else _actor_id
@@ -366,7 +368,7 @@ func _on_stage_event(event: Dictionary) -> void:
 		_start_action_visuals("grenade",0.48)
 	elif kind in ["consume_completed","action_cancelled"] and actor == local_id:
 		_clear_action_visuals()
-	if kind == "explosion" and not _networked and not is_instance_valid(_external_battle):
+	if kind == "explosion" and int(event.get("damage", 100)) > 0 and not _networked and not is_instance_valid(_external_battle):
 		var at := _vector(event.get("position",[]))
 		var radius := float(event.get("radius",7.5))
 		var damage := int(event.get("damage",100))
@@ -376,6 +378,18 @@ func _on_stage_event(event: Dictionary) -> void:
 		var distance := _player.global_position.distance_to(at)
 		if distance < radius and _world_collision(at+Vector3.UP*0.15,_player.global_position+Vector3.UP*0.85).is_empty():
 			_online.apply_enemy_damage(maxi(1,roundi(damage*(1.0-distance/radius))))
+
+
+## 0.1.9: cada cliente empurra o próprio personagem; a autoridade libera o deslocamento.
+func _apply_local_impulse(event: Dictionary) -> void:
+	if not is_instance_valid(_player) or not _player.has_method("apply_impulse"): return
+	if _online.get("_alive") == false: return
+	var at := _vector(event.get("position", []))
+	if not at.is_finite(): return
+	var body := _player.global_position + Vector3.UP * 0.9
+	var push := Impulse.push_for(at, body, float(event.get("radius", Impulse.RADIUS)), float(event.get("impulse", Impulse.IMPULSE)))
+	if push == Vector3.ZERO or not _world_collision(at + Vector3.UP * 0.15, body).is_empty(): return
+	_player.apply_impulse(push)
 
 
 func _start_action_visuals(item: String, duration: float, total_duration: float = -1.0) -> void:

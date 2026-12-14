@@ -173,9 +173,21 @@ GUN_LAYERS = {
     "heavy": [(("round", PLINK + "machine-gun-3.wav", 0.296), 0.0, 0.80, 1.0, (80, None)),
               ((BANG + "bang_06.ogg",), 0.0, 0.86, 0.6, (None, 600)),
               ((WFW + "grenlaunch_strong.ogg",), 0.0, 1.0, 0.25, (300, 2500))],
+    # 0.1.9 armas novas, cada uma com gravação principal própria:
+    # rifle de precisão: estalo seco de fuzil grande + grave curto + eco curto (entre fuzil e sniper)
+    "dmr": [((PLINK + "gunshot-3.wav",), 0.0, 0.94, 1.0, (110, None)),
+            ((BANG + "cannon_02.ogg",), 0.0, 1.25, 0.42, (None, 900)),
+            ((SFX100 + "shot_02.ogg",), 0.0, 1.1, 0.4, (2200, None))],
+    # escopeta tática: estrondo mais curto e seco que a de bomba
+    "tactical_shotgun": [((PLINK + "shotgun-3.wav",), 0.0, 1.06, 1.0, (110, None)),
+                         ((PLINK + "shotgun-2.wav",), 0.0, 0.9, 0.45, (None, 1100))],
+    # submetralhadora compacta: estalo pequeno e agudo de cadência altíssima
+    "compact_smg": [(("round", PLINK + "machine-gun-4.wav", 0.296), 0.0, 1.22, 1.0, (240, None)),
+                    ((PLINK + "gunshot-1.wav",), 0.0, 1.35, 0.3, (2000, None))],
 }
 # saturação moderada: acima disso a escopeta/pesada viravam um "bloco" distorcido
-GUN_DRIVE = {"smg": 2.4, "rifle": 2.2, "shotgun": 1.5, "sniper": 1.8, "heavy": 1.6}
+GUN_DRIVE = {"smg": 2.4, "rifle": 2.2, "shotgun": 1.5, "sniper": 1.8, "heavy": 1.6,
+             "dmr": 1.9, "tactical_shotgun": 1.6, "compact_smg": 2.5}
 
 
 def gunshot(kind: str):
@@ -193,12 +205,15 @@ def gunshot(kind: str):
             x = x + dsp.slap(x, 0.21, 0.24, 1800) + dsp.slap(x, 0.47, 0.10, 1200)
         elif kind == "shotgun":
             x = x + dsp.slap(x, 0.16, 0.12, 1500)
+        elif kind == "dmr":
+            x = x + dsp.slap(x, 0.17, 0.14, 1600)
         return punch(x, GUN_DRIVE[kind])
     return build
 
 
 def dry_fire(kind: str):
-    ratio = {"smg": 1.12, "rifle": 1.0, "shotgun": 0.86, "sniper": 0.94, "heavy": 0.8, "melee": 1.3}[kind]
+    ratio = {"smg": 1.12, "rifle": 1.0, "shotgun": 0.86, "sniper": 0.94, "heavy": 0.8, "melee": 1.3,
+             "dmr": 0.97, "tactical_shotgun": 0.9, "compact_smg": 1.2}[kind]
 
     def build(r, dur):
         if kind == "melee":
@@ -222,6 +237,15 @@ RELOAD_STEPS = {
     "heavy": [(K_RPG + "metalLatch.ogg", 0.08, 0.78, 1.0), (K_RPG + "clothBelt.ogg", 0.30, 0.9, 0.6),
               (K_RPG + "metalClick.ogg", 0.66, 0.78, 1.0), (MECH + "Spring Loaded Blade 5.wav", 0.95, 0.75, 1.0)],
     "melee": [(K_RPG + "cloth3.ogg", 0.04, 1.0, 0.7), (K_RPG + "handleSmallLeather2.ogg", 0.36, 1.0, 0.8)],
+    # 0.1.9: carregador reto + ferrolho longo
+    "dmr": [(K_RPG + "metalLatch.ogg", 0.07, 0.95, 0.9), (K_RPG + "beltHandle1.ogg", 0.30, 0.95, 0.6),
+            (K_RPG + "metalClick.ogg", 0.58, 0.95, 1.0), (MECH + "Spring Loaded Blade 3.wav", 0.82, 0.95, 0.9)],
+    # semiautomática de carregador: tira, encaixa e puxa o ferrolho
+    "tactical_shotgun": [(K_RPG + "metalLatch.ogg", 0.06, 0.88, 0.9), (K_RPG + "clothBelt.ogg", 0.32, 0.95, 0.5),
+                         (K_RPG + "metalClick.ogg", 0.62, 0.88, 1.0), (MECH + "Spring Loaded Plastic 1.wav", 0.88, 0.85, 1.0)],
+    # compacta: recarga rápida e leve
+    "compact_smg": [(K_RPG + "metalLatch.ogg", 0.05, 1.25, 0.8), (K_RPG + "metalClick.ogg", 0.40, 1.25, 1.0),
+                    (MECH + "Spring Loaded Blade 2.wav", 0.60, 1.35, 0.8)],
 }
 
 
@@ -232,7 +256,8 @@ def reload(kind: str):
 
 
 def equip(kind: str):
-    ratio = {"smg": 1.12, "rifle": 1.0, "shotgun": 0.92, "sniper": 0.95, "heavy": 0.82, "melee": 1.0}[kind]
+    ratio = {"smg": 1.12, "rifle": 1.0, "shotgun": 0.92, "sniper": 0.95, "heavy": 0.82, "melee": 1.0,
+             "dmr": 0.97, "tactical_shotgun": 0.9, "compact_smg": 1.2}[kind]
 
     def build(r, dur):
         if kind == "melee":
@@ -240,6 +265,13 @@ def equip(kind: str):
         return mix(dur, (src(K_RPG + "handleSmallLeather2.ogg", pitch=ratio), 0.0, 0.6),
                    (src(K_RPG + "metalLatch.ogg", pitch=ratio), 0.07, 0.9))
     return build
+
+
+def impulse_burst(r, dur):
+    """Granada de Impulso: estouro de ar grave e "vuuum", sem estilhaço de explosão."""
+    thump = dsp.lowpass(src(WFW + "plasmagun_strong_explosion.ogg", pitch=0.7), 1400)
+    whoosh = dsp.bandpass(src(WFW + "rocket_fire_strong.ogg", pitch=0.85), 200, 3200)
+    return mix(dur, (thump, 0.0, 1.0), (whoosh, 0.02, 0.55))
 
 
 def knife_swing(r, dur):
@@ -436,6 +468,19 @@ RECIPES = {
     "audio/weapons/sniper_shot.wav": gunshot("sniper"),
     "audio/weapons/heavy_shot.wav": gunshot("heavy"),
     "audio/weapons/melee_shot.wav": knife_swing,
+    "audio/weapons/dmr_shot.wav": gunshot("dmr"),
+    "audio/weapons/tactical_shotgun_shot.wav": gunshot("tactical_shotgun"),
+    "audio/weapons/compact_smg_shot.wav": gunshot("compact_smg"),
+    "audio/weapons/dmr_empty.wav": dry_fire("dmr"),
+    "audio/weapons/tactical_shotgun_empty.wav": dry_fire("tactical_shotgun"),
+    "audio/weapons/compact_smg_empty.wav": dry_fire("compact_smg"),
+    "audio/weapons/dmr_reload.wav": reload("dmr"),
+    "audio/weapons/tactical_shotgun_reload.wav": reload("tactical_shotgun"),
+    "audio/weapons/compact_smg_reload.wav": reload("compact_smg"),
+    "audio/omega_014/equip_dmr.wav": equip("dmr"),
+    "audio/omega_014/equip_tactical_shotgun.wav": equip("tactical_shotgun"),
+    "audio/omega_014/equip_compact_smg.wav": equip("compact_smg"),
+    "audio/loot_011/impulse_burst.wav": impulse_burst,
     "audio/shot.wav": gunshot("smg"),
     "audio/weapons/smg_empty.wav": dry_fire("smg"),
     "audio/weapons/rifle_empty.wav": dry_fire("rifle"),

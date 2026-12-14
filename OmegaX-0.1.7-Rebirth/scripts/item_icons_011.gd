@@ -39,6 +39,14 @@ static func draw_icon(canvas: CanvasItem, id: String, rect: Rect2, tint: Color =
 		canvas.draw_rect(Rect2(56, 10, 17, 12), steel)
 		canvas.draw_line(Vector2(64, 14), Vector2(82, 18), steel, 4, true)
 		canvas.draw_arc(Vector2(79, 12), 6, 0, TAU, 12, steel, 2, true)
+	elif id == "impulse_grenade":
+		# Esfera azul com anéis de onda: "empurra", não explode.
+		canvas.draw_circle(Vector2(64, 37), 19, dark)
+		canvas.draw_circle(Vector2(64, 37), 14, Color(0.22, 0.62, 0.95) * tint)
+		canvas.draw_circle(Vector2(64, 37), 6, Color(0.86, 0.96, 1.0) * tint)
+		canvas.draw_arc(Vector2(64, 37), 24, -0.7, 0.7, 10, Color(0.55, 0.85, 1.0) * tint, 3, true)
+		canvas.draw_arc(Vector2(64, 37), 24, PI - 0.7, PI + 0.7, 10, Color(0.55, 0.85, 1.0) * tint, 3, true)
+		canvas.draw_rect(Rect2(57, 10, 14, 10), steel)
 	elif id.begins_with("ammo_"):
 		canvas.draw_rect(Rect2(26, 29, 76, 29), dark)
 		for index in 3:
@@ -54,6 +62,7 @@ static func icon_bounds(id: String) -> Rect2:
 	if id == "big_shield": return Rect2(44, 5, 40, 54)
 	if id == "medkit": return Rect2(30, 10, 68, 46)
 	if id == "grenade": return Rect2(44, 6, 45, 51)
+	if id == "impulse_grenade": return Rect2(38, 8, 52, 50)
 	if id.begins_with("ammo_"): return Rect2(26, 5, 76, 53)
 	return Rect2(0, 0, 128, 64)
 

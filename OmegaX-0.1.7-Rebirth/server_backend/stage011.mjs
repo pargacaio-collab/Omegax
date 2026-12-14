@@ -3,13 +3,15 @@ import {coastContains} from './coastline012.mjs';
 // Authoritative Stage 1 domain; no client supplies health, damage or loot results.
 export const ZOMBIE_AMMO_DROP_CHANCE=.62;
 export const ZOMBIE_AMMO_IDS=['ammo_light','ammo_medium','ammo_shells','ammo_heavy','ammo_belt'];
-export const AMMO = {rifle:'medium',smg:'light',shotgun:'shells',sniper:'heavy',heavy:'belt'};
-export const RARITIES = {melee:'common',rifle:'uncommon',smg:'rare',shotgun:'epic',sniper:'legendary',heavy:'epic'};
+export const AMMO = {rifle:'medium',smg:'light',shotgun:'shells',sniper:'heavy',heavy:'belt',dmr:'medium',tactical_shotgun:'shells',compact_smg:'light'};
+export const RARITIES = {melee:'common',rifle:'uncommon',smg:'rare',shotgun:'epic',sniper:'legendary',heavy:'epic',dmr:'epic',tactical_shotgun:'rare',compact_smg:'uncommon'};
 export const ITEMS = {
   mini_shield:{kind:'consumable',rarity:'rare',stack:6,duration:2,shield:25,limit:50,drop_count:3},
   big_shield:{kind:'consumable',rarity:'rare',stack:3,duration:5,shield:50,limit:100,drop_count:1},
   medkit:{kind:'consumable',rarity:'rare',stack:3,duration:8,health:100,drop_count:1},
   grenade:{kind:'grenade',rarity:'uncommon',stack:6,fuse:3,radius:7.5,damage:100,drop_count:2},
+  // 0.1.9: Granada de Impulso, sem dano; lança quem estiver no raio.
+  impulse_grenade:{kind:'grenade',rarity:'rare',stack:4,fuse:1.2,radius:6,damage:0,impulse:17,drop_count:2},
   ammo_light:{kind:'ammo',rarity:'common',caliber:'light',stack:500,drop_count:40},
   ammo_medium:{kind:'ammo',rarity:'common',caliber:'medium',stack:500,drop_count:30},
   ammo_shells:{kind:'ammo',rarity:'common',caliber:'shells',stack:100,drop_count:8},
@@ -18,12 +20,14 @@ export const ITEMS = {
 };
 const RESERVES={light:105,medium:90,shells:18,heavy:10,belt:120};
 const FALLBACK=[[5,0,-42],[-65,0,-40],[-119,0,-102],[122,0,-30],[158,0,-13],[-104,0,126],[85,0,142],[-150,0,23],[139,0,-90],[32,0,18],[-32,0,24],[26,0,-14]];
-export const WEAPON_WEIGHTS=Object.freeze({rifle:1,smg:1,shotgun:1,sniper:1,heavy:1,melee:1});
+export const WEAPON_WEIGHTS=Object.freeze({rifle:1,smg:1,shotgun:1,sniper:1,heavy:1,melee:1,dmr:1,tactical_shotgun:1,compact_smg:1});
+export const GRENADE_IDS=Object.freeze(['grenade','impulse_grenade']);
+export const CONSUMABLE_WEIGHTS=Object.freeze({mini_shield:3,big_shield:2,medkit:2,grenade:2,impulse_grenade:1.5});
 const WEAPONS=WEAPON_WEIGHTS;
 const LOOT_BOUNDS=JSON.parse(readFileSync(new URL('./loot_ground_bounds_015.json',import.meta.url),'utf8')).items;
 const CHEST_POINTS=JSON.parse(readFileSync(new URL('./chest_points_012.json',import.meta.url),'utf8'));
 const CAPS={light:500,medium:500,belt:500,shells:100,heavy:100};
-const WEIGHTS={rifle:4.3,smg:4.3,shotgun:4.3,sniper:4.3,heavy:4.3,melee:4.3,mini_shield:20,big_shield:12,medkit:12,grenade:15};
+const WEIGHTS={rifle:4.3,smg:4.3,shotgun:4.3,sniper:4.3,heavy:4.3,melee:4.3,dmr:4.3,tactical_shotgun:4.3,compact_smg:4.3,mini_shield:20,big_shield:12,medkit:12,grenade:15,impulse_grenade:8};
 export const FIXED_CHEST_ANCHORS = Object.freeze({
  '1_1':[[-30,-18],[38,-12],[0,70]],'2_1':[[150,-12],[224,25]],
  '2_2':[[135,105],[190,175]],'1_2':[[12,216],[-26,145]],
@@ -35,21 +39,22 @@ const regionFor = p => Math.hypot(p[0],p[2])<90 ? '1_1' : ['2_1','2_2','1_2','0_
 export function selectFixedChests(candidates) {
  const selected=[],houses=new Set();
  for(const candidate of candidates){
-  if(candidate.kind==='custom'){selected.push(candidate);continue;}
+  if(candidate.kind==='custom'||candidate.kind==='poi'){selected.push(candidate);continue;}
   if(candidate.kind!=='house'||houses.has(candidate.house_id||0))continue;
   houses.add(candidate.house_id||0);selected.push(candidate);
  }
  for(const [region,anchors]of Object.entries(FIXED_CHEST_ANCHORS))for(const anchor of anchors){
   let best=null,nearest=Infinity;
   for(const candidate of candidates){
-   if(candidate.kind==='house'||candidate.kind==='custom'||candidate.region!==region)continue;
+   if(candidate.kind==='house'||candidate.kind==='custom'||candidate.kind==='poi'||candidate.region!==region)continue;
    if(selected.some(other=>distance(candidate.position,other.position)<24))continue;
    const score=(candidate.position[0]-anchor[0])**2+(candidate.position[2]-anchor[1])**2;
    if(score<nearest){nearest=score;best=candidate;}
   }
   if(best)selected.push(best);
  }
- return (selected.length?selected:candidates).slice(0,28);
+ // 0.1.9: 28 + os baús fixos dos 6 locais novos (mesmo limite de LootLayout012.TOTAL_MAX).
+ return (selected.length?selected:candidates).slice(0,40);
 }
 const copy=x=>structuredClone(x), finite=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite);
 const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
@@ -227,7 +232,7 @@ export class StageAuthority011 {
   chestItems(){
     const weapon=this.drawWeapon(),weights={...WEIGHTS,...(this.mode==='zombies'?{mini_shield:15,medkit:18}:{})};
     let secondary=this.pick(weights);if(Object.hasOwn(WEAPONS,secondary))secondary=this.drawWeapon([weapon]);
-    const consumable=this.pick({mini_shield:3,big_shield:2,medkit:2,grenade:2}),caliber=AMMO[weapon]||AMMO[secondary];
+    const consumable=this.pick(CONSUMABLE_WEIGHTS),caliber=AMMO[weapon]||AMMO[secondary];
     const ammo=caliber?'ammo_'+caliber:ZOMBIE_AMMO_IDS[Math.floor(this.random()*ZOMBIE_AMMO_IDS.length)];
     return [weapon,secondary,consumable,ammo];
   }
@@ -279,12 +284,14 @@ export class StageAuthority011 {
       const item=inventory.slots[slot].id,duration=ITEMS[item].duration;this.actions.set(id,{kind:'consume',item,slot,started:now,duration,damage_revision:a.damage_revision,position:[...a.position]});return this.success([{kind:'consume_started',player:id,item,duration}]);
     }
     if(type==='throw_grenade'){
-      const direction=request.direction,index=inventory.slots.findIndex(s=>s.id==='grenade');if(index<0||this.grenades.size>=32||!finite(direction)||Math.hypot(...direction)<Math.sqrt(.5)||Math.hypot(...direction)>Math.sqrt(2))return fail('Granada indisponível.');
+      const direction=request.direction,index=this.grenadeSlot(inventory,request.item);if(index<0||this.grenades.size>=32||!finite(direction)||Math.hypot(...direction)<Math.sqrt(.5)||Math.hypot(...direction)>Math.sqrt(2))return fail('Granada indisponível.');
       const ray=norm(direction),origin=plus(a.position,[0,1.35,0]);let target=plus(origin,ray.map(v=>v*.6));const hit=this.collision(origin,target);if(hit)target=plus(hit.position,ray.map(v=>v*-.12));
-      this.remove(inventory,index);this.actions.delete(id);const grenade=this.nextGrenade++;this.grenades.set(grenade,{id:grenade,owner:id,position:target,velocity:plus(ray.map(v=>v*13),[0,4.5,0]),explode_at:now+3});return this.success([{kind:'grenade_thrown',id:grenade,owner:id,position:[...target]}]);
+      const item=inventory.slots[index].id;this.remove(inventory,index);this.actions.delete(id);const grenade=this.nextGrenade++;this.grenades.set(grenade,{id:grenade,owner:id,item,position:target,velocity:plus(ray.map(v=>v*13),[0,4.5,0]),explode_at:now+ITEMS[item].fuse});return this.success([{kind:'grenade_thrown',id:grenade,owner:id,item,position:[...target]}]);
     }
     return fail('Ação desconhecida.');
   }
+  // Qual granada: a pedida, a selecionada ou a primeira comum/de impulso.
+  grenadeSlot(inventory,wanted){if(GRENADE_IDS.includes(wanted)){const exact=inventory.slots.findIndex(s=>s.id===wanted);if(exact>=0)return exact;}if(GRENADE_IDS.includes(inventory.slots[inventory.selected]?.id))return inventory.selected;for(const item of GRENADE_IDS){const slot=inventory.slots.findIndex(s=>s.id===item);if(slot>=0)return slot;}return -1;}
   collision(from,to){const difference=to.map((v,i)=>v-from[i]),size=Math.hypot(...difference);if(size<1e-6)return null;const direction=difference.map(v=>v/size),hit=this.world.block(from,direction,size);return hit?.hit&&hit.distance<size?{position:plus(from,direction.map(v=>v*hit.distance)),normal:hit.normal}:null;}
   step(delta,now){
     if(!Number.isFinite(delta)||delta<0||!Number.isFinite(now))return [];this.now=now;const events=[];
@@ -293,7 +300,7 @@ export class StageAuthority011 {
     }
     const elapsed=Math.min(delta,.25),steps=Math.max(1,Math.ceil(elapsed/.025)),dt=elapsed/steps;
     for(const [id,g]of this.grenades){for(let step=0;step<steps;step++){g.velocity[1]-=14*dt;const before=g.position,after=plus(before,g.velocity.map(v=>v*dt)),hit=this.collision(before,after);if(hit){const n=norm(hit.normal),dot=g.velocity.reduce((s,v,i)=>s+v*n[i],0);g.position=plus(hit.position,n.map(v=>v*.1));g.velocity=g.velocity.map((v,i)=>(v-2*dot*n[i])*.48);}else{const floor=this.height(after[0],after[2],-1000)+.1;if(after[1]<=floor){after[1]=floor;g.velocity[1]=Math.abs(g.velocity[1])*.42;g.velocity[0]*=.8;g.velocity[2]*=.8;if(Math.abs(g.velocity[1])<.35)g.velocity[1]=0;}g.position=after;}}
-      if(now>=g.explode_at){events.push({kind:'explosion',id,owner:g.owner,position:[...g.position],radius:7.5,damage:100});this.grenades.delete(id);this.revision++;}
+      if(now>=g.explode_at){events.push(g.item==='impulse_grenade'?{kind:'explosion',id,owner:g.owner,item:'impulse_grenade',position:[...g.position],radius:6,damage:0,impulse:17}:{kind:'explosion',id,owner:g.owner,position:[...g.position],radius:7.5,damage:100});this.grenades.delete(id);this.revision++;}
     }return events;
   }
   onZombieKilled(event,weapon='rifle',actorId=1){if(this.mode!=='zombies'||!event.killed||!finite(event.position)||this.random()>=ZOMBIE_AMMO_DROP_CHANCE)return;const ammo=ZOMBIE_AMMO_IDS[Math.min(ZOMBIE_AMMO_IDS.length-1,Math.floor(this.random()*ZOMBIE_AMMO_IDS.length))];this.spawnDrop(this.stack(ammo,this.item(ammo).drop_count),event.position,this.now,event.position);this.revision++;}
