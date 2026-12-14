@@ -110,7 +110,9 @@ Antes, árvores e casas sumiam ou trocavam de modelo todas juntas numa altura fi
 - `world_layout_012`: vista aérea com detalhe contínuo;
 - `features_008`: mapa acima do HUD;
 - `boot_loading_009`: agora parte do estado "já preparado"; a preparação tem teste próprio;
-- `houses.test.mjs`: novos interiores.
+- `houses.test.mjs`: novos interiores;
+- `zombies_rewards_012`: no Battle Royale agora só podem existir os zumbis corrompidos da floresta;
+- `mobile_controls`: o teste passa a começar com "Mira: segurar" (outro teste deixava "alternar" salvo na mesma pasta e ele falhava só na varredura).
 
 **Teste real no app:** abertura com dados limpos → carregamento → passeio de preparação (34 pontos) → lobby. A marca de "preparado" foi gravada, o cache de shaders tinha 32 MB e o perfil ficou com XP 0.
 
@@ -123,7 +125,22 @@ Configuração da rodada:
 
 O resultado está em `docs/varredura-0.2.0.txt`.
 
-VARREDURA_RESUMO
+| Versão | Testes | Passam na varredura |
+| --- | --- | --- |
+| 0.1.9 | 198 | 194 |
+| **0.2.0** | **201** | **190** |
+
+As 11 que não passaram na varredura foram rodadas de novo:
+
+| Teste | Situação |
+| --- | --- |
+| `online_room_wire_016`, `launcher_online_flow_016`, `loading_barrier_hotfix3_016` | Testes de dois processos; sozinhos falham, como antes. Com `tests/run_pair_016.sh` passam: 19/19 + 12/12, 29/29 + 3/3 e 6/6 + 4/4 |
+| `audio_system_014`, `flight_patch2`, `render_budget_019`, `launcher`, `online_world` | Dependem de tempo; falham só com 4 fatias disputando a CPU. Sozinhos: 146/146, 24/24, passa, 32/32 e 18/18. O `flight_patch2` também falha na 0.1.9 com a máquina ocupada |
+| `boot_loading_009` | Ajustado para a preparação da primeira abertura: 5/5 |
+| `zombies_rewards_012` | Ajustado para os zumbis corrompidos: 25/25 |
+| `mobile_controls` | Ajustado (configuração salva por outro teste): 117/117 |
+
+Ou seja: os 201 passam, sozinhos ou em par.
 
 ## 10. Limites honestos
 

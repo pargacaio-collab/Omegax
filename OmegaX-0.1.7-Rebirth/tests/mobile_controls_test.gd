@@ -3,6 +3,7 @@ extends SceneTree
 ## Injeta eventos pela mesma rota usada pelos eventos de toque do sistema.
 
 const ControlsScript = preload("res://scripts/mobile_controls.gd")
+const Settings = preload("res://scripts/user_settings.gd")
 
 var _controls
 var _failures := 0
@@ -59,6 +60,11 @@ func _mouse_button(button: MouseButton, point: Vector2, pressed: bool,
 
 
 func _run() -> void:
+	# Parte sempre dos padrões (outro teste pode ter deixado "aim_mode" em toggle na mesma pasta user://).
+	var saved_aim: Variant = Settings.get_value("aim_mode", "hold")
+	var saved_run: Variant = Settings.get_value("auto_run_enabled", true)
+	Settings.set_value("aim_mode", "hold")
+	Settings.set_value("auto_run_enabled", true)
 	root.size = Vector2i(1280, 720)
 	_controls = ControlsScript.new()
 	root.add_child(_controls)
@@ -559,6 +565,8 @@ func _run() -> void:
 
 	_controls.queue_free()
 	await process_frame
+	Settings.set_value("aim_mode", saved_aim)
+	Settings.set_value("auto_run_enabled", saved_run)
 	if _failures == 0:
 		print("Controles móveis: ", _checks, " verificações aprovadas.")
 	else:

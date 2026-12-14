@@ -81,7 +81,10 @@ func _test_waves() -> void:
 	br.configure(func(_x: float, _z: float): return 0.0)
 	br.set_mode("battle_royale")
 	for tick in 100: br.step(0.25, players, tick + 1)
-	check(br.enemies.is_empty(), "Battle Royale não recebe zumbis ambientais por fallback de modo.")
+	# 0.2.0: no Battle Royale só existem os zumbis corrompidos da Floresta Corrompida.
+	var only_corrupted := true
+	for id in br.enemies: only_corrupted = only_corrupted and bool(br.enemies[id].get("corrupted", false))
+	check(only_corrupted, "Battle Royale não recebe zumbis ambientais por fallback de modo (só os corrompidos da floresta).")
 	print("BALANCE_012 rifle_body_shots=", shots, " guaranteed_medium=", guaranteed_medium, " kills=", rules.kills)
 
 
