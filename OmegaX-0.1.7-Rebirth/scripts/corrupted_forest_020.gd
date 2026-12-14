@@ -20,6 +20,8 @@ var _crown_motes: CPUParticles3D
 var _light: OmniLight3D
 var _material: ShaderMaterial
 var _aerial := false
+var _near := true
+var _check_clock := 0.0
 
 
 func setup(center: Vector3, quality_profile: String = "balanced") -> void:
@@ -71,9 +73,32 @@ func configure_quality(profile: String) -> void:
 func set_aerial_view(value: bool) -> void:
 	_aerial = value
 	if not is_instance_valid(_mother_near): return
-	_motes.emitting = not value
-	_crown_motes.emitting = not value
+	_apply_motes()
 	_light.visible = _quality >= 2 and not value
+
+
+## 0.2.1: longe da floresta as faíscas param de ser simuladas (economia no celular).
+func _process(delta: float) -> void:
+	_check_clock += delta
+	if _check_clock < 0.5 or not is_instance_valid(_motes): return
+	_check_clock = 0.0
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if camera == null: return
+	var near: bool = camera.global_position.distance_to(global_position) < float(MOTE_RANGE[_quality]) + 40.0
+	if near != _near:
+		_near = near
+		_apply_motes()
+
+
+func is_simulating_motes() -> bool:
+	return is_instance_valid(_motes) and _motes.process_mode != Node.PROCESS_MODE_DISABLED
+
+
+func _apply_motes() -> void:
+	var active := _near and not _aerial
+	for particles in [_motes, _crown_motes]:
+		particles.emitting = active
+		particles.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 
 
 func get_mote_amount() -> int:

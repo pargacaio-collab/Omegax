@@ -230,9 +230,33 @@ def _ocean_calm_021() -> tuple[np.ndarray, dict]:
     return x, info
 
 
+def _mystic_nature_021():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("mystic_nature", os.path.join(os.path.dirname(__file__), "..", "audio021", "mystic_nature.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+# 0.2.1: árvore de cura, Floresta Corrompida e florestas normais (laços longos).
+NATURE_021 = ["audio/world_021/heal_tree_hum.wav", "audio/world_021/corrupted_forest_night.wav", "audio/world_021/forest_day.wav"]
+
+
+def _nature_021(path: str) -> tuple[np.ndarray, dict]:
+    x = _mystic_nature_021().build(path)
+    info = {"seconds": len(x) / dsp.SR, "rate": dsp.SR, "loop": True, "category": "ambient loop"}
+    info.update(dsp.stats(x))
+    info["seam_delta"] = round(float(abs(x[0] - x[-1])), 6)
+    info["active_rms_dbfs"] = info["rms_dbfs"]
+    info["origin"] = "synth"
+    return x, info
+
+
 def render(path: str) -> tuple[np.ndarray, dict]:
     if path == "audio/world_012/ocean_waves.wav":
         return _ocean_calm_021()
+    if path in NATURE_021:
+        return _nature_021(path)
     build, category, duration, loop = SOUNDS[path]
     seed = zlib.crc32(path.encode())
     r = dsp.Rand(seed)
@@ -271,7 +295,7 @@ def main(argv):
     if only and os.path.exists(manifest_path):
         manifest = json.load(open(manifest_path, encoding="utf-8"))
     entries = {e["file"]: e for e in manifest.get("files", [])}
-    for path in SOUNDS:
+    for path in list(SOUNDS) + NATURE_021:
         if only and only not in path:
             continue
         x, info = render(path)
@@ -283,7 +307,8 @@ def main(argv):
         entries[path] = info
         print(f"{path:58s} {info['seconds']:.3f}s pico {info['peak_dbfs']:6.1f} rms {info['rms_dbfs']:6.1f}")
     # 0.2.1: com filtro, mantém também as entradas da 0.1.9 (tools/rebirth/audio019).
-    manifest["files"] = [entries[p] for p in SOUNDS if p in entries] + ([e for p, e in entries.items() if p not in SOUNDS] if only else [])
+    ordered = list(SOUNDS) + NATURE_021
+    manifest["files"] = [entries[p] for p in ordered if p in entries] + ([e for p, e in entries.items() if p not in ordered] if only else [])
     json.dump(manifest, open(manifest_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(len(manifest["files"]), "sons no manifesto")
 

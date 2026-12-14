@@ -30,6 +30,9 @@ var _sky_material: ShaderMaterial
 var _sun: DirectionalLight3D
 var _moon: DirectionalLight3D
 var _environment: Environment
+# 0.2.1: dentro da Floresta Corrompida a neblina fica roxa e um pouco mais densa.
+var _mystic := 0.0
+var _fog_base := Color(0.64, 0.82, 1.0)
 var _water_materials: Array[ShaderMaterial] = []
 var _scene_materials: Array[ShaderMaterial] = []
 var _elapsed: float = 0.0
@@ -220,6 +223,7 @@ func _configure_environment() -> void:
 	_environment.fog_height_density = 0.0
 	_environment.fog_sky_affect = 0.0
 	_sky_material.set_shader_parameter("quality_level", float(_quality_level))
+	_apply_mystic()
 
 
 func _update_lighting(force_sky: bool = false) -> void:
@@ -252,6 +256,8 @@ func _update_lighting(force_sky: bool = false) -> void:
 	_environment.ambient_light_energy = lerpf(0.38, 0.78, _daylight)
 	_environment.fog_light_color = Color(0.045, 0.075, 0.16).lerp(Color(0.64, 0.82, 1.0), _daylight).lerp(Color(0.78, 0.48, 0.36), twilight * 0.30)
 	_environment.fog_light_energy = lerpf(0.50, 0.80, _daylight)
+	_fog_base = _environment.fog_light_color
+	if _mystic > 0.0: _apply_mystic()
 	# Uniforms do céu invalidam também o cubemap/reflexos. Dar tempo para a
 	# atualização incremental terminar evita reconstruí-lo antes de ficar pronto.
 	# Luz e sombras continuam no ritmo original; o deslocamento distante é suave.
@@ -301,3 +307,21 @@ func _update_water_material(material: ShaderMaterial) -> void:
 func _update_scene_material(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("sun_direction", _sun_direction)
 	material.set_shader_parameter("daylight", _daylight)
+
+
+## 0.2.1: peso 0..1 do ambiente místico (Floresta Corrompida). Só mexe na neblina.
+func set_mystic_weight(value: float) -> void:
+	value = clampf(value, 0.0, 1.0)
+	if absf(value - _mystic) < 0.01 and not (value == 0.0 and _mystic > 0.0): return
+	_mystic = value
+	_apply_mystic()
+
+
+func get_mystic_weight() -> float:
+	return _mystic
+
+
+func _apply_mystic() -> void:
+	if _environment == null: return
+	_environment.fog_density = (0.0006 if _quality_level >= 2 else 0.00045) * (1.0 + _mystic * 7.0)
+	_environment.fog_light_color = _fog_base.lerp(Color(0.52, 0.26, 0.84), _mystic * 0.6)

@@ -8,8 +8,9 @@ void vertex() {
 void fragment() {
  float edge = pow(max(0.0,1.0-abs(UV.x-.5)*2.0),.5);
  float pulse = (.72+.12*sin(TIME*1.25-UV.y*2.3))*(.42+.58*smoothstep(.10,.40,.5+.5*sin(UV.y*6.3)));
- vec3 violet = mix(vec3(.13,.018,.30),vec3(.49,.16,.81),edge);
+ // 0.2.1: veios de cura mais vivos (roxo claro brilhante).
+ vec3 violet = mix(vec3(.30,.06,.62),vec3(.92,.55,1.0),edge);
  vec3 ember = mix(vec3(.46,.055,.009),vec3(1.0,.36,.025),edge);
  ALBEDO = mix(violet,ember,burning)*pulse;
- EMISSION = mix(violet,ember,burning)*pulse*.6;
+ EMISSION = mix(violet,ember,burning)*pulse*.9;
 }

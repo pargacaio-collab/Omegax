@@ -11,6 +11,7 @@ const ENERGY_SHADER=preload("res://art/fig_energy_012.gdshader")
 const FIRE_SHADER=preload("res://art/fig_fire_012.gdshader")
 const SEA_AUDIO=preload("res://audio/world_012/ocean_waves.wav")
 const FIRE_AUDIO=preload("res://audio/world_012/fig_fire.wav")
+const NatureAmbience=preload("res://scripts/nature_ambience_021.gd")
 var _world:Node3D
 var _terrain:Node3D
 var _player:Node3D
@@ -21,6 +22,8 @@ var _sea:AudioStreamPlayer
 var _fire:AudioStreamPlayer3D
 var _clock:=0.0
 var _fire_mesh:SphereMesh
+var nature:Node3D
+const AURA_ACTIVE_DISTANCE:=110.0
 const OCEAN_VISUAL_HALF := 12000.0
 var _ocean_boundary_angles:=PackedFloat64Array()
 
@@ -52,10 +55,25 @@ func configure(world:Node3D) -> void:
 	_fire_mesh.height=6.0
 	_fire_mesh.radial_segments=12
 	_fire_mesh.rings=6
+	# 0.2.1: sons de natureza, som de cura e clima místico da Floresta Corrompida.
+	nature=NatureAmbience.new()
+	nature.name="NatureAmbience021"
+	add_child(nature)
+	nature.configure(world,self)
 
 func set_observer_target(target: Node3D) -> void:
 	# A perspectiva sonora acompanha o participante espectado, não o corpo morto.
-	if is_instance_valid(target):_player=target
+	if is_instance_valid(target):
+		_player=target
+		if is_instance_valid(nature):nature.set("_player",target)
+
+## 0.2.1: árvores de cura vivas (não queimando nem carbonizadas), para o som de cura.
+func get_healing_fig_positions() -> Array[Vector3]:
+	var result:Array[Vector3]=[]
+	for id in _figs:
+		if str(_fig_states.get(id,{}).get("state","healthy"))=="healthy":
+			result.append((_figs[id].root as Node3D).global_position)
+	return result
 
 
 var _aerial_key := Vector2i(-1, -1)
@@ -233,6 +251,8 @@ func _create_fig(id:int,point:Vector3) -> void:
 	energy.mesh=_build_ground_ring(point)
 	var material:=ShaderMaterial.new()
 	material.shader=ENERGY_SHADER
+	# 0.2.1: anel de cura mais vivo (destaca a árvore das outras).
+	material.set_shader_parameter("energy_color",Color(0.74,0.30,1.0,0.85))
 	energy.material_override=material
 	energy.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	tree.add_child(energy)
@@ -252,7 +272,7 @@ func _process(delta:float) -> void:
 	if _clock<.25 or not is_instance_valid(_player):return
 	_clock=0
 	var coast_distance := Coast.signed_distance(_player.global_position.x,_player.global_position.z)
-	var volume:=clampf((coast_distance+50.0)/65.0,0,1)
+	var volume:=clampf((coast_distance+50.0)/65.0,0,1)*sea_altitude_gain(_player.global_position)
 	# 0.2.1: mar calmo de 20 s; 4 dB abaixo para ficar de fundo, sem estourar.
 	_sea.volume_db=linear_to_db(maxf(.0001,volume)) - 27.5
 	var atmosphere:Node=_world.get("atmosphere")
@@ -265,12 +285,22 @@ func _process(delta:float) -> void:
 		var entry:Dictionary=_figs[id]
 		var distance:float=_player.global_position.distance_to(entry.root.global_position)
 		var state:=str(_fig_states.get(id,{}).get("state","healthy"))
+		# 0.2.1: faíscas da aura só simulam perto (longe só o brilho e as flores aparecem).
+		FigSculpture.Aura021.set_active((entry.healthy as Node3D).get_node_or_null("HealingAura") as Node3D,distance<AURA_ACTIVE_DISTANCE)
 		if state=="burning" and distance<nearest:
 			nearest=distance
 			_fire.global_position=entry.root.global_position+Vector3.UP*3
 			burning=distance<45
 	if burning and not _fire.playing:_fire.play()
 	elif not burning:_fire.stop()
+
+## 0.2.1: o mar só é ouvido perto do chão/da água. Na nave do Battle Royale (110 m)
+## e caindo alto ele fica mudo; volta suave ao descer abaixo de ~45 m.
+func sea_altitude_gain(at:Vector3) -> float:
+	var floor_y:=0.0
+	if is_instance_valid(_terrain) and _terrain.has_method("get_height"):
+		floor_y=maxf(float(_terrain.get_height(at.x,at.z)),0.0)
+	return 1.0-smoothstep(18.0,45.0,at.y-floor_y)
 
 static func _loop(source:AudioStreamWAV) -> AudioStreamWAV:
 	var stream:=source.duplicate() as AudioStreamWAV

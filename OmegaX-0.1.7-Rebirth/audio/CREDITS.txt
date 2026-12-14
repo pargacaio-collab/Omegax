@@ -45,6 +45,11 @@ cura, XP. Nenhum som de outro jogo comercial foi usado.
 de 20 s, também síntese própria (tools/rebirth/audio021/ocean_calm.py): fundo grave,
 ondas lentas em intervalos irregulares e espuma suave, sem estalos nem emenda audível.
 
+0.2.1: três laços de natureza, também síntese própria (tools/rebirth/audio021/mystic_nature.py):
+audio/world_021/heal_tree_hum.wav (árvore de cura: acorde calmo e sininhos de cristal),
+audio/world_021/corrupted_forest_night.wav (Floresta Corrompida: zumbido místico, grilos e
+brilhinhos de vaga-lume) e audio/world_021/forest_day.wav (florestas: folhas e passarinhos).
+
 A música Clássica é composição original do projeto; o MP3 Omega X Remix foi fornecido
 pelo criador. Ambos estão preservados byte a byte (audio/menu/MUSICAS_011.json).
 

@@ -31,7 +31,10 @@ func run() -> void:
 	var charred: Node3D = Fig.create(true)
 	root.add_child(living)
 	root.add_child(charred)
+	# Peças esculpidas (madeira, copa, veios) têm LOD. 0.2.1: as flores de luz, o
+	# coração e a aura são leves e usam só alcance de desenho (conferido abaixo).
 	for part in living.get_children() + charred.get_children():
+		if not part.name in ["SculptedWood", "FigLeafCanopy", "CreviceLight"]: continue
 		var visual := part as MeshInstance3D
 		check(Fig.lod_count(visual.mesh) >= 2, "%s precisa de pelo menos dois níveis de detalhe." % part.name)
 	var canopy := living.get_node("FigLeafCanopy") as MeshInstance3D
@@ -44,6 +47,11 @@ func run() -> void:
 	Fig.apply_draw_range(living, 0)
 	check(is_equal_approx(canopy.visibility_range_end, 240.0), "No Mínimo a figueira distante deixa de ser desenhada.")
 	check(canopy.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "No Mínimo a copa não projeta sombra.")
+	for label in ["HealingBlooms", "HealingHeart"]:
+		check(is_equal_approx((living.get_node(label) as GeometryInstance3D).visibility_range_end, 240.0), "No Mínimo %s some de longe junto com a árvore." % label)
+	var halo := living.get_node("HealingAura/HealingHalo") as GeometryInstance3D
+	check(halo.visibility_range_end > 0.0 and halo.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "A aura tem alcance de desenho e não projeta sombra.")
+	check((living.get_node("HealingAura/HealingMotes") as CPUParticles3D).amount <= 16, "No Mínimo a aura usa poucas faíscas.")
 	Fig.apply_draw_range(living, 2)
 	check(canopy.visibility_range_end == 0.0, "No Alto a figueira continua visível de qualquer distância.")
 	living.free()

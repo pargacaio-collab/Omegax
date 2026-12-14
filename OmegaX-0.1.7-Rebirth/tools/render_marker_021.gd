@@ -18,6 +18,7 @@ func _run() -> void:
 	for distance in [18.0, 70.0, 220.0]:
 		var vp := SubViewport.new()
 		vp.size = Vector2i(560, 360)
+		vp.own_world_3d = true
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		root.add_child(vp)
 		var env := WorldEnvironment.new()

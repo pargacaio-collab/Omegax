@@ -6,9 +6,23 @@ extends RefCounted
 const BARK_SHADER = preload("res://art/fig_bark_015.gdshader")
 const LEAF_SHADER = preload("res://art/fig_leaf_015.gdshader")
 const VEIN_SHADER = preload("res://art/fig_crevice_015.gdshader")
+# 0.2.1: árvore de cura renovada — cachos de flores de luz, frutos e coração de cristal.
+const BLOOM_SHADER = preload("res://art/healing_bloom_021.gdshader")
+const HEART_SHADER = preload("res://art/healing_heart_021.gdshader")
+const Aura021 = preload("res://scripts/healing_tree_aura_021.gd")
+const WOOD_COLOR := Color(.56,.50,.63)          # casca prateada-lilás (as árvores comuns são marrons)
+const CANOPY_TOP := Color(.40,.27,.60)
+const CANOPY_UNDER := Color(.19,.11,.31)
+const LEAF_COLOR := Color(.53,.37,.78)
+const HEART_AT := Vector3(.42,5.55,1.22)
 static var _wood: ArrayMesh
 static var _leaves: ArrayMesh
 static var _light: ArrayMesh
+static var _blooms: ArrayMesh
+static var _heart: ArrayMesh
+static var _bloom_material: ShaderMaterial
+static var _heart_material: ShaderMaterial
+static var _bloom_tool: SurfaceTool
 static var _bark_material: ShaderMaterial
 static var _char_material: ShaderMaterial
 static var _leaf_material: ShaderMaterial
@@ -28,7 +42,16 @@ static func create(charred := false) -> Node3D:
 		var veins := _instance("CreviceLight",_light,_light_material)
 		veins.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(veins)
-	root.set_meta("visual_asset","authored_fig_015")
+		var blooms := _instance("HealingBlooms",_blooms,_bloom_material)
+		blooms.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(blooms)
+		var heart := _instance("HealingHeart",_heart,_heart_material)
+		heart.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		heart.position = HEART_AT
+		heart.scale = Vector3.ONE * 1.5
+		root.add_child(heart)
+		root.add_child(Aura021.create())
+	root.set_meta("visual_asset","healing_tree_021" if not charred else "authored_fig_015")
 	return root
 
 static func conform_roots(root: Node3D, slope: Vector2) -> void:
@@ -47,6 +70,15 @@ static func conform_roots(root: Node3D, slope: Vector2) -> void:
 			root.set_meta("burning_crevice_material",ember)
 
 static func set_burning(root: Node3D, burning: bool) -> void:
+	var aura := root.get_node_or_null("HealingAura") as Node3D
+	if aura != null: aura.visible = not burning
+	var blooms := root.get_node_or_null("HealingBlooms") as MeshInstance3D
+	if blooms != null:
+		if not root.has_meta("burning_bloom_material"):
+			var hot := _bloom_material.duplicate() as ShaderMaterial
+			hot.set_shader_parameter("burning",1.0)
+			root.set_meta("burning_bloom_material",hot)
+		blooms.material_override = root.get_meta("burning_bloom_material") if burning else _bloom_material
 	var veins := root.get_node_or_null("CreviceLight") as MeshInstance3D
 	if veins != null:
 		veins.material_override = root.get_meta("burning_crevice_material",_burn_material) if burning else root.get_meta("living_crevice_material",_light_material)
@@ -73,6 +105,7 @@ static func _ensure_resources() -> void:
 	_wood_tool = _tool()
 	_leaf_tool = _tool()
 	_light_tool = _tool()
+	_bloom_tool = _tool()
 	# The irregular core remains inside the unchanged .85 m physical trunk.
 	_sweep([Vector3(0,-.20,0),Vector3(-.06,.35,.01),Vector3(.06,1.4,.02),Vector3(-.09,2.6,.06),Vector3(.06,3.55,-.02),Vector3(.12,4.45,-.08),Vector3(.55,5.44,-.39),Vector3(1.05,6.19,-.64),Vector3(1.42,6.86,-.88),Vector3(1.64,7.64,-1.07),Vector3(1.46,8.17,-1.30)], [.83,.79,.72,.67,.58,.45,.37,.27,.19,.10,.024], 15, 5, .4, 5)
 	# Buttresses join below the trunk surface and taper beneath terrain.
@@ -120,6 +153,7 @@ static func _ensure_resources() -> void:
 	]
 	for n in crowns.size():
 		_canopy(crowns[n][0],crowns[n][1],n)
+		_wisteria(crowns[n][0],crowns[n][1],n)
 	_wood_tool.index()
 	_leaf_tool.index()
 	_light_tool.index()
@@ -128,9 +162,15 @@ static func _ensure_resources() -> void:
 	_wood = _with_lods(_wood_tool.commit())
 	_leaves = _with_lods(_leaf_tool.commit())
 	_light = _with_lods(_light_tool.commit())
+	# Flores e frutos de luz: malha leve sem LOD (quads pequenos somem com a distância).
+	_blooms = _bloom_tool.commit()
+	_heart = _heart_mesh()
 	_wood_tool = null
 	_leaf_tool = null
 	_light_tool = null
+	_bloom_tool = null
+	_bloom_material = _material(BLOOM_SHADER)
+	_heart_material = _material(HEART_SHADER)
 	_bark_material = _material(BARK_SHADER)
 	_char_material = _material(BARK_SHADER)
 	_char_material.set_shader_parameter("charred",1.0)
@@ -162,6 +202,7 @@ static func apply_draw_range(root: Node3D, quality_level: int) -> void:
 			visual.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 			if quality_level == 0 and child.name == "FigLeafCanopy":
 				visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Aura021.apply_quality(root.get_node_or_null("HealingAura") as Node3D, quality_level)
 
 
 static func lod_count(mesh: Mesh) -> int:
@@ -217,7 +258,7 @@ static func _sweep(path: Array, radii: Array, sides: int, subdivisions: int, see
 		for sector in sides:
 			var next := (sector+1)%sides
 			var tone := .96+.04*sin(float(sector)*2.41+seed)+.02*sin(float(row)*.63)
-			var color := Color(.45,.355,.275)*tone
+			var color := WOOD_COLOR*tone
 			var uv_a := Vector2(float(sector)/float(sides),float(row)*.20)
 			var uv_b := Vector2(float(sector+1)/float(sides),float(row+1)*.20)
 			_smooth_quad(_wood_tool,rings[row][sector],rings[row][next],rings[row+1][next],rings[row+1][sector],normals[row][sector],normals[row][next],normals[row+1][next],normals[row+1][sector],color,uv_a,uv_b)
@@ -236,7 +277,7 @@ static func _sweep(path: Array, radii: Array, sides: int, subdivisions: int, see
 			var flute1 := 1.0+.09*sin(angle*5.0+seed)+.055*cos(angle*9.0+float(row+1)*.19+seed)
 			var a: Vector3 = f0[0]+radial0*(float(f0[3])*flute0+.009)
 			var b: Vector3 = f1[0]+radial1*(float(f1[3])*flute1+.009)
-			var width := (.009+.008*(.5+.5*sin(float(row)*.73+seed)))*minf(1.0,float(f0[3])*3.4)
+			var width := (.016+.014*(.5+.5*sin(float(row)*.73+seed)))*minf(1.0,float(f0[3])*3.4)
 			var across0: Vector3 = (-f0[1]*sin(a0)+f0[2]*cos(a0))*width
 			var across1: Vector3 = (-f1[1]*sin(a1)+f1[2]*cos(a1))*width
 			_smooth_quad(_light_tool,a-across0,a+across0,b+across1,b-across1,radial0,radial0,radial1,radial1,Color(1,1,1),Vector2(0,float(row)*.16+seed),Vector2(1,float(row+1)*.16+seed))
@@ -276,7 +317,7 @@ static func _canopy(center: Vector3, size: Vector3, seed: int) -> void:
 			if row in [2,3] and (sector+seed*3)%11==0: continue
 			var next := (sector+1)%SECTORS
 			var shade := .80+.20*(.5+.5*sin(float(seed*17+sector*5+row*11)))
-			var color := Color(.115,.265,.135)*shade
+			var color := CANOPY_TOP*shade
 			var na := (Vector3.UP+Vector3(cos(float(sector)*TAU/SECTORS),0,sin(float(sector)*TAU/SECTORS))*float(row)*.16).normalized()
 			var nb := (Vector3.UP+Vector3(cos(float(next)*TAU/SECTORS),0,sin(float(next)*TAU/SECTORS))*float(row)*.16).normalized()
 			_smooth_quad(_leaf_tool,rings[row][sector],rings[row][next],rings[row+1][next],rings[row+1][sector],na,nb,nb,na,color,Vector2(0,0),Vector2(1,1))
@@ -295,7 +336,7 @@ static func _canopy(center: Vector3, size: Vector3, seed: int) -> void:
 		for sector in SECTORS:
 			if row>0 and (sector+seed*3)%11==0: continue
 			var next := (sector+1)%SECTORS
-			_smooth_quad(_leaf_tool,underside[row][sector],underside[row][next],underside[row+1][next],underside[row+1][sector],Vector3.DOWN,Vector3.DOWN,Vector3.DOWN,Vector3.DOWN,Color(.068,.16,.078),Vector2.ZERO,Vector2.ONE)
+			_smooth_quad(_leaf_tool,underside[row][sector],underside[row][next],underside[row+1][next],underside[row+1][sector],Vector3.DOWN,Vector3.DOWN,Vector3.DOWN,Vector3.DOWN,CANOPY_UNDER,Vector2.ZERO,Vector2.ONE)
 	for n in 58:
 		var angle := float(n)*2.3999632+float(seed)*1.47
 		var radial := sqrt((float(n)+.5)/58.0)
@@ -331,9 +372,80 @@ static func _fig_leaf(at: Vector3, direction: Vector3, length: float, turn: floa
 	# Seven tapering fingers form the recognizable palmate fig-leaf edge.
 	var outline := [Vector2(0,-.55),Vector2(-.24,-.33),Vector2(-.69,-.13),Vector2(-.45,.10),Vector2(-.73,.40),Vector2(-.30,.35),Vector2(0,.98),Vector2(.28,.36),Vector2(.70,.45),Vector2(.45,.08),Vector2(.65,-.15),Vector2(.24,-.32)]
 	var tone := .83+.24*(.5+.5*sin(float(seed)*4.37))
-	var color := Color(.15,.315,.17)*tone
+	var color := LEAF_COLOR*tone
 	for n in outline.size():
 		var next := (n+1)%outline.size()
 		var a: Vector2 = outline[n]
 		var b: Vector2 = outline[next]
 		_triangle(_leaf_tool,at+normal*length*.10,at+(right*a.x+up*a.y)*length,at+(right*b.x+up*b.y)*length,color.lightened(.04 if n%3==0 else 0.0),normal)
+
+
+## 0.2.1: cachos pendentes de flores de luz (como glicínias) sob a borda de cada copa,
+## e frutos de luz. UV.y marca o quanto o ponto balança (0 no galho, 1 na ponta).
+static func _wisteria(center: Vector3, size: Vector3, seed: int) -> void:
+	for strand in 9:
+		var angle := float(strand)*TAU/9.0+float(seed)*.83
+		var radial := .55+.38*(.5+.5*sin(float(strand)*2.7+float(seed)))
+		var attach := center+Vector3(cos(angle)*size.x*radial,size.y*(-.44+.31*radial),sin(angle)*size.z*radial)
+		var length := 1.05+.85*(.5+.5*sin(float(strand)*4.1+float(seed)*1.9))
+		var phase := fmod(float(strand)*.137+float(seed)*.291,1.0)
+		var drift := Vector3(cos(angle),0,sin(angle))*.18
+		for step in 8:
+			var s := float(step)/7.0
+			var at := attach+Vector3.DOWN*length*s+drift*s*s
+			var radius := .17*(1.0-.55*s)
+			var tone := Color(.80,.56,1.0).lerp(Color(1.0,.46,.90),s)
+			_bloom_cross(at,radius,tone,phase,s)
+	for fruit in 5:
+		var angle := float(fruit)*2.3999+float(seed)*1.3
+		var radial := .25+.5*float(fruit)/4.0
+		var at := center+Vector3(cos(angle)*size.x*radial,size.y*(-.44+.31*radial)-.30,sin(angle)*size.z*radial)
+		_bloom_orb(at,.14,Color(1.0,.80,.98),fmod(float(fruit)*.21+float(seed)*.17,1.0))
+
+static func _bloom_cross(at: Vector3, radius: float, color: Color, phase: float, hang: float) -> void:
+	for turn in 2:
+		var side := Vector3(1,0,0) if turn == 0 else Vector3(0,0,1)
+		var top := at+Vector3.UP*radius*1.2
+		var bottom := at+Vector3.DOWN*radius*1.2
+		var left := at-side*radius
+		var right := at+side*radius
+		var normal := side.cross(Vector3.UP)
+		for tri in [[top,right,bottom],[top,bottom,left]]:
+			for point in tri:
+				_bloom_tool.set_normal(normal)
+				_bloom_tool.set_color(color)
+				_bloom_tool.set_uv(Vector2(phase,hang+(point.y-at.y)*.05))
+				_bloom_tool.add_vertex(point)
+
+static func _bloom_orb(at: Vector3, radius: float, color: Color, phase: float) -> void:
+	var tips := [Vector3.UP,Vector3.DOWN]
+	var ring := [Vector3.RIGHT,Vector3.BACK,Vector3.LEFT,Vector3.FORWARD]
+	for tip in tips:
+		for n in 4:
+			var a: Vector3 = ring[n]
+			var b: Vector3 = ring[(n+1)%4]
+			var tri := [tip,a,b] if tip.y > 0.0 else [tip,b,a]
+			var normal: Vector3 = (tip+a+b).normalized()
+			for point in tri:
+				_bloom_tool.set_normal(normal)
+				_bloom_tool.set_color(color)
+				_bloom_tool.set_uv(Vector2(phase,.25))
+				_bloom_tool.add_vertex(at+(point as Vector3)*radius)
+
+## Coração de cristal: bipirâmide hexagonal alongada (centrada na origem; o shader gira).
+static func _heart_mesh() -> ArrayMesh:
+	var tool := _tool()
+	var top := Vector3(0,.78,0)
+	var bottom := Vector3(0,-.62,0)
+	for n in 6:
+		var a := Vector3(cos(float(n)*TAU/6.0)*.36,.05,sin(float(n)*TAU/6.0)*.36)
+		var b := Vector3(cos(float(n+1)*TAU/6.0)*.36,.05,sin(float(n+1)*TAU/6.0)*.36)
+		for tri in [[top,b,a],[bottom,a,b]]:
+			var normal: Vector3 = ((tri[1]-tri[0]) as Vector3).cross(tri[2]-tri[0]).normalized()
+			if normal.dot((tri[0]+tri[1]+tri[2])/3.0) < 0.0:
+				tri = [tri[0],tri[2],tri[1]]
+				normal = -normal
+			for point in tri:
+				tool.set_normal(normal)
+				tool.add_vertex(point)
+	return tool.commit()
