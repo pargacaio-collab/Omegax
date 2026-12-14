@@ -43,6 +43,9 @@ var _buildings: Array = []
 var _live_clock := 0.0
 var _props: Array = []
 var _location_labels_drawn := 0
+## Onde cada nome de local foi desenhado no último quadro (usado pelos testes).
+var drawn_location_labels := {}
+var drawn_house_labels: Array = []
 var _poi_footprints: Array = [] # 0.2.0: construções reais dos locais.
 var _markers: Dictionary = {}
 var _refresh := 0.0
@@ -695,7 +698,14 @@ func get_location_labels_drawn() -> int:
 func _draw_locations(font: Font, rect: Rect2) -> void:
 	# Labels describe real building footprints; no separate fictional map is used.
 	_location_labels_drawn = 0
+	drawn_location_labels.clear()
+	drawn_house_labels.clear()
 	var occupied := {}
+	# 0.2.1: a escolha de qual casa recebe o rótulo usa uma grade fixa no MUNDO.
+	# Antes a grade era da tela; com o mapa rolando junto com o jogador a casa
+	# escolhida mudava e o nome parecia andar.
+	var bounds := _visible_world()
+	var world_cell := float(58 if expanded else 52) * bounds.size.x / maxf(1.0, rect.size.x)
 	for building in _buildings:
 		var at: Variant = building.get("position", Vector3.ZERO) if building is Dictionary else building
 		if building is Dictionary and building.get("transform") is Transform3D:
@@ -705,10 +715,11 @@ func _draw_locations(font: Font, rect: Rect2) -> void:
 		var point := world_to_map(at)
 		if not rect.grow(-20).has_point(point):
 			continue
-		var cell := Vector2i(point / (58 if expanded else 52))
+		var cell := Vector2i(floori(at.x / world_cell), floori(at.z / world_cell))
 		if occupied.has(cell):
 			continue
 		occupied[cell] = true
+		drawn_house_labels.append(at)
 		var title := Settings.tr_text("Casas", "Houses")
 		_foreground.draw_string_outline(font, point + Vector2(-14, -5), title, HORIZONTAL_ALIGNMENT_LEFT, 60, 10, 3, Color(0.03, 0.05, 0.08, 0.9))
 		_foreground.draw_string(font, point + Vector2(-14, -5), title, HORIZONTAL_ALIGNMENT_LEFT, 60, 10, Color(0.95, 0.98, 1.0))
@@ -723,9 +734,14 @@ func _draw_locations(font: Font, rect: Rect2) -> void:
 		var size_px := 11 if expanded else 10
 		var name := Settings.tr_text(str(site.name), str(site.name_en))
 		var width := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
-		var at := (point + Vector2(-width * 0.5, -8)).clamp(rect.position + Vector2(4, 14), rect.end - Vector2(width + 4, 4))
+		# 0.2.1: o nome fica preso ao local. Antes era empurrado para dentro da borda
+		# e deslizava junto com o mapa; agora, se não couber inteiro, só o ponto aparece.
+		var at := point + Vector2(-width * 0.5, -8)
+		if not Rect2(rect.position + Vector2(2, 12), rect.size - Vector2(4, 14)).encloses(Rect2(at - Vector2(0, size_px), Vector2(width, size_px + 4))):
+			continue
 		_foreground.draw_string_outline(font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, 3, Color(0.05, 0.02, 0.10, 0.92))
 		_foreground.draw_string(font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, Color("f0dcff"))
+		drawn_location_labels[str(site.name)] = {"label": at, "point": point}
 		_location_labels_drawn += 1
 
 
