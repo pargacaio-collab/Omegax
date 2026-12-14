@@ -174,54 +174,42 @@ Cada item abaixo foi confirmado como ausente procurando no código (scripts, cen
 | `wind_particles_019` | 20/20 |
 | `mantle_019` | 14/14 |
 | `lite_models_019` | 32/32 |
-| Servidor `fall019` | passa |
+| `weapons_019` (4 equipamentos novos) | 37/37 |
+| `poi_sites_019` (6 locais novos) | 98/98 |
+| `session_resume_019` (reconexão no celular) | 19/19 |
+| Servidor `fall019` e `resume019` | passam |
 
 **Outras suítes:**
 
 | Suíte | Resultado |
 | --- | --- |
-| Servidor Node | 173/173 (com os testes novos de dano de queda e táticas dos bots) |
+| Servidor Node | 180/180 |
 | `test_audio_018` (Python) | 8/8 |
 
-A varredura completa do Godot está na seção 5.
+**Testes antigos ajustados nesta rodada** (o contrato mudou porque agora há 9 armas e 6 locais novos; cada mudança tem comentário no teste): `weapons_005`, `features_005`, `world_009`, `houses_008`, `world_layout_012`, `clock_loot_patch4`, `chest_balance_hotfix_015`, `weapon_model_test`, `combat_009`, `weapon_polish_008`, `chest_patch2_015`.
 
-**Falha que já existia:** `launcher_online_flow_016` rodado sozinho dá 20/27, igual à versão anterior sem as mudanças desta entrega (conferido com `git stash`). Ele foi feito para rodar em par, com `tests/run_pair_016.sh`.
+**Defeito real achado por esses testes:** o ponto de chegada de alguns baús dos locais novos ficava a 3–4,5 m do baú, fora do alcance de abrir (3 m). Agora fica a 2,2 m.
 
 ## 5. Varredura completa (Godot)
 
 Configuração da rodada:
-- todos os 192 testes (185 antigos + 7 novos);
-- 3 fatias em paralelo, com tela virtual e OpenGL;
-- limite de 180 s por teste;
-- `user://` separado por fatia.
+- todos os 198 testes;
+- 4 fatias em paralelo, com tela virtual e OpenGL;
+- limite de 180 s por teste.
 
 A lista completa está em `docs/varredura-0.1.9.txt`.
 
 | Versão | Testes | Passam na varredura |
 | --- | --- | --- |
 | 0.1.8 | 185 | 182 |
-| **0.1.9** | **192** | **185** |
+| **0.1.9** | **198** | **194** |
 
-As 7 que não passaram na varredura, uma a uma:
+As 4 que não passaram na varredura:
 
-| Teste | O que era | Situação final |
-| --- | --- | --- |
-| `online_room_wire_016`, `launcher_online_flow_016`, `loading_barrier_hotfix3_016` | Testes de dois processos rodados sozinhos, como na 0.1.8 | Passam com `tests/run_pair_016.sh`, nos 5 modos |
-| `integration_009` | O teste esperava todos os sons no canal de efeitos e 6 controles na pausa. Agora vento, mar, fogo e rangidos vão para o canal Ambiente, e a pausa tem assistência de mira e mais 2 volumes | Teste atualizado ao contrato novo (com comentário): 44/44 |
-| `audio_render_015` | **Defeito real:** os tiros gravados tinham pico tão alto que, ao reamostrar no mixer, chegavam a 0,97 (quase estouro) | Teto dos tiros baixado para −2,5 dBFS, sem mudar o volume médio. 5 execuções seguidas: 402/402 |
-| `flight_patch2`, `mobile_controls` | Falharam só com 3 fatias disputando a CPU | Sozinhos passam sempre (3/3 e 5/5) |
-
-**Também passam:**
-
-| Suíte | Resultado |
+| Teste | Situação |
 | --- | --- |
-| Servidor Node | 170/170 |
-| `test_online.py` | passa |
-| `test_lan_integration.py` | passa |
-| `test_android_export_policy.py` | passa |
-| `test_android_standard_export` | passa |
-| `test_inspect_android_apk` | passa |
-| `test_audio_018` | 8/8 |
+| `online_room_wire_016`, `launcher_online_flow_016`, `loading_barrier_hotfix3_016` | Testes de dois processos; rodados sozinhos falham, como na 0.1.8. Com `tests/run_pair_016.sh` passam: 12/12, 3/3 e 4/4 |
+| `audio_system_014` | 145/146 só com 4 fatias disputando a CPU; sozinho dá 146/146 |
 
 ## 6. Limites honestos
 
