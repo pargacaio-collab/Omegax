@@ -12,9 +12,16 @@ const FLOOR_THICKNESS := 0.14
 const WINDOW_WIDTH := 1.80
 const WINDOW_BOTTOM := 1.00
 const WINDOW_TOP := 2.38
-const PAINTS := [Color(0.36, 0.63, 0.79), Color(0.88, 0.72, 0.37), Color(0.73, 0.43, 0.36),
-	Color(0.72, 0.80, 0.68), Color(0.42, 0.66, 0.58), Color(0.77, 0.59, 0.66),
-	Color(0.83, 0.77, 0.55), Color(0.57, 0.65, 0.77), Color(0.73, 0.79, 0.84)]
+## 0.2.1: visual novo das casas comuns (paredes, telhados, portas e janelas com a
+## MESMA colisão; o mapa dos bots não muda). Fachadas em tons pastel, telhado de cor
+## própria por casa, venezianas, floreiras, calhas, chaminé de pedra com potes,
+## porta colorida com almofadas, luminária e placa de número.
+const PAINTS := [Color("8FC3D9"), Color("F0D58C"), Color("E59C82"),
+	Color("A9D3A0"), Color("C7B3E0"), Color("F3E7C9"),
+	Color("9FD1C4"), Color("F2B8A2"), Color("B9C9E8")]
+const ROOFS_021 := [Color("A8442F"), Color("2F5D73"), Color("53703E"), Color("6A4E86"), Color("8A5A3B"), Color("3E4A5E")]
+const DOORS_021 := [Color("C0392B"), Color("1F6F8B"), Color("2E7D4F"), Color("7D3C98"), Color("D68910"), Color("34495E")]
+const SHUTTERS_021 := [Color("2E5E7E"), Color("7A4B2A"), Color("3D6B45"), Color("5E4380"), Color("8E3B32"), Color("44546A")]
 const SIDING: Texture2D = preload("res://art/houses/siding.png")
 const SIDING_NORMAL: Texture2D = preload("res://art/houses/siding_normal.png")
 const TILES: Texture2D = preload("res://art/houses/roof_tiles.png")
@@ -359,9 +366,11 @@ func _build_building(site: Dictionary, footprint: Vector2, style: int, number: i
 	_buffers.clear()
 	for key in MATERIAL_KEYS:
 		_buffers[key] = {"vertices": PackedVector3Array(), "normals": PackedVector3Array(), "indices": PackedInt32Array(), "uvs": PackedVector2Array(), "colors": PackedColorArray()}
-	_palette = {"facade": PAINTS[number % PAINTS.size()], "roof": Color(0.19, 0.25, 0.34) if style != 2 else Color(0.38, 0.26, 0.22),
-		"stone": Color(0.64, 0.47, 0.34), "trim": Color(0.94, 0.91, 0.80), "wood": Color(0.62, 0.43, 0.25),
+	_palette = {"facade": PAINTS[number % PAINTS.size()], "roof": ROOFS_021[number % ROOFS_021.size()],
+		"stone": Color(0.66, 0.60, 0.54), "trim": Color(0.97, 0.95, 0.89), "wood": Color(0.62, 0.43, 0.25),
 		"glass": Color(0.35, 0.65, 0.85, 0.34), "metal": Color(0.20, 0.23, 0.28), "cloth": Color(0.34, 0.50, 0.66), "dark": Color(0.13, 0.17, 0.20)}
+	_palette["shutter"] = SHUTTERS_021[(number + 2) % SHUTTERS_021.size()]
+	_palette["door"] = DOORS_021[(number + 4) % DOORS_021.size()]
 	var transform: Transform3D = site.transform
 	var group := Node3D.new()
 	group.name = ["SeasideCottage", "MeadowRanch", "GardenHouse"][style] + str(number + 1)
@@ -432,6 +441,7 @@ func _build_building(site: Dictionary, footprint: Vector2, style: int, number: i
 	_make_porch(body, floor_body, footprint, wall_height, style)
 	_make_interior(body, footprint, wall_height, number)
 	_make_weathering(body, footprint, number)
+	_decorate_021(body, footprint, wall_height, pitch, style, number)
 	var steps: Array = _make_steps(body, transform, footprint)
 	var visual := MeshInstance3D.new()
 	visual.name = "CombinedVisual"
@@ -507,6 +517,34 @@ func _window_wall(body: StaticBody3D, span: float, height: float, at: Vector3, l
 	_part(body, "WindowMullion", cross, at + Vector3.UP * (WINDOW_BOTTOM + WINDOW_TOP) * 0.5, "trim")
 	cross = Vector3(thickness + 0.06, WINDOW_TOP - WINDOW_BOTTOM, 0.065) if lateral else Vector3(0.065, WINDOW_TOP - WINDOW_BOTTOM, thickness + 0.06)
 	_part(body, "WindowMullion", cross, at + Vector3.UP * (WINDOW_BOTTOM + WINDOW_TOP) * 0.5, "trim")
+	_window_dress_021(body, opening, at, lateral, thickness)
+
+
+## 0.2.1: venezianas abertas dos dois lados e floreira (só visual, sem colisão).
+func _window_dress_021(body: StaticBody3D, opening: float, at: Vector3, lateral: bool, thickness: float) -> void:
+	var outward := Vector3(signf(at.x), 0, 0) if lateral else Vector3(0, 0, signf(at.z) if absf(at.z) > 0.01 else -1.0)
+	var along := Vector3(0, 0, 1) if lateral else Vector3(1, 0, 0)
+	var shutter: Color = _palette.get("shutter", Color("2E5E7E"))
+	var tall := WINDOW_TOP - WINDOW_BOTTOM + 0.08
+	var mid_y := (WINDOW_TOP + WINDOW_BOTTOM) * 0.5
+	for side in [-1.0, 1.0]:
+		var center: Vector3 = at + along * side * (opening * 0.5 + 0.30) + outward * (thickness * 0.5 + 0.045) + Vector3.UP * mid_y
+		var panel := Vector3(0.05, tall, 0.46) if lateral else Vector3(0.46, tall, 0.05)
+		_part(body, "Shutter", panel, center, "trim", false, false, Vector3.ZERO, shutter)
+		for slat in 2:
+			var slat_size := Vector3(0.03, 0.08, 0.38) if lateral else Vector3(0.38, 0.08, 0.03)
+			_part(body, "ShutterSlat", slat_size, center + outward * 0.03 + Vector3.UP * (-tall * 0.22 + float(slat) * tall * 0.44), "trim", false, false, Vector3.ZERO, shutter.darkened(0.22))
+	if not lateral and at.z < 0.0:
+		return   # a frente já tem as floreiras da varanda
+	var box_center := at + outward * (thickness * 0.5 + 0.20) + Vector3.UP * (WINDOW_BOTTOM - 0.16)
+	var box_size := Vector3(0.26, 0.24, opening * 0.9) if lateral else Vector3(opening * 0.9, 0.24, 0.26)
+	_part(body, "WindowBox", box_size, box_center, "wood", false, false)
+	var petals := [Color("E74C6F"), Color("F5D547"), Color("F4F1EA"), Color("B07CE8")]
+	var leaves_size := Vector3(0.24, 0.16, opening * 0.86) if lateral else Vector3(opening * 0.86, 0.16, 0.24)
+	_part(body, "BoxLeaves", leaves_size, box_center + Vector3.UP * 0.17, "cloth", false, false, Vector3.ZERO, Color("3F7A3A"))
+	for k in 4:
+		var spot := box_center + along * (float(k) - 1.5) * opening * 0.22 + Vector3.UP * 0.29
+		_part(body, "BoxFlower", Vector3(0.13, 0.12, 0.13), spot, "cloth", false, false, Vector3(0, float(k) * 0.7, 0), petals[k % petals.size()])
 
 
 func _make_porch(body: StaticBody3D, floor_body: StaticBody3D, size: Vector2, height: float, style: int) -> void:
@@ -754,3 +792,54 @@ func _make_weathering(body: StaticBody3D, footprint:Vector2, number:int) -> void
 		var window_x:float=side*(footprint.x+1.85)*.25
 		for segment in 2:
 			_part(body,"CrackedPane",Vector3(.025,.40,.018),Vector3(window_x+segment*.08,1.45+segment*.33,-footprint.y*.5-.028),"dark",false,true,Vector3(0,0,.34 if segment==0 else -.25),Color("65747A"))
+
+
+## 0.2.1: detalhes novos do exterior (só visuais; nenhuma colisão nova).
+func _decorate_021(body: StaticBody3D, size: Vector2, wall_height: float, pitch: float, style: int, number: int) -> void:
+	var width := size.x
+	var depth := size.y
+	var trim: Color = _palette.trim
+	var door_color: Color = _palette.door
+	# Testeiras (bargeboards) acompanhando a inclinação do telhado nas duas empenas.
+	for end in [-1.0, 1.0]:
+		for side in [-1.0, 1.0]:
+			var length := width * 0.5 / cos(pitch) + 0.62
+			var center: Vector3 = Vector3(side * width * 0.25, wall_height + width * 0.25 * tan(pitch) - 0.02, end * (depth * 0.5 + 0.43))
+			_part(body, "Bargeboard", Vector3(length, 0.22, 0.08), center, "trim", false, false, Vector3(0, 0, -side * pitch), trim)
+	# Calhas nos beirais e canos de descida nos cantos.
+	var gutter_color := Color("6F7A85")
+	for side in [-1.0, 1.0]:
+		var eave_x: float = side * (width * 0.5 + 0.34 + 0.32 * cos(pitch))
+		_part(body, "Gutter", Vector3(0.15, 0.13, depth + 0.86), Vector3(eave_x, wall_height - 0.10, 0), "metal", false, false, Vector3.ZERO, gutter_color)
+		for end in [1.0]:
+			_part(body, "Downpipe", Vector3(0.09, wall_height + 0.25, 0.09), Vector3(side * (width * 0.5 + 0.30), (wall_height - 0.25) * 0.5, end * (depth * 0.5 + 0.30)), "metal", false, false, Vector3.ZERO, gutter_color)
+	# Chaminé de pedra: faixa clara e dois potes de barro no topo.
+	var chimney_at := Vector3(width * 0.28, wall_height + width * 0.15 * tan(pitch) + 0.67, depth * 0.20)
+	_part(body, "ChimneyBand", Vector3(0.82, 0.12, 0.82), chimney_at + Vector3.UP * 0.55, "trim", false, false, Vector3.ZERO, trim)
+	for k in 2:
+		_part(body, "ChimneyPot", Vector3(0.17, 0.34, 0.17), chimney_at + Vector3(-0.14 + float(k) * 0.28, 1.10, 0), "stone", false, false, Vector3.ZERO, Color("B5603F"))
+	# Porta colorida (cobre a folha aberta) com almofadas e visor.
+	var door_center := Vector3(-0.925 + 0.03, 1.11, -depth * 0.5 + 0.58)
+	_part(body, "DoorSkin", Vector3(0.12, 2.20, 1.11), door_center, "trim", false, false, Vector3.ZERO, door_color)
+	for face in [-1.0, 1.0]:
+		for y in [0.55, 1.25]:
+			_part(body, "DoorPanel", Vector3(0.02, 0.55, 0.78), door_center + Vector3(face * 0.065, y - 1.11, 0), "trim", false, false, Vector3.ZERO, door_color.lightened(0.18))
+		_part(body, "DoorWindow", Vector3(0.02, 0.36, 0.62), door_center + Vector3(face * 0.065, 0.72, 0), "glass", false, false)
+	# Luminária de parede e placa com o número da casa ao lado da porta.
+	var lamp_at := Vector3(1.32, 2.05, -depth * 0.5 - 0.17)
+	_part(body, "WallLampArm", Vector3(0.06, 0.06, 0.20), lamp_at + Vector3(0, 0.12, 0.02), "metal", false, false, Vector3.ZERO, Color("2B2F36"))
+	_part(body, "WallLampGlass", Vector3(0.16, 0.24, 0.16), lamp_at + Vector3(0, 0, -0.06), "trim", false, false, Vector3.ZERO, Color("FFE3A1"))
+	_part(body, "WallLampCap", Vector3(0.22, 0.05, 0.22), lamp_at + Vector3(0, 0.14, -0.06), "metal", false, false, Vector3.ZERO, Color("2B2F36"))
+	_part(body, "HousePlaque", Vector3(0.34, 0.22, 0.03), Vector3(1.32, 1.62, -depth * 0.5 - 0.13), "trim", false, false, Vector3.ZERO, door_color.darkened(0.1))
+	for digit in 2:
+		_part(body, "PlaqueDigit", Vector3(0.05, 0.13, 0.012), Vector3(1.26 + float(digit) * 0.12, 1.62, -depth * 0.5 - 0.15), "trim", false, false, Vector3(0, 0, 0.15 * float((number + digit) % 3 - 1)), trim)
+	# Água-furtada (janela no telhado) nas casas térreas, de um lado do telhado.
+	if style != 2:
+		var roof_side: float = -1.0 if number % 2 == 0 else 1.0
+		var run := width * 0.22
+		var dormer := Vector3(roof_side * run, wall_height + (width * 0.5 - run) * tan(pitch) + 0.30, -depth * 0.12)
+		_part(body, "DormerWall", Vector3(0.95, 0.95, 1.25), dormer, "facade", false, false)
+		_part(body, "DormerWindow", Vector3(0.03, 0.55, 0.70), dormer + Vector3(roof_side * 0.49, 0.02, 0), "glass", false, false)
+		_part(body, "DormerFrame", Vector3(0.05, 0.68, 0.84), dormer + Vector3(roof_side * 0.475, 0.02, 0), "trim", false, false, Vector3.ZERO, trim)
+		for k in [-1.0, 1.0]:
+			_part(body, "DormerRoof", Vector3(1.20, 0.10, 0.78), dormer + Vector3(roof_side * 0.12, 0.60, k * 0.33), "roof", false, false, Vector3(k * 0.55, 0, 0))
