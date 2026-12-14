@@ -42,6 +42,8 @@ static var _shared_view_materials: Dictionary = {}
 static var _shared_sounds: Dictionary = {}
 static var _equip_times: Dictionary = {}
 static var _live_count: int = 0
+## 0.2.1: o lobby segura os modelos prontos enquanto está aberto (sem refazer ao clicar).
+static var _retained := false
 
 var _enabled: bool = true
 var _viewmodel: bool = false
@@ -163,8 +165,19 @@ func _notification(what: int) -> void:
 		_release_resources_if_unused()
 
 
+## Mantém (true) ou libera (false) os modelos prontos mesmo sem arma na tela.
+static func retain_shared(enabled: bool) -> void:
+	_retained = enabled
+	if enabled: _prepare_resources()
+	else: _release_resources_if_unused()
+
+
+static func is_retained() -> bool:
+	return _retained
+
+
 static func _release_resources_if_unused() -> void:
-	if _live_count == 0:
+	if _live_count == 0 and not _retained:
 		_shared_meshes.clear()
 		_shared_materials.clear()
 		_shared_view_materials.clear()

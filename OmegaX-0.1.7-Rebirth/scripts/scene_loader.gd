@@ -7,6 +7,8 @@ const Settings = preload("res://scripts/user_settings.gd")
 const LoadingOverlay = preload("res://scripts/loading_overlay_010.gd")
 const InstallScreen = preload("res://scripts/install_screen_021.gd")
 const Prepare = preload("res://scripts/game_prepare_020.gd")
+const LobbyWarmup = preload("res://scripts/lobby_warmup_021.gd")
+const LAUNCHER := "res://scenes/launcher.tscn"
 var _target := "res://scenes/launcher.tscn"
 var _bar: ProgressBar
 var _status: Label
@@ -15,6 +17,7 @@ var _loaded: PackedScene
 var _failed := false
 var _requested := false
 var _install: Control # 0.2.1: tela própria da instalação de conteúdo
+var _warm_lobby := false # 0.2.1: pré-carrega modelos e itens do lobby
 
 
 static func go(tree: SceneTree, path: String, caption: String = "") -> Error:
@@ -33,6 +36,7 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_target = str(get_tree().get_meta("omega_load_target", _target))
+	_warm_lobby = _target == LAUNCHER and LobbyWarmup.needed()
 	if bool(get_tree().get_meta(Prepare.META, false)):
 		await _build_install_screen()
 		return
@@ -125,20 +129,38 @@ func _process(delta: float) -> void:
 	var progress: Array = []
 	var state := ResourceLoader.load_threaded_get_status(_target, progress)
 	if state == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-		_bar.value = lerpf(_bar.value, float(progress[0]) * 95.0 if not progress.is_empty() else 15.0, 0.12)
+		var share := 60.0 if _warm_lobby else 95.0
+		_bar.value = lerpf(_bar.value, float(progress[0]) * share if not progress.is_empty() else 15.0, 0.12)
 		if _install != null: _install.set_phase("load", _bar.value / 100.0, Settings.tr_text("Carregando o mapa do Battle Royale", "Loading the Battle Royale map"))
 	elif state == ResourceLoader.THREAD_LOAD_LOADED:
-		_bar.value = 100
+		_bar.value = 60 if _warm_lobby else 100
 		if _install != null: _install.set_phase("load", 1.0)
 		if _elapsed > 0.5:
 			set_process(false)
 			_loaded = ResourceLoader.load_threaded_get(_target) as PackedScene
 			if _loaded == null:
 				_fail(ERR_FILE_CORRUPT)
+			elif _warm_lobby:
+				_prepare_lobby()
 			else:
 				_finish.call_deferred()
 	elif state == ResourceLoader.THREAD_LOAD_FAILED:
 		_fail(ERR_CANT_OPEN)
+
+
+## 0.2.1: monta escondido cada skin, arma, faca, envelope, emote e asa-delta antes
+## de abrir o lobby (a barra vai de 60% a 100%).
+func _prepare_lobby() -> void:
+	var warmup := LobbyWarmup.new()
+	warmup.name = "LobbyWarmup021"
+	add_child(warmup)
+	if _status != null and _install == null:
+		_status.text = Settings.tr_text("Preparando skins, armas e itens do lobby…", "Preparing lobby skins, weapons and items…")
+	warmup.progressed.connect(func(value: float):
+		if _bar != null: _bar.value = lerpf(60.0, 100.0, value))
+	await warmup.run()
+	warmup.queue_free()
+	_finish.call_deferred()
 
 
 func _finish() -> void:

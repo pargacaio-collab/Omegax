@@ -21,7 +21,8 @@ func render(kind: String, id: String) -> void:
 		preview.set_emote(id)
 		var animation_name := StringName("emote_" + id)
 		preview.avatar.animation_player.play(animation_name)
-		var pose := {"shuffle_011": 0.0625, "robot_011": 0.18, "moonwalk_011": 0.125, "disco_011": 0.125, "sync_011": 0.25, "hiphop_011": 0.0625, "festival_011": 0.0625, "fusion_011": 0.20}
+		# 0.2.1: momentos mais expressivos das coreografias novas.
+		var pose := {"shuffle_011": 0.10, "robot_011": 0.20, "moonwalk_011": 0.15, "disco_011": 0.30, "sync_011": 0.0625, "hiphop_011": 0.25, "festival_011": 0.0625, "fusion_011": 0.25}
 		preview.avatar.animation_player.seek(preview.avatar.animation_player.get_animation(animation_name).length * float(pose.get(id, 0.3)), true)
 		preview.avatar._process(0.0)
 	elif kind == "skin":
