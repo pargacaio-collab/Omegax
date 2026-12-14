@@ -174,6 +174,10 @@ func _ready() -> void:
 	preload("res://scripts/game_prepare_020.gd").restore_audio(get_tree())
 	_restore_ui_resolution()
 	Settings.apply_display()
+	# 0.2.1: lobby parado por 10 s desenha a 30 FPS (menos calor); um toque volta ao normal.
+	var throttle := preload("res://scripts/idle_throttle_021.gd").new()
+	throttle.name = "IdleThrottle021"
+	add_child(throttle)
 	var saved_mode := str(get_tree().get_meta("game_mode", "explore"))
 	if session != null:
 		saved_mode = str(session.get("game_mode"))
