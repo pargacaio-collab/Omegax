@@ -1,7 +1,8 @@
 extends SceneTree
 const Authority = preload("res://scripts/stage_authority_011.gd")
 const Items = preload("res://scripts/item_catalog_011.gd")
-const TYPES := ["rifle", "smg", "shotgun", "sniper", "heavy", "melee"]
+# 0.1.9: as três armas novas entram com o mesmo peso (9 categorias equiprováveis).
+const TYPES := ["rifle", "smg", "shotgun", "sniper", "heavy", "melee", "dmr", "tactical_shotgun", "compact_smg"]
 var checks := 0
 var failures := 0
 
@@ -49,13 +50,19 @@ func run() -> void:
 			if not caliber.is_empty(): compatible = compatible and chosen[3] == "ammo_" + caliber
 		check(valid and unique and compatible, mode + ": 60,000 selections have four valid items, no repeated weapon and useful ammunition")
 		for type in TYPES:
-			check(absi(int(primary[type]) - 10000) < 450, mode + ": equal primary category " + type)
+			check(absi(int(primary[type]) - 60000 / TYPES.size()) < 400, mode + ": equal primary category " + type)
 		var secondary_total := 0
 		for amount in secondary.values(): secondary_total += int(amount)
 		for type in TYPES:
-			check(absf(float(secondary[type]) - secondary_total / 6.0) < 240, mode + ": equal secondary category " + type)
+			check(absf(float(secondary[type]) - secondary_total / float(TYPES.size())) < 240, mode + ": equal secondary category " + type)
+		# 0.1.9: a munição segue o calibre das armas sorteadas. Com 8 armas de fogo, leve,
+		# média e cartuchos servem duas armas cada (2/8 das amostras) e pesada/cinta uma (1/8).
+		var users := {}
+		for type in TYPES:
+			var caliber := Items.ammo_for_weapon(type)
+			if not caliber.is_empty(): users["ammo_" + caliber] = int(users.get("ammo_" + caliber, 0)) + 1
 		for type in Items.AMMO_DROPS:
-			check(absi(int(ammo[type]) - 12000) < 600, mode + ": equal ammunition category " + type)
+			check(absf(float(ammo[type]) - 60000.0 * int(users.get(type, 0)) / 8.0) < 600.0, mode + ": ammunition follows weapon calibers " + type)
 		print("CHEST_BALANCE_SAMPLE ", mode, " primary=", JSON.stringify(primary), " secondary=", JSON.stringify(secondary), " ammo=", JSON.stringify(ammo))
 	var stage := make_stage("battle_royale")
 	var opened_ok := true

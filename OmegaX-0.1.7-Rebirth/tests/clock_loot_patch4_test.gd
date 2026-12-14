@@ -45,7 +45,8 @@ func run() -> void:
  stage.configure(4404,"battle_royale",[Vector3.ZERO],func(_x,_z):return 0.0)
  stage.ensure_player(2,{"alive":true,"health":100,"shield":0,"damage_revision":0,"position":Vector3.ZERO})
  stage.chests={1:{"id":1,"position":Vector3.ZERO,"opened":false}}
- var counts := {"rifle":0,"smg":0,"shotgun":0,"sniper":0,"heavy":0,"melee":0}
+ # 0.1.9: nove tipos equiprováveis (DMR, escopeta tática e SMG compacta entraram).
+ var counts := {"rifle":0,"smg":0,"shotgun":0,"sniper":0,"heavy":0,"melee":0,"dmr":0,"tactical_shotgun":0,"compact_smg":0}
  var usable := true
  for index in 10000:
   stage.chests[1].opened=false;stage.drops.clear()
@@ -54,9 +55,9 @@ func run() -> void:
   if not stage.drops.is_empty(): counts[stage.drops.values()[0].item]+=1
  check(usable,"10000baús reais geram arma, recursos e munição válida")
  var balanced := true
- for amount in counts.values(): balanced = balanced and absf(float(amount)-10000.0/6.0)<220.0
+ for amount in counts.values(): balanced = balanced and absf(float(amount)-10000.0/9.0)<190.0
  check(balanced,"Armas de fogo e faca têm seleção principal uniforme")
- check(counts.size()==6 and counts.melee>0,"Faca é um item coletável da mesma seleção dos cinco tipos de arma")
+ check(counts.size()==9 and counts.melee>0,"Faca é um item coletável da mesma seleção dos cinco tipos de arma")
  check(Items.CHEST_WEIGHTS.sniper==Items.CHEST_WEIGHTS.melee and Items.CHEST_WEIGHTS.heavy==Items.CHEST_WEIGHTS.rifle,"Seleção secundária também mantém pesos iguais das armas")
  print("PATCH4_CLOCK_STARTS ",starts," all_periods=",periods.keys())
  print("PATCH4_WEAPON_SELECTION ",JSON.stringify(counts))

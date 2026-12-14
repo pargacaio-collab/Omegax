@@ -43,10 +43,14 @@ func _run() -> void:
 	var counts: Dictionary = props.get_counts()
 	# O sorteio continua com 360 arbustos, 64 afloramentos e 18 carros; a ilha
 	# remove só o que cairia na praia esculpida, sem mover os demais.
+	# 0.1.9: os locais novos (POIs) também retiram o que cairia dentro deles e
+	# acrescentam colisões próprias, contadas à parte.
 	var removed: Dictionary = props.get_coastal_removals()
-	_check(counts.bush + int(removed.get("bush", 0)) == 360 and counts.rock + int(removed.get("rock", 0)) == 64 and counts.car == 18 and counts.bush > 250 and counts.rock > 40, "O mapa contém 360 arbustos, 64 afloramentos e 18 carros abandonados.")
-	_check(props._bodies.size() == counts.car + counts.rock and props.get_obstacle_boxes().size() == counts.car * 2 and props.get_convex_obstacles().size() == counts.rock, "Carros e rochas usam corpos estáticos e colisões simplificadas compartilhadas com a autoridade.")
-	_check(props.get_exclusion_regions().size() == counts.car + counts.rock, "Grama pode excluir carrocerias e afloramentos sem remover folhagem dos arbustos.")
+	var poi_removed: Dictionary = props.get_poi_removals()
+	var sites: Node3D = props.poi_sites
+	_check(counts.bush + int(removed.get("bush", 0)) + int(poi_removed.get("bush", 0)) == 360 and counts.rock + int(removed.get("rock", 0)) + int(poi_removed.get("rock", 0)) == 64 and counts.car + int(poi_removed.get("car", 0)) == 18 and counts.bush > 250 and counts.rock > 40, "O mapa contém 360 arbustos, 64 afloramentos e 18 carros abandonados.")
+	_check(props._bodies.size() == counts.car + counts.rock and props.get_obstacle_boxes().size() - sites.get_obstacle_boxes().size() == counts.car * 2 and props.get_convex_obstacles().size() - sites.get_convex_obstacles().size() == counts.rock, "Carros e rochas usam corpos estáticos e colisões simplificadas compartilhadas com a autoridade.")
+	_check(props.get_exclusion_regions().size() - sites.get_exclusion_regions().size() == counts.car + counts.rock, "Grama pode excluir carrocerias e afloramentos sem remover folhagem dos arbustos.")
 	_check(not props.is_processing() and not props.is_physics_processing(), "Cenário não reconstrói geometria nem física por quadro.")
 	var valid := true
 	var outer := 0

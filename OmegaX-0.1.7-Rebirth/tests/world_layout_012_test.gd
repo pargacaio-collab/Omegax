@@ -70,7 +70,8 @@ func run():
 	check(surrounded,"Cada clareira tem pelo menos seis árvores próximas em três direções.")
 	check(canopy,"Copas comuns não intersectam a copa da figueira.")
 	var candidates:=Loot.build(terrain,houses,forest,props)
-	check(candidates.size()==101,"A nova costa realoca os candidatos inválidos e preserva os 101 pontos de loot.")
+	# 0.1.9: aos 101 pontos somam-se os 11 baús fixos dos locais novos (POIs).
+	check(candidates.size()==101+candidates.filter(func(c):return c.kind=="poi").size() and candidates.size()==112,"A nova costa realoca os candidatos inválidos e preserva os 101 pontos de loot.")
 	var indoor:=0
 	var groups:Dictionary={}
 	var approaches:=true

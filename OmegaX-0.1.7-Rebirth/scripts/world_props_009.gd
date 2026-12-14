@@ -36,6 +36,7 @@ var _buffers: Dictionary = {}
 var _coast_removed := {"car":0,"rock":0,"bush":0}
 ## 0.1.9: locais novos do mapa (laboratório, bunker, armazéns, usina, posto e floresta corrompida).
 var poi_sites: Node3D
+var _poi_removed := {}
 
 
 func _ready() -> void:
@@ -172,9 +173,12 @@ func get_poi_loot_points() -> Array:
 ## do sorteio (sem refazer o sorteio, que mudaria todos os outros objetos).
 func _filter_poi_props() -> void:
 	var kept: Array[Dictionary] = []
+	_poi_removed = {}
 	for record in _records:
 		var at: Vector3 = record.position
-		if Layout.poi_at(Vector2(at.x, at.z), 3.0) >= 0: continue
+		if Layout.poi_at(Vector2(at.x, at.z), 3.0) >= 0:
+			_poi_removed[record.type] = int(_poi_removed.get(record.type, 0)) + 1
+			continue
 		kept.append(record)
 	_records = kept
 
@@ -319,6 +323,11 @@ func is_coastal_placement_valid(record: Dictionary) -> bool:
 
 func get_coastal_removals() -> Dictionary:
 	return _coast_removed.duplicate()
+
+
+## 0.1.9: quantos objetos do sorteio caíram dentro de um local novo e foram retirados.
+func get_poi_removals() -> Dictionary:
+	return _poi_removed.duplicate()
 
 
 func _prepare_meshes() -> void:

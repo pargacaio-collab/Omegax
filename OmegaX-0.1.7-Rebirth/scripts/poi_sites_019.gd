@@ -272,6 +272,9 @@ func _footprint(center: Vector3, half: Vector2, yaw: float) -> void:
 func _loot_point(x: float, z: float, approach_x: float, approach_z: float, facing := 0.0) -> void:
 	var at := _site_transform * Vector3(x, 0, z)
 	var from := _site_transform * Vector3(approach_x, 0, approach_z)
+	# A chegada fica no mesmo rumo, mas a 2.2 m: dentro do alcance real (3 m) de abrir o baú.
+	var flat := Vector3(from.x - at.x, 0, from.z - at.z)
+	if flat.length() > 2.2: from = Vector3(at.x, 0, at.z) + flat.normalized() * 2.2
 	at.y = _terrain.get_height(at.x, at.z)
 	from.y = _terrain.get_height(from.x, from.z)
 	_loot.append({"position": at, "approach": from, "yaw": _site_transform.basis.get_euler().y + facing})

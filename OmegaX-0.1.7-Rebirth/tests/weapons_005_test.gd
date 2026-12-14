@@ -44,7 +44,8 @@ func _test_inventory() -> void:
 	var rules := Rules.new()
 	rules.create_room(2, 0.0)
 	var state: Dictionary = rules.get_state(2)
-	check(Catalog.all_ids().size() == 6 and Catalog.default_magazines().size() == 6, "Inventário contém cinco armas e faca.")
+	# 0.1.9: DMR, escopeta tática e SMG compacta entraram no arsenal (8 armas de fogo + faca).
+	check(Catalog.all_ids().size() == 9 and Catalog.default_magazines().size() == 9, "Arsenal contém oito armas de fogo e faca.")
 	check(not rules.equip(2, "inventada", 1.0), "Servidor rejeita arma inexistente.")
 	check(not rules.equip(1000, "smg", 1.0), "Jogador fora de sala não pode equipar.")
 	check(rules.shoot(2, Vector3.UP, 1, 2.0).ok and state.ammo == 29, "Disparar consome apenas munição da arma equipada.")

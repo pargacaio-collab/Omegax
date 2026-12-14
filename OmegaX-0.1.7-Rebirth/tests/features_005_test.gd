@@ -52,8 +52,10 @@ func run() -> void:
 	game.player.set_physics_process(false)
 	# Esta fixture cobre o arsenal inteiro. No jogo, os quatro slots restantes
 	# começam vazios e essas armas precisam ser obtidas através do loot.
+	# 0.1.9: o arsenal tem 9 armas, mas o inventário só comporta seis itens;
+	# esta fixture continua cobrindo as seis originais (as novas estão em weapons_019).
 	var inventory: RefCounted = game.stage_one.authority.inventories[1]
-	for id in Catalog.all_ids():
+	for id in ["rifle", "smg", "shotgun", "sniper", "heavy", "melee"]:
 		if not inventory.has_weapon(id):
 			check(bool(inventory.add_item(Items.make_stack(id)).ok), "Fixture concede a arma real para testar: " + str(id))
 	game.stage_one._publish_local()

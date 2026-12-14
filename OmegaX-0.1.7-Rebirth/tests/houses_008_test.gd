@@ -26,7 +26,8 @@ func run() -> void:
 	await physics_frame
 	await physics_frame
 	check(houses.get_building_count() == 9, "Todos os nove lotes precisam conter uma casa nova.")
-	check(Layout.get_building_clearings().size() == 9, "Os lotes são reservados antes da floresta.")
+	# 0.1.9: além dos 9 lotes, cada local novo (POI) também reserva sua clareira.
+	check(Layout.get_building_clearings().size() == 9 + Layout.POI_SITES.size(), "Os lotes são reservados antes da floresta.")
 	var styles: Dictionary = {}
 	var names_are_new := true
 	var clearings := true

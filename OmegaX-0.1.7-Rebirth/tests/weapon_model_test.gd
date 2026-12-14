@@ -70,7 +70,10 @@ func run() -> void:
 			settle(view)
 			check(absf(vm.position.x) < 0.001 and not view.is_processing(), id + ": ADS centralizado deve parar processamento ocioso FP.")
 			if id != "sniper":
-				check(absf(vm.to_global(vm.get_node("FrontSight").position).x) < 0.001,
+				# 0.1.9: DMR (luneta) e escopeta tática (red dot) não têm massa de mira; a lente
+				# fica no eixo x=0 do modelo e é fundida às peças "Detail", então o eixo é medido direto.
+				var sight_local: Vector3 = vm.get_node("FrontSight").position if vm.has_node("FrontSight") else Vector3(0, 0.22, -0.25)
+				check(absf(vm.to_global(sight_local).x) < 0.001,
 						id + ": mira frontal deve ficar no eixo da câmera.")
 			else:
 				check(vm.find_children("ScopeRing*", "MeshInstance3D", false, false).size() == 2,
