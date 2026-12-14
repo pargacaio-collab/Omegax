@@ -75,7 +75,7 @@ func configure(world: Node3D, session: Node, combat: Node) -> void:
 	_ship_audio.stream=_loop(ENGINE_AUDIO)
 	_ship_audio.unit_size=30
 	_ship_audio.max_distance=220
-	_ship_audio.volume_db=-21
+	_ship_audio.volume_db=-26 # 0.2.1: som da nave mais leve e mais baixo
 	ship.add_child(_ship_audio)
 	_wind_audio=AudioStreamPlayer.new()
 	_wind_audio.bus=&"SFX"

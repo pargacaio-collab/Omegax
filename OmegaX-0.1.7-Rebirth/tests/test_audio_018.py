@@ -39,7 +39,8 @@ class Audio018(unittest.TestCase):
         listed = {entry["file"] for entry in self.entries}
         shipped = {p.relative_to(ROOT).as_posix() for p in (ROOT / "audio").rglob("*.wav")}
         self.assertEqual(listed, shipped)
-        self.assertEqual(len(listed), 132)
+        # 0.1.9 somou os sons das armas e locais novos: 145 efeitos.
+        self.assertEqual(len(listed), 145)
 
     def test_bytes_match_manifest_hash(self):
         for entry in self.entries:

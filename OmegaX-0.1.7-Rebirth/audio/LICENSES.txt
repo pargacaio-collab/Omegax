@@ -16,18 +16,19 @@ licença de cada pacote; cada arquivo é conferido por SHA-256 em
 tools/rebirth/audio019/sources_019.py):
 
   * Ben Burnes — Bottle Plops. Domínio público (CC0). (1 arquivo)
-  * Ben Burnes — Fans and Drones. Domínio público (CC0). (2 arquivos)
+  * Ben Burnes — Fans and Drones. Domínio público (CC0). (1 arquivo)
   * Ben Burnes — Micro Pack Organic Wooshes. Domínio público (CC0). (2 arquivos)
   * Ben Burnes — Pill Bottles. Domínio público (CC0). (2 arquivos)
   * Ben Burnes — Smol Mechanisms. Domínio público (CC0). (6 arquivos)
   * Kenney — Impact Sounds (kenney.nl). CC0 1.0. (27 arquivos)
   * Kenney — Interface Sounds (kenney.nl). CC0 1.0. (11 arquivos)
   * Kenney — RPG Audio (kenney.nl). CC0 1.0. (16 arquivos)
+  * Kenney — Sci-fi Sounds (kenney.nl). CC0 1.0. (1 arquivo, 0.2.1)
   * Pacote "100 CC0 SFX #2". CC0 1.0. (7 arquivos)
   * Pacote "100 CC0 SFX". CC0 1.0. (2 arquivos)
   * Pacote "25 CC0 bang/firework SFX". CC0 1.0. (2 arquivos)
   * Pacote "40 CC0 water/splash/slime SFX". CC0 1.0. (15 arquivos)
-  * Pacote "50 CC0 sci-fi SFX". CC0 1.0. (3 arquivos)
+  * Pacote "50 CC0 sci-fi SFX". CC0 1.0. (1 arquivo)
   * Pacote "80 CC0 creature SFX #2". CC0 1.0. (2 arquivos)
   * Pacote "80 CC0 creature SFX". CC0 1.0. (4 arquivos)
   * Red Eclipse — ambiências CC0. CC0 1.0. (1 arquivo)
@@ -39,6 +40,10 @@ tools/rebirth/audio019/sources_019.py):
 "100 CC0 SFX #2", loops de água) com o baque do pé molhado e um respingo real baixo,
 no lugar do respingo agudo de "slime". Abrir/fechar o inventário passou a soar como
 mochila (zíper + couro/tecido) em vez do bipe de interface.
+
+0.2.1: o motor da nave deixou de usar a turbina/máquina industrial (achada "estrondosa")
+e virou um zumbido suave de nave (Kenney Sci-fi Sounds) com sopro de ar macio, sem grave
+pesado, e toca mais baixo no jogo.
 
 As gravações foram cortadas, mudadas de tom, combinadas em camadas, comprimidas e
 niveladas pelo gerador tools/rebirth/audio019/build.py (recriável: baixa as fontes,

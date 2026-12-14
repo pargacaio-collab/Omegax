@@ -426,14 +426,16 @@ def fire_loop(r, dur):
     return np.tile(x, reps)
 
 
-SCIFI = LAV + "50-cc0-sci-fi-sfx/"
+
+
+KENNEY_SCIFI = LAV + "sci-fi-sounds/Audio/"
 
 
 def ship_engine(r, dur):
-    """Nave de transporte (0.1.9 revisada): turbina sci-fi na faixa média + corpo de
-    ventilador de fornalha um pouco mais agudo + sopro do duto de ar. A versão anterior
-    tinha 92% da energia abaixo de 80 Hz: o alto-falante do celular não reproduz esse
-    grave e distorcia ("som estourado"). Agora quase tudo fica entre 120 Hz e 3 kHz."""
+    """Nave de transporte (0.2.1): som leve. O jogador achou a turbina/máquina industrial
+    das versões anteriores "estrondosa". Agora é um zumbido suave de nave (Kenney Sci-fi
+    Sounds, CC0, engineCircular_000, o mais estável do pacote) bem filtrado, com um sopro
+    de ar macio por cima. Sem grave pesado (< 200 Hz) e sem agudo áspero (> 2,4 kHz)."""
     n = dsp.samples(dur)
     t = np.arange(n) / dsp.SR
 
@@ -441,22 +443,13 @@ def ship_engine(r, dur):
         reps = int(np.ceil(length / max(1, len(x)))) + 1
         return np.tile(x, reps)[:length]
 
-    from scipy.signal import iirnotch, filtfilt
-    turbine = dsp.highpass(load(SCIFI + "loop_machine_02.ogg"), 140)
-    for tone in (5172.4, 10344.8):
-        # a gravação tem um apito fixo em 5,17 kHz (e o harmônico): removido
-        b, a = iirnotch(tone, 12.0, dsp.SR)
-        turbine = filtfilt(b, a, turbine)
-    turbine = loop_to(turbine, n)
-    whine = loop_to(dsp.bandpass(load(SCIFI + "loop_machine_01.ogg"), 400, 2600), n)
-    body = pitch(window(load(FANS + "Furnace Fan.wav"), 10.0, (dur + 1.0) * 1.4), 1.35)
-    body = dsp.bandpass(body, 130, 900)[:n]
-    air = dsp.bandpass(window(load(FANS + "Air Vent.wav"), 20.0, dur + 1.0), 350, 3800)[:n]
-    # batimento inteiro no comprimento do loop para não marcar a emenda
-    beat = 1.0 + 0.06 * np.sin(2 * np.pi * round(dur * 1.6) / dur * t)
-    x = (turbine * 0.85 + whine * 0.32 + body * 0.75 + air * 0.38) * beat
-    # sem o apito fino em 5 e 10 kHz que vinha do duto de ar/máquina
-    return dsp.lowpass(dsp.highpass(x, 120, order=4), 3500, order=4)
+    hum = dsp.bandpass(load(KENNEY_SCIFI + "engineCircular_000.ogg"), 160, 1600)
+    hum = loop_to(hum, n)
+    air = dsp.bandpass(window(load(FANS + "Air Vent.wav"), 20.0, dur + 1.0), 300, 2200)[:n]
+    # balanço lento e inteiro no comprimento do loop (sem marcar a emenda)
+    sway = 1.0 + 0.05 * np.sin(2 * np.pi * round(dur * 0.5) / dur * t)
+    x = (hum * 0.42 + air * 0.58) * sway
+    return dsp.lowpass(dsp.highpass(x, 200, order=4), 2400, order=4)
 
 
 # ---------------------------------------------------------------- zumbis (vozes de criatura, tom mais grave)
