@@ -135,29 +135,65 @@ def _body(x, low_gain_db=3.0, cutoff=180.0):
     return x + dsp.lowpass(x, cutoff, 2) * (10 ** (low_gain_db / 20) - 1.0)
 
 
-GUNS = {
-    # disparo principal, camada de estalo, tom, ganho do estalo, reforço grave (dB)
-    "smg": (BANG + "shot_02.ogg", SFX100 + "shot_02.ogg", 1.05, 0.35, 3.0),
-    "rifle": (BANG + "shot_01.ogg", SFX100 + "shot_02.ogg", 0.97, 0.45, 4.0),
-    "shotgun": (BANG + "bang_09.ogg", BANG + "shot_01.ogg", 0.92, 0.55, 5.0),
-    "sniper": (BANG + "cannon_02.ogg", SFX100 + "shot_01.ogg", 1.0, 0.70, 4.0),
-    "heavy": (BANG + "bang_06.ogg", BANG + "shot_03.ogg", 0.86, 0.50, 5.0),
+PLINK = "plinkfx/shoot/"
+WFW = LAV + "warfork-cc0/sounds/weapons/"
+
+
+def _last_round(name: str, at: float) -> np.ndarray:
+    """Último disparo de uma rajada gravada, com a cauda natural do ambiente."""
+    return onset(window(load(name), at, 0.8), 0.1)
+
+
+def _layer(x, lo=None, hi=None):
+    if lo and hi:
+        return dsp.bandpass(x, lo, hi)
+    if lo:
+        return dsp.highpass(x, lo)
+    return dsp.lowpass(x, hi)
+
+
+# 0.1.9 revisão: cada arma tem a própria gravação principal (antes 5 armas
+# reaproveitavam os mesmos 3 "bangs" mudando só o tom). Camadas por arma:
+#   (fonte, início, tom, ganho, faixa grave/aguda)  — tudo CC0 (plinkfx, Warfork, Lavender).
+GUN_LAYERS = {
+    # submetralhadora: disparo leve e rápido (rajada de 800 tiros/min), estalo seco, cauda curta
+    "smg": [(("round", PLINK + "machine-gun-1.wav", 0.296), 0.0, 1.10, 1.0, (180, None)),
+            ((WFW + "machinegun_fire.ogg",), 0.0, 1.18, 0.55, (1600, None))],
+    # fuzil: tiro médio cheio, estalo + corpo, cauda média
+    "rifle": [((PLINK + "gunshot-2.wav",), 0.0, 1.0, 1.0, (120, None)),
+              (("round", PLINK + "machine-gun-2.wav", 0.296), 0.0, 0.92, 0.55, (None, 1400))],
+    # escopeta: estrondo largo e grave com chumbo espalhando (sem estalo agudo)
+    "shotgun": [((PLINK + "shotgun-1.wav",), 0.0, 1.0, 1.0, (90, None)),
+                ((WFW + "riotgun_fire_strong.ogg",), 0.0, 1.0, 0.7, (None, 900))],
+    # sniper: estalo supersônico forte + grave de canhão + eco do vale (cauda longa)
+    "sniper": [((PLINK + "gunshot-4.wav",), 0.0, 0.86, 1.0, (100, None)),
+               ((BANG + "cannon_02.ogg",), 0.0, 1.0, 0.75, (None, 700)),
+               ((SFX100 + "shot_01.ogg",), 0.0, 1.05, 0.5, (2500, None))],
+    # arma pesada: disparo grave de metralhadora pesada + baque metálico
+    "heavy": [(("round", PLINK + "machine-gun-3.wav", 0.296), 0.0, 0.80, 1.0, (80, None)),
+              ((BANG + "bang_06.ogg",), 0.0, 0.86, 0.6, (None, 600)),
+              ((WFW + "grenlaunch_strong.ogg",), 0.0, 1.0, 0.25, (300, 2500))],
 }
+# saturação moderada: acima disso a escopeta/pesada viravam um "bloco" distorcido
+GUN_DRIVE = {"smg": 2.4, "rifle": 2.2, "shotgun": 1.5, "sniper": 1.8, "heavy": 1.6}
 
 
 def gunshot(kind: str):
-    main, crack, ratio, crack_gain, low_db = GUNS[kind]
-
     def build(r, dur):
-        body = src(main, pitch=ratio)
-        snap = src(crack, pitch=1.0 + (ratio - 1.0) * 0.5)
-        snap = dsp.highpass(snap, 900)
-        x = mix(dur, (body, 0.0, 1.0), (snap, 0.0, crack_gain))
-        x = _body(x, low_db)
+        layers = []
+        for source, at, ratio, gain, band in GUN_LAYERS[kind]:
+            if source[0] == "round":
+                x = pitch(_last_round(source[1], source[2]), ratio)
+            else:
+                x = src(source[0], pitch=ratio)
+            layers.append((_layer(x, *band), at, gain))
+        x = mix(dur, *layers)
         if kind == "sniper":
             # eco distante do vale: o tiro longo "volta" das encostas
-            x = x + dsp.slap(x, 0.21, 0.22, 1800)
-        return punch(x, 3.2 if kind in ("smg", "rifle") else 2.6)
+            x = x + dsp.slap(x, 0.21, 0.24, 1800) + dsp.slap(x, 0.47, 0.10, 1200)
+        elif kind == "shotgun":
+            x = x + dsp.slap(x, 0.16, 0.12, 1500)
+        return punch(x, GUN_DRIVE[kind])
     return build
 
 
@@ -337,19 +373,37 @@ def fire_loop(r, dur):
     return np.tile(x, reps)
 
 
+SCIFI = LAV + "50-cc0-sci-fi-sfx/"
+
+
 def ship_engine(r, dur):
-    """Nave de transporte: zumbido contínuo de turbina (unidade de ar externa em tom mais
-    grave) e o sopro do rotor (ventilador grande), com um leve batimento lento."""
-    hum = window(load(FANS + "Outdoor AC Unit.wav"), 8.0, dur + 1.0)
-    hum = pitch(hum, 0.78)
-    wash = window(load(FANS + "Large Fan.wav"), 12.0, dur + 1.0)
-    wash = dsp.lowpass(pitch(wash, 0.85), 2200)
+    """Nave de transporte (0.1.9 revisada): turbina sci-fi na faixa média + corpo de
+    ventilador de fornalha um pouco mais agudo + sopro do duto de ar. A versão anterior
+    tinha 92% da energia abaixo de 80 Hz: o alto-falante do celular não reproduz esse
+    grave e distorcia ("som estourado"). Agora quase tudo fica entre 120 Hz e 3 kHz."""
     n = dsp.samples(dur)
     t = np.arange(n) / dsp.SR
+
+    def loop_to(x, length):
+        reps = int(np.ceil(length / max(1, len(x)))) + 1
+        return np.tile(x, reps)[:length]
+
+    from scipy.signal import iirnotch, filtfilt
+    turbine = dsp.highpass(load(SCIFI + "loop_machine_02.ogg"), 140)
+    for tone in (5172.4, 10344.8):
+        # a gravação tem um apito fixo em 5,17 kHz (e o harmônico): removido
+        b, a = iirnotch(tone, 12.0, dsp.SR)
+        turbine = filtfilt(b, a, turbine)
+    turbine = loop_to(turbine, n)
+    whine = loop_to(dsp.bandpass(load(SCIFI + "loop_machine_01.ogg"), 400, 2600), n)
+    body = pitch(window(load(FANS + "Furnace Fan.wav"), 10.0, (dur + 1.0) * 1.4), 1.35)
+    body = dsp.bandpass(body, 130, 900)[:n]
+    air = dsp.bandpass(window(load(FANS + "Air Vent.wav"), 20.0, dur + 1.0), 350, 3800)[:n]
     # batimento inteiro no comprimento do loop para não marcar a emenda
-    beat = 1.0 + 0.08 * np.sin(2 * np.pi * round(dur * 1.6) / dur * t)
-    x = (dsp.highpass(hum[:n], 45) * 0.9 + wash[:n] * 0.55) * beat
-    return x
+    beat = 1.0 + 0.06 * np.sin(2 * np.pi * round(dur * 1.6) / dur * t)
+    x = (turbine * 0.85 + whine * 0.32 + body * 0.75 + air * 0.38) * beat
+    # sem o apito fino em 5 e 10 kHz que vinha do duto de ar/máquina
+    return dsp.lowpass(dsp.highpass(x, 120, order=4), 3500, order=4)
 
 
 # ---------------------------------------------------------------- zumbis (vozes de criatura, tom mais grave)

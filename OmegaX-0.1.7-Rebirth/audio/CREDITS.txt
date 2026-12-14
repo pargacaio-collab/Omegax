@@ -20,16 +20,17 @@ tools/rebirth/audio019/sources_019.py):
   * Ben Burnes — Smol Mechanisms. Domínio público (CC0). (6 arquivos)
   * Kenney — Impact Sounds (kenney.nl). CC0 1.0. (27 arquivos)
   * Kenney — Interface Sounds (kenney.nl). CC0 1.0. (11 arquivos)
-  * Kenney — RPG Audio (kenney.nl). CC0 1.0. (19 arquivos)
+  * Kenney — RPG Audio (kenney.nl). CC0 1.0. (16 arquivos)
   * Pacote "100 CC0 SFX #2". CC0 1.0. (7 arquivos)
-  * Pacote "100 CC0 SFX". CC0 1.0. (3 arquivos)
-  * Pacote "25 CC0 bang/firework SFX". CC0 1.0. (6 arquivos)
+  * Pacote "100 CC0 SFX". CC0 1.0. (2 arquivos)
+  * Pacote "25 CC0 bang/firework SFX". CC0 1.0. (2 arquivos)
   * Pacote "40 CC0 water/splash/slime SFX". CC0 1.0. (15 arquivos)
-  * Pacote "50 CC0 sci-fi SFX". CC0 1.0. (1 arquivo)
+  * Pacote "50 CC0 sci-fi SFX". CC0 1.0. (3 arquivos)
   * Pacote "80 CC0 creature SFX #2". CC0 1.0. (2 arquivos)
   * Pacote "80 CC0 creature SFX". CC0 1.0. (4 arquivos)
   * Red Eclipse — ambiências CC0. CC0 1.0. (1 arquivo)
-  * Team Forbidden — sons CC0 do jogo livre Warfork. CC0 1.0. (4 arquivos)
+  * Team Forbidden — sons CC0 do jogo livre Warfork. CC0 1.0. (7 arquivos)
+  * plinkfx (github.com/maximilianfeix/plinkfx) — tiros gravados. CC0 1.0. (6 arquivos)
 
 As gravações foram cortadas, mudadas de tom, combinadas em camadas, comprimidas e
 niveladas pelo gerador tools/rebirth/audio019/build.py (recriável: baixa as fontes,

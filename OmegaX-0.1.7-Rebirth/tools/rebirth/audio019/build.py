@@ -44,7 +44,108 @@ def active_rms_db(x) -> float:
 
 # Tiros gravados têm picos curtos: com teto de -0,8 dBFS a reamostragem do mixer
 # chegava a 0,97 (quase estouro). -2,5 dBFS deixa folga (a saturação "quadrada" dos tiros faz a interpolação passar do pico) sem mudar o RMS alvo.
-base.LEVEL["weapon shot"] = (base.LEVEL["weapon shot"][0], -2.5)
+# 0.1.9 revisão: alvo 1,5 dB mais baixo (com o nivelamento por audição) para o limitador
+# quase não agir: menos "bloco" saturado na escopeta e na arma pesada.
+base.LEVEL["weapon shot"] = (-12.5, -3.5)
+
+# ---------------------------------------------------------------- 0.1.9 revisão: celular
+# Alto-falante de celular não reproduz abaixo de ~150 Hz: grave forte ali só vira
+# distorção ("estourado"). Cada categoria recebe um corte de graves seguro e os sons
+# curtos de interface/itens/recarga perdem a aspereza acima de ~6 kHz.
+SPEAKER_HIGHPASS = {
+    "weapon shot": 70, "explosion": 70, "impact": 80, "weapon melee": 80, "projectile": 90,
+    "zombie voice": 90, "footstep": 100, "movement": 100, "world": 100,
+    "ambient loop": 100, "vehicle loop": 110,
+    "ui": 140, "loot": 120, "consumable": 120, "weapon equip": 120, "weapon reload": 120,
+    "weapon empty": 120, "hit marker": 140, "elimination": 120, "event": 70,
+}
+SOFT_HIGHS = {"ui", "loot", "consumable", "weapon equip", "weapon reload", "weapon empty", "hit marker"}
+
+
+def speaker_safe(x, category):
+    x = dsp.highpass(x, SPEAKER_HIGHPASS.get(category, 90), order=4)
+    # bordas muito íngremes (saturação dos tiros) passavam do pico na reamostragem do mixer
+    x = dsp.lowpass(x, 16000)
+    if category in SOFT_HIGHS:
+        # prateleira suave: ~-5 dB acima de 6 kHz e corte acima de 12 kHz (sem "agulha")
+        x = x - 0.45 * dsp.highpass(x, 6000)
+        x = dsp.lowpass(x, 12000)
+        spectrum = np.abs(np.fft.rfft(x)) ** 2
+        freqs = np.fft.rfftfreq(len(x), 1 / dsp.SR)
+        if spectrum[freqs > 6000].sum() > 0.25 * spectrum.sum():
+            # cliques metálicos muito brilhantes (recarga da SMG etc.): mais um corte
+            x = dsp.lowpass(x, 8000)
+    return x
+
+
+def k_weight(x):
+    """Pré-filtro de audibilidade (como o K-weighting da ITU-R BS.1770): graves contam
+    menos e 2-8 kHz contam mais. Nivelar por ele evita agudos "mais altos" que o resto."""
+    y = dsp.highpass(x, 100)
+    return y + 0.58 * dsp.highpass(y, 1500)
+
+
+def loudness_k(x, rms_db, ceiling_db):
+    weighted = k_weight(x)
+    frame = dsp.samples(0.02)
+    frames = len(x) // frame
+    if frames:
+        blocks = weighted[:frames * frame].reshape(frames, frame)
+        energies = np.sqrt(np.mean(blocks ** 2, axis=1))
+        active = energies[energies >= np.max(energies) * 0.1]
+        current = 20 * np.log10(np.sqrt(np.mean(active ** 2)) + 1e-12)
+    else:
+        current = 20 * np.log10(np.sqrt(np.mean(weighted ** 2)) + 1e-12)
+    # um sinal de referência (ruído rosa médio) mede ~+1,2 dB a mais ponderado: manter
+    # os alvos de RMS de sempre como referência perceptiva.
+    x = x * 10 ** ((rms_db + 1.2 - current) / 20)
+    # Nunca "achatar" o som no teto: se mais de 1,5% das amostras encostam no limite,
+    # baixa 1 dB por vez (um som grave muito forte ficava um bloco distorcido).
+    ceiling = 10 ** (ceiling_db / 20)
+    for _ in range(10):
+        if np.mean(np.abs(x) > ceiling * 0.85) <= 0.015:
+            break
+        x = x * 10 ** (-1.0 / 20)
+    return _ceiling(x, ceiling_db)
+
+
+def _ceiling(x, ceiling_db):
+    ceiling = 10 ** (ceiling_db / 20)
+    over = np.abs(x) > ceiling * 0.7
+    if np.any(over):
+        knee = ceiling * 0.7
+        excess = np.abs(x[over]) - knee
+        x[over] = np.sign(x[over]) * (knee + (ceiling - knee) * np.tanh(excess / (ceiling - knee)))
+    return x
+
+
+def render019(path):
+    build, category, duration, loop = base.SOUNDS[path]
+    import zlib
+    r = dsp.Rand(zlib.crc32(path.encode()))
+    if loop:
+        crossfade = 0.25
+        raw = dsp.fit(build(r, duration + crossfade), duration + crossfade)
+        raw = speaker_safe(raw, category)
+        x = dsp.loop_seamless(raw, crossfade)
+    else:
+        x = dsp.fit(build(r, duration), duration)
+        x = speaker_safe(x, category)
+        x = dsp.fade(x, 0.0015, min(0.03, duration * 0.12))
+    x = dsp.fit(x, duration)
+    x = x - np.mean(x)
+    rms_db, ceiling = base.LEVEL[category]
+    x = loudness_k(x, rms_db, ceiling)
+    if not loop:
+        x = base.release(x, base.RELEASE.get(category, 0.22))
+    info = {"seconds": len(x) / dsp.SR, "rate": dsp.SR, "loop": loop, "category": category}
+    info.update(dsp.stats(x))
+    if loop:
+        info["seam_delta"] = round(float(abs(x[0] - x[-1])), 6)
+    return x, info
+
+
+base.render = render019
 
 for path, recipe in cc0.RECIPES.items():
     _, category, duration, loop = base.SOUNDS[path]
