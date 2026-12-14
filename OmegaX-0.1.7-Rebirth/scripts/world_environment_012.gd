@@ -253,7 +253,8 @@ func _process(delta:float) -> void:
 	_clock=0
 	var coast_distance := Coast.signed_distance(_player.global_position.x,_player.global_position.z)
 	var volume:=clampf((coast_distance+50.0)/65.0,0,1)
-	_sea.volume_db=linear_to_db(maxf(.0001,volume)) - 23.0
+	# 0.2.1: mar calmo de 20 s; 4 dB abaixo para ficar de fundo, sem estourar.
+	_sea.volume_db=linear_to_db(maxf(.0001,volume)) - 27.5
 	var atmosphere:Node=_world.get("atmosphere")
 	if is_instance_valid(atmosphere):
 		_ocean_material.set_shader_parameter("daylight",atmosphere.get_daylight())

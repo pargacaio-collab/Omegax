@@ -54,7 +54,9 @@ class Audio018(unittest.TestCase):
                 params, samples = read_pcm(ROOT / entry["file"])
                 self.assertEqual((params.nchannels, params.sampwidth, params.framerate), (1, 2, 44100))
                 self.assertAlmostEqual(params.nframes / 44100, entry["seconds"], places=4)
-                self.assertLess(params.nframes / 44100, 3.0)
+                # 0.2.1: só o mar da praia é um laço longo (20 s) para não soar repetitivo.
+                limit = 21.0 if entry["file"] == "audio/world_012/ocean_waves.wav" else 3.0
+                self.assertLess(params.nframes / 44100, limit)
 
     def test_levels_headroom_and_no_dc(self):
         for entry in self.entries:

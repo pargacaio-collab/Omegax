@@ -1650,19 +1650,19 @@
    "origin": "synth"
   },
   {
-   "seconds": 2.96,
+   "seconds": 20.0,
    "rate": 44100,
    "loop": true,
    "category": "ambient loop",
-   "peak_dbfs": -9.118,
-   "rms_dbfs": -23.464,
+   "peak_dbfs": -10.0,
+   "rms_dbfs": -19.915,
    "dc_offset": 0.0,
-   "seam_delta": 0.010919,
-   "active_rms_dbfs": -23.464,
+   "seam_delta": 0.010063,
+   "active_rms_dbfs": -19.915,
+   "origin": "synth",
    "file": "audio/world_012/ocean_waves.wav",
-   "bytes": 261116,
-   "sha256": "65705d42f4d02a87a3aa251cbfcaab0526ea4bf54a9c08f727356d009a4f7aa1",
-   "origin": "synth"
+   "bytes": 1764044,
+   "sha256": "edff79bce08b303b7b0ebb3661a8ef42091d957da827dd18bca83bdffdf1b229"
   },
   {
    "seconds": 2.96,

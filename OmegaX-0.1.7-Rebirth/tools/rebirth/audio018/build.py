@@ -180,7 +180,8 @@ SOUNDS = {
     "audio/omega_014/flight_glide_wind.wav": (s.wind("glide"), "vehicle loop", 2.76, True),
     # ---------------- mundo
     "audio/world_012/air_wind.wav": (s.wind("air"), "ambient loop", 2.96, True),
-    "audio/world_012/ocean_waves.wav": (s.ocean, "ambient loop", 2.96, True),
+    # 0.2.1: o mar da praia vem de tools/rebirth/audio021/ocean_calm.py (laço calmo de 20 s).
+    "audio/world_012/ocean_waves.wav": (s.ocean, "ambient loop", 20.0, True),
     "audio/world_012/fig_fire.wav": (s.fire_loop, "ambient loop", 2.96, True),
     "audio/omega_014/ambient_birds.wav": (s.birds, "world", 1.45, False),
     "audio/omega_014/ambient_insects.wav": (s.insects, "world", 1.1, False),
@@ -215,7 +216,23 @@ def release(x: np.ndarray, fraction: float) -> np.ndarray:
     return y
 
 
+def _ocean_calm_021() -> tuple[np.ndarray, dict]:
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ocean_calm", os.path.join(os.path.dirname(__file__), "..", "audio021", "ocean_calm.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    x = module.build()
+    info = {"seconds": len(x) / dsp.SR, "rate": dsp.SR, "loop": True, "category": "ambient loop"}
+    info.update(dsp.stats(x))
+    info["seam_delta"] = round(float(abs(x[0] - x[-1])), 6)
+    info["active_rms_dbfs"] = info["rms_dbfs"]
+    info["origin"] = "synth"
+    return x, info
+
+
 def render(path: str) -> tuple[np.ndarray, dict]:
+    if path == "audio/world_012/ocean_waves.wav":
+        return _ocean_calm_021()
     build, category, duration, loop = SOUNDS[path]
     seed = zlib.crc32(path.encode())
     r = dsp.Rand(seed)
@@ -265,7 +282,8 @@ def main(argv):
         info.update({"file": path, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
         entries[path] = info
         print(f"{path:58s} {info['seconds']:.3f}s pico {info['peak_dbfs']:6.1f} rms {info['rms_dbfs']:6.1f}")
-    manifest["files"] = [entries[p] for p in SOUNDS if p in entries]
+    # 0.2.1: com filtro, mantém também as entradas da 0.1.9 (tools/rebirth/audio019).
+    manifest["files"] = [entries[p] for p in SOUNDS if p in entries] + ([e for p, e in entries.items() if p not in SOUNDS] if only else [])
     json.dump(manifest, open(manifest_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(len(manifest["files"]), "sons no manifesto")
 

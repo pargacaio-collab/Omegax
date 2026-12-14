@@ -41,6 +41,10 @@ Os outros 46 efeitos continuam com a síntese original do projeto
 partida, tempestade, vento, oceano, pássaros, insetos, deslizes, consumíveis de escudo e
 cura, XP. Nenhum som de outro jogo comercial foi usado.
 
+0.2.1: o mar da praia (audio/world_012/ocean_waves.wav) foi refeito como um laço calmo
+de 20 s, também síntese própria (tools/rebirth/audio021/ocean_calm.py): fundo grave,
+ondas lentas em intervalos irregulares e espuma suave, sem estalos nem emenda audível.
+
 A música Clássica é composição original do projeto; o MP3 Omega X Remix foi fornecido
 pelo criador. Ambos estão preservados byte a byte (audio/menu/MUSICAS_011.json).
 
