@@ -129,7 +129,7 @@ Laboratório Omega, Bunker, Armazéns, Usina, Posto de Observação e Floresta C
 
 ### Ícone
 - Propostas em `icone_original/proposta_019/` (o coelho armado é a última).
-- **O ícone oficial do jogo não foi trocado**; ele só muda com sua aprovação.
+- **Aprovado e aplicado:** o coelho armado agora é o ícone oficial (`art/icon.png`). O antigo foi guardado em `icone_original/icone_antigo_ate_0.1.9.png`.
 
 ## 2. Conferência do prompt original: o que faltava e foi feito
 
