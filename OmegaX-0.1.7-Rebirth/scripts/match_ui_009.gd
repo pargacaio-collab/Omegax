@@ -1127,7 +1127,16 @@ func _input(event: InputEvent) -> void:
 		_touch_id = -99
 		_touch_control = null
 		return
-	if not _configured or get_tree().paused:
+	if not _configured:
+		return
+	if get_tree().paused:
+		# A soltura durante a pausa ainda encerra o toque preso.
+		if event is InputEventScreenTouch and not event.pressed and int(event.index) == _touch_id:
+			_touch_id = -99
+			_touch_control = null
+		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and _touch_id == -2:
+			_touch_id = -99
+			_touch_control = null
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
@@ -1181,6 +1190,10 @@ func _input(event: InputEvent) -> void:
 		released = not pressed
 	else:
 		return
+	if pressed and _touch_id == id:
+		# Mesmo dedo pressionando de novo: a soltura anterior se perdeu.
+		_touch_id = -99
+		_touch_control = null
 	if pressed and (_ui_at(point) or _active_modal() != null or minimap.expanded):
 		if _touch_id != -99:
 			get_viewport().set_input_as_handled()

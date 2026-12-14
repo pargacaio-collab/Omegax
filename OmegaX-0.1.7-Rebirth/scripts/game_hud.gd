@@ -75,6 +75,7 @@ var _hit_time := 0.0
 var _touch_id := -1
 var _touch_on_leave := false
 var _pointer_actions: Dictionary = {}
+var _pointer_origins: Dictionary = {}
 var _active_touches: Dictionary = {}
 var _inventory: Array = INVENTORY_IDS.duplicate()
 var _selected_weapon := "rifle"
@@ -594,6 +595,13 @@ func _input(event: InputEvent) -> void:
 	if is_instance_valid(_editor):
 		return
 	if get_tree().paused and not _inventory_editing:
+		# Soltar o dedo durante uma pausa ainda precisa liberar o ponteiro; senão
+		# o próximo toque com o mesmo índice era engolido e a troca de arma "morria".
+		if event is InputEventScreenTouch and not event.pressed:
+			_active_touches.erase(event.index)
+			_forget_pointer(event.index)
+		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+			_forget_pointer(-2)
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed and not event.canceled:
@@ -629,14 +637,26 @@ func _recovery_gesture() -> bool:
 	return true
 
 
+func _forget_pointer(id: int) -> void:
+	_pointer_actions.erase(id)
+	_pointer_origins.erase(id)
+	if id == _drag_pointer:
+		_dragging = false
+		_drag_pointer = -99
+		_drag_from = -1
+		queue_redraw()
+
+
 func _begin_hud_pointer(id: int, point: Vector2) -> void:
+	# Um novo "pressionar" com o mesmo índice prova que a soltura anterior se
+	# perdeu (pausa, troca de cena, sistema). Descarta o resto em vez de engolir.
 	if _pointer_actions.has(id):
-		get_viewport().set_input_as_handled()
-		return
+		_forget_pointer(id)
 	var action := _action_at(point)
 	if action.is_empty():
 		return
 	_pointer_actions[id] = action
+	_pointer_origins[id] = point
 	if _inventory_editing and action.begins_with("slot:"):
 		_drag_pointer = id
 		_drag_from = int(action.trim_prefix("slot:"))
@@ -651,23 +671,38 @@ func _end_hud_pointer(id: int, point: Vector2, canceled: bool) -> void:
 	if not _pointer_actions.has(id):
 		return
 	var action := str(_pointer_actions[id])
+	var origin: Vector2 = _pointer_origins.get(id, point)
 	_pointer_actions.erase(id)
+	_pointer_origins.erase(id)
 	if _dragging and id == _drag_pointer:
+		var moved := false
 		if not canceled:
 			for destination in range(_slot_rects.size()):
 				if _slot_rects[destination].has_point(point) and destination != _drag_from:
 					_move_inventory_slot(_drag_from, destination)
+					moved = true
 					break
+		var from := _drag_from
 		_dragging = false
 		_drag_pointer = -99
 		_drag_from = -1
 		queue_redraw()
 		get_viewport().set_input_as_handled()
+		# Arrastar e soltar no mesmo espaço é um toque lento: seleciona a arma.
+		if not moved and not canceled and from >= 0 and from < _slot_rects.size() and _slot_rects[from].grow(18.0).has_point(point):
+			_activate_action("slot:%d" % from)
 		return
 	_drag_pointer = -99
 	get_viewport().set_input_as_handled()
-	if not canceled and action == _action_at(point):
+	if canceled:
+		return
+	if action == _action_at(point):
 		_activate_action(action)
+	elif action.begins_with("slot:"):
+		# O dedo escorrega alguns pixels ao tocar o espaço; tolera a borda.
+		var index := int(action.trim_prefix("slot:"))
+		if index >= 0 and index < _slot_rects.size() and (_slot_rects[index].grow(18.0).has_point(point) or point.distance_to(origin) < 24.0):
+			_activate_action(action)
 
 
 func _action_at(point: Vector2) -> String:
@@ -848,6 +883,7 @@ func _cancel_touch() -> void:
 	_touch_id = -1
 	_touch_on_leave = false
 	_pointer_actions.clear()
+	_pointer_origins.clear()
 	_active_touches.clear()
 
 
@@ -956,7 +992,7 @@ func _draw() -> void:
 			_draw_slot(font, _slot_rects[index], _slot_id(index), index, false, hud_layout.get_opacity(key))
 	for id in _action_rects:
 		if _stage_action_visible(id):
-			var caption := (_t("ABRIR", "OPEN") if str(_interaction.get("kind", "")) == "chest" else _t("COLETAR", "COLLECT")) if id == "interact" else (_t("GRANADA", "GRENADE") if id == "grenade" else (_t("PARAR", "CANCEL") if not _stage_action.is_empty() else _t("USAR", "USE")))
+			var caption := (_t("ABRIR", "OPEN") if str(_interaction.get("kind", "")) == "chest" else _t("COLETAR", "COLLECT")) if id == "interact" else (_grenade_caption() if id == "grenade" else (_t("PARAR", "CANCEL") if not _stage_action.is_empty() else _t("USAR", "USE")))
 			_draw_small_button(font, _action_rects[id], caption, not _stage_action.is_empty() and id == "consume", hud_layout.get_opacity(id))
 			if id == "consume" and not _stage_action.is_empty():
 				var progress := 1.0 - float(_stage_action.get("remaining", 0.0)) / maxf(0.01, float(_stage_action.get("duration", 1.0)))
@@ -1163,6 +1199,13 @@ func _stage_action_visible(id: String) -> bool:
 			if str(item.get("id", "")) in ["grenade", "impulse_grenade"] and int(item.get("count", 0)) > 0:
 				return true
 	return false
+
+
+func _grenade_caption() -> String:
+	var choice := str(_stage.grenade_choice()) if is_instance_valid(_stage) and _stage.has_method("grenade_choice") else "grenade"
+	var count := int(_stage.grenade_count(choice)) if is_instance_valid(_stage) and _stage.has_method("grenade_count") else 0
+	var caption := _t("IMPULSO", "IMPULSE") if choice == "impulse_grenade" else _t("GRANADA", "GRENADE")
+	return "%s x%d" % [caption, count] if count > 1 else caption
 
 
 func _update_drag(pointer: int, at: Vector2) -> void:

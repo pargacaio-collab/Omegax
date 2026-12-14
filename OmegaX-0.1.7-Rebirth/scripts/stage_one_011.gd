@@ -19,6 +19,7 @@ const LootLayout = preload("res://scripts/loot_layout_012.gd")
 const Settings = preload("res://scripts/user_settings.gd")
 const AUTO_AMMO_RANGE := 1.8
 const AUTO_AMMO_INTERVAL := 0.20
+const GRENADE_IDS := ["grenade", "impulse_grenade"]
 var authority: RefCounted
 var presentation: Node3D
 var _world: Node3D
@@ -49,6 +50,8 @@ var _action_visual_elapsed := 0.0
 var _transient_left := 0.0
 var _notice := ""
 var _notice_until := 0.0
+# Última granada que o jogador segurou: o botão GRANADA lança esse tipo.
+var _grenade_choice := ""
 var _last_interaction_hash := -1
 var _switching_slot := false
 var _published_revision := -1
@@ -130,6 +133,7 @@ func select_slot(index: int) -> bool:
 	# valida a propriedade antes do tiro e corrige o próximo snapshot.
 	_state.selected = index
 	var id := str(slots[index].get("id",""))
+	if id in GRENADE_IDS: _grenade_choice = id
 	if Catalog.is_weapon(id) and _online.has_method("select_weapon"):
 		_switching_slot = true
 		_online.select_weapon(id)
@@ -147,7 +151,9 @@ func use_slot(index: int = -1) -> bool:
 	var slots := get_slots()
 	if index < 0 or index >= slots.size() or (slots[index] as Dictionary).is_empty(): return false
 	var id := str(slots[index].get("id",""))
-	if id == "grenade": return throw_grenade()
+	if id in GRENADE_IDS:
+		_grenade_choice = id
+		return throw_grenade(id)
 	if Catalog.is_weapon(id): return select_slot(index)
 	return _request({"type":"use","slot":index})
 
@@ -172,12 +178,39 @@ func replace_with_nearest(slot: int) -> bool:
 	return _request({"type":"pickup","id":int(_nearest.id),"slot":slot}) if str(_nearest.get("kind","")) == "drop" else false
 
 
-func throw_grenade() -> bool:
+## Tipo que o botão GRANADA lança agora: a granada na mão, senão a última
+## escolhida, senão a primeira disponível (comum antes da de impulso).
+func grenade_choice() -> String:
+	var slots := get_slots()
+	var selected := get_selected_slot()
+	if selected >= 0 and selected < slots.size():
+		var held := str((slots[selected] as Dictionary).get("id",""))
+		if held in GRENADE_IDS and int((slots[selected] as Dictionary).get("count",0)) > 0: return held
+	var available: Array = []
+	for item in slots:
+		var id := str((item as Dictionary).get("id",""))
+		if id in GRENADE_IDS and int((item as Dictionary).get("count",0)) > 0 and id not in available: available.append(id)
+	if _grenade_choice in available: return _grenade_choice
+	for id in GRENADE_IDS:
+		if id in available: return id
+	return ""
+
+
+func grenade_count(id: String) -> int:
+	var total := 0
+	for item in get_slots():
+		if str((item as Dictionary).get("id","")) == id: total += int((item as Dictionary).get("count",0))
+	return total
+
+
+func throw_grenade(item: String = "") -> bool:
 	if not is_instance_valid(_player): return false
 	var camera := _world.get_viewport().get_camera_3d()
 	if camera == null: return false
+	if item.is_empty(): item = grenade_choice()
+	if item.is_empty(): return false
 	var direction := -camera.global_basis.z.normalized()
-	return _request({"type":"throw_grenade","direction":[direction.x,direction.y,direction.z]})
+	return _request({"type":"throw_grenade","item":item,"direction":[direction.x,direction.y,direction.z]})
 
 
 func active_action() -> Dictionary:
