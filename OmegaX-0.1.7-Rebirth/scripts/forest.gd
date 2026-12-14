@@ -5,6 +5,9 @@ extends Node3D
 
 const TREE_SHADER: Shader = preload("res://art/tree.gdshader")
 const TREE_SHADER_LITE: Shader = preload("res://art/tree_lite.gdshader")
+const CORRUPTED_SHADER: Shader = preload("res://art/corrupted_tree_020.gdshader")
+## 0.2.0: índice visual das árvores místicas da Floresta Corrompida (não muda _varieties).
+const CORRUPTED_VISUAL := 3
 const Layout = preload("res://scripts/world_layout.gd")
 const Controlled = preload("res://scripts/controlled_layout_012.gd")
 const BARK_TEXTURE: Texture2D = preload("res://art/tree_bark.png")
@@ -37,6 +40,7 @@ var _scales := PackedFloat32Array()
 var _tones := PackedFloat32Array()
 var _region_counts: Dictionary = {&"northwest": 0, &"east": 0, &"southwest": 0}
 var _material: ShaderMaterial
+var _corrupted_material: ShaderMaterial
 var _near_meshes: Array[ArrayMesh] = []
 var _far_meshes: Array[ArrayMesh] = []
 var _batches: Array[MultiMeshInstance3D] = []
@@ -70,6 +74,8 @@ func configure_quality(profile: String) -> void:
 		_material.shader = TREE_SHADER_LITE if _quality_level == 0 else TREE_SHADER
 		_material.set_shader_parameter("quality_level", float(_quality_level))
 		_material.set_shader_parameter("wind_strength", [0.06, 0.12, 0.18, 0.24][_quality_level])
+	if is_instance_valid(_corrupted_material):
+		_corrupted_material.set_shader_parameter("quality_level", float(_quality_level))
 	for batch in _batches:
 		var near: bool = batch.name.ends_with("_0")
 		batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if _quality_level >= 2 and near else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -92,7 +98,7 @@ func set_aerial_view(value: bool) -> void:
 func get_aerial_triangle_count() -> int:
 	var total:=0
 	for index in _positions.size():
-		var mesh: ArrayMesh=_far_meshes[_varieties[index]]
+		var mesh: ArrayMesh=_far_meshes[visual_kind(index)]
 		var arrays: Array=mesh.surface_get_arrays(0)
 		total+=(arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size()/3
 	return total
@@ -122,6 +128,14 @@ func setup(terrain: CartoonTerrain) -> void:
 	# Os construtores por primitivas continuam como reserva se um .glb faltar.
 	_near_meshes = [_tree_mesh("oak", false), _tree_mesh("pine", false), _tree_mesh("birch", false)]
 	_far_meshes = [_tree_mesh("oak", true), _tree_mesh("pine", true), _tree_mesh("birch", true)]
+	# 0.2.0: árvore mística corrompida (tools/rebirth/build_corrupted_trees_020.py).
+	_corrupted_material = ShaderMaterial.new()
+	_corrupted_material.shader = CORRUPTED_SHADER
+	_corrupted_material.set_shader_parameter("bark_texture", BARK_TEXTURE)
+	_corrupted_material.set_shader_parameter("foliage_texture", FOLIAGE_TEXTURE)
+	_corrupted_material.set_shader_parameter("quality_level", float(_quality_level))
+	_near_meshes.append(_corrupted_mesh(false))
+	_far_meshes.append(_corrupted_mesh(true))
 	_create_batches()
 	if trunk_collisions:
 		_create_trunk_pool()
@@ -230,7 +244,7 @@ func _create_batches() -> void:
 	var groups: Dictionary = {}
 	for index in _positions.size():
 		var at: Vector3 = _positions[index]
-		var key := Vector3i(floori(at.x / BATCH_SIZE), floori(at.z / BATCH_SIZE), _varieties[index])
+		var key := Vector3i(floori(at.x / BATCH_SIZE), floori(at.z / BATCH_SIZE), visual_kind(index))
 		var members: PackedInt32Array = groups.get(key, PackedInt32Array())
 		members.append(index)
 		groups[key] = members
@@ -261,7 +275,8 @@ func _create_batches() -> void:
 			batch.name = "Trees_%d_%d_%d_%d" % [key.x, key.y, key.z, lod]
 			batch.position = center
 			batch.multimesh = instances
-			batch.material_override = _material
+			batch.material_override = _corrupted_material if key.z == CORRUPTED_VISUAL else _material
+			if key.z == CORRUPTED_VISUAL: batch.add_to_group(&"corrupted_trees")
 			batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if _quality_level >= 2 and lod == 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			batch.visibility_range_begin = 0.0 if lod == 0 else near_distance
 			batch.visibility_range_end = near_distance if lod == 0 else far_distance
@@ -406,6 +421,37 @@ func _append_cloud(at: Vector3, size: Vector3, far_lod: bool) -> void:
 	sphere.radial_segments = 5 if far_lod else (12 if _quality_level >= 2 else 10)
 	sphere.rings = 1 if far_lod else (4 if _quality_level >= 2 else 3)
 	_append_primitive(sphere, Transform3D(Basis.IDENTITY.scaled(size), at), true)
+
+
+## Modelo exibido para a árvore: 0 carvalho, 1 pinheiro, 2 bétula, 3 corrompida.
+func visual_kind(index: int) -> int:
+	var at: Vector3 = _positions[index]
+	return CORRUPTED_VISUAL if Layout.in_corrupted_zone(Vector2(at.x, at.z)) else _varieties[index]
+
+
+func get_corrupted_tree_count() -> int:
+	var total := 0
+	for index in _positions.size():
+		if visual_kind(index) == CORRUPTED_VISUAL: total += 1
+	return total
+
+
+func _corrupted_mesh(far_lod: bool) -> ArrayMesh:
+	var lod := "far" if far_lod or _quality_level == 0 else ("hi" if _quality_level >= 2 else "near")
+	var mesh := load_glb_mesh("res://art/models/trees/corrupted_tree_%s.glb" % lod)
+	# Reserva: sem o .glb, usa o carvalho (com o material roxo).
+	return mesh if mesh != null else _tree_mesh("oak", far_lod)
+
+
+static func load_glb_mesh(path: String) -> ArrayMesh:
+	if not ResourceLoader.exists(path): return null
+	var scene := load(path) as PackedScene
+	if scene == null: return null
+	var root := scene.instantiate()
+	var found := root.find_children("*", "MeshInstance3D", true, false)
+	var mesh: ArrayMesh = (found[0] as MeshInstance3D).mesh as ArrayMesh if not found.is_empty() else null
+	root.free()
+	return mesh
 
 
 func _tree_mesh(kind: String, far_lod: bool) -> ArrayMesh:

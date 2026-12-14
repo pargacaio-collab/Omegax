@@ -29,6 +29,10 @@ var _left_arm: Node3D
 var _right_arm: Node3D
 var _hit_body: StaticBody3D
 var _hit_shape: CollisionShape3D
+## 0.2.0: zumbi corrompido (Floresta Corrompida): mesmo modelo, pele roxa e olhos acesos.
+var corrupted := false
+var _parts: Array = [] # [MeshInstance3D, material_id]
+var _aura: CPUParticles3D
 
 
 func _ready() -> void:
@@ -119,6 +123,12 @@ static func _prepare_resources() -> void:
 	_materials["coat"] = _material(Color(0.29, 0.22, 0.39))
 	_materials["pants"] = _material(Color(0.16, 0.20, 0.23))
 	_materials["eyes"] = _material(Color(0.95, 0.91, 0.42), true)
+	_materials["corrupted_skin"] = _material(Color(0.52, 0.30, 0.78))
+	_materials["corrupted_dark_skin"] = _material(Color(0.30, 0.14, 0.48))
+	_materials["corrupted_coat"] = _material(Color(0.14, 0.09, 0.20))
+	_materials["corrupted_pants"] = _material(Color(0.10, 0.07, 0.14))
+	var glow := _material(Color(0.96, 0.52, 1.0), true)
+	_materials["corrupted_eyes"] = glow
 	_meshes["torso"] = _capsule(0.21, 0.49)
 	_meshes["belt"] = _box(Vector3(0.33, 0.20, 0.23))
 	_meshes["head"] = _box(Vector3(0.28, 0.30, 0.27))
@@ -158,6 +168,46 @@ func _part(parent: Node3D, label: String, mesh_id: String, material_id: String, 
 	instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	instance.visibility_range_end = 110.0
 	parent.add_child(instance)
+	_parts.append([instance, material_id])
+
+
+func _apply_look(value: bool) -> void:
+	corrupted = value
+	for part in _parts:
+		var id: String = part[1]
+		(part[0] as MeshInstance3D).material_override = _materials["corrupted_" + id] if value and _materials.has("corrupted_" + id) else _materials[id]
+	_body.set_meta("corrupted", value)
+	if value and _aura == null:
+		_aura = CPUParticles3D.new()
+		_aura.name = "CorruptedAura"
+		var quad := QuadMesh.new()
+		quad.size = Vector2(0.12, 0.12)
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		material.vertex_color_use_as_albedo = true
+		quad.material = material
+		_aura.mesh = quad
+		_aura.amount = 10
+		_aura.lifetime = 1.4
+		_aura.position = Vector3(0, 0.9, 0)
+		_aura.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		_aura.emission_sphere_radius = 0.45
+		_aura.direction = Vector3.UP
+		_aura.gravity = Vector3(0, 0.6, 0)
+		_aura.initial_velocity_min = 0.1
+		_aura.initial_velocity_max = 0.4
+		var ramp := Gradient.new()
+		ramp.set_color(0, Color(0.9, 0.5, 1.0, 0.9))
+		ramp.set_color(1, Color(0.5, 0.15, 1.0, 0.0))
+		_aura.color_ramp = ramp
+		_aura.visibility_range_end = 45.0
+		add_child(_aura)
+	if _aura != null:
+		_aura.emitting = value
+		_aura.visible = value
 
 
 func set_snapshot(data: Dictionary) -> void:
@@ -174,6 +224,8 @@ func set_snapshot(data: Dictionary) -> void:
 	state = str(data.get("state", "walk" if alive else "dead"))
 	_target = point
 	_target_yaw = wrapf(yaw, -PI, PI)
+	if bool(data.get("corrupted", false)) != corrupted:
+		_apply_look(bool(data.get("corrupted", false)))
 	_hit_body.set_meta("zombie_id", zombie_id)
 	_hit_body.collision_layer = 8 if alive else 0
 	if is_new or global_position.distance_squared_to(point) > 36.0:

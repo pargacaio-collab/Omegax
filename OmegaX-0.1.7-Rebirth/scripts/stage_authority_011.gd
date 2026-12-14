@@ -399,11 +399,13 @@ func _loot_ray_blocked(from: Vector3, to: Vector3, chest_id: int) -> bool:
 
 
 func on_zombie_killed(event: Dictionary, _weapon: String = "rifle", actor_id: int = 1) -> Array:
-	if mode != "zombies": return []
+	# 0.2.0: o zumbi corrompido (Floresta Corrompida) larga munição em qualquer modo.
+	var corrupted := bool(event.get("corrupted", false))
+	if mode != "zombies" and not corrupted: return []
 	var receipt := "%s:enemy:%d" % [str(event.get("match_id", "")), int(event.get("id", event.get("zombie_id", 0)))]
 	if _resource_receipts.has(receipt): return []
 	_resource_receipts[receipt] = true
-	if _random.randf() > Catalog.ZOMBIE_AMMO_DROP_CHANCE: return []
+	if _random.randf() > (Catalog.CORRUPTED_AMMO_DROP_CHANCE if corrupted else Catalog.ZOMBIE_AMMO_DROP_CHANCE): return []
 	var at := _vector(event.get("position", []))
 	if not at.is_finite(): return []
 	# A arma do atacante não participa do sorteio: cada calibre tem exatamente

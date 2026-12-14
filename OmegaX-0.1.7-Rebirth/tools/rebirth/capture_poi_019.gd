@@ -46,4 +46,18 @@ func run() -> void:
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("%s/poi_%s_%s.png" % [out, site.id, shot[0]])
 			print("POI_SHOT ", site.id, " ", shot[0])
+	# 0.2.0: Floresta Corrompida — vista geral, entre as árvores e a árvore-mãe.
+	var center := Layout.corrupted_center()
+	var g := terrain.get_height(center.x, center.y)
+	var c3 := Vector3(center.x, g, center.y)
+	for shot in [["geral", Vector3(60, 34, 50), Vector3(0, 4, 0)], ["trilha", Vector3(26, 2.2, 14), Vector3(0, 6, 0)],
+			["mae", Vector3(11, 3.0, 9), Vector3(0, 9, 0)], ["copa", Vector3(-18, 1.8, -20), Vector3(-30, 6, -32)]]:
+		var at: Vector3 = c3 + (shot[1] as Vector3)
+		at.y = maxf(at.y, terrain.get_height(at.x, at.z) + 1.7)
+		cam.position = at
+		cam.look_at(c3 + (shot[2] as Vector3))
+		for i in 30: await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("%s/corrompida_%s.png" % [out, shot[0]])
+		print("POI_SHOT corrompida ", shot[0])
 	quit()

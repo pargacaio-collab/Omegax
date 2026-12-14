@@ -8,6 +8,18 @@ const WAVE_PAUSE = 7;
 const ATTACK_RANGE = 1.55;
 const ATTACK_INTERVAL = 1.15;
 const DEFAULT_SPAWNS = [[-62,0,-42],[64,0,48],[-106,0,98],[112,0,-66],[18,0,80],[-28,0,-90],[140,0,120],[-145,0,-100]];
+// 0.2.0: zumbis corrompidos da Floresta Corrompida (só no Battle Royale).
+// Os mesmos números estão em network/zombie_rules.gd e scripts/world_layout.gd.
+export const CORRUPTED_CENTER_020 = [-55,0,134];
+export const CORRUPTED_RADIUS_020 = 42;
+export const CORRUPTED_ALIVE_020 = 7;
+export const CORRUPTED_TOTAL_020 = 18;
+export const CORRUPTED_RESPAWN_020 = 22;
+export const CORRUPTED_HP_020 = 110;
+export const CORRUPTED_DAMAGE_020 = 9;
+export const CORRUPTED_SPEED_020 = 2.35;
+export const CORRUPTED_AGGRO_020 = 22;
+export const CORRUPTED_LEASH_020 = CORRUPTED_RADIUS_020+12;
 const clamp = (n,low,high) => Math.max(low,Math.min(high,n));
 const finitePoint = value => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
 const distanceXZ = (a,b) => Math.hypot(a[0]-b[0],a[2]-b[2]);
@@ -39,6 +51,8 @@ export class ZombieService009 {
     this.ambientClock=0;
     this.started=false;
     this.lastNow=0;
+    this.corruptedClock=0;
+    this.corruptedSpawned=0;
     this.sequence++;
   }
 
@@ -61,7 +75,8 @@ export class ZombieService009 {
     if(!Number.isFinite(delta) || delta<0 || !Number.isFinite(now)) return [];
     const requested=this._requestedMode();
     if(requested!==this.mode) {this.mode=requested;this.reset();}
-    if(this.mode==='pvp'||this.mode==='battle_royale'||this.phase==='finished'||this.phase==='defeat') return [];
+    if(this.mode==='battle_royale') return this._stepCorrupted(Math.min(delta,0.25),now);
+    if(this.mode==='pvp'||this.phase==='finished'||this.phase==='defeat') return [];
     delta=Math.min(delta,0.25);
     this.lastNow=now;
     this.sequence++;
@@ -103,6 +118,67 @@ export class ZombieService009 {
       }
     }
     return attacks;
+  }
+
+  // Battle Royale: uma horda pequena e fixa vive na Floresta Corrompida. Ela só
+  // persegue quem entra perto (e não sai da floresta), e volta para casa depois.
+  _stepCorrupted(delta,now) {
+    this.lastNow=now;
+    this.sequence++;
+    for(const [id,enemy] of this.enemies) if(!enemy.alive && now>=enemy.removeAt) this.enemies.delete(id);
+    const players=this._players();
+    if(!players.length) return [];
+    if(!this.started) {
+      this.started=true;
+      for(let index=0;index<CORRUPTED_ALIVE_020;index++) this._spawnCorrupted(index,now,players);
+    }
+    this.corruptedClock+=delta;
+    if(this.corruptedClock>=CORRUPTED_RESPAWN_020 && this.aliveCount()<CORRUPTED_ALIVE_020 && this.corruptedSpawned<CORRUPTED_TOTAL_020) {
+      this.corruptedClock=0;
+      this._spawnCorrupted(this.corruptedSpawned,now,players);
+    }
+    const attacks=[];
+    for(const enemy of this.enemies.values()) {
+      if(!enemy.alive) continue;
+      let target=null,best=Infinity;
+      for(const player of players) {
+        const distance=distanceXZ(enemy.position,player.position);
+        // Quem está no avião/planando (bem acima) ou fora da floresta não é alvo.
+        if(distance>CORRUPTED_AGGRO_020 || Math.abs(player.position[1]-enemy.position[1])>6) continue;
+        if(distanceXZ(player.position,CORRUPTED_CENTER_020)>CORRUPTED_LEASH_020) continue;
+        if(distance<best){best=distance;target=player;}
+      }
+      const goal=target ? target.position : enemy.home;
+      const offset=[goal[0]-enemy.position[0],0,goal[2]-enemy.position[2]];
+      const distance=Math.hypot(offset[0],offset[2]);
+      if(!target && distance<2) {enemy.state=0;continue;}
+      if(distance>0.001) enemy.yaw=Math.atan2(-offset[0],-offset[2]);
+      if(target && distance<=ATTACK_RANGE) {
+        enemy.state=2;
+        const from=[enemy.position[0],enemy.position[1]+0.8,enemy.position[2]];
+        const to=[target.position[0],target.position[1]+0.8,target.position[2]];
+        if(now>=enemy.nextAttack && this._clear(from,to)) {
+          enemy.nextAttack=now+ATTACK_INTERVAL;
+          attacks.push({target:target.id,damage:enemy.damage,zombie_id:enemy.id,origin:[...enemy.position],corrupted:true});
+        }
+      } else {
+        enemy.state=1;
+        this._move(enemy,[offset[0]/distance,0,offset[2]/distance],enemy.speed*(target?1:0.5)*delta);
+      }
+    }
+    return attacks;
+  }
+
+  _spawnCorrupted(index,now,players) {
+    const angle=index*2.399963;
+    const radius=9+(index*11)%27;
+    const point=[CORRUPTED_CENTER_020[0]+Math.cos(angle)*radius,0,CORRUPTED_CENTER_020[2]+Math.sin(angle)*radius];
+    if(!this._spawn(point,now,index,players)) return false;
+    const enemy=this.enemies.get(this.nextId-1);
+    Object.assign(enemy,{corrupted:true,health:CORRUPTED_HP_020,hp:CORRUPTED_HP_020,max_hp:CORRUPTED_HP_020,
+      speed:CORRUPTED_SPEED_020,damage:CORRUPTED_DAMAGE_020,home:[...enemy.position]});
+    this.corruptedSpawned++;
+    return true;
   }
 
   _tickWave(delta,now,players) {
@@ -216,7 +292,7 @@ export class ZombieService009 {
       this.kills++;
     }
     this.sequence++;
-    return {id,enemy_id:id,zombie_id:id,damage:actual,health:enemy.health,hp:enemy.health,killed,headshot:!!headshot,
+    return {id,enemy_id:id,zombie_id:id,damage:actual,health:enemy.health,hp:enemy.health,killed,headshot:!!headshot,corrupted:!!enemy.corrupted,
       position:[enemy.position[0],enemy.position[1]+(headshot?1.45:0.85),enemy.position[2]],normal:[0,1,0]};
   }
 
@@ -226,7 +302,7 @@ export class ZombieService009 {
     const alive=this.aliveCount();
     const enemies=[...this.enemies.values()].map(enemy=>({id:enemy.id,position:enemy.position.map(value=>round(value)),yaw:round(enemy.yaw,1000),
       health:enemy.health,hp:enemy.health,max_hp:enemy.max_hp,alive:enemy.alive,state:enemy.state,variant:enemy.variant,
-      spawned_at:enemy.spawned_at,death_at:enemy.death_at}));
+      spawned_at:enemy.spawned_at,death_at:enemy.death_at,corrupted:!!enemy.corrupted}));
     return {enemies,wave:this.wave,alive,remaining:this.mode==='zombies' ? alive+this.pendingSpawn : this.pendingSpawn,
       pending_spawn:this.pendingSpawn,
       countdown:this.pendingSpawn===0 && alive===0 ? round(this.countdown,10) : 0,

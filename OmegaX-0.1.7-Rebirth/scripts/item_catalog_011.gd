@@ -8,6 +8,8 @@ const WEAPON_AMMO := {"rifle": "medium", "smg": "light", "shotgun": "shells", "s
 	"dmr": "medium", "tactical_shotgun": "shells", "compact_smg": "light"}
 const AMMO_DROPS := ["ammo_light", "ammo_medium", "ammo_shells", "ammo_heavy", "ammo_belt"]
 const ZOMBIE_AMMO_DROP_CHANCE := 0.62
+## 0.2.0: zumbi corrompido (Floresta Corrompida, Battle Royale).
+const CORRUPTED_AMMO_DROP_CHANCE := 0.55
 const WEAPON_RARITIES := {"melee": "common", "rifle": "uncommon", "smg": "rare", "shotgun": "epic", "sniper": "legendary", "heavy": "epic",
 	"dmr": "epic", "tactical_shotgun": "rare", "compact_smg": "uncommon"}
 const ITEMS := {

@@ -2,6 +2,8 @@ import {readFileSync} from 'node:fs';
 import {coastContains} from './coastline012.mjs';
 // Authoritative Stage 1 domain; no client supplies health, damage or loot results.
 export const ZOMBIE_AMMO_DROP_CHANCE=.62;
+// 0.2.0: zumbi corrompido (Floresta Corrompida, Battle Royale) larga munição com esta chance.
+export const CORRUPTED_AMMO_DROP_CHANCE=.55;
 export const ZOMBIE_AMMO_IDS=['ammo_light','ammo_medium','ammo_shells','ammo_heavy','ammo_belt'];
 export const AMMO = {rifle:'medium',smg:'light',shotgun:'shells',sniper:'heavy',heavy:'belt',dmr:'medium',tactical_shotgun:'shells',compact_smg:'light'};
 export const RARITIES = {melee:'common',rifle:'uncommon',smg:'rare',shotgun:'epic',sniper:'legendary',heavy:'epic',dmr:'epic',tactical_shotgun:'rare',compact_smg:'uncommon'};
@@ -303,7 +305,7 @@ export class StageAuthority011 {
       if(now>=g.explode_at){events.push(g.item==='impulse_grenade'?{kind:'explosion',id,owner:g.owner,item:'impulse_grenade',position:[...g.position],radius:6,damage:0,impulse:17}:{kind:'explosion',id,owner:g.owner,position:[...g.position],radius:7.5,damage:100});this.grenades.delete(id);this.revision++;}
     }return events;
   }
-  onZombieKilled(event,weapon='rifle',actorId=1){if(this.mode!=='zombies'||!event.killed||!finite(event.position)||this.random()>=ZOMBIE_AMMO_DROP_CHANCE)return;const ammo=ZOMBIE_AMMO_IDS[Math.min(ZOMBIE_AMMO_IDS.length-1,Math.floor(this.random()*ZOMBIE_AMMO_IDS.length))];this.spawnDrop(this.stack(ammo,this.item(ammo).drop_count),event.position,this.now,event.position);this.revision++;}
+  onZombieKilled(event,weapon='rifle',actorId=1){if(event?.corrupted){if(!event.killed||!finite(event.position)||this.random()>=CORRUPTED_AMMO_DROP_CHANCE)return;}else if(this.mode!=='zombies'||!event.killed||!finite(event.position)||this.random()>=ZOMBIE_AMMO_DROP_CHANCE)return;const ammo=ZOMBIE_AMMO_IDS[Math.min(ZOMBIE_AMMO_IDS.length-1,Math.floor(this.random()*ZOMBIE_AMMO_IDS.length))];this.spawnDrop(this.stack(ammo,this.item(ammo).drop_count),event.position,this.now,event.position);this.revision++;}
   onWaveCompleted(event,now,matchId=''){if(this.mode!=='zombies'||event.wave>=10)return [];const key=matchId+':'+event.wave;if(this.waveReceipts.has(key))return [];this.waveReceipts.add(key);const rewards={medium:90,light:120,shells:20,heavy:10,belt:100};for(const[id,inventory]of this.inventories){if(!this.states.get(id)?.alive)continue;for(const[caliber,amount]of Object.entries(rewards))this.addItem(inventory,{id:'ammo_'+caliber,count:amount});}if(event.wave%2===0){let remaining=8;for(const chest of this.chests.values()){if(!remaining)break;if(chest.opened&&![...this.states.values()].some(a=>a.alive&&distance(a.position,chest.position)<18)){chest.opened=false;remaining--;}}}this.revision++;return [{kind:'wave_resupply',wave:event.wave}];}
   snapshot(id){const inventory=this.inventories.get(id),a=this.states.get(id),action=copy(this.actions.get(id)||{});if(action.item){action.remaining=Math.max(0,action.started+action.duration-this.now);delete action.position;delete action.damage_revision;}return {revision:this.revision,seed:this.seed,now:this.now,inventory:copy(inventory?.slots||[]),selected:inventory?.selected||0,reserves:{...inventory?.reserves},health:a?.health??100,shield:a?.shield??0,alive:a?.alive??true,action,chests:copy([...this.chests.values()]),drops:copy([...this.drops.values()]),grenades:[...this.grenades.values()].map(g=>({...copy(g),fuse:Math.max(0,g.explode_at-this.now)}))};}
 }

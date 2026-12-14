@@ -86,6 +86,7 @@ func set_aerial_view(value: bool) -> void:
 	_aerial_view=value
 	for batch in _batches:batch.visible=not value
 	for batch in _aerial_batches:batch.visible=value
+	if is_instance_valid(poi_sites):poi_sites.set_aerial_view(value)
 
 
 func get_aerial_triangle_count() -> int:

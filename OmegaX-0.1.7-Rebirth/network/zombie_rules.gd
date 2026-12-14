@@ -4,6 +4,17 @@ extends RefCounted
 
 const Catalog = preload("res://scripts/weapon_catalog.gd")
 const Rooms = preload("res://network/room_registry.gd")
+const Layout = preload("res://scripts/world_layout.gd")
+# 0.2.0: horda corrompida da Floresta Corrompida (só no Battle Royale). Mesmos
+# números de server_backend/zombies009.mjs.
+const CORRUPTED_ALIVE := 7
+const CORRUPTED_TOTAL := 18
+const CORRUPTED_RESPAWN := 22.0
+const CORRUPTED_HP := 110
+const CORRUPTED_DAMAGE := 9
+const CORRUPTED_SPEED := 2.35
+const CORRUPTED_AGGRO := 22.0
+const CORRUPTED_LEASH_MARGIN := 12.0
 const MAX_ENEMIES := 18
 const AMBIENT_COUNT := 8
 const WAVE_PAUSE := 7.0
@@ -36,6 +47,8 @@ var _spawn_clock := 0.0
 var _ambient_clock := 0.0
 var _started := false
 var _last_now := 0.0
+var _corrupted_clock := 0.0
+var corrupted_spawned := 0
 
 
 func configure(height_at: Callable, world_block: Callable = Callable(), spawn_points: Array = [], spawn_validator: Callable = Callable()) -> void:
@@ -72,10 +85,14 @@ func reset() -> void:
 	_ambient_clock = 0.0
 	_started = false
 	_last_now = 0.0
+	_corrupted_clock = 0.0
+	corrupted_spawned = 0
 
 
 func step(delta: float, players: Dictionary, now: float) -> Array:
 	var attacks: Array = []
+	if mode == "battle_royale" and is_finite(delta) and delta >= 0.0 and is_finite(now):
+		return _step_corrupted(minf(delta, 0.25), players, now)
 	if mode in ["pvp", "battle_royale"] or completed or phase == "defeat" or not is_finite(delta) or delta < 0.0 or not is_finite(now):
 		return attacks
 	delta = minf(delta, 0.25)
@@ -123,6 +140,82 @@ func step(delta: float, players: Dictionary, now: float) -> Array:
 		var direction: Vector3 = to_target / maxf(distance, 0.001)
 		_move(enemy, direction, float(enemy.speed) * delta)
 	return attacks
+
+
+## Battle Royale: horda pequena que vive na Floresta Corrompida. Só persegue quem
+## chega perto (sem sair da floresta) e depois volta para casa.
+func _step_corrupted(delta: float, players: Dictionary, now: float) -> Array:
+	var attacks: Array = []
+	_last_now = now
+	for id in enemies.keys():
+		if not bool(enemies[id].alive) and now >= float(enemies[id].remove_at):
+			enemies.erase(id)
+	var targets := _valid_players(players)
+	if targets.is_empty():
+		return attacks
+	if not _started:
+		_started = true
+		for index in CORRUPTED_ALIVE:
+			_spawn_corrupted(index, now)
+	_corrupted_clock += delta
+	if _corrupted_clock >= CORRUPTED_RESPAWN and alive_count() < CORRUPTED_ALIVE and corrupted_spawned < CORRUPTED_TOTAL:
+		_corrupted_clock = 0.0
+		_spawn_corrupted(corrupted_spawned, now)
+	var center := Layout.corrupted_center()
+	var leash := Layout.CORRUPTED_ZONE_RADIUS + CORRUPTED_LEASH_MARGIN
+	for id in enemies.keys():
+		var enemy: Dictionary = enemies[id]
+		if not bool(enemy.alive):
+			continue
+		var target: Dictionary = {}
+		var best := INF
+		for player in targets:
+			var at: Vector3 = player.position
+			var flat := Vector2(at.x - enemy.position.x, at.z - enemy.position.z).length()
+			# Quem está no avião/planando (bem acima) ou fora da floresta não é alvo.
+			if flat > CORRUPTED_AGGRO or absf(at.y - float(enemy.position.y)) > 6.0:
+				continue
+			if Vector2(at.x, at.z).distance_to(center) > leash:
+				continue
+			if flat < best:
+				best = flat
+				target = player
+		var goal: Vector3 = target.position if not target.is_empty() else enemy.home
+		var to_goal: Vector3 = goal - (enemy.position as Vector3)
+		to_goal.y = 0.0
+		var distance := to_goal.length()
+		if target.is_empty() and distance < 2.0:
+			enemy.state = 0
+			continue
+		if distance > 0.001:
+			enemy.yaw = atan2(-to_goal.x, -to_goal.z)
+		if not target.is_empty() and distance <= ATTACK_RANGE:
+			enemy.state = 2
+			if now >= float(enemy.next_attack) and _clear(enemy.position + Vector3.UP * 0.8, target.position + Vector3.UP * 0.8):
+				enemy.next_attack = now + ATTACK_INTERVAL
+				attacks.append({"target": int(target.id), "damage": int(enemy.damage), "zombie_id": int(id), "origin": enemy.position, "corrupted": true})
+			continue
+		enemy.state = 1
+		_move(enemy, to_goal / maxf(distance, 0.001), float(enemy.speed) * (1.0 if not target.is_empty() else 0.5) * delta)
+	return attacks
+
+
+func _spawn_corrupted(index: int, now: float) -> bool:
+	var angle := float(index) * 2.399963
+	var radius := 9.0 + float(posmod(index * 11, 27))
+	var center := Layout.corrupted_center()
+	var point := Vector3(center.x + cos(angle) * radius, 0.0, center.y + sin(angle) * radius)
+	if not _spawn(point, now, index):
+		return false
+	var enemy: Dictionary = enemies[_next_id - 1]
+	enemy.corrupted = true
+	enemy.hp = CORRUPTED_HP
+	enemy.max_hp = CORRUPTED_HP
+	enemy.speed = CORRUPTED_SPEED
+	enemy.damage = CORRUPTED_DAMAGE
+	enemy.home = enemy.position
+	corrupted_spawned += 1
+	return true
 
 
 func _tick_wave(delta: float, players: Array, now: float) -> void:
@@ -359,7 +452,7 @@ func _damage_hits(damages: Dictionary, points: Dictionary, now: float) -> Array:
 			kills += 1
 		var at: Vector3 = points[id]
 		result.append({"id": int(id), "zombie_id": int(id), "damage": actual, "hp": int(enemy.hp), "killed": killed,
-				"position": [at.x, at.y, at.z], "normal": [0.0, 1.0, 0.0]})
+				"position": [at.x, at.y, at.z], "normal": [0.0, 1.0, 0.0], "corrupted": bool(enemy.get("corrupted", false))})
 	return result
 
 
@@ -397,7 +490,8 @@ func snapshot() -> Dictionary:
 		var at: Vector3 = enemy.position
 		values.append({"id": int(enemy.id), "position": [snappedf(at.x, 0.01), snappedf(at.y, 0.01), snappedf(at.z, 0.01)],
 				"yaw": snappedf(float(enemy.yaw), 0.001), "hp": int(enemy.hp), "max_hp": int(enemy.max_hp),
-				"alive": bool(enemy.alive), "state": int(enemy.state), "variant": int(enemy.variant)})
+				"alive": bool(enemy.alive), "state": int(enemy.state), "variant": int(enemy.variant),
+				"corrupted": bool(enemy.get("corrupted", false))})
 	# Remaining means enemies still to defeat, including the spawn queue. Keep the
 	# queue separate so presentation never mistakes a drained queue for a cleared wave.
 	var alive := alive_count()

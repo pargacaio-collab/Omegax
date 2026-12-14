@@ -46,6 +46,8 @@ func setup(terrain: Node3D, trees: PackedVector3Array = PackedVector3Array()) ->
 func configure_quality(profile: String) -> void:
 	_quality = profile if profile in ["economy", "balanced", "high", "ultra"] else "balanced"
 	var level := ["economy", "balanced", "high", "ultra"].find(_quality)
+	var fx := get_node_or_null("CorruptedForest020")
+	if fx != null: fx.configure_quality(_quality)
 	for instance in _instances:
 		instance.visibility_range_end = VISIBILITY[level]
 		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if level == 0 or instance.get_meta("kind", "") == "glow" \
@@ -60,6 +62,11 @@ func get_convex_obstacles() -> Array: return _convex.duplicate(true)
 func get_loot_points() -> Array: return _loot.duplicate(true)
 func get_sites() -> Array: return _sites.duplicate(true)
 func get_entrances() -> Array: return _entrances.duplicate(true)
+
+
+func set_aerial_view(value: bool) -> void:
+	var fx := get_node_or_null("CorruptedForest020")
+	if fx != null: fx.set_aerial_view(value)
 func get_collision_shape_count() -> int: return _shapes
 func get_triangle_count() -> int: return _triangles
 func get_draw_instance_count() -> int: return _instances.size()
@@ -198,7 +205,7 @@ func _box(center: Vector3, size: Vector3, color: Color, material := "matte", col
 
 
 ## Cilindro/cone apoiado no chão (tanques, torres, troncos). Colisão convexa.
-func _column(x: float, z: float, bottom_radius: float, top_radius: float, height: float, color: Color, material := "matte", collide := true, sides := 12, lift := 0.0) -> void:
+func _column(x: float, z: float, bottom_radius: float, top_radius: float, height: float, color: Color, material := "matte", collide := true, sides := 12, lift := 0.0, visible_mesh := true) -> void:
 	var span := _ground_span(x, z, bottom_radius * 2.0, bottom_radius * 2.0, 0.0)
 	var bottom := span.x - SINK if lift <= 0.0 else span.y + lift
 	var top := span.y + lift + height
@@ -209,7 +216,7 @@ func _column(x: float, z: float, bottom_radius: float, top_radius: float, height
 	mesh.radial_segments = sides
 	mesh.rings = 1
 	var local := Transform3D(Basis.IDENTITY, Vector3(x, (top + bottom) * 0.5, z))
-	_append(mesh, local, color, material)
+	if visible_mesh: _append(mesh, local, color, material)
 	if collide:
 		var points := PackedVector3Array()
 		for index in sides:
@@ -593,31 +600,34 @@ func _build_corrupted_forest() -> void:
 	var stone := Color(0.30, 0.27, 0.33)
 	var crystal := Color(0.72, 0.30, 1.0)
 	var bark := Color(0.13, 0.10, 0.13)
-	# Círculo de pedras antigas no centro (área sem árvores).
+	# 0.2.0: no centro, a árvore-mãe corrompida (modelo do Blender em CorruptedForest020).
+	# Só o tronco tem colisão: um cilindro escondido dentro da casca.
+	_column(0, 0, 0.9, 0.62, 5.0, bark, "matte", true, 8, 0.0, false)
+	# Círculo de pedras antigas em volta das raízes.
 	for index in 8:
 		var angle := TAU * float(index) / 8.0
-		var at := Vector2(cos(angle), sin(angle)) * 6.0
+		var at := Vector2(cos(angle), sin(angle)) * 7.2
 		var tall := 2.6 if index % 2 == 0 else 1.6
 		_block(at.x, at.y, Vector3(0.9, tall, 0.7), stone, "matte", true, -angle)
-	_box(Vector3(0, _ground(0, 0) + 0.04, 0), Vector3(3.2, 0.08, 3.2), crystal.darkened(0.35), "glow", false, Vector3(0, 0.785, 0))
-	_column(0, 0, 0.55, 0.05, 2.6, crystal, "glow", true, 6)
-	# Cristais roxos e troncos mortos espalhados entre as árvores (sem invadir troncos).
+	# Cristais roxos espalhados entre as árvores (sem invadir troncos).
 	var spots := [Vector2(10, 3), Vector2(-9, 8), Vector2(4, -12), Vector2(-13, -6), Vector2(15, -9), Vector2(-4, 16),
 		Vector2(13, 13), Vector2(-17, 4), Vector2(1, 19), Vector2(-11, -15), Vector2(18, 1), Vector2(8, -18)]
-	var placed := 0
 	for index in spots.size():
 		var spot: Vector2 = spots[index]
 		if not _free_of_trees(spot, 2.2): continue
-		if index % 3 == 2:
-			_column(spot.x, spot.y, 0.45, 0.25, 6.5 + float(index % 4), bark, "matte", true, 6)
-			_box(Vector3(spot.x + 0.6, _ground(spot.x, spot.y) + 5.0, spot.y), Vector3(2.2, 0.25, 0.25), bark, "matte", false, Vector3(0, float(index), 0.6))
-		else:
-			_column(spot.x, spot.y, 0.42, 0.04, 1.6 + 0.4 * float(index % 3), crystal, "glow", true, 5)
-			_column(spot.x + 0.7, spot.y - 0.4, 0.28, 0.03, 1.0, crystal.lightened(0.2), "glow", false, 5)
-			_box(Vector3(spot.x, _ground(spot.x, spot.y) + 0.03, spot.y), Vector3(2.4, 0.06, 2.4), crystal.darkened(0.55), "glow", false, Vector3(0, float(index), 0))
-		placed += 1
-	_loot_point(0, 3.4, 0, 1.6)
-	_loot_point(-3.0, -2.6, 0, -1.2)
+		_column(spot.x, spot.y, 0.42, 0.04, 1.6 + 0.4 * float(index % 3), crystal, "glow", true, 5)
+		_column(spot.x + 0.7, spot.y - 0.4, 0.28, 0.03, 1.0, crystal.lightened(0.2), "glow", false, 5)
+		_column(spot.x - 0.5, spot.y + 0.6, 0.22, 0.03, 0.8, crystal.darkened(0.15), "glow", false, 5)
+		_box(Vector3(spot.x, _ground(spot.x, spot.y) + 0.03, spot.y), Vector3(2.4, 0.06, 2.4), crystal.darkened(0.55), "glow", false, Vector3(0, float(index), 0))
+	# Baús entre as raízes, com a chegada pelo lado (as raízes não deixam chegar pelo tronco).
+	for angle in [deg_to_rad(67.5), deg_to_rad(247.5)]:
+		var chest := Vector2(cos(angle), sin(angle)) * 5.0
+		var side := Vector2(cos(angle + 0.44), sin(angle + 0.44)) * 5.0
+		_loot_point(chest.x, chest.y, side.x, side.y)
+	var fx := CorruptedForest020.new()
+	fx.name = "CorruptedForest020"
+	add_child(fx)
+	fx.setup(_site_transform.origin, _quality)
 
 
 func _free_of_trees(local: Vector2, radius: float) -> bool:

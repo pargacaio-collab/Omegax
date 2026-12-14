@@ -420,7 +420,7 @@ export class GameService {
     for(const [id,damage] of damages){
       if(typeof id==='string'){
         const hit=room.zombies.damage(Number(id.slice(1)),damage,now,headshots.has(id));
-        if(hit){this.sendRoom(room,{type:'zombie_event',event:{...hit,shooter:a.id,weapon_id:event.weapon_id}});if(hit.killed){room.stage.onZombieKilled(hit,event.weapon_id,a.id);this.social.award(a,true);this.social.feed(room,{kind:'zombie_kill',killer:a.profile.nick,killer_id:a.id,victim:'Zumbi',weapon_id:event.weapon_id});this.social.broadcast(room);}}
+        if(hit){this.sendRoom(room,{type:'zombie_event',event:{...hit,shooter:a.id,weapon_id:event.weapon_id}});if(hit.killed){room.stage.onZombieKilled(hit,event.weapon_id,a.id);this.social.award(a,true);this.social.feed(room,{kind:'zombie_kill',killer:a.profile.nick,killer_id:a.id,victim:hit.corrupted?'Zumbi corrompido':'Zumbi',weapon_id:event.weapon_id});this.social.broadcast(room);}}
         continue;
       }
       const target=room.members.get(id),result={...this.damageActor(target,damage,now,a,event.weapon_id,headshots.has(id)),headshot:headshots.has(id)};event.hits.push(result);
@@ -513,7 +513,7 @@ export class GameService {
       if(!enemy.alive)continue;const at=add(enemy.position,[0,.8,0]),distance=length(sub(at,origin));
       if(distance>=radius||this.world.block(add(origin,[0,.12,0]),norm(sub(at,origin)),distance).distance<distance-.25)continue;
       const hit=room.zombies.damage(enemy.id,Math.max(1,Math.round(event.damage*(1-distance/radius))),now);
-      if(hit){this.sendRoom(room,{type:'zombie_event',event:{...hit,shooter:event.owner,weapon_id:'grenade',kind:hit.killed?'death':'hit'}});if(hit.killed&&owner){room.stage.onZombieKilled(hit,'grenade',owner.id);this.social.award(owner,true);this.social.feed(room,{kind:'zombie_kill',killer:owner.profile.nick,killer_id:owner.id,victim:'Zumbi',weapon_id:'grenade'});}}
+      if(hit){this.sendRoom(room,{type:'zombie_event',event:{...hit,shooter:event.owner,weapon_id:'grenade',kind:hit.killed?'death':'hit'}});if(hit.killed&&owner){room.stage.onZombieKilled(hit,'grenade',owner.id);this.social.award(owner,true);this.social.feed(room,{kind:'zombie_kill',killer:owner.profile.nick,killer_id:owner.id,victim:hit.corrupted?'Zumbi corrompido':'Zumbi',weapon_id:'grenade'});}}
     }
     this.social.broadcast(room);
   }
@@ -618,7 +618,7 @@ export class GameService {
         for(const attack of room.zombies.step(delta,now)){
           const target=room.members.get(attack.target);
           if(!target?.alive||target.downed||now<target.protectedUntil)continue;
-          this.damageActor(target,zombieDamage(room.zombies.wave),now,null,'zombie');
+          this.damageActor(target,attack.corrupted?attack.damage:zombieDamage(room.zombies.wave),now,null,'zombie');
         }
         for(const event of room.zombies.takeEvents()){if(event.kind==='wave_completed')this.stageEvents(room,room.stage.onWaveCompleted(event,now,room.matchId),now);this.sendRoom(room,{type:'zombie_event',event});if(event.kind==='match_finished')this.finishZombies(room,now,true);}
         if(now-(room.lastZombieSend??-100)>=.099){this.sendRoom(room,{type:'zombies',snapshot:room.zombies.snapshot()});room.lastZombieSend=now;}

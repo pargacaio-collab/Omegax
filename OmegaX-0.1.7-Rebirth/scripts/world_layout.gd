@@ -41,6 +41,28 @@ const POI_SITES := [
 ]
 
 
+# 0.2.0: a Floresta Corrompida ocupa um círculo bem maior que o lote central do
+# local (que continua com raio 22 para props e baús). Dentro dele as árvores
+# viram árvores místicas corrompidas e aparecem os zumbis corrompidos.
+const CORRUPTED_ZONE_RADIUS := 42.0
+
+
+static func corrupted_center() -> Vector2:
+	for site in POI_SITES:
+		if str(site.id) == "corrupted_forest": return site.at
+	return Vector2.ZERO
+
+
+## Raio da borda irregular (orgânica) da Floresta Corrompida na direção do ângulo.
+static func corrupted_radius_at(angle: float) -> float:
+	return CORRUPTED_ZONE_RADIUS + 5.0 * sin(3.0 * angle + 1.1) + 2.5 * sin(7.0 * angle + 0.4)
+
+
+static func in_corrupted_zone(point: Vector2, margin: float = 0.0) -> bool:
+	var offset := point - corrupted_center()
+	return offset.length() < corrupted_radius_at(offset.angle()) + margin
+
+
 static func get_building_clearings() -> Array[Rect2]:
 	var regions: Array[Rect2] = []
 	for site in SITES:
