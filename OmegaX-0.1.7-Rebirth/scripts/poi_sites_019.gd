@@ -62,6 +62,7 @@ func get_convex_obstacles() -> Array: return _convex.duplicate(true)
 func get_loot_points() -> Array: return _loot.duplicate(true)
 func get_sites() -> Array: return _sites.duplicate(true)
 func get_entrances() -> Array: return _entrances.duplicate(true)
+func get_footprints() -> Array: return _footprints.duplicate(true)
 
 
 func set_aerial_view(value: bool) -> void:

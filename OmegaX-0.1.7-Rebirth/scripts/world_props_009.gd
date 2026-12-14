@@ -166,6 +166,11 @@ func get_convex_obstacles() -> Array:
 
 
 ## 0.1.9: pontos de baú dos locais novos (sempre ativos em toda partida).
+## 0.2.0: retângulos reais das construções dos locais (minimapa).
+func get_poi_footprints() -> Array:
+	return poi_sites.get_footprints() if is_instance_valid(poi_sites) else []
+
+
 func get_poi_loot_points() -> Array:
 	return poi_sites.get_loot_points() if is_instance_valid(poi_sites) else []
 

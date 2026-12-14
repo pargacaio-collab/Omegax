@@ -17,7 +17,7 @@ const TEXTURE_SIZE := 192
 const INSTALLED_SIZE := 512
 const INSTALLED_MAP := "res://art/minimap_012.png"
 const INSTALLED_METADATA := "res://art/minimap_012.json"
-const MAP_FORMAT := 4
+const MAP_FORMAT := 5
 const Layout = preload("res://scripts/hud_layout.gd")
 const StormRules = preload("res://network/storm_rules_012.gd")
 const STORM_SHADER: Shader = preload("res://shaders/storm_map_015.gdshader")
@@ -42,6 +42,8 @@ var _trees := PackedVector3Array()
 var _buildings: Array = []
 var _live_clock := 0.0
 var _props: Array = []
+var _location_labels_drawn := 0
+var _poi_footprints: Array = [] # 0.2.0: construções reais dos locais.
 var _markers: Dictionary = {}
 var _refresh := 0.0
 var _time := 0.0
@@ -133,6 +135,8 @@ func configure(player: Node3D, terrain: Node3D, world: Node = null, session: Nod
 					_buildings = records.duplicate(true)
 			if node.has_method("get_prop_records"):
 				_props = node.get_prop_records()
+			if node.has_method("get_poi_footprints"):
+				_poi_footprints = node.get_poi_footprints()
 	_layout_signature = get_layout_signature()
 	_cache_key = hash(_layout_signature)
 	_map_source = ""
@@ -209,6 +213,11 @@ func get_layout_signature() -> String:
 	# 0.1.9: os locais nomeados (laboratório, bunker...) também são pintados no mapa.
 	for site in WorldLayout.POI_SITES:
 		data.append([str(site.id),_quantize(site.at.x),_quantize(site.at.y),_quantize(float(site.radius)),_quantize(float(site.yaw),1000)])
+	# 0.2.0: formato real das construções e da Floresta Corrompida.
+	data.append(_quantize(WorldLayout.CORRUPTED_ZONE_RADIUS))
+	for footprint in _poi_footprints:
+		var at: Transform3D = footprint.transform
+		data.append([_point_signature(at.origin),_quantize(at.basis.get_euler().y,1000),_quantize(footprint.half.x),_quantize(footprint.half.y)])
 	return JSON.stringify(data).sha256_text()
 
 
@@ -450,14 +459,26 @@ func _bake_static_features() -> void:
 			var point: Variant = building.get("position", Vector3.ZERO) if building is Dictionary else building
 			if point is Vector3:
 				_paint_disc(_texture_point(point), 1, Color("e0b89a"))
-	for site in WorldLayout.POI_SITES:
-		# Base de concreto escura de cada local nomeado, girada como no mundo.
-		var half := float(site.radius) * 0.62
-		var basis := Basis(Vector3.UP, float(site.yaw))
-		var poly := PackedVector2Array()
+	# 0.2.0: a Floresta Corrompida aparece com a borda irregular real, em roxo, e
+	# cada construção dos locais com o seu retângulo de verdade (sem quadrado genérico).
+	var zone := PackedVector2Array()
+	var center := WorldLayout.corrupted_center()
+	for index in 72:
+		var angle := TAU * float(index) / 72.0
+		var radius := WorldLayout.corrupted_radius_at(angle)
+		zone.append(_texture_point(Vector3(center.x + cos(angle) * radius, 0, center.y + sin(angle) * radius)))
+	_paint_polygon(zone, Color(0.36, 0.16, 0.52, 0.55))
+	for tree in _trees:
+		if WorldLayout.in_corrupted_zone(Vector2(tree.x, tree.z)):
+			_paint_disc(_texture_point(tree), 1, Color(0.62, 0.30, 0.86, 0.9))
+	for footprint in _poi_footprints:
+		var at: Transform3D = footprint.transform
+		var half: Vector2 = footprint.half
+		var corners := PackedVector2Array()
 		for corner in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]:
-			poly.append(_texture_point(Vector3(site.at.x, 0, site.at.y) + basis * (corner * half)))
-		_paint_polygon(poly, Color("4b3f63") if str(site.id) == "corrupted_forest" else Color("8c8f99"))
+			corners.append(_texture_point(at * (corner * Vector3(half.x, 0, half.y))))
+		var inside := WorldLayout.in_corrupted_zone(Vector2(at.origin.x, at.origin.z))
+		_paint_polygon(corners, Color("8a6aa8") if inside else Color("b4b8c2"))
 	for prop in _props:
 		if prop is Dictionary and prop.get("position") is Vector3 and str(prop.get("type", "")) in ["rock", "car"]:
 			_paint_disc(_texture_point(prop.position), 1, Color("a4a4a0") if str(prop.type) == "rock" else Color("d89d6d"))
@@ -667,8 +688,13 @@ func _draw_zombies(rect: Rect2) -> void:
 		_foreground.draw_arc(point, 4.5 if expanded else 3.5, 0, TAU, 12, Color(0.22, 0.015, 0.03), 1.0)
 
 
+func get_location_labels_drawn() -> int:
+	return _location_labels_drawn
+
+
 func _draw_locations(font: Font, rect: Rect2) -> void:
 	# Labels describe real building footprints; no separate fictional map is used.
+	_location_labels_drawn = 0
 	var occupied := {}
 	for building in _buildings:
 		var at: Variant = building.get("position", Vector3.ZERO) if building is Dictionary else building
@@ -693,13 +719,14 @@ func _draw_locations(font: Font, rect: Rect2) -> void:
 			continue
 		_foreground.draw_circle(point, 4.5 if expanded else 3.0, Color(0.05, 0.03, 0.10, 0.85))
 		_foreground.draw_circle(point, 3.0 if expanded else 2.0, Color("d9a8ff"))
-		if not expanded:
-			continue
+		# 0.2.0: no mapa pequeno o nome também aparece quando o local entra na vista.
+		var size_px := 11 if expanded else 10
 		var name := Settings.tr_text(str(site.name), str(site.name_en))
-		var width := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var width := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
 		var at := (point + Vector2(-width * 0.5, -8)).clamp(rect.position + Vector2(4, 14), rect.end - Vector2(width + 4, 4))
-		_foreground.draw_string_outline(font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color(0.05, 0.02, 0.10, 0.92))
-		_foreground.draw_string(font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("f0dcff"))
+		_foreground.draw_string_outline(font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, 3, Color(0.05, 0.02, 0.10, 0.92))
+		_foreground.draw_string(font, at, name, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, Color("f0dcff"))
+		_location_labels_drawn += 1
 
 
 func set_storm_state(state: Dictionary) -> void:
