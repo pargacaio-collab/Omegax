@@ -42,9 +42,10 @@ func _test_modes_and_limits() -> void:
 	var rules: RefCounted = world()
 	rules.configure(func(_x: float, _z: float): return 4.0, Callable(), [Vector3(20, 0, 20)])
 	rules.step(.1, player(), .1)
-	check(rules.alive_count() == 8, "Exploração inicia oito zumbis ambientais, sem criar uma horda ilimitada.")
+	check(rules.alive_count(0) == 8 and rules.alive_count(1) == rules.CORRUPTED_ALIVE, "Exploração inicia oito zumbis ambientais (mais a horda fixa da floresta, 0.2.1), sem criar uma horda ilimitada.")
 	check(rules.snapshot().mode == "explore" and rules.snapshot().wave == 0, "Exploração mantém o HUD sem número de onda ativo.")
 	for enemy in rules.snapshot().enemies:
+		if bool(enemy.corrupted): continue
 		check(absf(float(enemy.position[1]) - 4.02) < .0001 and enemy.hp == 60, "Spawn segue o terreno e entrega vida inicial.")
 	rules.set_mode("zombies")
 	check(rules.enemies.is_empty() and rules.wave == 0 and rules.kills == 0, "Trocar modalidade reinicia entidades e progressão.")

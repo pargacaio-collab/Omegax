@@ -837,8 +837,8 @@ func _build_settings(parent: Control) -> void:
 	_setting_toggle(column, _tr("Indicadores de acerto", "Hit markers"), "hit_markers")
 	_setting_toggle(column, _tr("HUD com alto contraste", "High-contrast HUD"), "high_contrast_hud")
 	_setting_slider(column, _tr("Raio de detecção de zumbis (m)", "Zombie detection radius (m)"), "zombie_detection_radius", 10.0, 160.0, 10.0)
-	_setting_slider(column, _tr("Altura do marcador azul (m)", "Blue marker height (m)"), "marker_height", 12.0, 60.0, 2.0)
-	_setting_slider(column, _tr("Espessura do marcador azul (m)", "Blue marker width (m)"), "marker_width", 0.4, 2.0, 0.1)
+	_setting_slider(column, _tr("Altura do marcador azul (m)", "Blue marker height (m)"), "marker_height", 30.0, 140.0, 5.0)
+	_setting_slider(column, _tr("Espessura do marcador azul (m)", "Blue marker width (m)"), "marker_width", 1.5, 6.0, 0.1)
 	var fps := CheckBox.new()
 	fps.text = _tr("Mostrar FPS", "Show FPS")
 	fps.custom_minimum_size.y = 44

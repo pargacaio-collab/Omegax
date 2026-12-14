@@ -117,7 +117,7 @@ func run() -> void:
 	peer._terrain = floor_node
 	peer.configure_zombies("explore", [Vector3(10, 0, 10)], func(_x: float, _z: float): return .97)
 	peer._tick_zombies(.1, peer.clock + .1)
-	check(peer._zombies.snapshot().enemies.size() == 8, "Voltar à exploração usa zumbis ambientais perto dos pontos informados.")
+	check(peer._zombies.alive_count(0) == 8, "Voltar à exploração usa zumbis ambientais perto dos pontos informados.")
 	check(absf(peer._zombies.snapshot().enemies[0].position[1] - .99) < .0001, "NPCs usam altura de piso da construção quando há callback próprio.")
 	check(peer._rules.friendly_fire, "Exploração recupera combate PvP.")
 	peer.release_world()

@@ -106,18 +106,21 @@ func step(delta: float, players: Dictionary, now: float) -> Array:
 		if mode == "explore":
 			for index in AMBIENT_COUNT:
 				_spawn(_ambient_spawn(index), now, index)
+			# 0.2.1: a horda corrompida também mora na floresta no modo livre.
+			for index in CORRUPTED_ALIVE:
+				_spawn_corrupted(index, now)
 	if targets.is_empty():
 		return attacks
 	if mode == "zombies":
 		_tick_wave(delta, targets, now)
 	else:
 		_ambient_clock += delta
-		if _ambient_clock >= 20.0 and alive_count() < AMBIENT_COUNT:
+		if _ambient_clock >= 20.0 and alive_count(0) < AMBIENT_COUNT:
 			_ambient_clock = 0.0
 			_spawn(_ambient_spawn(_next_id), now, _next_id)
 	for id in enemies.keys():
 		var enemy: Dictionary = enemies[id]
-		if not bool(enemy.alive):
+		if not bool(enemy.alive) or bool(enemy.get("corrupted", false)):
 			continue
 		var target: Dictionary = _nearest(enemy.position, targets)
 		if target.is_empty():
@@ -139,6 +142,8 @@ func step(delta: float, players: Dictionary, now: float) -> Array:
 		enemy.state = 1
 		var direction: Vector3 = to_target / maxf(distance, 0.001)
 		_move(enemy, direction, float(enemy.speed) * delta)
+	if mode == "explore":
+		_tick_horde(delta, targets, now, attacks)
 	return attacks
 
 
@@ -157,15 +162,21 @@ func _step_corrupted(delta: float, players: Dictionary, now: float) -> Array:
 		_started = true
 		for index in CORRUPTED_ALIVE:
 			_spawn_corrupted(index, now)
+	_tick_horde(delta, targets, now, attacks)
+	return attacks
+
+
+## A horda da floresta (Battle Royale e modo livre): reposição e perseguição.
+func _tick_horde(delta: float, targets: Array, now: float, attacks: Array) -> void:
 	_corrupted_clock += delta
-	if _corrupted_clock >= CORRUPTED_RESPAWN and alive_count() < CORRUPTED_ALIVE and corrupted_spawned < CORRUPTED_TOTAL:
+	if _corrupted_clock >= CORRUPTED_RESPAWN and alive_count(1) < CORRUPTED_ALIVE and corrupted_spawned < CORRUPTED_TOTAL:
 		_corrupted_clock = 0.0
 		_spawn_corrupted(corrupted_spawned, now)
 	var center := Layout.corrupted_center()
 	var leash := Layout.CORRUPTED_ZONE_RADIUS + CORRUPTED_LEASH_MARGIN
 	for id in enemies.keys():
 		var enemy: Dictionary = enemies[id]
-		if not bool(enemy.alive):
+		if not bool(enemy.alive) or not bool(enemy.get("corrupted", false)):
 			continue
 		var target: Dictionary = {}
 		var best := INF
@@ -197,7 +208,6 @@ func _step_corrupted(delta: float, players: Dictionary, now: float) -> Array:
 			continue
 		enemy.state = 1
 		_move(enemy, to_goal / maxf(distance, 0.001), float(enemy.speed) * (1.0 if not target.is_empty() else 0.5) * delta)
-	return attacks
 
 
 func _spawn_corrupted(index: int, now: float) -> bool:
@@ -456,10 +466,11 @@ func _damage_hits(damages: Dictionary, points: Dictionary, now: float) -> Array:
 	return result
 
 
-func alive_count() -> int:
+## kind: -1 conta todos; 0 só os comuns; 1 só a horda corrompida.
+func alive_count(kind: int = -1) -> int:
 	var count := 0
 	for enemy in enemies.values():
-		if bool(enemy.alive):
+		if bool(enemy.alive) and (kind < 0 or int(bool(enemy.get("corrupted", false))) == kind):
 			count += 1
 	return count
 

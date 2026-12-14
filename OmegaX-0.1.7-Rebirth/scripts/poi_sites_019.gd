@@ -644,7 +644,6 @@ func _build_corrupted_forest() -> void:
 		_column(spot.x, spot.y, 0.42, 0.04, 1.6 + 0.4 * float(index % 3), crystal, "glow", true, 5)
 		_column(spot.x + 0.7, spot.y - 0.4, 0.28, 0.03, 1.0, crystal.lightened(0.2), "glow", false, 5)
 		_column(spot.x - 0.5, spot.y + 0.6, 0.22, 0.03, 0.8, crystal.darkened(0.15), "glow", false, 5)
-		_box(Vector3(spot.x, _ground(spot.x, spot.y) + 0.03, spot.y), Vector3(2.4, 0.06, 2.4), crystal.darkened(0.55), "glow", false, Vector3(0, float(index), 0))
 	# Baús entre as raízes, com a chegada pelo lado (as raízes não deixam chegar pelo tronco).
 	for angle in [deg_to_rad(67.5), deg_to_rad(247.5)]:
 		var chest := Vector2(cos(angle), sin(angle)) * 5.0

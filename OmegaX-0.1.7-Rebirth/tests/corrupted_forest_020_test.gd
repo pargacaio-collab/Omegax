@@ -144,10 +144,22 @@ func run() -> void:
 	explore.configure(func(_x: float, _z: float): return 0.0)
 	explore.set_mode("explore")
 	explore.step(0.1, far, 0.1)
-	var plain := true
+	var plain := 0
+	var horde := 0
 	for enemy in explore.snapshot().enemies:
-		if bool(enemy.get("corrupted", false)): plain = false
-	check(plain and explore.snapshot().enemies.size() > 0, "Fora do Battle Royale os zumbis comuns não mudam.")
+		if bool(enemy.get("corrupted", false)):
+			horde += 1
+			if Vector2(float(enemy.position[0]), float(enemy.position[2])).distance_to(Layout.corrupted_center()) > Layout.CORRUPTED_ZONE_RADIUS: horde = -99
+		else: plain += 1
+	check(plain == 8 and horde == explore.CORRUPTED_ALIVE, "0.2.1: no modo livre a horda corrompida mora na floresta e os zumbis comuns não mudam.")
+	var waves: RefCounted = Rules.new()
+	waves.configure(func(_x: float, _z: float): return 0.0)
+	waves.set_mode("zombies")
+	for i in 40: waves.step(0.1, far, 0.1 * float(i + 1))
+	var corrupted_in_waves := false
+	for enemy in waves.snapshot().enemies:
+		if bool(enemy.get("corrupted", false)): corrupted_in_waves = true
+	check(not corrupted_in_waves, "No modo de ondas a horda corrompida não entra (não trava o fim das ondas).")
 
 	# Munição ao morrer.
 	var drops := 0

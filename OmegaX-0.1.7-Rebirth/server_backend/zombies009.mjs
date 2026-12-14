@@ -65,9 +65,10 @@ export class ZombieService009 {
     return values.filter(player=>player && Number.isSafeInteger(player.id) && player.id>0 && player.alive!==false && !player.downed && finitePoint(player.position));
   }
 
-  aliveCount() {
+  // corrupted: undefined conta todos; true/false conta só a horda ou só os comuns.
+  aliveCount(corrupted) {
     let result=0;
-    for(const enemy of this.enemies.values()) if(enemy.alive) result++;
+    for(const enemy of this.enemies.values()) if(enemy.alive && (corrupted===undefined || !!enemy.corrupted===corrupted)) result++;
     return result;
   }
 
@@ -85,19 +86,23 @@ export class ZombieService009 {
     if(!players.length) return [];
     if(!this.started) {
       this.started=true;
-      if(this.mode==='explore') for(let index=0;index<AMBIENT_ZOMBIES_009;index++) this._spawn(this._ambientSpawn(index),now,index,players);
+      if(this.mode==='explore') {
+        for(let index=0;index<AMBIENT_ZOMBIES_009;index++) this._spawn(this._ambientSpawn(index),now,index,players);
+        // 0.2.1: a horda corrompida também mora na floresta no modo livre.
+        for(let index=0;index<CORRUPTED_ALIVE_020;index++) this._spawnCorrupted(index,now,players);
+      }
     }
     if(this.mode==='zombies') this._tickWave(delta,now,players);
     else {
       this.ambientClock+=delta;
-      if(this.ambientClock>=20 && this.aliveCount()<AMBIENT_ZOMBIES_009) {
+      if(this.ambientClock>=20 && this.aliveCount(false)<AMBIENT_ZOMBIES_009) {
         this.ambientClock=0;
         this._spawn(this._ambientSpawn(this.nextId),now,this.nextId,players);
       }
     }
     const attacks=[];
     for(const enemy of this.enemies.values()) {
-      if(!enemy.alive) continue;
+      if(!enemy.alive || enemy.corrupted) continue;
       const target=players.reduce((best,p)=>!best || distanceXZ(enemy.position,p.position)<distanceXZ(enemy.position,best.position) ? p : best,null);
       if(!target) continue;
       const offset=[target.position[0]-enemy.position[0],0,target.position[2]-enemy.position[2]];
@@ -117,6 +122,7 @@ export class ZombieService009 {
         this._move(enemy,[offset[0]/distance,0,offset[2]/distance],enemy.speed*delta);
       }
     }
+    if(this.mode==='explore') this._tickHorde(delta,now,players,attacks);
     return attacks;
   }
 
@@ -132,14 +138,18 @@ export class ZombieService009 {
       this.started=true;
       for(let index=0;index<CORRUPTED_ALIVE_020;index++) this._spawnCorrupted(index,now,players);
     }
+    return this._tickHorde(delta,now,players,[]);
+  }
+
+  // A horda da floresta (Battle Royale e modo livre): reposição e perseguição.
+  _tickHorde(delta,now,players,attacks) {
     this.corruptedClock+=delta;
-    if(this.corruptedClock>=CORRUPTED_RESPAWN_020 && this.aliveCount()<CORRUPTED_ALIVE_020 && this.corruptedSpawned<CORRUPTED_TOTAL_020) {
+    if(this.corruptedClock>=CORRUPTED_RESPAWN_020 && this.aliveCount(true)<CORRUPTED_ALIVE_020 && this.corruptedSpawned<CORRUPTED_TOTAL_020) {
       this.corruptedClock=0;
       this._spawnCorrupted(this.corruptedSpawned,now,players);
     }
-    const attacks=[];
     for(const enemy of this.enemies.values()) {
-      if(!enemy.alive) continue;
+      if(!enemy.alive || !enemy.corrupted) continue;
       let target=null,best=Infinity;
       for(const player of players) {
         const distance=distanceXZ(enemy.position,player.position);

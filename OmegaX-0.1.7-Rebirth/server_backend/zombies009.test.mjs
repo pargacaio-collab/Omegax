@@ -18,11 +18,13 @@ test('exploração mantém oito zumbis ambientes com snapshot compatível e posi
   const {zombies}=setup();
   zombies.step(0.1,0.1);
   const state=zombies.snapshot();
-  assert.equal(state.enemies.length,AMBIENT_ZOMBIES_009);
-  assert.equal(state.alive,8);
+  // 0.2.1: a horda corrompida da floresta também existe no modo livre (corrupted020.test.mjs).
+  const ambient=state.enemies.filter(enemy=>!enemy.corrupted);
+  assert.equal(ambient.length,AMBIENT_ZOMBIES_009);
+  assert.equal(zombies.aliveCount(false),8);
   assert.equal(state.mode,'explore');
   assert.ok(Number.isInteger(state.sequence));
-  for(const enemy of state.enemies) {
+  for(const enemy of ambient) {
     assert.ok(enemy.id>0);
     assert.equal(enemy.hp,enemy.health);
     assert.ok(enemy.max_hp>=enemy.hp);
@@ -41,7 +43,7 @@ test('PVP nunca cria zumbis e mudar de modo remove os inimigos existentes',()=>{
   assert.equal(zombies.snapshot().mode,'pvp');
   room.game_mode='explore';
   zombies.step(0.1,30.1);
-  assert.equal(zombies.aliveCount(),8);
+  assert.equal(zombies.aliveCount(false),8);
   room.game_mode='pvp';
   assert.deepEqual(zombies.step(0.1,30.2),[]);
   assert.equal(zombies.enemies.size,0);
@@ -172,10 +174,10 @@ test('exploração repõe uma baixa após o intervalo, sem spawn próximo do jog
   const enemy=zombies.enemies.values().next().value;
   zombies.damage(enemy.id,1000,0.2);
   run(zombies,19,0.2);
-  assert.equal(zombies.aliveCount(),7);
+  assert.equal(zombies.aliveCount(false),7);
   run(zombies,2,19.2);
-  assert.equal(zombies.aliveCount(),8);
-  for(const entry of zombies.enemies.values()) assert.ok(distanceXZ(entry.position,room.members.get(2).position)>=12);
+  assert.equal(zombies.aliveCount(false),8);
+  for(const entry of zombies.enemies.values()) if(!entry.corrupted) assert.ok(distanceXZ(entry.position,room.members.get(2).position)>=12);
 });
 
 test('entradas inválidas não causam dano nem geram valores não finitos no snapshot',()=>{

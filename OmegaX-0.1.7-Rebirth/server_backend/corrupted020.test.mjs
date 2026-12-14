@@ -85,8 +85,25 @@ test('matar um corrompido conta, repõe a horda até o limite e larga munição 
   assert.ok(Math.abs(drops/trials-CORRUPTED_AMMO_DROP_CHANCE)<0.08,String(drops));
 });
 
-test('fora do Battle Royale nada muda: exploração sem corrompidos',()=>{
+test('0.2.1: no modo livre a horda corrompida também mora na floresta (e os comuns seguem iguais)',()=>{
   const {zombies}=setup([0,0,0],'explore');
   zombies.step(0.1,0.1);
-  assert.ok(zombies.snapshot().enemies.every(e=>e.corrupted===false));
+  const enemies=zombies.snapshot().enemies;
+  const horde=enemies.filter(e=>e.corrupted);
+  assert.equal(horde.length,CORRUPTED_ALIVE_020);
+  assert.ok(horde.every(e=>inZone(e.position)));
+  assert.equal(enemies.length-horde.length,8);
+  // Longe da floresta ninguém da horda persegue o jogador.
+  const before=horde.map(e=>[...e.position]);
+  run(zombies,3,0.1);
+  const after=zombies.snapshot().enemies.filter(e=>e.corrupted);
+  assert.ok(after.every((e,i)=>inZone(e.position) && Math.hypot(e.position[0]-before[i][0],e.position[2]-before[i][2])<3));
+});
+
+test('0.2.1: no modo zumbis (ondas) e no PvP a horda corrompida não entra',()=>{
+  for(const mode of ['zombies','pvp']){
+    const {zombies}=setup([0,0,0],mode);
+    run(zombies,4);
+    assert.ok(zombies.snapshot().enemies.every(e=>e.corrupted===false));
+  }
 });

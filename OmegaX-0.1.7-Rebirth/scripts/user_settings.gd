@@ -9,7 +9,7 @@ const DEFAULTS := {"language": "pt", "camera_sensitivity": 1.0, "aim_sensitivity
 	"camera_sensitivity_x": 1.0, "camera_sensitivity_y": 1.0, "aim_sensitivity_x": 0.65, "aim_sensitivity_y": 0.65,
 	"aim_mode": "hold", "auto_run_enabled": true, "auto_pickup_ammo": true, "slide_enabled": true, "hit_markers": true,
 	"zombie_detection_radius": 80.0, "high_contrast_hud": false,
-	"marker_height": 30.0, "marker_width": 1.2, "diagnostics_overlay": false}
+	"marker_height": 90.0, "marker_width": 3.2, "marker_style": 21, "diagnostics_overlay": false}
 static var _cache: Dictionary = {}
 static var _revision := 0
 
@@ -41,10 +41,16 @@ static func _ensure_loaded() -> void:
 			_cache[key] = clampf(value, 0, 1) if is_finite(value) else float(DEFAULTS[key])
 		for key in ["show_fps", "chat_visible", "auto_run_enabled", "auto_pickup_ammo", "slide_enabled", "hit_markers", "high_contrast_hud"]:
 			_cache[key] = bool(_cache[key])
-		for spec in [["zombie_detection_radius", 10.0, 160.0], ["marker_height", 12.0, 60.0], ["marker_width", 0.4, 2.0]]:
+		for spec in [["zombie_detection_radius", 10.0, 160.0], ["marker_height", 30.0, 140.0], ["marker_width", 1.5, 6.0]]:
 			var key := str(spec[0])
 			var value := float(_cache[key])
 			_cache[key] = clampf(value, float(spec[1]), float(spec[2])) if is_finite(value) else DEFAULTS[key]
+		# 0.2.1: o marcador azul ficou bem mais alto e grosso. Quem tinha o tamanho antigo salvo
+		# recebe o novo padrão uma única vez.
+		if int(config.get_value("settings", "marker_style", 0)) < 21:
+			_cache.marker_height = DEFAULTS.marker_height
+			_cache.marker_width = DEFAULTS.marker_width
+			_cache.marker_style = 21
 		_revision += 1
 		if migrated_aim:
 			# Persistir só este campo preserva opções legadas/desconhecidas e garante
@@ -88,9 +94,9 @@ static func set_value(key: String, value: Variant) -> Error:
 		elif key == "zombie_detection_radius":
 			normalized = clampf(number, 10, 160)
 		elif key == "marker_height":
-			normalized = clampf(number, 12, 60)
+			normalized = clampf(number, 30, 140)
 		elif key == "marker_width":
-			normalized = clampf(number, 0.4, 2)
+			normalized = clampf(number, 1.5, 6)
 		else:
 			normalized = clampf(number, 0, 1)
 	else:

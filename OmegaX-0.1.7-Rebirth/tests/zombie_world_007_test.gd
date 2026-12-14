@@ -103,7 +103,7 @@ func _test_solo_setup_and_clock() -> void:
 	world.configure(terrain, homes, player, combat)
 	world.set_process(false)
 	check(not world._online and world._rules != null, "Solo cria exatamente uma simulação autoritativa local.")
-	check(world.get_alive_count() == 8 and world._presentation.get_pool_size() == 18,
+	check(world._rules.alive_count(0) == 8 and world.get_alive_count() == 8 + world._rules.CORRUPTED_ALIVE and world._presentation.get_pool_size() == 18,
 			"Exploração inicia zumbis ambientais e conserva o pool limitado.")
 	check(combat.statuses.size() == 1 and combat.statuses[0].mode == "explore", "Configurar atualiza a HUD com o modo correto.")
 	check(is_equal_approx(world._height_at(40, 40), .02), "As alturas de pisos das casas alimentam a simulação.")
