@@ -174,6 +174,11 @@ base.SOUNDS["audio/weapons/compact_smg_shot.wav"] = (_b, _c, round(_d * 0.82, 3)
 _b, _c, _d, _l = base.SOUNDS["audio/weapons/tactical_shotgun_shot.wav"]
 base.SOUNDS["audio/weapons/tactical_shotgun_shot.wav"] = (_b, _c, round(_d * 0.88, 3), _l)  # semiautomática, cauda menor
 
+# 0.2.0: a mochila precisa de um pouco mais de tempo que o bipe antigo (zíper + tecido).
+for _path, _seconds in (("audio/omega_014/inventory_open.wav", 0.36), ("audio/omega_014/inventory_close.wav", 0.32)):
+    _b, _c, _d, _l = base.SOUNDS[_path]
+    base.SOUNDS[_path] = (_b, _c, _seconds, _l)
+
 for path, recipe in cc0.RECIPES.items():
     _, category, duration, loop = base.SOUNDS[path]
     base.SOUNDS[path] = (recipe, category, duration, loop)

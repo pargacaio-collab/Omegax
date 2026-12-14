@@ -416,6 +416,9 @@ func _build() -> void:
 	_widgets["compass"] = compass
 	minimap.expanded_changed.connect(func(expanded: bool):
 		EventAudio.play_ui(self, &"ui_confirm" if expanded else &"ui_back")
+		# 0.2.0: mapa aberto fica acima do HUD; a bússola some para não cobrir o título.
+		minimap.z_index = 100 if expanded else 0
+		_place()
 		_update_input_block())
 	minimap.close_requested.connect(func(): set_map_visible(false))
 	_map_toggle = _button(self, _tr("MAPA +", "MAP +"), func():
@@ -509,6 +512,9 @@ func _place() -> void:
 	_chat_panel.visible = _chat_enabled() and _chat_open and (_layout == null or _layout.is_visible("chat"))
 	_widgets["squad_button"].visible = _widgets["squad_button"].visible and _in_room()
 	minimap.visible = _map_open and (_layout == null or _layout.is_visible("minimap"))
+	# 0.2.0: com o mapa ampliado ele fica por cima do HUD e a bússola some (cobria o título).
+	minimap.z_index = 100 if minimap.expanded else 0
+	if minimap.expanded: compass.visible = false
 	_map_toggle.text = _tr("MAPA +", "MAP +") if not _map_open else _tr("MAPA −", "MAP −")
 	_fps_enabled = bool(_setting("show_fps", false))
 	_fps_label.visible = _fps_enabled and (_layout == null or _layout.is_visible("fps"))

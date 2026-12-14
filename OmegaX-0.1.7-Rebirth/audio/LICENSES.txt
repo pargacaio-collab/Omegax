@@ -33,6 +33,12 @@ tools/rebirth/audio019/sources_019.py):
   * Red Eclipse — ambiências CC0. CC0 1.0. (1 arquivo)
   * Team Forbidden — sons CC0 do jogo livre Warfork. CC0 1.0. (7 arquivos)
   * plinkfx (github.com/maximilianfeix/plinkfx) — tiros gravados. CC0 1.0. (6 arquivos)
+  * sfx-kit (github.com/wyzowl/sfx-kit) — respingo e zíperes. CC0 1.0. (3 arquivos, 0.2.0)
+
+0.2.0: os passos na água agora usam gravação real de água em movimento (pacote
+"100 CC0 SFX #2", loops de água) com o baque do pé molhado e um respingo real baixo,
+no lugar do respingo agudo de "slime". Abrir/fechar o inventário passou a soar como
+mochila (zíper + couro/tecido) em vez do bipe de interface.
 
 As gravações foram cortadas, mudadas de tom, combinadas em camadas, comprimidas e
 niveladas pelo gerador tools/rebirth/audio019/build.py (recriável: baixa as fontes,

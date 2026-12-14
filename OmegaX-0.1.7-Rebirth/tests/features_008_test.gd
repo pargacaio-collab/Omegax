@@ -14,8 +14,8 @@ func check(value: bool, message: String) -> void:
 		push_error(message)
 
 func run() -> void:
-	# A versão acompanha cada lançamento (ex.: "ALPHA 0.1.8"); o contrato é conter 0.1.x.
-	check(str(ProjectSettings.get_setting("application/config/version")).contains("0.1."), "O projeto deve identificar a nova versão.")
+	# A versão acompanha cada lançamento (ex.: "ALPHA 0.2.0"); o contrato é ser uma versão ALPHA 0.x.
+	check(str(ProjectSettings.get_setting("application/config/version")).begins_with("ALPHA 0."), "O projeto deve identificar a nova versão.")
 	check(str(ProjectSettings.get_setting("rendering/renderer/rendering_method")) == "gl_compatibility", "O padrão do projeto deve ser OpenGL Compatibility.")
 	check(str(ProjectSettings.get_setting("rendering/renderer/rendering_method.mobile")) == "gl_compatibility", "O Android também deve usar o mesmo renderizador fixo.")
 	var reference := PackedVector3Array()

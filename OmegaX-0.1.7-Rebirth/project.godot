@@ -1,13 +1,17 @@
-; Omega X — ALPHA 0.1.9, OpenGL Compatibility e exportação Android padrão.
+; Omega X — ALPHA 0.2.0, OpenGL Compatibility e exportação Android padrão.
 config_version=5
 
 [application]
 config/name="Omega X"
-config/version="ALPHA 0.1.9"
-config/description="Omega X ALPHA 0.1.8 · Project X."
+config/version="ALPHA 0.2.0"
+config/description="Omega X ALPHA 0.2.0 · Project X."
 run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.2", "GL Compatibility")
 config/icon="res://art/icon.png"
+; 0.2.0: sem o logo do Godot na abertura; a tela fica preta até a abertura Project X.
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/minimum_display_time=0
 
 [display]
 window/size/viewport_width=1280

@@ -119,6 +119,8 @@ PILLS = LAV + "bb - Pill Bottles (Jun 2021)/"
 BOTTLE = LAV + "bb - Bottle Plops (Apr 2021)/"
 SPLASH = LAV + "40-cc0-water-splash-slime-sfx/"
 REDECLIPSE = "redeclipse-ambience/"
+PROPS = "sfx-kit/everyday-props/"
+ZIPS = "sfx-kit/swishes-and-zips/"
 
 
 # ---------------------------------------------------------------- armas
@@ -316,9 +318,17 @@ def footstep(surface: str, variant: int):
             # passo em assoalho: baque oco do salto + textura da tábua
             return mix(dur, (src(K_IMPACT + "footstep_wood_00%d.ogg" % v), 0.0, 1.0),
                        (dsp.highpass(src(SFX100B + "sfx100v2_footstep_wood_0%d.ogg" % (v + 1), threshold=0.2), 250), 0.004, 0.3))
-        # água rasa
-        wet = src(SFX100B + "sfx100v2_footstep_wet_0%d.ogg" % (v % 3 + 1))
-        return mix(dur, (wet, 0.0, 1.0), (src(SPLASH + "splash_%02d.ogg" % (9 + v), pitch=1.2), 0.01, 0.35))
+        # 0.2.0: água rasa com gravação real de água em movimento (o splash de
+        # "slime" agudo de antes soava artificial). Cada passo é um trecho
+        # diferente da gravação com ataque rápido e cauda natural, mais o baque
+        # abafado do pé molhado e um respingo real bem baixo.
+        stream = load(SFX100B + "sfx100v2_loop_water_0%d.ogg" % (v % 3 + 1))
+        slosh = window(stream, 0.6 + v * 1.37, dur)
+        t = np.arange(len(slosh)) / dsp.SR
+        slosh = dsp.bandpass(slosh * (1 - np.exp(-t / 0.012)) * np.exp(-t / 0.085), 220, 5200)
+        thump = dsp.lowpass(src(SFX100B + "sfx100v2_footstep_wet_0%d.ogg" % (v % 3 + 1)), 1400)
+        splash = dsp.highpass(src(PROPS + "props-splash.wav", pitch=1.0 + v * 0.05), 500)
+        return mix(dur, (slosh, 0.0, 1.0), (thump, 0.0, 0.55), (splash, 0.012, 0.22))
     return build
 
 
@@ -349,6 +359,17 @@ UI = {
     "emote_start": ("maximize_006.ogg", 1.0),
     "emote_stop": ("minimize_006.ogg", 1.0),
 }
+
+
+def inventory_bag(opening: bool):
+    """0.2.0: abrir/fechar o inventário soa como mochila (zíper + tecido), não como bipe de menu."""
+    def build(r, dur):
+        if opening:
+            return mix(dur, (src(ZIPS + "zip-out-soft.wav", threshold=0.05), 0.0, 0.75),
+                       (dsp.lowpass(src(K_RPG + "handleSmallLeather.ogg"), 6000), 0.035, 0.6))
+        return mix(dur, (dsp.lowpass(src(K_RPG + "handleSmallLeather2.ogg"), 5000), 0.0, 0.7),
+                   (src(ZIPS + "zip-in-soft.wav", threshold=0.05, pitch=1.08), 0.02, 0.45))
+    return build
 
 
 def ui(kind: str):
@@ -537,8 +558,8 @@ RECIPES = {
     "audio/menu/confirm.wav": ui("confirm"),
     "audio/menu/back.wav": ui("back"),
     "audio/omega_014/ui_error.wav": ui("error"),
-    "audio/omega_014/inventory_open.wav": ui("inventory_open"),
-    "audio/omega_014/inventory_close.wav": ui("inventory_close"),
+    "audio/omega_014/inventory_open.wav": inventory_bag(True),
+    "audio/omega_014/inventory_close.wav": inventory_bag(False),
     "audio/lifecycle/marker.wav": ui("marker"),
     "audio/omega_015/spectator_switch.wav": ui("spectator"),
     "audio/omega_015/emote_start.wav": ui("emote_start"),
