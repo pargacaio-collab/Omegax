@@ -509,7 +509,7 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	var rect := _map_rect()
 	# Moldura de vidro arredondada; cabeçalho sem caixas, só texto e ícones redondos.
-	HudStyle.panel(self, Rect2(Vector2.ZERO,size), Color(0.03,0.04,0.065,0.62 if expanded else 0.42), 14.0, Color(1,1,1,0.16), 1)
+	HudStyle.panel(self, Rect2(Vector2.ZERO,size), Color(0.03,0.04,0.065,0.96 if expanded else 0.42), 14.0, Color(1,1,1,0.16), 1)
 	var header := _header_size()
 	draw_string(font,Vector2(10,header*0.64),_caption,HORIZONTAL_ALIGNMENT_LEFT,maxf(12,size.x-get_close_rect().size.x*(3 if expanded else 2)-12),11 if not expanded else 13,HudStyle.TEXT_DIM)
 	if expanded:
