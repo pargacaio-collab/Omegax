@@ -306,7 +306,9 @@ func _confirm_landing(id: int, raw: Variant) -> bool:
 	return true
 
 
-func step(delta: float, now: float) -> Array:
+## include_bots=false: o mundo avança, mas os bots ficam para step_bots() (0.2.1),
+## que reparte o trabalho deles em vários quadros e evita picos de processador.
+func step(delta: float, now: float, include_bots := true) -> Array:
 	if phase == "idle" or not is_finite(delta) or not is_finite(now) or delta < 0:
 		return []
 	_now = now
@@ -359,11 +361,36 @@ func step(delta: float, now: float) -> Array:
 		elif str(actor.flight_state) in ["fall", "glide"]:
 			_tick_flight(int(id), dt, now)
 		elif bool(actor.bot):
-			_tick_bot(int(id), dt, now)
+			if include_bots: _tick_bot(int(id), dt, now)
 		if _touches_ocean(state.position) and str(actor.flight_state) != "ship":
 			eliminate(int(id), "ocean", now)
 	_perception_active = false
 	_check_victory(now)
+	var events := _events
+	_events = []
+	return events
+
+
+## 0.2.1: avança só a fatia `slice` (de `slices`) dos bots no chão, com o mesmo
+## dt e instante do passo do mundo. Cada bot entra em exatamente uma fatia.
+func step_bots(slice: int, slices: int, delta: float, now: float) -> Array:
+	if phase in ["idle", "finished"] or not is_finite(delta) or not is_finite(now) or delta < 0 or slices < 1:
+		return []
+	_now = now
+	# Alturas/áreas seguras do mesmo passo valem para todas as fatias (step() limpa).
+	_prepare_perception()
+	var dt := minf(delta, 0.25)
+	var index := 0
+	for id in actors:
+		var actor: Dictionary = actors[id]
+		if not bool(actor.bot): continue
+		index += 1
+		if (index - 1) % slices != slice: continue
+		var state: Dictionary = registry.get_state(int(id))
+		if state.is_empty() or not bool(state.alive): continue
+		if str(actor.flight_state) in ["ship", "fall", "glide"] or bool(actor.get("ground_fall", false)): continue
+		_tick_bot(int(id), dt, now)
+	_perception_active = false
 	var events := _events
 	_events = []
 	return events

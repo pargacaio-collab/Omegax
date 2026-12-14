@@ -127,6 +127,11 @@ static func sweep(scene: Node3D, progress: Callable = Callable()) -> int:
 		if progress.is_valid():
 			progress.call(Settings.tr_text("Preparando o mapa e os efeitos", "Preparing map and effects"), float(index) / float(stops.size()))
 	for node in aerial_nodes: node.set_aerial_view(false)
+	# O ambiente guarda o último modo céu/chão; como o passeio mexeu direto nos
+	# objetos, a próxima chamada da partida precisa reaplicar tudo.
+	var environment: Variant = scene.get("world_environment")
+	if environment is Node and is_instance_valid(environment) and "_aerial_key" in environment:
+		environment.set("_aerial_key", Vector2i(-1, -1))
 	showcase.queue_free()
 	camera.queue_free()
 	if is_instance_valid(previous): previous.make_current()

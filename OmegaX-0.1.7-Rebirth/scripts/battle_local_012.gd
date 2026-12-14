@@ -86,12 +86,24 @@ func _process(delta: float) -> void:
 	_advance_authority(delta)
 
 
+## 0.2.1: os bots são divididos em BOT_SLICES grupos; um grupo por quadro de física,
+## e a atualização da tela ganha um quadro só para ela. Cada bot continua
+## pensando/andando uma vez a cada STEP (0,1 s), mas o trabalho não cai todo no
+## mesmo quadro (era a origem das travadinhas periódicas).
+const BOT_SLICES := 5
+const PUBLISH_MARK := -1
+var _bot_pending: Array = []
+var _bot_step_time := 0.0
+
+
 func _advance_authority(delta: float) -> void:
 	if not _configured or rules == null or rules.phase == "finished": return
 	_accumulator += minf(delta,0.25)
 	var count := 0
 	while _accumulator + 0.000001 >= STEP and count < 3 and rules.phase != "finished":
 		_accumulator = maxf(0.0, _accumulator - STEP)
+		# Se o celular atrasou, termina os bots do passo anterior antes do próximo.
+		_flush_bot_slices()
 		elapsed += STEP
 		count += 1
 		if not rules.is_airborne(LOCAL_ACTOR) and bool(registry.get_state(LOCAL_ACTOR).get("alive",false)):
@@ -100,13 +112,35 @@ func _advance_authority(delta: float) -> void:
 			if is_instance_valid(player): authority.set_position(LOCAL_ACTOR,player.global_position)
 		registry.tick(elapsed)
 		for event in authority.step(STEP,elapsed): _stage_event(event)
-		for event in rules.step(STEP,elapsed):
-			match str(event.get("kind","")):
-				"bot_shot": shot_received.emit(event)
-				"stage_event": _stage_event(event.get("data",{}))
-				"bot_reload": stage_event.emit({"kind":"reload_started","player":event.get("player",0)})
-				"storm_damage": stage_event.emit(event)
-		_publish()
+		_rule_events(rules.step(STEP,elapsed,false))
+		_bot_step_time = elapsed
+		_bot_pending = range(BOT_SLICES)
+		_bot_pending.append(PUBLISH_MARK)
+		# Fim de partida (vitória pela tempestade etc.) aparece na hora.
+		if rules.phase == "finished": _publish()
+	if not _bot_pending.is_empty() and rules.phase != "finished":
+		var slice := int(_bot_pending.pop_front())
+		# A tela recebe o estado uma vez por passo, depois que todos os bots andaram.
+		if slice == PUBLISH_MARK: _publish()
+		else:
+			_rule_events(rules.step_bots(slice, BOT_SLICES, STEP, _bot_step_time))
+			if rules.phase == "finished": _publish()
+
+
+func _flush_bot_slices() -> void:
+	while not _bot_pending.is_empty() and rules.phase != "finished":
+		var slice := int(_bot_pending.pop_front())
+		if slice == PUBLISH_MARK: _publish()
+		else: _rule_events(rules.step_bots(slice, BOT_SLICES, STEP, _bot_step_time))
+
+
+func _rule_events(events: Array) -> void:
+	for event in events:
+		match str(event.get("kind","")):
+			"bot_shot": shot_received.emit(event)
+			"stage_event": _stage_event(event.get("data",{}))
+			"bot_reload": stage_event.emit({"kind":"reload_started","player":event.get("player",0)})
+			"storm_damage": stage_event.emit(event)
 
 
 func send_battle_action(request: Dictionary) -> bool:

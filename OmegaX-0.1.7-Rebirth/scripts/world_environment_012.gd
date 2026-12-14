@@ -58,6 +58,8 @@ func set_observer_target(target: Node3D) -> void:
 	if is_instance_valid(target):_player=target
 
 
+var _aerial_key := Vector2i(-1, -1)
+
 func set_aerial_view(value:bool) -> void:
 	if not is_instance_valid(_world):return
 	# Os recursos próximos já foram criados durante o carregamento. Retomar
@@ -65,6 +67,11 @@ func set_aerial_view(value:bool) -> void:
 	var high_altitude:=value
 	if value and is_instance_valid(_player) and is_instance_valid(_terrain):
 		high_altitude=_player.global_position.y-_terrain.get_height(_player.global_position.x,_player.global_position.z)>55.0
+	# 0.2.1: chamado a cada atualização da partida; só mexe nas florestas, casas e
+	# objetos quando o modo céu/chão realmente muda (antes custava ~0,3 ms sempre).
+	var key := Vector2i(int(value), int(high_altitude))
+	if key == _aerial_key: return
+	_aerial_key = key
 	for member in ["forest","settlements","world_props","grass"]:
 		var node:Node=_world.get(member)
 		if is_instance_valid(node) and node.has_method("set_aerial_view"):

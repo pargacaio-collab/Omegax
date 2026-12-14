@@ -1059,7 +1059,8 @@ func show_match_result(result: Dictionary) -> void:
 
 
 func set_flight_state(state: Dictionary) -> void:
-	_flight_state = state.duplicate(true)
+	# 0.2.1: cópia rasa; o estado da partida é recriado a cada atualização e só é lido aqui.
+	_flight_state = state.duplicate()
 	if state.get("storm") is Dictionary: set_storm_state(state.storm)
 	if state.has("alive"):
 		_stats["participants_alive"] = int(state.alive)
