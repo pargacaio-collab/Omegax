@@ -23,7 +23,9 @@ func run() -> void:
 	for i in 3: await physics_frame
 	var poi: Node3D = props.poi_sites
 	var floors: Array = poi.get_floors()
-	check(floors.size() == 3, "Laboratório, bunker e usina registram o piso interno (%d)" % floors.size())
+	var rooms := floors.filter(func(f): return not f.has("y_end"))
+	check(rooms.size() == 3, "Laboratório, bunker e usina registram o piso interno (%d)" % rooms.size())
+	check(floors.size() > rooms.size(), "Rampas também contam como piso")
 	var indoor: Array = []
 	for point in poi.get_loot_points():
 		if bool(point.get("indoor", false)): indoor.append(point)

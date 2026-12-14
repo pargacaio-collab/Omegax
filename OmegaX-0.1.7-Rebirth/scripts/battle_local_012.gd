@@ -13,6 +13,7 @@ const Battle = preload("res://network/battle_royale_rules_012.gd")
 const Profile = preload("res://scripts/profile_009.gd")
 const Rewards = preload("res://scripts/match_rewards_012.gd")
 const Weapons = preload("res://scripts/weapon_catalog.gd")
+const NavCache = preload("res://scripts/navigation_cache_015.gd")
 const LOCAL_ACTOR := 2
 const STEP := 0.1
 var registry: RefCounted
@@ -52,9 +53,11 @@ func configure(world: Node3D, stage_one: Node, online_world: Node) -> void:
 	state.nick = Profile.get_nick()
 	authority.ensure_player(LOCAL_ACTOR,state)
 	_stage.bind_external_battle(self,registry,authority,LOCAL_ACTOR)
-	var callbacks := {"height":_height,"blocked":_blocked,"safe":_safe,"ocean":_ocean,"navigation_cache_id":"omega_island_015"}
+	var callbacks := {"height":_height,"blocked":_blocked,"safe":_safe,"ocean":_ocean,"navigation_cache_id":NavCache.MAP_ID}
 	if world.has_method("get_bot_navigation_points"):
 		callbacks.nav_points = world.get_bot_navigation_points()
+	if world.has_method("is_bot_navigation_blocked"):
+		callbacks.nav_exclude = world.is_bot_navigation_blocked
 	var terrain: Node = world.get("terrain")
 	if is_instance_valid(terrain) and terrain.has_method("get_mountain_routes"):
 		var points: Array = callbacks.get("nav_points", []).duplicate()

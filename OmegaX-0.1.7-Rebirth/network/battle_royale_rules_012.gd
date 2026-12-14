@@ -109,7 +109,7 @@ func configure(player_registry: RefCounted, item_authority: RefCounted, code: St
 	if not registry.ammo_available.is_valid(): registry.ammo_available = _ammo_available
 	# Installing a matching baked graph needs only static terrain data. Do this
 	# while loading; a cache miss must still wait for registered physics bodies.
-	if str(_callbacks.get("navigation_cache_id", "")) == "omega_island_015": _build_navigation(true)
+	if str(_callbacks.get("navigation_cache_id", "")) == NavigationCache015.MAP_ID: _build_navigation(true)
 
 
 func start(now: float, human_ids: Array = [], bot_count: int = MAX_BOTS) -> void:
@@ -1230,7 +1230,8 @@ func _move_bot(id: int, target: Vector3, dt: float) -> void:
 	var moved := false
 	# Bounded local navigation, with wider obstacle detours after getting stuck.
 	# Every candidate is checked against terrain and the actual collision query.
-	var angles: Array = [0.0] if not (actor.nav_path as PackedVector3Array).is_empty() else ([float(actor.get("detour_angle",0.0)),0.0] if _now<float(actor.get("detour_until",0.0)) else [0.0,0.52,1.04,1.57,2.1,-0.52,-1.04])
+	# 0.2.1: mesmo seguindo o mapa, o bot pode desviar um pouco de um canto ou poste.
+	var angles: Array = [0.0,0.35,-0.35,0.7,-0.7] if not (actor.nav_path as PackedVector3Array).is_empty() else ([float(actor.get("detour_angle",0.0)),0.0] if _now<float(actor.get("detour_until",0.0)) else [0.0,0.52,1.04,1.57,2.1,-0.52,-1.04])
 	for angle in angles:
 		var candidate_dir := direction.rotated(Vector3.UP, float(angle) * float(actor.avoid_sign))
 		var next := at + candidate_dir * step_size
@@ -1273,6 +1274,10 @@ func _move_bot(id: int, target: Vector3, dt: float) -> void:
 		actor.stuck = float(actor.stuck) + dt
 		state.motion = 0
 	if float(actor.stuck) > 2.0:
+		# 0.2.1: preso indo para o próximo ponto do mapa = aquele trecho está bloqueado
+		# (muro, parede, móvel). Ele sai do mapa e o próximo caminho contorna.
+		var stuck_path: PackedVector3Array = actor.nav_path
+		if not stuck_path.is_empty(): _block_navigation_edge(at, stuck_path[0])
 		actor.nav_path = PackedVector3Array()
 		actor.nav_until = _now
 		actor.path_progress_at = _now
@@ -1480,11 +1485,14 @@ func _build_navigation(cache_only := false) -> void:
 	# Public terrain waypoints connect isolated building door graphs without a
 	# per-frame navmesh rebuild. Every edge is collision/grade tested once.
 	if not _navigation_points.is_empty():
+		# 0.2.1: pontos da malha dentro das construções novas ficam de fora.
+		var excluded: Callable = _callbacks.get("nav_exclude", Callable())
 		for x in range(-240,241,24):
 			for z in range(-240,241,24):
+				if excluded.is_valid() and bool(excluded.call(float(x),float(z))):continue
 				if _safe(x,z):_navigation_points.append(Vector3(x,_height(x,z)+0.05,z))
 	for index in _navigation_points.size():_navigation.add_point(index,_navigation_points[index])
-	if str(_callbacks.get("navigation_cache_id", "")) == "omega_island_015" and NavigationCache015.install(_navigation, _navigation_points):
+	if str(_callbacks.get("navigation_cache_id", "")) == NavigationCache015.MAP_ID and NavigationCache015.install(_navigation, _navigation_points):
 		navigation_loaded_from_cache = true
 		return
 	if cache_only:
@@ -1501,6 +1509,25 @@ func _build_navigation(cache_only := false) -> void:
 			var other := int(value.id)
 			if _navigation.are_points_connected(index,other):continue
 			if _navigation_segment(_navigation_points[index],_navigation_points[other]):_navigation.connect_points(index,other)
+
+
+## 0.2.1: desliga o trecho do mapa entre o ponto mais perto do bot e o alvo travado.
+var blocked_navigation_edges := 0
+func _block_navigation_edge(at: Vector3, next: Vector3) -> void:
+	if _navigation_points.is_empty(): return
+	var target := _navigation.get_closest_point(next)
+	if target < 0 or _navigation_points.size() <= target or _navigation_points[target].distance_to(next) > 0.5: return
+	var from := -1
+	var best := INF
+	for other in _navigation.get_point_connections(target):
+		if other >= _navigation_points.size(): continue
+		var distance: float = _navigation_points[other].distance_to(at)
+		if distance < best: best = distance; from = other
+	if from < 0 or best > 30.0: return
+	if _navigation.are_points_connected(from, target) and not _walking_clear(at, next):
+		_navigation.disconnect_points(from, target)
+		_navigation_links.clear()
+		blocked_navigation_edges += 1
 
 
 func _walking_clear(from: Vector3, to: Vector3) -> bool:
@@ -1545,7 +1572,9 @@ func _select_patrol_goal(id: int) -> Vector3:
 
 
 func _navigation_segment(from: Vector3, to: Vector3) -> bool:
-	if not _walking_clear(from, to): return false
+	# 0.2.1: nos dois sentidos. Um raio que nasce colado numa parede fina não a vê, e o
+	# trecho do mapa era aceito num sentido e atravessava a parede no outro.
+	if not _walking_clear(from, to) or not _walking_clear(to, from): return false
 	# Validate the same grounded route that locomotion follows. A single
 	# diagonal ray and sparse 8m grade checks accepted edges through windows
 	# and off raised foundations, then replanned that impossible edge forever.
@@ -1557,7 +1586,7 @@ func _navigation_segment(from: Vector3, to: Vector3) -> bool:
 		point.y = _height(point.x, point.z) + 0.05
 		var horizontal := Vector2(point.x - previous.x, point.z - previous.z).length()
 		if absf(point.y - previous.y) > maxf(0.45, horizontal * 0.9): return false
-		if not _walking_clear(previous, point): return false
+		if not _walking_clear(previous, point) or not _walking_clear(point, previous): return false
 		previous = point
 	return true
 

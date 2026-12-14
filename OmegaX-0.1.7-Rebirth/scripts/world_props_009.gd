@@ -170,6 +170,33 @@ func get_convex_obstacles() -> Array:
 
 ## 0.1.9: pontos de baú dos locais novos (sempre ativos em toda partida).
 ## 0.2.0: retângulos reais das construções dos locais (minimapa).
+## 0.2.1: mapeamento dos locais novos (laboratório, bunker, armazéns, usina, posto,
+## floresta corrompida) para os bots, no jogo e no servidor. Pontos na porta (fora e
+## dentro), na chegada dos baús internos e em volta de cada construção, para contornar
+## paredes e muros em vez de ficar preso neles.
+func get_poi_navigation_points() -> Array:
+	var points: Array = []
+	if not is_instance_valid(poi_sites) or not is_instance_valid(_settlements): return points
+	var add := func(at: Vector3, indoor: bool) -> void:
+		if not at.is_finite(): return
+		if not indoor and poi_sites.blocks(at.x, at.z, 0.45): return
+		at.y = _settlements.get_walkable_height(at.x, at.z) + 0.05
+		points.append(at)
+	for entrance in poi_sites.get_entrances():
+		add.call(entrance.outside, false)
+		add.call(entrance.inside, true)
+	for point in poi_sites.get_loot_points():
+		if bool(point.get("indoor", false)): add.call(point.approach, true)
+	for footprint in poi_sites.get_footprints():
+		var transform: Transform3D = footprint.transform
+		var half: Vector2 = footprint.half
+		for sx in [-1.0, 0.0, 1.0]:
+			for sz in [-1.0, 0.0, 1.0]:
+				if sx == 0.0 and sz == 0.0: continue
+				add.call(transform * Vector3(sx * (half.x + 1.6), 0, sz * (half.y + 1.6)), false)
+	return points
+
+
 func get_poi_footprints() -> Array:
 	return poi_sites.get_footprints() if is_instance_valid(poi_sites) else []
 

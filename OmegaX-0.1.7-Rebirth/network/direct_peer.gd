@@ -16,6 +16,7 @@ const ControlledLayout = preload("res://scripts/controlled_layout_012.gd")
 const PvpRules = preload("res://network/pvp_rules_012.gd")
 const PoseCodec = preload("res://network/pose_codec_017.gd")
 const Items011 = preload("res://scripts/item_catalog_011.gd")
+const NavCache = preload("res://scripts/navigation_cache_015.gd")
 ## 0.1.7-r1: fluxo de pose binário a 20 Hz, estado lento confiável só quando
 ## muda, correção explícita do jogador local e validação por orçamento.
 const VERSION := "0.1.9-r2"
@@ -1498,7 +1499,7 @@ func _ensure_battle() -> void:
 		state.glider_color = str(_social.profiles.get(peer, {}).get("glider_color", "violet"))
 		state.nick = str(_social.profiles.get(peer, {}).get("nick", "Jogador"))
 	var code := _rules.get_room_code(int(_peer_to_actor.get(1, 2)))
-	var callbacks := {"height": _battle_height, "blocked": _blocked_distance, "safe": _battle_safe, "ocean": _battle_ocean, "nav_points": _battle_nav_points(), "navigation_cache_id":"omega_island_015"}
+	var callbacks := {"height": _battle_height, "blocked": _blocked_distance, "safe": _battle_safe, "ocean": _battle_ocean, "nav_points": _battle_nav_points(), "navigation_cache_id":NavCache.MAP_ID, "nav_exclude": _battle_nav_exclude}
 	_battle.configure(_rules, _stage, code, _room_seed, str(battle_options.get("difficulty", "normal")), callbacks)
 	_battle.start(_now(), _peer_to_actor.values(), mini(int(battle_options.get("bot_count", 0)), Rules.MAX_PLAYERS - _peer_to_actor.size()))
 	_broadcast_battle()
@@ -1519,6 +1520,12 @@ func _battle_safe(x: float, z: float) -> bool:
 		if _battle_height(x,z) > ground + 0.04: return true
 		if _terrain.has_method("get_normal") and Vector3(_terrain.get_normal(x,z)).y < 0.68: return false
 	return true
+
+
+func _battle_nav_exclude(x: float, z: float) -> bool:
+	if not is_instance_valid(_terrain): return false
+	var world: Node = _terrain.get_parent()
+	return is_instance_valid(world) and world.has_method("is_bot_navigation_blocked") and bool(world.is_bot_navigation_blocked(x, z))
 
 
 func _battle_nav_points() -> Array:

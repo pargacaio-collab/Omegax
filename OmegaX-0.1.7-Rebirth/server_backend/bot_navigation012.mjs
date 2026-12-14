@@ -19,6 +19,9 @@ export class BotNavigation012 {
     const origin=previous.map((v,n)=>v+offset[n]+(n===1?.7:0));
     const hit=this.world.block(origin,direction,length);
     if(hit.hit&&hit.distance<length-.005)return false;
+    // 0.2.1: também no sentido contrário (um raio colado numa parede fina não a vê).
+    const back=origin.map((v,n)=>v+direction[n]*length),reverse=this.world.block(back,direction.map(v=>-v),length);
+    if(reverse.hit&&reverse.distance<length-.005)return false;
    }
    previous=p;
   }
@@ -28,7 +31,7 @@ export class BotNavigation012 {
   if(this.built)return;this.built=true;
   this.points=(this.world.navPoints||[]).map(p=>[...p]);
   if(!this.points.length)return;
-  for(let x=-240;x<=240;x+=24)for(let z=-240;z<=240;z+=24)if(!this.world.safe||this.world.safe(x,z))this.points.push([x,this.world.height(x,z)+.05,z]);
+  for(let x=-240;x<=240;x+=24)for(let z=-240;z<=240;z+=24)if((!this.world.navExclude||!this.world.navExclude(x,z))&&(!this.world.safe||this.world.safe(x,z)))this.points.push([x,this.world.height(x,z)+.05,z]);
   this.edges=this.points.map(()=>[]);
   for(let i=0;i<this.points.length;i++){
    const nearby=this.points.map((point,id)=>({id,d:distance(point,this.points[i])})).filter(v=>v.id!==i&&v.d<120).sort((a,b)=>a.d-b.d).slice(0,16);

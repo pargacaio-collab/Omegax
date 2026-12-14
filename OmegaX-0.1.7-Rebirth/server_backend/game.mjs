@@ -89,6 +89,12 @@ export function createWorld(data) {
     const cx=Math.min(cells-1,Math.floor(sx)),cz=Math.min(cells-1,Math.floor(sz)),u=sx-cx,v=sz-cz;
     const a=at(cx,cz),b=at(cx+1,cz),c=at(cx,cz+1),d=at(cx+1,cz+1);
     let result=u+v<=1 ? a+(b-a)*u+(c-a)*v : d+(c-d)*(1-u)+(b-d)*(1-v);
+    // 0.2.1: piso e rampas do laboratório, bunker, usina e demais locais novos.
+    for(const floor of data.poi_floors||[]) {
+      const c=Math.cos(floor.yaw),s=Math.sin(floor.yaw),dx=x-floor.origin[0],dz=z-floor.origin[2];
+      const lx=c*dx-s*dz,lz=s*dx+c*dz;
+      if(Math.abs(lx)<=floor.half[0]&&Math.abs(lz)<=floor.half[1]) result=Math.max(result,floor.y_end===undefined?floor.y:floor.y+(floor.y_end-floor.y)*clamp((lz+floor.half[1])/(floor.half[1]*2),0,1));
+    }
     for(const floor of data.floors||[]) {
       const c=Math.cos(floor.yaw),s=Math.sin(floor.yaw),dx=x-floor.origin[0],dz=z-floor.origin[2];
       const lx=c*dx-s*dz,lz=s*dx+c*dz;
@@ -184,7 +190,10 @@ export function createWorld(data) {
       navPoints.push([wx,height(wx,wz)+.05,wz]);
     }
   }
-  return {height,block,supportHeight,safe,navPoints,halfExtent:half,spawnPoints:data.zombie_spawns||[],figs:data.figs||[],lootCandidates:data.loot_candidates||[]};
+  for(const point of data.poi_nav_points||[])navPoints.push([...point]);
+  // 0.2.1: a malha de pontos dos bots não usa pontos dentro das construções novas.
+  const navExclude=(x,z)=>(data.poi_footprints||[]).some(f=>{const c=Math.cos(f.yaw),s=Math.sin(f.yaw),dx=x-f.origin[0],dz=z-f.origin[2],lx=c*dx-s*dz,lz=s*dx+c*dz;return Math.abs(lx)<=f.half[0]+.6&&Math.abs(lz)<=f.half[1]+.6;});
+  return {height,block,supportHeight,safe,navPoints,navExclude,halfExtent:half,spawnPoints:data.zombie_spawns||[],figs:data.figs||[],lootCandidates:data.loot_candidates||[]};
 }
 
 // 0.1.9: Granada de Impulso (mesmos números de scripts/impulse_grenade_019.gd).

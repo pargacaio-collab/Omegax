@@ -73,7 +73,9 @@ func get_floor_height(x: float, z: float) -> float:
 	for item in _floors:
 		var local: Vector3 = (item.transform as Transform3D).affine_inverse() * Vector3(x, (item.transform as Transform3D).origin.y, z)
 		var half: Vector2 = item.half
-		if absf(local.x) <= half.x and absf(local.z) <= half.y: return float(item.y)
+		if absf(local.x) <= half.x and absf(local.z) <= half.y:
+			if item.has("y_end"): return lerpf(float(item.y), float(item.y_end), clampf((local.z + half.y) / (half.y * 2.0), 0.0, 1.0))
+			return float(item.y)
 	return NAN
 
 
@@ -269,6 +271,10 @@ func _ramp(x: float, z: float, width: float, length: float, rise: float, yaw: fl
 	_append(tool.commit(), local, color, "matte")
 	_convex_shape(local, points)
 	_footprint(Vector3(x, 0, z), Vector2(width, length) * 0.5, yaw)
+	# 0.2.1: rampa também é piso (sobe de 0 até "rise" ao longo do comprimento).
+	var world := _site_transform * local
+	_floors.append({"transform": world, "half": Vector2(width, length) * 0.5,
+		"y": world.origin.y + 0.02, "y_end": world.origin.y + rise})
 
 
 func _sphere(center: Vector3, radius: float, color: Color, material := "matte") -> void:

@@ -810,4 +810,15 @@ func get_bot_navigation_points() -> Array:
 			var at: Vector3 = transform * local
 			at.y = settlements.get_walkable_height(at.x,at.z) + 0.05
 			points.append(at)
+	points.append_array(get_poi_navigation_points())
 	return points
+
+
+## 0.2.1: mapeamento dos locais novos (ver WorldProps009.get_poi_navigation_points).
+func get_poi_navigation_points() -> Array:
+	return world_props.get_poi_navigation_points() if is_instance_valid(world_props) else []
+
+
+## 0.2.1: a malha de pontos dos bots não usa pontos dentro das construções novas.
+func is_bot_navigation_blocked(x: float, z: float) -> bool:
+	return is_instance_valid(world_props) and is_instance_valid(world_props.poi_sites) and world_props.poi_sites.blocks(x, z, 0.6)

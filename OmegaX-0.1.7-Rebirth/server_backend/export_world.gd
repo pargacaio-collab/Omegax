@@ -34,6 +34,19 @@ func run() -> void:
 			steps.append({"region": [region.position.x, region.position.z, region.size.x, region.size.z], "low": step.low, "high": step.high})
 		floors.append({"origin": _vector(placement.origin), "yaw": placement.basis.get_euler().y,
 				"size": [building.size.x, building.size.y], "steps": steps})
+	# 0.2.1: piso/rampas dos locais novos, pontos de navegação e áreas ocupadas (bots online).
+	var poi_floors: Array = []
+	for item in props.poi_sites.get_floors():
+		var placement: Transform3D = item.transform
+		var entry := {"origin": _vector(placement.origin), "yaw": placement.basis.get_euler().y, "half": [item.half.x, item.half.y], "y": item.y}
+		if item.has("y_end"): entry["y_end"] = item.y_end
+		poi_floors.append(entry)
+	var poi_nav_points: Array = []
+	for point in props.get_poi_navigation_points(): poi_nav_points.append(_vector(point))
+	var poi_footprints: Array = []
+	for item in props.poi_sites.get_footprints():
+		var placement: Transform3D = item.transform
+		poi_footprints.append({"origin": _vector(placement.origin), "yaw": placement.basis.get_euler().y, "half": [item.half.x, item.half.y]})
 	var obstacles: Array = []
 	var solid_boxes: Array = houses.get_obstacle_boxes()
 	solid_boxes.append_array(props.get_obstacle_boxes())
@@ -69,7 +82,8 @@ func run() -> void:
 	file.store_string(JSON.stringify({"version": "0.1.8-r1", "coast": OmegaCoast012.serializable(), "step": CartoonTerrain.GRID_STEP,
 			"samples": CartoonTerrain.GRID_SAMPLES, "half_extent": CartoonTerrain.HALF_EXTENT, "heights": heights, "trees": trees,
 			"floors": floors, "obstacles": obstacles, "convexes": convexes, "props": scenery,
-			"zombie_spawns": zombie_spawns, "figs": figs, "loot_candidates": candidates, "weapons": WeaponCatalog.serializable()}))
+			"zombie_spawns": zombie_spawns, "figs": figs,
+			"poi_floors": poi_floors, "poi_nav_points": poi_nav_points, "poi_footprints": poi_footprints, "loot_candidates": candidates, "weapons": WeaponCatalog.serializable()}))
 	file.close()
 	var chest_file := FileAccess.open("res://server_backend/chest_points_012.json", FileAccess.WRITE)
 	if chest_file == null:

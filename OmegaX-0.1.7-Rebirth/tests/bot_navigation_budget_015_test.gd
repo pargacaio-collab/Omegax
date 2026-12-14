@@ -43,7 +43,7 @@ func run() -> void:
    valid=valid and rules._navigation_segment(previous,point)
    previous=point
  check(valid,"Every accepted connector and graph edge still passes exact real-wall and terrain validation")
- check(rules.navigation_loaded_from_cache,"The validated 0.1.5 map graph remains compatible")
+ check(rules.navigation_loaded_from_cache,"The validated 0.2.1 map graph (with the new sites) is installed from cache")
  print("NAV_BUDGET015 ",JSON.stringify({"requests":25,"completed":completed,"ticks":ticks,"max_samples":max_samples,"max_work_usec":max_usec,"max_wait":rules.navigation_max_wait,"valid":valid}))
  world.queue_free();await process_frame;await process_frame
  quit(1 if failures else 0)

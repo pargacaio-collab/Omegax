@@ -1,4 +1,5 @@
 extends SceneTree
+## 0.2.1: grava art/navigation_021.json (com os locais novos). Rodar: godot --headless --script res://tools/bake_navigation_015.gd
 const Profile=preload("res://scripts/profile_009.gd")
 func _initialize()->void:call_deferred("run")
 func run()->void:
@@ -6,7 +7,8 @@ func run()->void:
  if not Profile.has_nick():Profile.create_nick("FreezeProbe015")
  root.get_node("Session").set_game_mode("battle_royale")
  var world=load("res://scenes/main.tscn").instantiate();root.add_child(world);current_scene=world
- for i in 5:await physics_frame
+ # 0.2.1: espera baús e corpos entrarem na física antes de validar os trechos.
+ for i in 90:await physics_frame
  world.battle.set_process(false)
  var rules=world.battle.rules
  var building=world.settlements._buildings[0]
@@ -25,8 +27,8 @@ func run()->void:
   var v:Vector3=rules._navigation_points[i];points.append([v.x,v.y,v.z])
   for other in rules._navigation.get_point_connections(i):
    if other>i:edges.append([i,other])
- var f=FileAccess.open("res://art/navigation_015.json",FileAccess.WRITE)
- f.store_string(JSON.stringify({"map_id":"omega_island_015","sample_step":.35,"clearance":.28,"wall_epsilon":.005,"points":points,"edges":edges}));f.close()
+ var f=FileAccess.open("res://art/navigation_021.json",FileAccess.WRITE)
+ f.store_string(JSON.stringify({"map_id":"omega_island_021","sample_step":.35,"clearance":.28,"wall_epsilon":.005,"points":points,"edges":edges}));f.close()
  print("BAKED_GRAPH ",points.size()," points ",edges.size()," edges")
 
  world.queue_free();await process_frame;await process_frame
