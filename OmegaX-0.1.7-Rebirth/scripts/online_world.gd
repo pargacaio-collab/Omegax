@@ -328,6 +328,7 @@ func configure(player: FlatPlayer, terrain: CartoonTerrain, camera: OrbitCamera,
 	Session.shot_received.connect(_on_shot)
 	Session.room_updated.connect(_on_room_updated)
 	Session.room_left.connect(_on_room_left)
+	Session.connection_status.connect(_on_connection_status)
 	Session.weapon_state_received.connect(_on_weapon_state)
 	Session.reload_acknowledged.connect(_on_reload_acknowledged)
 	_hud.set_connection_mode(Session.get_connection_mode(), Session.is_direct_host(), Session.host_port)
@@ -860,6 +861,15 @@ func leave_to_lobby() -> void:
 	get_tree().paused = false
 	get_tree().set_meta("omega_return_tab", "online")
 	get_tree().call_deferred("change_scene_to_file", "res://scenes/launcher.tscn")
+
+
+## 0.1.9: queda de conexão no meio da partida mostra o aviso e o jogo tenta voltar sozinho.
+func _on_connection_status(message: String) -> void:
+	if not is_instance_valid(_hud) or not _hud.has_method("set_reconnect_notice"): return
+	if Session.has_method("is_resuming") and Session.is_resuming():
+		_hud.set_reconnect_notice(message)
+	elif message.begins_with("Conexão restabelecida"):
+		_hud.set_reconnect_notice(message, 3.0)
 
 
 func _on_room_left(reason: String) -> void:

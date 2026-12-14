@@ -22,7 +22,12 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
   - estatísticas, histórico e missões diárias/semanais;
   - partículas de vento;
   - escalada de obstáculos pequenos.
-- **Ainda pendentes:** armas novas, novos locais do mapa e reconexão.
+- **4 equipamentos novos:** Rifle de Precisão Omega, Escopeta Tática, Submetralhadora Compacta e Granada de Impulso (online, IP/LAN e offline; os bots também usam).
+- **6 locais novos no mapa:** Laboratório Omega, Bunker, Armazéns, Usina, Posto de Observação e Floresta Corrompida, com 11 baús fixos novos e nomes no minimapa.
+- **Voltar para a partida** depois de cair a conexão (servidor online): o personagem espera 60 s e o jogo reconecta sozinho.
+- **Mão de apoio na arma** corrigida em todos os personagens (antes ficava aberta e torta sob o cano).
+- Protocolo da rede local/IP: `0.1.9-r2`.
+- **Ainda pendente:** reconexão no host por IP/LAN.
 - Detalhes em `docs/RELATORIO-0.1.9.md`.
 
 ## Novidades da 0.1.8

@@ -1305,6 +1305,45 @@ var _connection_suffix := ""
 var _connection_quality := 3
 
 
+## 0.1.9: aviso no meio da tela enquanto o jogo tenta voltar para a partida.
+var _reconnect_panel: PanelContainer
+var _reconnect_label: Label
+var _reconnect_hide_at := -1.0
+func set_reconnect_notice(text: String, hide_after: float = -1.0) -> void:
+	if not is_instance_valid(_reconnect_panel):
+		if text.is_empty(): return
+		_reconnect_panel = PanelContainer.new()
+		_reconnect_panel.name = "ReconnectNotice"
+		_reconnect_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.06, 0.03, 0.12, 0.86)
+		style.border_color = Color(0.75, 0.45, 1.0, 0.9)
+		style.set_border_width_all(2)
+		style.set_corner_radius_all(10)
+		style.content_margin_left = 18; style.content_margin_right = 18
+		style.content_margin_top = 8; style.content_margin_bottom = 8
+		_reconnect_panel.add_theme_stylebox_override("panel", style)
+		_reconnect_label = Label.new()
+		_reconnect_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_reconnect_label.add_theme_font_size_override("font_size", 20)
+		_reconnect_panel.add_child(_reconnect_label)
+		add_child(_reconnect_panel)
+		_reconnect_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_reconnect_label.text = text
+	_reconnect_panel.visible = not text.is_empty()
+	_reconnect_panel.reset_size()
+	_reconnect_panel.position = Vector2((get_viewport_rect().size.x - _reconnect_panel.size.x) * 0.5, get_viewport_rect().size.y * 0.16)
+	_reconnect_hide_at = Time.get_ticks_msec() / 1000.0 + hide_after if hide_after > 0.0 else -1.0
+	if hide_after > 0.0:
+		get_tree().create_timer(hide_after, false).timeout.connect(func():
+			if is_instance_valid(_reconnect_panel) and Time.get_ticks_msec() / 1000.0 >= _reconnect_hide_at - 0.05:
+				_reconnect_panel.visible = false)
+
+
+func is_reconnect_notice_visible() -> bool:
+	return is_instance_valid(_reconnect_panel) and _reconnect_panel.visible
+
+
 func set_connection_quality(stats: Dictionary) -> void:
 	var quality := clampi(int(stats.get("quality", 0)), 0, 3)
 	var label := str(stats.get("label", ""))

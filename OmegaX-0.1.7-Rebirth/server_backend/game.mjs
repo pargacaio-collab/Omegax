@@ -189,19 +189,27 @@ export function createWorld(data) {
 
 // 0.1.9: Granada de Impulso (mesmos números de scripts/impulse_grenade_019.gd).
 const IMPULSE_GRACE=2.6,IMPULSE_SPEED=19;
+// 0.1.9: quem cai da conexão no meio da partida fica no mundo por este tempo e pode voltar.
+export const RESUME_GRACE=60;
+const resumeToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 export class GameService {
   constructor({weapons,world,maxRooms=128,maxConnections=768}={}) {
     if(!weapons?.rifle||!world) throw new Error('Armas e mapa são obrigatórios.');
     this.weapons=structuredClone(weapons);for(const[id,tuning]of Object.entries(WEAPON_BALANCE||{}))if(this.weapons[id])Object.assign(this.weapons[id],tuning);this.world=world;this.maxRooms=maxRooms;this.maxConnections=maxConnections;
     this.rooms=new Map([[PUBLIC_ROOM,{code:PUBLIC_ROOM,members:new Map(),started:false}]]);
-    this.peers=new Map();this.nextId=2;this.nextBotId=100001;this.social=new RoomSocial009(this);this.lifeSerial=0;
+    this.peers=new Map();this.alias=new Map();this.nextId=2;this.nextBotId=100001;this.social=new RoomSocial009(this);this.lifeSerial=0;
   }
   connect(send,now=0) {
     if(this.peers.size>=this.maxConnections) throw new Error('Serviço cheio. Tente novamente.');
     const id=this.nextId++;
-    this.peers.set(id,{id,send,room:'',joined:false,connectedAt:now,lastSeen:now,budget:40,budgetTime:now});
+    this.peers.set(id,{id,conn:id,send,room:'',joined:false,connectedAt:now,lastSeen:now,budget:40,budgetTime:now});
     return id;
   }
+  // Uma conexão nova que retomou a vaga de outra fala com o id antigo do jogador.
+  resolve(conn) {const id=this.alias.get(conn)??conn,p=this.peers.get(id);return p&&p.conn===conn?id:0;}
+  alive(conn) {return this.resolve(conn)>0;}
+  // A partida conta como "em andamento" para a reconexão (sair agora não é desistência voluntária).
+  resumable(room,actor) {return !!(actor&&!actor.bot&&room?.started&&!room.finished&&!room.loading&&((room.battle&&room.battle.phase!=='idle'&&room.battle.phase!=='finished')||room.pvp?.phase==='active'||(room.game_mode==='zombies')));}
   emit(id,message) { const p=this.peers.get(id);if(p) p.send(message); }
   error(id,message) {this.emit(id,{type:'error',message});}
   roomFor(id) {return this.rooms.get(this.peers.get(id)?.room);}
@@ -209,14 +217,16 @@ export class GameService {
   newMagazines() {return Object.fromEntries(Object.entries(this.weapons).map(([id,w])=>[id,w.capacity]));}
   spawn(slot) {const [sx,sz]=SPAWNS[slot%SPAWNS.length],ring=Math.floor(slot/SPAWNS.length),x=sx+ring*3.2,z=sz-ring*3.2;return [x,this.world.height(x,z)+0.05,z];}
   sendRoom(room,message) {for(const id of room.members.keys())this.emit(id,message);}
-  receive(id,m,now) {
+  receive(conn,m,now) {
+    const id=this.resolve(conn);
     const peer=this.peers.get(id);if(!peer||!m||typeof m!=='object'||!Number.isFinite(now)) return;
     peer.lastSeen=now;
     peer.budget=Math.min(40,peer.budget+Math.max(0,now-peer.budgetTime)*35);peer.budgetTime=now;
     if(peer.budget<1) return;peer.budget--;
     const type=m.type||m.action;
+    if(type==='hello'&&m.action==='resume') return this.resume(id,m.code,m.resume_token,m.version,now);
     if(type==='hello') return this.join(id,m.action,m.code,m.version,now,m.profile,m.game_mode,m.battle_options,m.pvp_options);
-    if(type==='leave') return this.disconnect(id);
+    if(type==='leave') return this.disconnect(conn,true,now);
     if(type==='ping') return this.emit(id,{type:'pong'});
     const a=this.actor(id);if(!a) return this.error(id,'Entre em uma sala antes de jogar.');
     if(type==='pvp_options'||type==='pvp_assign')return this.pvpCommand(this.roomFor(id),id,m,now);
@@ -272,21 +282,60 @@ export class GameService {
     const capacity=room.game_mode==='pvp'?room.pvpOptions.max_players:room.game_mode==='battle_royale'?room.battleOptions.max_players:MAX_PLAYERS;
     if([...room.members.values()].filter(a=>!a.bot).length>=capacity)return this.error(id,`Sala cheia: máximo de ${capacity} jogadores.`);
     let slot=0;const used=new Set([...room.members.values()].map(a=>a.slot));while(used.has(slot)) slot++;
-    const actor=this.newActor(id,slot,now);
+    const actor=this.newActor(id,slot,now);actor.resumeToken=resumeToken();
     peer.room=code;room.members.set(id,actor);
     const profileError=this.social.profile(actor,profile);
     if(profileError){room.members.delete(id);peer.room='';return this.error(id,profileError);}
     peer.joined=true;room.zombies??=new ZombieService009(this.world,room);room.stage.ensurePlayer(id,actor);
-    this.emit(id,{type:'joined',room_code:code,peer_id:id,count:room.members.size,locomotion_006:true,
-      features_009:true,features_011:true,features_012:true,version:VERSION,game_mode:room.game_mode,battle_options:room.battleOptions,pvp_options:room.pvpOptions,pvp:room.pvp?.snapshot(now)||{},capacity,battle:room.battle?.snapshot(now)||{},world:room.world.snapshot(),result:room.results.get(id)||{},match_started:room.started,owner:room.owner,clock:this.clock(room,now),stage:this.stageState(room,id,now),markers:this.social.markersFor(actor,now),zombie_snapshot:room.zombies.snapshot(),social:this.social.snapshot(room),states:this.states(room,now),weapon:this.weaponState(actor,now)});
+    this.emit(id,this.joinedMessage(room,actor,now));
     this.social.feed(room,{kind:'join',victim:actor.profile.nick,victim_id:id,text:`${actor.profile.nick} entrou no servidor`});
     this.social.broadcast(room);
     this.broadcast(room,now);
   }
-  disconnect(id) {
-    const peer=this.peers.get(id);if(!peer) return;
-    const room=this.rooms.get(peer.room);
-    if(room){if(room.loading)this.cancelLoad(room,'Um jogador desconectou durante o carregamento. Partida cancelada, sem vitória ou abates.');const actor=room.members.get(id);if(actor?.alive&&((room.battle&&room.battle.phase!=='idle'&&room.battle?.phase!=='finished')||room.pvp?.phase==='active'))this.fatal(actor,Math.max(peer.lastSeen,room.lastBroadcast||0),'disconnect');if(actor){this.social.remove(actor);this.social.feed(room,{kind:'leave',victim:actor.profile.nick,victim_id:id,text:`${actor.profile.nick} saiu do servidor`});}room.stage?.removePlayer(id);room.stageSignatures?.delete(id);room.stageSentAt?.delete(id);room.pvpSpectatorTargets?.delete(id);room.pvp?.kills.set(id,actor?.profile.kills||0);room.members.delete(id);if(room.pvpOptions)delete room.pvpOptions.assignments[id];room.pvp?.step(Math.max(peer.lastSeen,room.lastBroadcast||0));if(room.owner===id)room.owner=room.members.keys().next().value;this.social.broadcast(room);if(![...room.members.values()].some(a=>!a.bot)){room.battle?.cleanup();}if(!room.members.size&&room.code!==PUBLIC_ROOM)this.rooms.delete(room.code);else this.broadcast(room,Math.max(peer.lastSeen,room.lastBroadcast||0));}this.peers.delete(id);
+  joinedMessage(room,actor,now,resumed=false) {
+    const id=actor.id,code=room.code,capacity=room.game_mode==='pvp'?room.pvpOptions.max_players:room.game_mode==='battle_royale'?room.battleOptions.max_players:MAX_PLAYERS;
+    return {type:'joined',resumed,resume_token:actor.resumeToken,resume_grace:RESUME_GRACE,room_code:code,peer_id:id,count:room.members.size,locomotion_006:true,
+      features_009:true,features_011:true,features_012:true,version:VERSION,game_mode:room.game_mode,battle_options:room.battleOptions,pvp_options:room.pvpOptions,pvp:room.pvp?.snapshot(now)||{},capacity,battle:room.battle?.snapshot(now)||{},world:room.world.snapshot(),result:room.results.get(id)||{},match_started:room.started,owner:room.owner,clock:this.clock(room,now),stage:this.stageState(room,id,now),markers:this.social.markersFor(actor,now),zombie_snapshot:room.zombies.snapshot(),social:this.social.snapshot(room),states:this.states(room,now),weapon:this.weaponState(actor,now)};
+  }
+  /** 0.1.9: a conexão nova assume o jogador que caiu (mesmo id, mesmo estado, mesma partida). */
+  resume(conn,code,token,version,now) {
+    const peer=this.peers.get(conn);
+    if(!peer||peer.joined) return this.error(conn,'Você já está em uma sala.');
+    if(version!==VERSION) return this.error(conn,'Atualize o jogo e o servidor para a versão 0.1.6.');
+    const room=typeof code==='string'?this.rooms.get(code.trim().toUpperCase()):null;
+    const actor=room&&typeof token==='string'&&/^[0-9a-f]{32}$/.test(token)?[...room.members.values()].find(a=>!a.bot&&a.resumeToken===token):null;
+    if(!actor) return this.emit(conn,{type:'resume_failed',message:'A partida terminou ou o tempo para voltar acabou.'});
+    const id=actor.id,old=this.peers.get(id);
+    if(old&&old.conn!==id)this.alias.delete(old.conn);
+    this.peers.delete(conn);
+    this.peers.set(id,{...peer,id,conn,room:room.code,joined:true,lastSeen:now});
+    if(conn!==id)this.alias.set(conn,id);
+    const wasAway=!!actor.away;actor.away=false;actor.awayUntil=0;actor.lastMove=now;
+    room.stageSignatures?.delete(id);room.stageSentAt?.delete(id);
+    this.emit(id,this.joinedMessage(room,actor,now,true));
+    if(wasAway)this.social.feed(room,{kind:'join',victim:actor.profile.nick,victim_id:id,text:`${actor.profile.nick} voltou para a partida`});
+    this.social.broadcast(room);this.broadcast(room,now);this.broadcastStage(room,now,true);
+    return true;
+  }
+  disconnect(conn,explicit=false,at=null) {
+    const id=this.resolve(conn);if(!id){this.alias.delete(conn);return;}
+    const peer=this.peers.get(id);
+    const room=this.rooms.get(peer.room),actor=room?.members.get(id);
+    const now=at??Math.max(peer.lastSeen,room?.lastBroadcast||0);
+    this.alias.delete(conn);
+    // Queda de conexão no meio da partida: o personagem fica no mundo e a vaga é guardada.
+    if(!explicit&&this.resumable(room,actor)&&(actor.alive||room.game_mode==='zombies')){
+      actor.away=true;actor.awayUntil=now+RESUME_GRACE;
+      // Vaga guardada: conexão vazia (não envia nada, nenhuma conexão real a resolve).
+      this.peers.set(id,{...peer,conn:-id,send:()=>{},away:true});
+      this.social.feed(room,{kind:'leave',victim:actor.profile.nick,victim_id:id,text:`${actor.profile.nick} perdeu a conexão`});
+      this.social.broadcast(room);
+      return;
+    }
+    this.removeMember(room,id,now);this.peers.delete(id);
+  }
+  removeMember(room,id,now) {
+    if(room){if(room.loading)this.cancelLoad(room,'Um jogador desconectou durante o carregamento. Partida cancelada, sem vitória ou abates.');const actor=room.members.get(id);if(actor?.alive&&((room.battle&&room.battle.phase!=='idle'&&room.battle?.phase!=='finished')||room.pvp?.phase==='active'))this.fatal(actor,now,'disconnect');if(actor){this.social.remove(actor);this.social.feed(room,{kind:'leave',victim:actor.profile.nick,victim_id:id,text:`${actor.profile.nick} saiu do servidor`});}room.stage?.removePlayer(id);room.stageSignatures?.delete(id);room.stageSentAt?.delete(id);room.pvpSpectatorTargets?.delete(id);room.pvp?.kills.set(id,actor?.profile.kills||0);room.members.delete(id);if(room.pvpOptions)delete room.pvpOptions.assignments[id];room.pvp?.step(now);if(room.owner===id)room.owner=[...room.members.values()].find(a=>!a.bot&&!a.away)?.id??room.members.keys().next().value;this.social.broadcast(room);if(![...room.members.values()].some(a=>!a.bot)){room.battle?.cleanup();}if(!room.members.size&&room.code!==PUBLIC_ROOM)this.rooms.delete(room.code);else this.broadcast(room,now);}
   }
   move(a,m,now) {
     const p=m.p||m.position;
@@ -555,8 +604,11 @@ export class GameService {
   tick(now) {
     this.social.tick(now);
     for(const peer of [...this.peers.values()]){
-      if(!peer.joined&&now-peer.connectedAt>10){this.error(peer.id,'Tempo para entrar na sala esgotado.');this.disconnect(peer.id);}
+      if(!peer.joined&&now-peer.connectedAt>10){this.error(peer.id,'Tempo para entrar na sala esgotado.');this.disconnect(peer.conn,true,now);}
     }
+    // Prazo de volta esgotado (ou partida acabou): libera a vaga como uma saída normal.
+    for(const room of [...this.rooms.values()])for(const a of [...room.members.values()])
+      if(a.away&&(now>=a.awayUntil||!this.resumable(room,a))){this.removeMember(room,a.id,now);if(this.peers.get(a.id)?.away)this.peers.delete(a.id);}
     for(const room of this.rooms.values()){
       if(!room.members.size)continue;
       if(room.loading){if(now-room.loadSince>180)this.cancelLoad(room,'Um aparelho não concluiu o carregamento. Partida cancelada, sem vitória ou abates.');continue;}

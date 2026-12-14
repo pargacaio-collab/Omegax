@@ -168,6 +168,11 @@ for path, twin in NEW_019.items():
 # A duração da escopeta tática/rifle de precisão segue o caráter (mais curtas/longas que o par).
 _b, _c, _d, _l = base.SOUNDS["audio/weapons/dmr_shot.wav"]
 base.SOUNDS["audio/weapons/dmr_shot.wav"] = (_b, _c, max(_d, 0.75), _l)
+# Cada arma tem um disparo de duração própria (o jogo distingue as armas também por isso).
+_b, _c, _d, _l = base.SOUNDS["audio/weapons/compact_smg_shot.wav"]
+base.SOUNDS["audio/weapons/compact_smg_shot.wav"] = (_b, _c, round(_d * 0.82, 3), _l)  # mais seca e curta
+_b, _c, _d, _l = base.SOUNDS["audio/weapons/tactical_shotgun_shot.wav"]
+base.SOUNDS["audio/weapons/tactical_shotgun_shot.wav"] = (_b, _c, round(_d * 0.88, 3), _l)  # semiautomática, cauda menor
 
 for path, recipe in cc0.RECIPES.items():
     _, category, duration, loop = base.SOUNDS[path]

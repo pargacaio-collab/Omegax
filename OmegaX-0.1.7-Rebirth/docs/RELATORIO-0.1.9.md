@@ -1,6 +1,6 @@
 # Omega X — Relatório ALPHA 0.1.9
 
-Versão Android 0.1.9, código 39. Protocolo da rede local/IP: `0.1.9-r1` (anfitrião e convidados precisam estar na mesma versão). O backup da 0.1.6 continua intacto em `OmegaX-0.1.6/`.
+Versão Android 0.1.9, código 39. Protocolo da rede local/IP: `0.1.9-r2` (mudou por causa das armas novas) (anfitrião e convidados precisam estar na mesma versão). O backup da 0.1.6 continua intacto em `OmegaX-0.1.6/`.
 
 Esta versão atende dois pedidos:
 1. as reclamações com capturas do celular: luz dos personagens, travamentos, grama feia e sons estranhos;
@@ -85,6 +85,52 @@ Testes: `bot_ai_019` 9/9, servidor `bot_tactics019` (3 testes); `bot_ai_014`, `b
 ### Sobre 120 FPS no Galaxy A07
 A tela do A07 é de ~90 Hz, então o máximo que ele **mostra** é 90 quadros por segundo; 120 não aparece na tela dele. A meta realista é 60 estável no Mínimo. **O FPS no aparelho não foi medido** (não há celular aqui); os números acima são de triângulos e de tempo de processador.
 
+## 1c. Terceira rodada: armas novas, locais novos, reconexão, mão na arma e ícone
+
+### 4 equipamentos novos
+| Equipamento | Como é | Raridade |
+| --- | --- | --- |
+| Rifle de Precisão Omega | 10 tiros, 44 de dano, tiro na cabeça ×2, luneta e alcance longo | épica |
+| Escopeta Tática | semiautomática, 8 cartuchos, 9 bagos, mira de ponto vermelho | rara |
+| Submetralhadora Compacta | 28 tiros, muito rápida, sem coronha, com supressor curto | incomum |
+| Granada de Impulso | não fere: arremessa quem estiver a até 6 m para longe e para cima, e quem foi lançado não toma dano de queda | rara |
+
+- Cada arma tem modelo 3D próprio, ícone, sons próprios (gravações CC0) e munição certa.
+- Funcionam no servidor online, no host por IP/LAN e na partida offline com bots.
+- Os bots sabem usar as três armas (distância preferida de cada uma).
+
+### 6 locais novos no mapa
+Laboratório Omega, Bunker, Armazéns, Usina, Posto de Observação e Floresta Corrompida.
+- Construções com colisão real; árvores, arbustos e pedras que ficavam dentro delas foram tiradas.
+- 11 baús fixos novos dentro deles (total: 39 baús; os 28 antigos continuam no mesmo lugar).
+- Bunker e posto têm rampas; o posto tem plataforma alta (vista de longe).
+- Ninguém nasce dentro das construções.
+- O minimapa mostra os locais; no mapa grande aparece o nome de cada um.
+- No Mínimo os locais não fazem sombra. Os 6 juntos usam no máximo 18 malhas.
+- **Defeito encontrado e corrigido antes de entregar:** a primeira versão desenhava as construções no centro do mundo, e não no lugar delas (a colisão estava certa). As fotos de conferência mostraram o erro.
+
+### Voltar para a partida depois de cair a conexão (servidor online)
+- Se a internet cair no meio de uma partida, o personagem **fica no mapa por 60 s** (pode levar tiro).
+- O jogo tenta voltar sozinho por até 55 s e mostra "Conexão perdida. Reconectando…".
+- Ao voltar, o jogador recebe de novo a mesma vaga, vida, itens e posição, sem recarregar o mapa.
+- Passou o prazo, ou a partida acabou: o jogo volta ao menu com o motivo.
+- Sair pelo menu continua sendo saída de verdade (não guarda vaga).
+- A volta usa um código secreto aleatório que fica só na memória do aparelho (não é gravado em arquivo).
+- **Limite:** vale para o servidor online. No host por IP/LAN, cair ainda tira o jogador da partida.
+
+### Mão de apoio torta na arma (todos os personagens)
+- Em terceira pessoa (como os outros jogadores te veem), a mão que segura a frente da arma ficava aberta, pendurada sob o cano, com os dedos para fora.
+- Isso afetava todos os personagens e todas as armas.
+- Agora a mão fica fechada em volta da parte de baixo da arma. Conferido com as 9 skins e várias armas.
+
+### Mira das armas novas
+- **Defeito encontrado:** a lente da luneta (Rifle de Precisão) e o vidro do ponto vermelho (Escopeta Tática) eram discos sólidos bem na linha da mira, e tampavam a visão ao mirar.
+- Viraram anéis com o centro aberto, como já era na sniper.
+
+### Ícone
+- Propostas em `icone_original/proposta_019/` (o coelho armado é a última).
+- **O ícone oficial do jogo não foi trocado**; ele só muda com sua aprovação.
+
 ## 2. Conferência do prompt original: o que faltava e foi feito
 
 Cada item abaixo foi confirmado como ausente procurando no código (scripts, cenas, rede e servidor) antes de ser feito. O que já existia não foi alterado.
@@ -111,19 +157,9 @@ Cada item abaixo foi confirmado como ausente procurando no código (scripts, cen
 
 ## 3. O que do prompt original **ainda não** foi feito
 
-Estes itens são grandes e mexem em várias partes ao mesmo tempo: servidor Node, regras GDScript, saque dos baús, modelos, sons, ícones, mapa e dezenas de testes de paridade. Fazer pela metade criaria remendos, e o pedido proíbe isso. Ficam registrados como pendentes:
+- **Reconexão no host por IP/LAN:** a volta para a partida funciona no servidor online. No modo em que um jogador hospeda pelo IP/VPN, quem cai ainda sai da partida.
 
-- **4 novos equipamentos:**
-  - Rifle de Precisão Omega;
-  - Escopeta Tática;
-  - nova submetralhadora;
-  - Granada de Impulso.
-
-  Hoje existem faca, rifle, submetralhadora, escopeta, sniper, arma pesada e granada.
-- **Novos locais do mapa:** laboratório, bunker, usina, armazéns, posto de observação e floresta corrompida.
-- **Reconexão automática a uma partida em andamento:** o servidor ainda diz "Reconexão/espectador tardio indisponíveis nesta versão" (`server_backend/game.mjs`).
-
-**Já feito depois:** pular pelas janelas quebradas das casas abandonadas (`window_vault_019`) e exclusão dos sons de porta.
+**Feito nesta versão (antes listado aqui):** os 4 equipamentos novos, os 6 locais novos do mapa, a reconexão no servidor online, pular pelas janelas quebradas (`window_vault_019`) e a exclusão dos sons de porta.
 
 ## 4. Testes
 

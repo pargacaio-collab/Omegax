@@ -41,14 +41,14 @@ wss.on('connection',ws=>{
       console.error('Falha ao processar uma ação:',error.name);
       ws.close(1011,'Erro interno. Tente novamente.');
     }
-    if(!service.peers.has(id))ws.close(1000,'Sala encerrada.');
+    if(!service.alive(id))ws.close(1000,'Sala encerrada.');
   });
   const cleanup=()=>{outbound.dispose();service.disconnect(id);clients.delete(id);};
   ws.on('close',cleanup);ws.on('error',cleanup);
 });
 const tick=setInterval(()=>{
   service.tick(now());
-  for(const [id,ws] of clients)if(!service.peers.has(id))ws.close(1000,'Sessão encerrada.');
+  for(const [id,ws] of clients)if(!service.alive(id))ws.close(1000,'Sessão encerrada.');
 },100);
 const heartbeat=setInterval(()=>{
   for(const ws of clients.values()){

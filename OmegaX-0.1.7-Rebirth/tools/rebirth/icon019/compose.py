@@ -9,6 +9,14 @@ from PIL import Image, ImageDraw, ImageFilter, ImageEnhance, ImageChops
 S = 1280
 root = __file__.rsplit('/tools/', 1)[0]
 hero_path, out_path = sys.argv[1], sys.argv[2]
+front_x = '--sem-x-frente' not in sys.argv
+def opt(name, default):
+    for a in sys.argv:
+        if a.startswith(name + '='): return float(a.split('=', 1)[1])
+    return default
+HERO_SCALE, HERO_X, HERO_Y = opt('--escala', 1.16), opt('--x', -.12), opt('--y', 70)
+FRONT_LEFT = '--x-esquerda' in sys.argv
+FRONT_RED = '--x-vermelho' in sys.argv
 
 def blade(draw, p0, p1, w0, wmid, w1):
     """Traço de lâmina: pontas finas, meio largo."""
@@ -80,31 +88,44 @@ canvas = Image.alpha_composite(canvas, glow(edge, (250, 225, 255), 1, 1.0))
 
 # 3) personagem com contorno roxo (rim) para destacar do fundo
 hero = Image.open(hero_path).convert('RGBA')
-hero = hero.resize((int(S * 1.16),) * 2, Image.LANCZOS)
-hx, hy = int(S * -.12), S - hero.height + 70
+hero = hero.resize((int(S * HERO_SCALE),) * 2, Image.LANCZOS)
+hx, hy = int(S * HERO_X), S - hero.height + int(HERO_Y)
 ha = hero.getchannel('A')
-layer = Image.new('L', (S, S), 0); layer.paste(ha, (hx, hy))
+layer = Image.new('L', (S, S), 0); layer.paste(ha, (hx, hy))  # paste aceita deslocamento negativo
 canvas = Image.alpha_composite(canvas, glow(layer, (200, 90, 255), 26, 2.2))
 rim = ImageChops.subtract(layer.filter(ImageFilter.MaxFilter(9)), layer)
 canvas = Image.alpha_composite(canvas, glow(rim, (235, 170, 255), 1, 1.0))
-canvas.alpha_composite(hero.crop((-hx if hx < 0 else 0, 0, min(hero.width, S - hx), min(hero.height, S - hy))), (max(hx, 0), hy))
+top = -hy if hy < 0 else 0
+canvas.alpha_composite(hero.crop((-hx if hx < 0 else 0, top, min(hero.width, S - hx), min(hero.height, S - hy))), (max(hx, 0), max(hy, 0)))
 # brilho vermelho nos olhos (marca do personagem)
 eyes = np.asarray(canvas).astype(float)
 red = ((eyes[..., 0] > 170) & (eyes[..., 1] < 70) & (eyes[..., 2] < 80)).astype('uint8') * 255
 canvas = Image.alpha_composite(canvas, glow(Image.fromarray(red, 'L'), (255, 30, 40), 16, 2.6))
 
-# 4) emblema X metálico na frente, canto inferior (assinatura do jogo)
-ex = Image.new('L', (S, S), 0)
-small = x_mask(420, (40, 34, 380, 396), barbs=False)
-small = small.filter(ImageFilter.MaxFilter(9))  # lâminas mais grossas para ler bem em 48 px
-ex.paste(small, (S - 490, S - 500))
-outline = ex.filter(ImageFilter.MaxFilter(15))
-canvas = Image.alpha_composite(canvas, glow(ex, (205, 80, 255), 30, 2.4))
-dark = Image.new('RGBA', (S, S), (18, 4, 34, 0)); dark.putalpha(outline)
-canvas = Image.alpha_composite(canvas, dark)
-canvas = Image.alpha_composite(canvas, metal(ex, (255, 250, 255), (165, 70, 245), S))
-edge = ImageChops.subtract(ex, ex.filter(ImageFilter.MinFilter(7)))
-canvas = Image.alpha_composite(canvas, glow(edge, (255, 235, 255), 1, 1.0))
+# 4) emblema X metálico na frente (opcional)
+if front_x:
+    ex = Image.new('L', (S, S), 0)
+    small = x_mask(420, (40, 34, 380, 396), barbs=False)
+    small = small.filter(ImageFilter.MaxFilter(9))  # lâminas mais grossas para ler bem em 48 px
+    ex.paste(small, (70 if FRONT_LEFT else S - 490, S - 500))
+    outline = ex.filter(ImageFilter.MaxFilter(15))
+    canvas = Image.alpha_composite(canvas, glow(ex, (255, 40, 70) if FRONT_RED else (205, 80, 255), 30, 2.4))
+    dark = Image.new('RGBA', (S, S), (18, 4, 34, 0)); dark.putalpha(outline)
+    canvas = Image.alpha_composite(canvas, dark)
+    canvas = Image.alpha_composite(canvas, metal(ex, (255, 170, 180), (170, 0, 35), S) if FRONT_RED else metal(ex, (255, 250, 255), (165, 70, 245), S))
+    edge = ImageChops.subtract(ex, ex.filter(ImageFilter.MinFilter(7)))
+    canvas = Image.alpha_composite(canvas, glow(edge, (255, 235, 255), 1, 1.0))
+
+# 4b) faíscas de energia (partículas), como nos ícones de tiro
+rng = np.random.default_rng(19)
+sp = Image.new('L', (S, S), 0); spd = ImageDraw.Draw(sp)
+for _ in range(70):
+    x, y = rng.uniform(40, S - 40), rng.uniform(40, S - 40)
+    if abs(x - S * .45) < 260 and y < S * .75: continue  # não cobre o rosto
+    r = rng.uniform(2, 7); ang = rng.uniform(-.9, -.5); ln = rng.uniform(10, 46)
+    spd.line([(x, y), (x + np.cos(ang) * ln, y + np.sin(ang) * ln)], fill=int(rng.uniform(150, 255)), width=int(r))
+canvas = Image.alpha_composite(canvas, glow(sp.filter(ImageFilter.GaussianBlur(1)), (255, 170, 255), 0, 1.0))
+canvas = Image.alpha_composite(canvas, glow(sp, (220, 80, 255), 8, 1.5))
 
 # 5) vinheta + cantos arredondados como o ícone original
 yy, xx = np.mgrid[:S, :S].astype(float)

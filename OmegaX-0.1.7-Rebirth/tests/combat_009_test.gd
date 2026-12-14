@@ -57,7 +57,8 @@ func run() -> void:
 		wrapped.set_weapon(str(id))
 		var stream: AudioStream = Gun._shared_sounds[str(id) + "_shot"]
 		lengths[snappedf(stream.get_length(), 0.01)] = true
-	check(lengths.size() == 6, "As seis armas usam efeitos individuais de duração diferente.")
+	# 0.1.9: nove armas (três novas), todas com disparo de duração própria.
+	check(lengths.size() == Catalog.all_ids().size() and lengths.size() == 9, "As nove armas usam efeitos individuais de duração diferente.")
 	wrapped.set_weapon("shotgun")
 	wrapped.flash_shot()
 	check(wrapped.get_node("ShotAudio").volume_db > wrapped.shot_volume_db, "O estrondo da escopeta recebe ganho próprio.")

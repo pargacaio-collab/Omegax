@@ -12,7 +12,8 @@ class SocketClient {
   async open(){await once(this.socket,'open');return this;}
   send(message){this.socket.send(JSON.stringify(message));}
   async wait(predicate,timeout=8000,since=0){const end=Date.now()+timeout;while(Date.now()<end){const found=this.messages.slice(since).find(predicate);if(found)return found;await delay(15);}throw new Error(`Missing expected message; received ${this.messages.map(m=>m.type).slice(-15).join(',')}`);}
-  async close(){if(this.socket.readyState===WebSocket.CLOSED)return;this.socket.close();await Promise.race([once(this.socket,'close'),delay(1000)]);}
+  // 0.1.9: o jogo envia 'leave' ao sair; só a queda abrupta guarda a vaga para reconexão.
+  async close(){if(this.socket.readyState===WebSocket.CLOSED)return;if(this.socket.readyState===WebSocket.OPEN)this.socket.send(JSON.stringify({type:'leave'}));this.socket.close();await Promise.race([once(this.socket,'close'),delay(1000)]);}
 }
 async function availablePort(){const probe=net.createServer();probe.listen(0,'127.0.0.1');await once(probe,'listening');const port=probe.address().port;await new Promise(resolve=>probe.close(resolve));return port;}
 test('production WebSocket PVP:32 connected sockets,16 teams, safe spawns, capacity, disconnect team victory',{timeout:30000},async()=>{

@@ -70,6 +70,13 @@ var _network_loading := false
 var _match_load_token := ""
 var _world_ready_sent := false
 const INITIAL_RETRY_DELAYS := [0.8, 1.6, 3.0, 6.0, 10.0]
+# 0.1.9: volta automática para a partida depois de uma queda de conexão.
+const RESUME_RETRY_DELAYS := [0.5, 1.0, 2.0, 3.0, 4.0, 5.0]
+var _resume_token := ""
+var _resume_grace := 60.0
+var _resuming := false
+var _resume_deadline := 0.0
+var _resume_attempts := 0
 var room_code := ""
 var player_count := 0
 var peer_id := 0
@@ -577,6 +584,9 @@ func _dispose_socket() -> void:
 
 
 func _connection_failed(reason: String) -> void:
+	if _can_resume():
+		_begin_resume()
+		return
 	if not _initial_connecting or is_in_room():
 		_close_client(reason)
 		return
@@ -591,11 +601,42 @@ func _connection_failed(reason: String) -> void:
 	connection_status.emit("O servidor pode estar iniciando. Tentando novamente em %d s…" % ceili(_retry_at - _now()))
 
 
+## Só partidas online já iniciadas; sair pelo menu nunca tenta voltar.
+func _can_resume() -> bool:
+	return _connection_mode == "online" and is_in_room() and match_running and not _resume_token.is_empty() \
+			and not _closing and _match_result.is_empty()
+
+
+func is_resuming() -> bool:
+	return _resuming
+
+
+func _begin_resume() -> void:
+	_dispose_socket()
+	_reset_chunks()
+	if not _resuming:
+		_resuming = true
+		_resume_attempts = 0
+		# Margem de 5 s para o servidor ainda ter a vaga guardada quando chegarmos.
+		_resume_deadline = _now() + maxf(5.0, _resume_grace - 5.0)
+	if _now() >= _resume_deadline:
+		_resuming = false
+		_close_client("Não foi possível voltar para a partida. Confira sua conexão.")
+		return
+	var delay: float = float(RESUME_RETRY_DELAYS[mini(_resume_attempts, RESUME_RETRY_DELAYS.size() - 1)])
+	_resume_attempts += 1
+	_retry_at = minf(_now() + delay, _resume_deadline)
+	_hello_sent = false
+	connection_status.emit("Conexão perdida. Reconectando à partida… (%d s)" % maxi(0, ceili(_resume_deadline - _now())))
+
+
 func is_in_room() -> bool:
 	return not room_code.is_empty()
 
 
 func leave_room(reason: String = "") -> void:
+	_resume_token = ""
+	_resuming = false
 	if _socket != null and _socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		_send({"type": "leave"})
 	_close_client(reason, false)
@@ -663,6 +704,9 @@ func _close_client(reason: String, emit_notice: bool = true) -> void:
 	_initial_connecting = false
 	_retry_at = -1.0
 	_retry_count = 0
+	_resume_token = ""
+	_resuming = false
+	_resume_attempts = 0
 	_closing = false
 	if emit_notice or had_connection:
 		room_left.emit(reason)
@@ -691,8 +735,12 @@ func _process(delta: float) -> void:
 	if state == WebSocketPeer.STATE_OPEN:
 		if not _hello_sent:
 			_hello_sent = true
-			_send({"type": "hello", "action": _pending_action, "code": _pending_code, "version": ONLINE_PROTOCOL, "profile": _outgoing_profile(), "game_mode": game_mode, "battle_options": _battle_options.duplicate(true), "pvp_options": _pvp_options.duplicate(true)})
-			connection_status.emit("Conectado. Preparando sala…")
+			if _resuming:
+				# Só o código da sala e o código secreto de volta: o servidor devolve o mesmo jogador.
+				_send({"type": "hello", "action": "resume", "code": room_code, "resume_token": _resume_token, "version": ONLINE_PROTOCOL})
+				connection_status.emit("Reconectado. Voltando para a partida…")
+			else: _send({"type": "hello", "action": _pending_action, "code": _pending_code, "version": ONLINE_PROTOCOL, "profile": _outgoing_profile(), "game_mode": game_mode, "battle_options": _battle_options.duplicate(true), "pvp_options": _pvp_options.duplicate(true)})
+			if not _resuming: connection_status.emit("Conectado. Preparando sala…")
 		# Limite por quadro protege contra um backend defeituoso/inundação.
 		var budget := 24
 		while _socket != null and _socket.get_available_packet_count() > 0 and budget > 0:
@@ -782,6 +830,11 @@ func _handle_message(message: Dictionary) -> void:
 		return
 	match str(message.get("type", "")):
 		"joined":
+			if _resuming and bool(message.get("resumed", false)):
+				_apply_resumed(message)
+				return
+			_resume_token = str(message.get("resume_token", ""))
+			_resume_grace = clampf(float(message.get("resume_grace", 60.0)), 10.0, 300.0)
 			if _initial_connecting and _connection_mode == "online" and (not bool(message.get("features_012", false)) or str(message.get("version", "")) != ONLINE_PROTOCOL):
 				_close_client("O servidor online ainda precisa receber a atualização 0.1.6. Use Rede local ou IP / VPN enquanto o serviço é atualizado.")
 				return
@@ -955,8 +1008,43 @@ func _handle_message(message: Dictionary) -> void:
 		"squad_invite":
 			if is_in_room() and message.get("data") is Dictionary:
 				squad_invite_received.emit(message.data.duplicate(true))
+		"resume_failed":
+			_resuming = false
+			_close_client(str(message.get("message", "A partida terminou ou o tempo para voltar acabou.")))
 		"error":
 			_close_client(str(message.get("message", "Não foi possível entrar nesta sala.")))
+
+
+## Volta para a mesma partida: atualiza o estado sem recarregar mapa nem tela.
+func _apply_resumed(message: Dictionary) -> void:
+	if str(message.get("room_code", "")) != room_code or int(message.get("peer_id", 0)) != peer_id:
+		_resuming = false
+		_close_client("Não foi possível voltar para a partida.")
+		return
+	_resuming = false
+	_resume_attempts = 0
+	_retry_at = -1.0
+	_resume_token = str(message.get("resume_token", _resume_token))
+	_last_received = _now()
+	var code := room_code
+	var revision := _room_revision
+	if message.get("clock") is Dictionary: _apply_match_clock(message.clock)
+	room_owner = int(message.get("owner", room_owner))
+	player_count = clampi(int(message.get("count", player_count)), 1, Rules.MAX_PLAYERS)
+	if message.get("states") is Array: _apply_states(message.states)
+	if message.get("weapon") is Dictionary: _apply_weapon(message.weapon)
+	if message.get("social") is Dictionary: _apply_social(message.social)
+	if message.get("world") is Dictionary: _receive_world_state(message.world)
+	if message.get("battle") is Dictionary: _receive_battle_state(message.battle)
+	if message.get("pvp") is Dictionary: _receive_pvp_state(message.pvp)
+	if not _same_room(revision, code): return
+	if message.get("stage") is Dictionary:
+		_stage_state = message.stage.duplicate(true)
+		stage_state_received.emit(get_stage_state())
+	if message.get("markers") is Array: _receive_marker_state(message.markers)
+	if message.get("result") is Dictionary and not (message.result as Dictionary).is_empty(): _receive_match_result(message.result)
+	room_updated.emit(room_code, player_count)
+	connection_status.emit("Conexão restabelecida. Você voltou para a partida.")
 
 
 func _apply_states(states: Array) -> void:

@@ -784,7 +784,9 @@ func _pose_arm(side: String, grip: Vector3) -> void:
 	var wrist := elbow.get_node_or_null("Hand") as Node3D
 	if wrist != null and not wrist is MeshInstance3D:
 		# Gire a palma para a empunhadura/guarda-mão, sem torcer o cotovelo.
-		var palm := Basis(Vector3.UP, PI * 0.5 if side == "Right" else -PI * 0.5)
+		# 0.1.9: a mão de apoio fica sob o guarda-mão com os dedos fechando
+		# em volta dele (antes ela pendurava aberta, com os dedos para fora).
+		var palm := Basis(Vector3.UP, PI * 0.5) if side == "Right" else Basis.from_euler(Vector3(0.0, -PI * 0.5, -PI * 0.5))
 		wrist.basis = (shoulder.basis * elbow.basis).inverse() * _weapon_in_body.basis * palm
 
 
@@ -1198,7 +1200,8 @@ static func _variant_parts(id: String, base_parts: Array) -> Array:
 			parts.append(["MuzzleBrake", _tube(0.036, 0.016, 0.07), "steel", muzzle + Vector3(0, 0, 0.035), Vector3(PI * 0.5, 0, 0)])
 			parts.append(["ScopeTube", _tube(.040, .033, .20, 16), "metal", Vector3(0, .225, -.15), Vector3(PI * .5, 0, 0)])
 			parts.append(["ScopeRail", _beveled_box(Vector3(0.05, 0.07, 0.20)), "metal", Vector3(0, 0.155, -0.11), Vector3.ZERO])
-			parts.append(["DetailScopeLens", _cylinder(0.031, 0.006), "lens", Vector3(0, 0.225, -0.252), Vector3(PI * 0.5, 0, 0)])
+			# Anel de lente: o centro fica aberto para a mira (ADS) enxergar através da luneta.
+			parts.append(["DetailScopeLens", _tube(0.031, 0.025, 0.006, 16), "lens", Vector3(0, 0.225, -0.252), Vector3(PI * 0.5, 0, 0)])
 			parts.append(["DetailScopeCap", _tube(0.046, 0.034, 0.03, 16), id, Vector3(0, 0.225, -0.245), Vector3(PI * 0.5, 0, 0)])
 			parts.append(["DetailHandguardStripe", _beveled_box(Vector3(0.128, 0.02, 0.24)), "lens", Vector3(0, 0.008, -0.30), Vector3.ZERO])
 		"tactical_shotgun":
@@ -1206,7 +1209,7 @@ static func _variant_parts(id: String, base_parts: Array) -> Array:
 			parts.append(["Magazine", _sculpted_shell(Vector3(0.07, 0.16, 0.11), "box_mag"), "metal", Vector3(0, -0.09, -0.13), Vector3(0.05, 0, 0)])
 			parts.append(["DetailRedDotBase", _beveled_box(Vector3(0.05, 0.03, 0.07)), "metal", Vector3(0, 0.168, -0.07), Vector3.ZERO])
 			parts.append(["DetailRedDotHood", _tube(0.03, 0.022, 0.05, 12), id, Vector3(0, 0.205, -0.07), Vector3(PI * 0.5, 0, 0)])
-			parts.append(["DetailRedDotLens", _cylinder(0.022, 0.004), "accent_red", Vector3(0, 0.205, -0.096), Vector3(PI * 0.5, 0, 0)])
+			parts.append(["DetailRedDotLens", _tube(0.022, 0.016, 0.004, 12), "accent_red", Vector3(0, 0.205, -0.096), Vector3(PI * 0.5, 0, 0)])
 			for index in range(5):
 				parts.append(["DetailBarrelShroud" + str(index), _beveled_box(Vector3(0.075, 0.018, 0.045)), "accent_red" if index % 2 == 0 else "metal", Vector3(0, 0.128, -0.48 - index * 0.06), Vector3.ZERO])
 		"compact_smg":
