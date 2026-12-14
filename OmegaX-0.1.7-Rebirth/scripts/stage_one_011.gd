@@ -554,7 +554,7 @@ func _collect_nearby_ammo() -> void:
 	if is_instance_valid(_online):
 		if _online.has_method("is_local_alive") and not bool(_online.is_local_alive()): return
 		var watched: Variant = _online.get("_spectating_peer")
-		if bool(_online.get("_downed")) or (watched is int and int(watched) > 0): return
+		if _online.get("_downed") == true or (watched is int and int(watched) > 0): return
 		var result: Variant = _online.get("_terminal_result")
 		if result is Dictionary and not result.is_empty(): return
 	var spectator: Variant = _state.get("spectator", {})

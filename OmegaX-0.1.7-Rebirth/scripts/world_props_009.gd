@@ -7,6 +7,7 @@ const Controlled = preload("res://scripts/controlled_layout_012.gd")
 const Coast = preload("res://scripts/coastline_012.gd")
 const Layout = preload("res://scripts/world_layout.gd")
 const PoiSites = preload("res://scripts/poi_sites_019.gd")
+const PropModels021 = preload("res://scripts/prop_models_021.gd")
 const COAST_PROP_MARGIN := 8.0
 const BATCH_SIZE := 72.0
 const BUSH_COUNT := 360
@@ -378,11 +379,13 @@ func _prepare_meshes() -> void:
 	glass.metallic = 0.22
 	glass.metallic_specular = 0.62
 	_materials.glass = glass
+	# 0.2.1: modelos novos (scripts/prop_models_021.gd); as colisões continuam as mesmas.
+	var models = PropModels021.new(_materials)
 	for variant in 2:
-		_meshes["bush%d" % variant] = _make_bush(variant)
-		_meshes["rock%d" % variant] = _make_rock(variant)
+		_meshes["bush%d" % variant] = models.make_bush(variant)
+		_meshes["rock%d" % variant] = models.make_rock(variant, ROCK_POINTS)
 	for variant in 4:
-		_meshes["car%d" % variant] = _make_car(variant)
+		_meshes["car%d" % variant] = models.make_car(variant, CAR_PAINTS[variant])
 
 
 func _create_batches() -> void:

@@ -10,7 +10,7 @@ const WeaponModels = preload("res://scripts/weapon_models_015.gd")
 const Placement = preload("res://scripts/loot_placement_015.gd")
 const EnergyShader = preload("res://art/loot_energy_011.gdshader")
 const MetalShader = preload("res://art/chest_metal_patch3_015.gdshader")
-const ChestModel = preload("res://scripts/chest_model_patch3_015.gd")
+const ChestModel = preload("res://scripts/chest_model_021.gd")
 const ChestEnergy = preload("res://art/chest_energy_015.gdshader")
 const SOUNDS := {
 	"chest_opened": preload("res://audio/loot_011/chest_open.wav"),
