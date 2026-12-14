@@ -1,4 +1,6 @@
 extends CanvasLayer
+const Settings = preload("res://scripts/user_settings.gd")
+const Prepare = preload("res://scripts/game_prepare_020.gd")
 ## Mantém a tela opaca durante a primeira compilação dos efeitos no renderizador.
 
 
@@ -57,6 +59,17 @@ func finish_after_scene() -> void:
 	if is_instance_valid(effects):
 		effects.queue_free()
 	await tree.process_frame
+	# 0.2.0: preparação geral (primeira abertura): passeia pelo mapa e volta ao lobby.
+	if bool(tree.get_meta(Prepare.META, false)) and not (is_instance_valid(session) and session.is_in_room()):
+		tree.set_meta(Prepare.META, false)
+		await Prepare.sweep(scene, _update_preparation)
+		_update_preparation(Settings.tr_text("Pronto", "Ready"), 1.0)
+		if is_instance_valid(session) and session.has_method("set_game_mode"):
+			session.set_game_mode(str(tree.get_meta("omega_prepare_previous_mode", "explore")))
+		tree.paused = was_paused
+		preload("res://scripts/scene_loader.gd").go(tree, "res://scenes/launcher.tscn", Settings.tr_text("Carregando lobby…", "Loading lobby…"))
+		queue_free()
+		return
 	if is_instance_valid(session) and session.is_in_room() and session.has_method("notify_world_ready"):
 		session.notify_world_ready()
 		var deadline := Time.get_ticks_msec() + 190000

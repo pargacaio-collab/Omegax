@@ -15,6 +15,7 @@ var _terrain: Node3D
 var _trees := PackedVector3Array()
 var _built := false
 var _quality := "balanced"
+var _aerial := false
 var _materials: Dictionary = {}
 var _instances: Array[MeshInstance3D] = []
 var _bodies: Array[StaticBody3D] = []
@@ -49,7 +50,7 @@ func configure_quality(profile: String) -> void:
 	var fx := get_node_or_null("CorruptedForest020")
 	if fx != null: fx.configure_quality(_quality)
 	for instance in _instances:
-		instance.visibility_range_end = VISIBILITY[level]
+		instance.visibility_range_end = 1800.0 if _aerial else VISIBILITY[level]
 		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if level == 0 or instance.get_meta("kind", "") == "glow" \
 				else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	for key in ["matte", "metal"]:
@@ -66,6 +67,11 @@ func get_footprints() -> Array: return _footprints.duplicate(true)
 
 
 func set_aerial_view(value: bool) -> void:
+	# 0.2.0: do avião e na queda os locais aparecem no mapa inteiro (poucos lotes).
+	_aerial = value
+	var level := ["economy", "balanced", "high", "ultra"].find(_quality)
+	for instance in _instances:
+		instance.visibility_range_end = 1800.0 if value else VISIBILITY[level]
 	var fx := get_node_or_null("CorruptedForest020")
 	if fx != null: fx.set_aerial_view(value)
 func get_collision_shape_count() -> int: return _shapes

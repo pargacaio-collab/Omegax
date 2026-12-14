@@ -80,8 +80,15 @@ func set_daylight(value: float) -> void:
 
 func set_aerial_view(value: bool) -> void:
 	_aerial_view=value
-	for visual in _visuals:visual.visible=not value
-	for visual in _aerial_visuals:visual.visible=value
+	# 0.2.0 (LOD contínuo): a casa detalhada fica até VISUAL_DISTANCE da câmera e a
+	# silhueta simples assume dali em diante, no chão e no céu. Ao cair, cada casa
+	# ganha detalhe quando você se aproxima dela, não todas de uma vez.
+	for visual in _visuals:
+		visual.visible=true
+		visual.visibility_range_end=VISUAL_DISTANCE
+	for visual in _aerial_visuals:
+		visual.visible=true
+		visual.visibility_range_begin=VISUAL_DISTANCE
 	set_daylight(_daylight)
 
 

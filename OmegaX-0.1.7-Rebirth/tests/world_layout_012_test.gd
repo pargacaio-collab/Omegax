@@ -101,8 +101,10 @@ func run():
 	forest.set_aerial_view(true)
 	houses.set_aerial_view(true)
 	props.set_aerial_view(true)
-	check(forest._batches.all(func(batch):return batch.visible==not batch.name.ends_with("_0")),"Voo usa somente o LOD simples da floresta.")
-	check(houses._visuals.all(func(visual):return not visual.visible) and houses._aerial_visuals.all(func(visual):return visual.visible),"Casas usam silhuetas aéreas de 36 triângulos.")
+	# 0.2.0: LOD contínuo. Do céu, a floresta inteira aparece no LOD simples (até 1800 m);
+	# o LOD próximo só desenha a até near_distance da câmera (lá do alto, nada).
+	check(forest._batches.all(func(batch):return batch.visible and (batch.visibility_range_end<=forest.near_distance+0.01 if batch.name.ends_with("_0") else (batch.visibility_range_begin==forest.near_distance and batch.visibility_range_end>=1800.0))),"Voo: LOD simples para a ilha toda; detalhe só perto da câmera.")
+	check(houses._visuals.all(func(visual):return visual.visible and visual.visibility_range_end==houses.VISUAL_DISTANCE) and houses._aerial_visuals.all(func(visual):return visual.visible and visual.visibility_range_begin==houses.VISUAL_DISTANCE),"Casas: silhueta de 36 triângulos de longe, casa real quando a câmera chega perto.")
 	check(props._batches.all(func(batch):return not batch.visible) and props._aerial_batches.size()==3,"Props aéreos usam apenas três lotes simples.")
 	var triangles:=forest.get_aerial_triangle_count()+houses.get_aerial_triangle_count()+props.get_aerial_triangle_count()
 	check(triangles<110000,"Toda vegetação/casas/props aéreos ficam abaixo de 110 mil triângulos.")
@@ -110,5 +112,6 @@ func run():
 	houses.set_aerial_view(false)
 	props.set_aerial_view(false)
 	check(physical_before==forest.get_tree_positions() and houses._visuals.all(func(visual):return visual.visible),"Pouso restaura visuais e preserva todas as posições físicas.")
+	check(forest._batches.all(func(batch):return batch.name.ends_with("_0") or batch.visibility_range_end==forest.far_distance),"No chão a floresta volta ao alcance normal.")
 	print("WORLD_LAYOUT_012 checks=",checks," failures=",failures," figs=",figs.size()," candidates=",candidates.size()," indoor=",indoor," sectors=",groups," active=",selected_min,"..",selected_max," aerial_triangles=",triangles)
 	quit(1 if failures else 0)

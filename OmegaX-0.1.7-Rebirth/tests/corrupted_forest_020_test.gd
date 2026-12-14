@@ -95,8 +95,10 @@ func run() -> void:
 		props.configure_quality("ultra")
 		check(fx.get_mote_amount() > low, "Menos partículas no gráfico Mínimo, mais no Ultra.")
 		props.set_aerial_view(true)
+		check(props.poi_sites._instances.all(func(i): return i.visibility_range_end >= 1800.0), "Do céu (queda) os locais do mapa aparecem na ilha inteira.")
 		check(not (fx.get_node("CorruptionMotes") as CPUParticles3D).emitting, "Na vista aérea as partículas param (economia).")
 		props.set_aerial_view(false)
+		check(props.poi_sites._instances.all(func(i): return i.visibility_range_end < 1000.0), "No chão os locais voltam ao alcance normal.")
 	# A árvore-mãe bloqueia o tronco (cilindro exportado para o servidor).
 	var trunk_found := false
 	for convex in props.get_convex_obstacles():

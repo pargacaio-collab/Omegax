@@ -86,13 +86,16 @@ func configure_quality(profile: String) -> void:
 
 func set_aerial_view(value: bool) -> void:
 	_aerial_view=value
-	# Só o LOD simplificado participa da vista aérea, sem ampliar o modelo próximo.
+	# 0.2.0 (LOD contínuo, como nos BRs grandes): do céu a ilha inteira aparece com o
+	# modelo simples; o modelo próximo continua ligado pela distância da câmera, então
+	# ao descer as árvores perto de você ganham detalhe aos poucos, sem uma troca
+	# de toda a floresta ao mesmo tempo numa altura fixa.
 	for batch in _batches:
 		var near: bool=batch.name.ends_with("_0")
-		batch.visible=not value or not near
-		batch.visibility_range_begin=0.0 if near or value else near_distance
+		batch.visible=true
+		batch.visibility_range_begin=0.0 if near else near_distance
 		batch.visibility_range_end=near_distance if near else (1800.0 if value else far_distance)
-		batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not value and near and _quality_level>=2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if near and _quality_level>=2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func get_aerial_triangle_count() -> int:

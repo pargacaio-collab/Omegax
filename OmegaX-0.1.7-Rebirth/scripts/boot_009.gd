@@ -2,6 +2,7 @@ extends Control
 
 const Settings = preload("res://scripts/user_settings.gd")
 const Loader = preload("res://scripts/scene_loader.gd")
+const Prepare = preload("res://scripts/game_prepare_020.gd")
 
 
 func _ready() -> void:
@@ -37,4 +38,9 @@ func _ready() -> void:
 	tween.tween_interval(1.25)
 	tween.tween_property(column, "modulate:a", 0.0, 0.6)
 	tween.tween_interval(0.15)
-	tween.tween_callback(func(): Loader.go(get_tree(), "res://scenes/launcher.tscn", "Carregando lobby…"))
+	tween.tween_callback(func():
+		# 0.2.0: na primeira vez (ou depois de atualizar) prepara tudo antes do lobby.
+		if Prepare.needs_preparation():
+			Prepare.start(get_tree())
+		else:
+			Loader.go(get_tree(), "res://scenes/launcher.tscn", "Carregando lobby…"))

@@ -67,7 +67,10 @@ func _ready() -> void:
 	_bar.modulate = Color(0.82, 0.56, 1.0)
 	column.add_child(_bar)
 	var tip := Label.new()
-	tip.text = Settings.tr_text("Dica: personalize seus controles em EDITAR HUD.", "Tip: customize your controls with EDIT HUD.")
+	tip.name = "LoadingTip"
+	tip.text = str(get_tree().get_meta("omega_load_tip", Settings.tr_text("Dica: personalize seus controles em EDITAR HUD.", "Tip: customize your controls with EDIT HUD.")))
+	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if get_tree().has_meta("omega_load_tip"): get_tree().remove_meta("omega_load_tip")
 	tip.modulate.a = 0.65
 	column.add_child(tip)
 	var rights := Label.new()
