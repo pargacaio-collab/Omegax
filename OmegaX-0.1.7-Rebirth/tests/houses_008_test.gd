@@ -44,7 +44,8 @@ func run() -> void:
 			in_clearing = in_clearing or region.has_point(Vector2(at.x, at.z))
 		clearings = clearings and in_clearing
 		var body: Node = building.node.get_node("WallsAndRoof")
-		for prefix in ["BrickChimney", "PorchColumn", "RoomPartition", "SofaSeat", "BedFrame", "KitchenCabinet", "OpenDoor", "WindowGlass"]:
+		# 0.1.9: o vidro quebrado é só visual; a janela é reconhecida pelo peitoril físico.
+		for prefix in ["BrickChimney", "PorchColumn", "RoomPartition", "SofaSeat", "BedFrame", "KitchenCabinet", "OpenDoor", "WindowSpandrel"]:
 			var found := false
 			for child in body.get_children():
 				found = found or str(child.name).begins_with(prefix)

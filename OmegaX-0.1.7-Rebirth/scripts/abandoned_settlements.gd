@@ -467,8 +467,18 @@ func _window_wall(body: StaticBody3D, span: float, height: float, at: Vector3, l
 		var center_y: float = (height + WINDOW_TOP) * 0.5 if upper else WINDOW_BOTTOM * 0.5
 		var size := Vector3(thickness, amount, opening) if lateral else Vector3(opening, amount, thickness)
 		_part(body, "WindowSpandrel", size, at + Vector3.UP * center_y, "facade", true)
-	var glass_size := Vector3(0.025, WINDOW_TOP - WINDOW_BOTTOM, opening) if lateral else Vector3(opening, WINDOW_TOP - WINDOW_BOTTOM, 0.025)
-	_part(body, "WindowGlass", glass_size, at + Vector3.UP * (WINDOW_TOP + WINDOW_BOTTOM) * 0.5, "glass", true)
+	# 0.1.9: casas abandonadas têm o vidro quebrado. Sobram cacos presos nos cantos
+	# (só visuais) e o vão fica livre: dá para pular pela janela e atirar por ela,
+	# igual no cliente e no servidor (o vão não entra mais nos obstáculos).
+	var half_open: float = opening * 0.5
+	var shard_spots := [[-1.0, 1.0, 0.30, 0.34, 0.6], [1.0, 1.0, 0.24, 0.28, -0.7], [-1.0, -1.0, 0.20, 0.18, -0.5], [1.0, -1.0, 0.32, 0.22, 0.8]]
+	for spot in shard_spots:
+		var along: float = float(spot[0]) * (half_open - float(spot[2]) * 0.35)
+		var height_at: float = (WINDOW_TOP - 0.10 - float(spot[3]) * 0.3) if float(spot[1]) > 0.0 else (WINDOW_BOTTOM + 0.10 + float(spot[3]) * 0.3)
+		var shard_size := Vector3(0.02, float(spot[3]), float(spot[2])) if lateral else Vector3(float(spot[2]), float(spot[3]), 0.02)
+		var shard_at := at + (Vector3(0, height_at, along) if lateral else Vector3(along, height_at, 0))
+		var tilt := Vector3(float(spot[4]), 0, 0) if lateral else Vector3(0, 0, float(spot[4]))
+		_part(body, "WindowGlassShard", shard_size, shard_at, "glass", false, false, tilt)
 	for side in [-1.0, 1.0]:
 		var sill_size := Vector3(thickness + 0.17, 0.13, opening + 0.30) if lateral else Vector3(opening + 0.30, 0.13, thickness + 0.17)
 		_part(body, "WindowSill", sill_size, at + Vector3.UP * (WINDOW_BOTTOM if side < 0 else WINDOW_TOP), "trim")

@@ -106,16 +106,16 @@ func run() -> void:
 		check(not floor_hit.is_empty() and floor_hit.collider.get_meta(&"surface_type", &"") == &"wood"
 				and floor_hit.collider.is_in_group(&"wood_floor"),
 				"O contato no interior identifica madeira, sem depender apenas da posição no mapa.")
-		var glass_hits := 0
+		# 0.1.9: o vidro das casas abandonadas está quebrado para permitir pular pela
+		# janela. Antes este teste exigia vidro físico; agora o vão precisa estar livre
+		# (e os cacos são só visuais), sem as tábuas antigas.
+		var open_windows := 0
 		for side in [-1.0, 1.0]:
 			var hit: Dictionary = ray(transform * Vector3(side * (size.x * 0.5 + 0.6), 1.65, 0.35),
 					transform * Vector3(side * (size.x * 0.5 - 0.6), 1.65, 0.35))
-			if not hit.is_empty():
-				var collider: CollisionObject3D = hit.collider
-				var owner_node: Node = collider.shape_owner_get_owner(collider.shape_find_owner(int(hit.shape)))
-				if str(owner_node.name).begins_with("WindowGlass"):
-					glass_hits += 1
-		check(glass_hits == 2, "Janelas novas têm vidro físico e caixilhos, sem as tábuas antigas.")
+			if hit.is_empty():
+				open_windows += 1
+		check(open_windows == 2, "Janelas têm caixilhos e vidro quebrado: o vão fica livre para pular, sem as tábuas antigas.")
 		check(absf(buildings.get_walkable_height(point.x, point.z) - point.y) < 0.001,
 				"A consulta de altura dos zumbis acompanha o piso levantado.")
 	check(near_center and houses == 9 and cabins == 0, "Há novas casas próximas do centro e nos nove lotes; não restam cabanas antigas.")

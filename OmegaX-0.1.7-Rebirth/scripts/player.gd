@@ -58,6 +58,9 @@ const MANTLE_DURATION := 0.42
 var _mantle_left := 0.0
 var _mantle_from := Vector3.ZERO
 var _mantle_to := Vector3.ZERO
+var _mantle_apex := 0.0
+var _mantle_duration := MANTLE_DURATION
+const VAULT_DURATION := 0.58
 var _capsule: CapsuleShape3D
 var _standing_capsule: CapsuleShape3D
 var _standing_query: PhysicsShapeQueryParameters3D
@@ -423,19 +426,90 @@ func find_mantle_target(direction: Vector3) -> Vector3:
 	return target
 
 
+var last_vault_reason := ""
+
+
+func _vault_fail(reason: String) -> Dictionary:
+	last_vault_reason = reason
+	return {}
+
+
+## Janela ou mureta fina: peitoril entre 0,45 e 1,9 m acima dos pés, vão livre
+## acima dele, parede fina e chão do outro lado. Devolve {target, apex} ou vazio.
+func find_window_vault(direction: Vector3) -> Dictionary:
+	direction.y = 0.0
+	if not is_inside_tree() or direction.length_squared() < 0.25 or _standing_query == null:
+		return _vault_fail("sem_direcao")
+	direction = direction.normalized()
+	var space := get_world_3d().direct_space_state
+	var feet := global_position
+	var exclude := [get_rid()]
+	# Procura o peitoril à frente, do mais perto para o mais longe.
+	var sill := INF
+	var face := Vector3.INF
+	for distance in [0.35, 0.5, 0.65, 0.8, 0.95]:
+		var at: Vector3 = feet + direction * float(distance)
+		var down := PhysicsRayQueryParameters3D.create(Vector3(at.x, feet.y + 2.15, at.z), Vector3(at.x, feet.y + 0.3, at.z), collision_mask, exclude)
+		var top := space.intersect_ray(down)
+		if top.is_empty() or Vector3(top.normal).y < 0.7:
+			continue
+		var rise := float(top.position.y) - feet.y
+		if rise < 0.45 or rise > MANTLE_MAX_HEIGHT:
+			continue
+		sill = float(top.position.y)
+		var front := PhysicsRayQueryParameters3D.create(Vector3(feet.x, sill - 0.08, feet.z), Vector3(at.x, sill - 0.08, at.z) + direction * 0.05, collision_mask, exclude)
+		var front_hit := space.intersect_ray(front)
+		face = Vector3(front_hit.position.x, sill, front_hit.position.z) if not front_hit.is_empty() else Vector3(at.x, sill, at.z) - direction * 0.05
+		break
+	if not is_finite(sill):
+		return _vault_fail("sem_peitoril")
+	# Espessura: volta do outro lado em direção à parede, logo abaixo do peitoril.
+	var back := PhysicsRayQueryParameters3D.create(face + direction * 0.9 + Vector3.DOWN * 0.12, face + Vector3.DOWN * 0.12, collision_mask, exclude)
+	var back_hit := space.intersect_ray(back)
+	var thickness := 0.0 if back_hit.is_empty() else face.distance_to(Vector3(back_hit.position.x, face.y, back_hit.position.z))
+	if back_hit.is_empty() or thickness > 0.7:
+		return _vault_fail("espessura")
+	# O vão acima do peitoril precisa estar livre (cabeça e tronco passam).
+	for height in [0.18, 0.75]:
+		var pass_query := PhysicsRayQueryParameters3D.create(face + Vector3.UP * height - direction * 0.3, face + Vector3.UP * height + direction * (thickness + 0.6), collision_mask, exclude)
+		if not space.intersect_ray(pass_query).is_empty():
+			return _vault_fail("vao_bloqueado")
+	var probe := face + direction * (thickness + 0.55)
+	var land_query := PhysicsRayQueryParameters3D.create(Vector3(probe.x, sill + 0.4, probe.z), Vector3(probe.x, sill - 3.0, probe.z), collision_mask, exclude)
+	var land_hit := space.intersect_ray(land_query)
+	if land_hit.is_empty() or Vector3(land_hit.normal).y < 0.7:
+		return _vault_fail("sem_chao")
+	var target := Vector3(probe.x, float(land_hit.position.y) + 0.04, probe.z)
+	if target.y > sill - 0.3:
+		return _vault_fail("chao_alto")
+	var local := Vector3(collision_shape.position.x, _capsule_bottom + _standing_height * 0.5 + 0.02, collision_shape.position.z)
+	_standing_query.transform = Transform3D(global_basis, target) * Transform3D(Basis.IDENTITY, local)
+	_standing_query.collision_mask = collision_mask
+	if not space.intersect_shape(_standing_query, 1).is_empty():
+		return _vault_fail("sem_espaco")
+	return {"target": target, "apex": sill + 0.12}
+
+
 func _try_begin_mantle(direction: Vector3) -> bool:
 	var target := find_mantle_target(direction)
+	_mantle_apex = target.y
+	_mantle_duration = MANTLE_DURATION
 	if not target.is_finite():
-		return false
+		var vault := find_window_vault(direction)
+		if vault.is_empty():
+			return false
+		target = vault.target
+		_mantle_apex = float(vault.apex)
+		_mantle_duration = VAULT_DURATION
 	_end_slide()
 	_jump_preparing = false
 	_ground_jump_active = false
 	_mantle_from = global_position
 	_mantle_to = target
-	_mantle_left = MANTLE_DURATION
+	_mantle_left = _mantle_duration
 	velocity = Vector3.ZERO
-	play_action("land", MANTLE_DURATION)
-	mantled.emit(target.y - _mantle_from.y)
+	play_action("land", _mantle_duration)
+	mantled.emit(_mantle_apex - _mantle_from.y)
 	return true
 
 
@@ -445,11 +519,13 @@ func is_mantling() -> bool:
 
 func _physics_mantle(delta: float) -> void:
 	_mantle_left = maxf(0.0, _mantle_left - delta)
-	var t := 1.0 - _mantle_left / MANTLE_DURATION
-	# Primeiro sobe (65% do tempo), depois avança sobre o topo.
-	var rise_t := clampf(t / 0.65, 0.0, 1.0)
-	var forward_t := clampf((t - 0.35) / 0.65, 0.0, 1.0)
-	var height := lerpf(_mantle_from.y, _mantle_to.y, 1.0 - pow(1.0 - rise_t, 2.0))
+	var t := 1.0 - _mantle_left / _mantle_duration
+	# Sobe até o topo/peitoril, avança e (na janela) desce do outro lado.
+	var rise_t := clampf(t / 0.5, 0.0, 1.0)
+	var forward_t := clampf((t - 0.3) / 0.55, 0.0, 1.0)
+	var drop_t := clampf((t - 0.78) / 0.22, 0.0, 1.0)
+	var height := lerpf(_mantle_from.y, _mantle_apex, 1.0 - pow(1.0 - rise_t, 2.0))
+	height = lerpf(height, _mantle_to.y, drop_t * drop_t)
 	var flat := Vector2(_mantle_from.x, _mantle_from.z).lerp(Vector2(_mantle_to.x, _mantle_to.z), smoothstep(0.0, 1.0, forward_t))
 	global_position = Vector3(flat.x, height, flat.y)
 	velocity = Vector3.ZERO

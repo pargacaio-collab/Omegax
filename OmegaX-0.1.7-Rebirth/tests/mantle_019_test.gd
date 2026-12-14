@@ -82,5 +82,38 @@ func _run() -> void:
 	for i in range(1, heights.size()):
 		if heights[i] + 0.0001 < heights[i - 1]: monotonic = false
 	check(monotonic, "sobe sem tremer")
+	# Janela: peitoril de 1,0 m, parede de 0,2 m, vão até 2,38 m e chão do outro lado.
+	for child in world.get_children():
+		if child != player: child.queue_free()
+	await physics_frame
+	_box(world, Vector3(40, 1, 40), Vector3(0, -0.5, 0))
+	_box(world, Vector3(1.8, 1.0, 0.2), Vector3(0, 0.5, -1.0))       # peitoril
+	_box(world, Vector3(1.8, 0.6, 0.2), Vector3(0, 2.68, -1.0))      # verga
+	_box(world, Vector3(1.0, 3.0, 0.2), Vector3(-1.4, 1.5, -1.0))    # pilares
+	_box(world, Vector3(1.0, 3.0, 0.2), Vector3(1.4, 1.5, -1.0))
+	player.global_position = Vector3(0, 0.01, 0)
+	await physics_frame
+	await physics_frame
+	check(not player.find_mantle_target(forward).is_finite(), "janela não é tratada como degrau (não cabe em pé em cima)")
+	var vault: Dictionary = player.find_window_vault(forward)
+	check(not vault.is_empty(), "janela: pode pular por ela")
+	if not vault.is_empty():
+		check(Vector3(vault.target).z < -1.3 and absf(Vector3(vault.target).y) < 0.1, "cai do outro lado, no chão")
+		check(float(vault.apex) > 1.0 and float(vault.apex) < 1.3, "passa logo acima do peitoril")
+	check(player._try_begin_mantle(forward), "inicia o salto pela janela")
+	var top := 0.0
+	for i in 60:
+		player._physics_mantle(1.0 / 60.0)
+		top = maxf(top, player.global_position.y)
+		if not player.is_mantling(): break
+	check(not player.is_mantling() and player.global_position.z < -1.3 and player.global_position.y < 0.1, "termina dentro, no chão")
+	check(top > 1.0 and top < 1.35, "a trajetória passa pelo vão (altura máx. %.2f)" % top)
+	# Janela com vidro (vão bloqueado) não deixa passar.
+	player.global_position = Vector3(0, 0.01, 0)
+	var pane := _box(world, Vector3(1.8, 1.38, 0.03), Vector3(0, 1.69, -1.0))
+	await physics_frame
+	await physics_frame
+	check(player.find_window_vault(forward).is_empty(), "vão bloqueado: não atravessa")
+	pane.queue_free()
 	print("mantle_019: %d/%d" % [checks - failures, checks])
 	quit(1 if failures > 0 else 0)
