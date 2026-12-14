@@ -3,6 +3,7 @@ extends RefCounted
 ## Autoridade da partida. Compartilha jogadores, armas e itens com os registros
 ## existentes; bots nunca inventam dano, munição, loot ou vitórias.
 
+const Knife = preload("res://scripts/knife_combat_021.gd")
 const Impulse = preload("res://scripts/impulse_grenade_019.gd")
 const Weapons = preload("res://scripts/weapon_catalog.gd")
 const Cosmetics = preload("res://scripts/cosmetic_catalog.gd")
@@ -991,7 +992,9 @@ func _fire_bot(id: int, target: int, now: float) -> void:
 	var side := Vector3(direction.z, 0, -direction.x).normalized()
 	direction = (direction + side * _random.randf_range(-spread, spread) + Vector3.UP * _random.randf_range(-spread, spread) * 0.65).normalized()
 	_sequence += 1
-	var fired: Dictionary = registry.melee(id, direction, _sequence, now) if str(state.weapon_id) == "melee" else registry.shoot(id, direction, _sequence, now)
+	# 0.2.1: bot com faca usa o golpe forte quando pega o alvo de costas.
+	var heavy_knife := str(state.weapon_id) == "melee" and Knife.is_backstab(state.position, victim.position, float(victim.get("yaw", 0.0)))
+	var fired: Dictionary = registry.melee(id, direction, _sequence, now, heavy_knife) if str(state.weapon_id) == "melee" else registry.shoot(id, direction, _sequence, now)
 	_sync_bot_magazine(id)
 	if bool(fired.get("ok", false)):
 		fired.kind = "bot_shot"

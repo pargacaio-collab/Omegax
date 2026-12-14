@@ -123,6 +123,7 @@ func _test_melee() -> void:
 	var victim: Dictionary = rules.get_state(3)
 	shooter.position = Vector3.ZERO
 	victim.position = Vector3(0, 0, -1.7)
+	victim.yaw = PI # de frente para o atacante (sem bônus pelas costas)
 	var attack: Dictionary = rules.melee(2, Vector3.FORWARD, 1, 2.0)
 	check(attack.ok and attack.melee and attack.damage == 40 and victim.health == 60, "Melee acerta 40 de dano a curta distância.")
 	check(shooter.ammo == 30, "Melee direto não gasta balas da arma equipada.")

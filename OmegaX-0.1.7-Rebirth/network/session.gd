@@ -795,14 +795,17 @@ func send_shot(direction: Vector3, sequence: int) -> void:
 	_send_attack("shot", direction, sequence)
 
 
-func send_melee(direction: Vector3, sequence: int) -> void:
-	_send_attack("melee", direction, sequence)
+func send_melee(direction: Vector3, sequence: int, heavy := false) -> void:
+	_send_attack("melee", direction, sequence, heavy)
 
 
-func _send_attack(kind: String, direction: Vector3, sequence: int) -> void:
+func _send_attack(kind: String, direction: Vector3, sequence: int, heavy := false) -> void:
 	if is_in_room() and direction.is_finite() and direction.length_squared() > .5:
-		_send({"type": kind, "direction": [direction.x, direction.y, direction.z],
-			"sequence": sequence, "generation": local_generation})
+		var message := {"type": kind, "direction": [direction.x, direction.y, direction.z],
+			"sequence": sequence, "generation": local_generation}
+		# 0.2.1: campo opcional; servidores antigos ignoram e tratam como golpe rápido.
+		if heavy: message.heavy = true
+		_send(message)
 
 
 func send_reload() -> int:

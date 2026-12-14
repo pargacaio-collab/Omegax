@@ -1,6 +1,6 @@
 // Mirrors WeaponCatalog: base damage is per pellet, before a headshot multiplier.
 export const WEAPON_BALANCE = Object.freeze({
-  melee: Object.freeze({damage:40, range:2.25, interval:.70}),
+  melee: Object.freeze({damage:40, range:2.25, interval:.42}),
   rifle: Object.freeze({damage:25, range:100, interval:.35}),
   smg: Object.freeze({damage:14, range:55, interval:.12}),
   shotgun: Object.freeze({damage:14, range:48, interval:.95}),

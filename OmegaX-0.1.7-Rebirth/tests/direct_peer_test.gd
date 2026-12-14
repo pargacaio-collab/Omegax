@@ -224,6 +224,7 @@ func _test_melee_and_blocking() -> void:
 	var victim: Dictionary = actor(peer, 99)
 	shooter.position = Vector3(0, .05, 0)
 	victim.position = Vector3(0, .05, -1.2)
+	victim.yaw = PI # de frente para o atacante (sem bônus pelas costas)
 	victim.protected_until = 0.0
 	peer._receive_action(1, {"type": "equip", "weapon_id": "melee", "revision": 1})
 	peer._receive_action(1, {"type": "melee", "direction": [0, 0, -1], "sequence": 1, "generation": 0})

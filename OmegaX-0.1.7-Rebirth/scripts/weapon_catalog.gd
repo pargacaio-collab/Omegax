@@ -7,7 +7,7 @@ const IDS := ["melee", "rifle", "smg", "shotgun", "sniper", "heavy", "dmr", "tac
 ## mas têm modelo, cor, som, números e curva de dano próprios.
 const ARCHETYPES := {"dmr": "rifle", "tactical_shotgun": "shotgun", "compact_smg": "smg"}
 const WEAPONS := {
-	"melee": {"name": "Faca", "capacity": 0, "damage": 40, "interval": 0.70, "reload_time": 0.0,
+	"melee": {"name": "Faca", "capacity": 0, "damage": 40, "interval": 0.42, "reload_time": 0.0,
 		"range": 2.25, "pellets": 1, "spread": 0.0, "aim_fov_fp": 74.0, "aim_fov_tp": 64.0, "automatic": false, "color": Color(0.60, 0.75, 0.90)},
 	"rifle": {"name": "Rifle de assalto", "capacity": 30, "damage": 25, "interval": 0.35, "reload_time": 1.6,
 		"range": 100.0, "pellets": 1, "spread": 0.0, "aim_fov_fp": 45.0, "aim_fov_tp": 50.0, "automatic": true, "color": Color(0.40, 0.75, 0.95)},

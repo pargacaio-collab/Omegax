@@ -594,7 +594,7 @@ func _configure_stage_two() -> void:
 			battle.match_finished.connect(_show_match_result)
 			battle.feed_event.connect(_on_battle_feed)
 			flight.action_requested.connect(battle.send_battle_action)
-			online_world.local_attack.connect(func(_weapon: String,_origin: Vector3,direction: Vector3,sequence: int,_range: float,melee: bool): battle.attack(direction,sequence,melee))
+			online_world.local_attack.connect(func(_weapon: String,_origin: Vector3,direction: Vector3,sequence: int,_range: float,melee: bool): battle.attack(direction,sequence,melee,melee and bool(online_world.last_knife_heavy)))
 			battle.configure(self,stage_one,online_world)
 			battle.bind_zombies(zombie_world)
 		else:

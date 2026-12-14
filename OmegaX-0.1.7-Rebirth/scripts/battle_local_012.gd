@@ -152,14 +152,14 @@ func request_reload() -> bool:
 	return accepted
 
 
-func attack(direction: Vector3, sequence: int, melee := false) -> Dictionary:
+func attack(direction: Vector3, sequence: int, melee := false, heavy := false) -> Dictionary:
 	if not _configured or not rules.can_attack(LOCAL_ACTOR): return {"ok":false}
 	var state: Dictionary = registry.get_state(LOCAL_ACTOR)
 	var inventory: RefCounted = authority.inventories[LOCAL_ACTOR]
 	var selected := int(inventory.selected)
 	if selected < 0 or selected >= inventory.slots.size() or str(inventory.slots[selected].get("id","")) != str(state.weapon_id): return {"ok":false}
 	_cancel_priority()
-	var result: Dictionary = registry.melee(LOCAL_ACTOR,direction,sequence,elapsed) if melee else registry.shoot(LOCAL_ACTOR,direction,sequence,elapsed)
+	var result: Dictionary = registry.melee(LOCAL_ACTOR,direction,sequence,elapsed,heavy) if melee else registry.shoot(LOCAL_ACTOR,direction,sequence,elapsed)
 	_sync_magazine(LOCAL_ACTOR)
 	if bool(result.get("ok",false)): shot_received.emit(result)
 	_publish()

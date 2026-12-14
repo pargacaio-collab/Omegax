@@ -388,18 +388,30 @@ func flash_shot(play_sound: bool = true) -> void:
 func play_melee(play_sound: bool = true, seek: float = 0.0, variant: int = -1) -> void:
 	if not _enabled or weapon_id != "melee":
 		return
-	_melee_variant = posmod(variant if variant >= 0 else _melee_variant + 1, KnifeMotion.VARIANTS)
-	_melee_left = maxf(0.0, KnifeMotion.DURATION - clampf(seek, 0.0, KnifeMotion.DURATION))
+	_melee_variant = KnifeMotion.normalize(variant) if variant >= 0 else posmod(_melee_variant + 1, KnifeMotion.VARIANTS)
+	var total := KnifeMotion.duration(_melee_variant)
+	_melee_left = maxf(0.0, total - clampf(seek, 0.0, total))
 	_knife_trail_primed = false
 	if is_instance_valid(_mannequin):
 		if _mannequin.has_method("set_knife_attack"):
 			_mannequin.set_knife_attack(_melee_variant, seek)
 		else:
-			_mannequin.play_action("melee", KnifeMotion.DURATION)
+			_mannequin.play_action("melee", total)
 	_update_pose()
 	_update_processing()
-	if play_sound:
+	if play_sound and _melee_variant != KnifeMotion.INSPECT:
 		_play_weapon_sound("shot")
+
+
+## 0.2.1: inspeciona a faca (só visual, nunca durante um golpe).
+func inspect_knife() -> bool:
+	if not _enabled or weapon_id != "melee" or _melee_left > 0.0: return false
+	play_melee(false, 0.0, KnifeMotion.INSPECT)
+	return true
+
+
+func is_knife_busy() -> bool:
+	return weapon_id == "melee" and _melee_left > 0.0 and _melee_variant != KnifeMotion.INSPECT
 
 
 func play_reload_sound() -> void:
@@ -491,7 +503,7 @@ func sync_locomotion_from(other: SimpleGun) -> void:
 	_melee_variant = other._melee_variant
 	_knife_idle_clock = other._knife_idle_clock
 	if weapon_id == "melee" and _melee_left > 0.0 and is_instance_valid(_mannequin) and _mannequin.has_method("set_knife_attack"):
-		_mannequin.set_knife_attack(_melee_variant, KnifeMotion.DURATION - _melee_left)
+		_mannequin.set_knife_attack(_melee_variant, KnifeMotion.duration(_melee_variant) - _melee_left)
 	_motion_phase = other._motion_phase
 	_motion_weight = other._motion_weight
 	_sprint_blend = other._sprint_blend
@@ -525,7 +537,7 @@ func _update_pose() -> void:
 		at += Vector3(.0015 * breath, .0025 * breath, 0)
 		rotation_pose.z += breath * .006
 		if _melee_left > 0.0:
-			var motion := KnifeMotion.sample(KnifeMotion.DURATION - _melee_left, _melee_variant, _viewmodel)
+			var motion := KnifeMotion.sample(KnifeMotion.duration(_melee_variant) - _melee_left, _melee_variant, _viewmodel)
 			rotation_pose += motion.basis.get_euler()
 			at += motion.origin
 	_update_reload_parts(reload_drop)
@@ -576,8 +588,8 @@ func _hide_knife_trail() -> void:
 
 
 func _update_knife_trail() -> void:
-	var elapsed := KnifeMotion.DURATION - _melee_left
-	if weapon_id != "melee" or not _enabled or _melee_left <= 0.0 or elapsed < .075 or elapsed > KnifeMotion.ACTIVE_END:
+	var elapsed := KnifeMotion.duration(_melee_variant) - _melee_left
+	if weapon_id != "melee" or not _enabled or _melee_left <= 0.0 or elapsed < (.16 if _melee_variant == KnifeMotion.HEAVY else .075) or elapsed > KnifeMotion.active_end(_melee_variant):
 		_hide_knife_trail()
 		return
 	if not is_instance_valid(_knife_trail):

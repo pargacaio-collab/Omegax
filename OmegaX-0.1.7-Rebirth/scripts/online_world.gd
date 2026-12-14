@@ -8,6 +8,7 @@ signal lifecycle_changed(data: Dictionary)
 signal local_attack(weapon_id: String, origin: Vector3, direction: Vector3, sequence: int, max_distance: float, melee: bool)
 
 const KnifeMotion = preload("res://scripts/knife_motion_016.gd")
+const KnifeCombat = preload("res://scripts/knife_combat_021.gd")
 const RemoteScene = preload("res://scenes/remote_player.tscn")
 const GunScript = preload("res://scripts/simple_gun.gd")
 const EffectsScript = preload("res://scripts/weapon_effects.gd")
@@ -43,6 +44,10 @@ var _equipment_pending: bool = false
 var _melee_queued: bool = false
 var _knife_contact_left := -1.0
 var _knife_contact_generation := -1
+var _knife_contact_heavy := false
+var _was_knife_aim_held := false
+## 0.2.1: o último golpe de faca enviado foi o forte (lido pela partida solo).
+var last_knife_heavy := false
 var _solo_health := 100
 var _solo_respawn_left := 0.0
 var _solo_protection := 1.5
@@ -275,7 +280,7 @@ func request_melee() -> void:
 		return
 	select_weapon("melee")
 	_melee_queued = _equipment_pending
-	_fire_clock = float(WeaponCatalog.get_weapon("melee").interval)
+	_fire_clock = KnifeCombat.LIGHT_INTERVAL
 	_attack_melee()
 
 
@@ -386,6 +391,14 @@ func _process(delta: float) -> void:
 	_tick_reload(delta)
 	var keyboard_aim: bool = not _controls.input_blocked and Input.is_action_pressed("aim") and not _controls.aim_toggle_enabled
 	_set_aim(_alive and not _downed and not _controls.input_blocked and not _reloading and _weapon_id != "melee" and (_controls.aim_held or keyboard_aim))
+	# 0.2.1: com a faca, o botão de mira vira o golpe forte (estocada).
+	var knife_aim: bool = _weapon_id == "melee" and not _controls.input_blocked and (_controls.aim_held or Input.is_action_pressed("aim"))
+	if knife_aim and not _was_knife_aim_held and _alive and not _downed and _fire_clock <= 0.0:
+		if _attack_melee(true):
+			_fire_clock = KnifeCombat.HEAVY_INTERVAL
+	_was_knife_aim_held = knife_aim
+	if is_instance_valid(_player) and "knife_speed" in _player:
+		_player.knife_speed = _weapon_id == "melee" and _alive and not _downed
 	_gun.set_aim_pitch(asin(clampf((-_camera.camera.global_basis.z).y, -1.0, 1.0)))
 	_update_viewmodels()
 	_fire_clock = maxf(0.0, _fire_clock - delta)
@@ -397,7 +410,7 @@ func _process(delta: float) -> void:
 			fired = _attack_melee()
 		else:
 			fired = _try_fire()
-		_fire_clock = float(_stats().interval) if fired else 0.05
+		_fire_clock = (KnifeCombat.LIGHT_INTERVAL if _weapon_id == "melee" else float(_stats().interval)) if fired else 0.05
 		deferred_fire = not fired
 	_was_fire_held = firing and not deferred_fire
 	_update_ammo_hud()
@@ -484,7 +497,7 @@ func _try_fire() -> bool:
 	return true
 
 
-func _attack_melee() -> bool:
+func _attack_melee(heavy := false) -> bool:
 	if not _terminal_result.is_empty() or not is_instance_valid(_player) or _player.flight_state in ["ship","fall","glide"] or (is_instance_valid(_stage_one) and not _stage_one.has_weapon("melee")): return false
 	if not _alive or _downed or _controls.input_blocked or _equipment_pending or _knife_contact_left >= 0.0:
 		return false
@@ -492,10 +505,12 @@ func _attack_melee() -> bool:
 	stop_emote()
 	_controls.clear_aim()
 	_set_aim(false)
-	_active_gun().play_melee(true, 0.0, posmod(_sequence + 1, KnifeMotion.VARIANTS))
+	var variant := KnifeMotion.HEAVY if heavy else posmod(_sequence + 1, KnifeMotion.VARIANTS)
+	_active_gun().play_melee(true, 0.0, variant)
 	# The cut is predicted immediately; only its contact frame requests the
 	# existing authoritative range/LOS/cooldown/inventory validation.
-	_knife_contact_left = KnifeMotion.IMPACT
+	_knife_contact_left = KnifeMotion.impact(variant)
+	_knife_contact_heavy = heavy
 	_knife_contact_generation = _generation
 	return true
 
@@ -512,11 +527,12 @@ func _tick_knife_contact(delta: float) -> void:
 	var direction: Vector3 = -_camera.camera.global_basis.z.normalized()
 	_player.mannequin.rotation.y = atan2(-direction.x, -direction.z)
 	_sequence += 1
+	last_knife_heavy = _knife_contact_heavy
 	if Session.is_in_room():
-		Session.send_melee(direction, _sequence)
+		Session.send_melee(direction, _sequence, _knife_contact_heavy)
 	else:
 		_solo_protection = 0.0
-		local_attack.emit("melee", origin, direction, _sequence, float(WeaponCatalog.get_weapon("melee").range), true)
+		local_attack.emit("melee", origin, direction, _sequence, KnifeCombat.reach(_knife_contact_heavy), true)
 
 
 func confirm_melee_impact(origin: Vector3, target: Variant, key: String = "") -> void:
@@ -527,6 +543,10 @@ func confirm_melee_impact(origin: Vector3, target: Variant, key: String = "") ->
 
 
 func request_reload(after_empty: bool = false) -> void:
+	# 0.2.1: com a faca, recarregar vira "inspecionar a faca" (só visual).
+	if _weapon_id == "melee" and not after_empty and _alive and not _downed and not _controls.input_blocked and _knife_contact_left < 0.0:
+		_active_gun().inspect_knife()
+		return
 	if not _alive or _downed or _controls.input_blocked or _reloading or _weapon_id == "melee" or _equipment_pending or _ammo >= int(_stats().capacity):
 		return
 	if is_instance_valid(_stage_one) and int(_stage_one.get_ammo_reserve(_weapon_id)) <= 0:
@@ -814,7 +834,10 @@ func _on_shot(event: Dictionary) -> void:
 	if _remotes.has(shooter):
 		_remotes[shooter].set_equipment(weapon, _remotes[shooter].aim_pitch, _remotes[shooter].aiming)
 		if bool(event.get("melee", false)):
-			_remotes[shooter].play_melee(KnifeMotion.IMPACT, int(event.get("seq", 0)) % KnifeMotion.VARIANTS)
+			if bool(event.get("heavy", false)):
+				_remotes[shooter].play_melee(KnifeMotion.HEAVY_IMPACT, KnifeMotion.HEAVY)
+			else:
+				_remotes[shooter].play_melee(KnifeMotion.IMPACT, int(event.get("seq", 0)) % KnifeMotion.VARIANTS)
 		else:
 			_remotes[shooter].play_shot()
 	_point_shot_direction(event, shooter)
@@ -834,7 +857,8 @@ func _on_shot(event: Dictionary) -> void:
 				if result is Dictionary and int(result.get("damage", 0)) > 0:
 					var target := int(result.get("target", 0))
 					var at: Vector3 = Session.last_states.get(target, {}).get("position", event.end)
-					_feedback.emit_damage(at + Vector3.UP * 1.85, int(result.damage), bool(result.get("headshot", false)), "shield" if int(result.get("shield_damage", 0)) > 0 else "normal")
+					# Facada pelas costas aparece como golpe crítico, igual a um tiro na cabeça.
+					_feedback.emit_damage(at + Vector3.UP * 1.85, int(result.damage), bool(result.get("headshot", false)) or bool(event.get("backstab", false)), "shield" if int(result.get("shield_damage", 0)) > 0 else "normal")
 			if bool(event.get("melee", false)):
 				var point: Variant = event.end
 				for hit in event.get("zombie_hits", []):

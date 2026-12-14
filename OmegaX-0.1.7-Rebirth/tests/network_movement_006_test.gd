@@ -33,7 +33,7 @@ func run() -> void:
 	state.motion = 0;state.next_attack_at = 0.0
 	shot = rules.shoot(2, Vector3.FORWARD, 2, 3.0)
 	check(shot.target == 0 and victim.health == 75, "Tiro alto passa acima de alvo agachado.")
-	state.motion = 6;state.next_attack_at = 0.0;victim.position.z = -1.0
+	state.motion = 6;state.next_attack_at = 0.0;victim.position.z = -1.0;victim.yaw = PI # de frente: sem bônus pelas costas
 	var hit: Dictionary = rules.melee(2, Vector3.FORWARD, 3, 4.0)
 	check(hit.target == 3 and is_equal_approx(hit.origin.y, .75), "Melee usa a altura baixa e o próprio dano.")
 	var packet: PackedInt32Array = rules.snapshot(code, 4.0)

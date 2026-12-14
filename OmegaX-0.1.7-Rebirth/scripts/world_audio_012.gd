@@ -54,7 +54,9 @@ func configure(world: Node3D, combat: Node3D) -> void:
 	_wind.stream = loop
 	_wind.volume_db = -29.0
 	add_child(_wind)
-	world.camera_rig.observer_changed.connect(set_observer_target)
+	var rig: Variant = world.get("camera_rig")
+	if rig is Object and rig.has_signal("observer_changed"):
+		rig.observer_changed.connect(set_observer_target)
 
 func set_observer_target(target: Node3D) -> void:
 	_observer = target

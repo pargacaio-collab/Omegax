@@ -583,9 +583,10 @@ func play_action(action: String, duration: float = 0.35) -> void:
 
 
 func set_knife_attack(variant: int, seek: float = 0.0) -> void:
-	_knife_variant = posmod(variant, KnifeMotion.VARIANTS)
-	play_action("melee", KnifeMotion.DURATION)
-	if _action == "melee": _action_remaining = maxf(0.0, KnifeMotion.DURATION - seek)
+	_knife_variant = KnifeMotion.normalize(variant)
+	var total := KnifeMotion.duration(_knife_variant)
+	play_action("melee", total)
+	if _action == "melee": _action_remaining = maxf(0.0, total - seek)
 
 
 func set_consumable_visual_progress(item: String, progress: float) -> void:
@@ -704,7 +705,7 @@ func _apply_action_pose() -> void:
 		"melee":
 			# The weapon IK owns the wrists. Rotate the lower torso/head only:
 			# rotating Spine after IK also rotated the hand sockets off the knife.
-			var turn := KnifeMotion.torso(progress * KnifeMotion.DURATION, _knife_variant)
+			var turn := KnifeMotion.torso(progress * KnifeMotion.duration(_knife_variant), _knife_variant)
 			_rotate_bone_chain("Head", Vector3(turn.x, turn.y * .35, turn.z))
 		"hit":
 			_rotate_bone_chain("Spine", Vector3(0.10, 0.03, -0.025) * sin(progress * PI))

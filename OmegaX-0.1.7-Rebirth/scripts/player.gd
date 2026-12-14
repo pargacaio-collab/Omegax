@@ -31,6 +31,7 @@ signal flight_landed
 const Settings = preload("res://scripts/user_settings.gd")
 const Cosmetics = preload("res://scripts/cosmetic_catalog.gd")
 const FlightMotion = preload("res://scripts/flight_motion_012.gd")
+const KnifeCombat = preload("res://scripts/knife_combat_021.gd")
 enum FlightPhase { IN_SHIP, JUMPING, FREEFALL, GLIDING, LANDING, GROUNDED, ELIMINATED }
 
 @onready var mannequin: WhiteMannequin = $Mannequin
@@ -71,6 +72,8 @@ var _standing_height: float = 1.78
 var _capsule_bottom: float = 0.01
 var _crouching: bool = false
 var _sprinting: bool = false
+## 0.2.1: faca na mão deixa correr um pouco mais rápido (estilo tático).
+var knife_speed := false
 var _skin_id := "mr_shadow"
 var _wrap_id := "classic"
 var _melee_skin_id := "classic"
@@ -704,6 +707,8 @@ func _physics_process(delta: float) -> void:
 			speed = crouch_speed * strength
 		elif _sprinting:
 			speed = fast_speed * strength
+		if knife_speed and not _crouching:
+			speed *= KnifeCombat.SPRINT_MULTIPLIER if _sprinting else KnifeCombat.RUN_MULTIPLIER
 		if is_in_water():
 			speed *= water_speed_multiplier
 		var direction: Vector3 = Basis(Vector3.UP, yaw) * Vector3(move_input.x, 0.0, move_input.y).normalized()

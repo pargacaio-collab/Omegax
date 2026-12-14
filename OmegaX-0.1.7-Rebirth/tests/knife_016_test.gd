@@ -99,7 +99,7 @@ func run():
  check(audio._spatial.size()==12,"Confirmed knife contact reuses bounded existing 3D audio voices")
  var rules=RoomRegistry.new();rules.configure(func(_x,_z):return 0.0)
  rules.create_room(2,0);rules.join_room(3,rules.get_room_code(2),0)
- rules.equip(2,"melee",2);rules.get_state(2).position=Vector3.ZERO;rules.get_state(3).position=Vector3(0,0,-1.5)
+ rules.equip(2,"melee",2);rules.get_state(2).position=Vector3.ZERO;rules.get_state(3).position=Vector3(0,0,-1.5);rules.get_state(3).yaw=PI
  var result:Dictionary=rules.melee(2,Vector3.FORWARD,1,2)
  check(result.ok and result.damage==40 and rules.get_state(3).health==60,"Authority preserves actual melee damage/range validation")
  check(not rules.melee(2,Vector3.FORWARD,2,2.1).ok,"Authority rejects cut spam during cooldown")

@@ -2,6 +2,7 @@ class_name RoomRegistry
 extends RefCounted
 ## Regras do servidor. Nenhum cliente informa vida, vítimas ou dano.
 
+const Knife = preload("res://scripts/knife_combat_021.gd")
 const Impulse = preload("res://scripts/impulse_grenade_019.gd")
 const Catalog = preload("res://scripts/weapon_catalog.gd")
 const PUBLIC_CODE := "PUBLIC"
@@ -293,24 +294,26 @@ func shoot(id: int, direction: Vector3, sequence: int, now: float) -> Dictionary
 	return event
 
 
-func melee(id: int, direction: Vector3, sequence: int, now: float) -> Dictionary:
+func melee(id: int, direction: Vector3, sequence: int, now: float, heavy: bool = false) -> Dictionary:
 	var shooter := get_state(id)
 	if match_finished or shooter.is_empty() or not shooter.alive or not direction.is_finite() or not is_finite(now):
 		return {"ok": false, "reason": "invalid"}
 	if direction.length() < 0.8 or direction.length() > 1.2 or sequence <= int(shooter.last_seq):
 		return {"ok": false, "reason": "invalid"}
 	shooter.last_seq = sequence
-	var weapon: Dictionary = Catalog.get_weapon("melee")
-	if now < float(shooter.next_attack_at) or now - float(shooter.last_melee) < float(weapon.interval):
+	# 0.2.1: golpe rápido (combo) ou forte; o intervalo de cada um vale para o próximo golpe.
+	if now < float(shooter.next_attack_at):
 		return {"ok": false, "reason": "cooldown"}
+	var combo := not heavy and now < float(shooter.get("knife_combo_until", -1.0))
 	shooter.last_melee = now
 	shooter.last_shot = now
-	shooter.next_attack_at = now + float(weapon.interval)
+	shooter.next_attack_at = now + Knife.interval(heavy)
+	shooter.knife_combo_until = -1.0 if heavy else now + Knife.COMBO_WINDOW
 	shooter.protected_until = 0.0
 	var origin: Vector3 = shooter.position + Vector3.UP * (0.70 if _crouched(shooter) else 1.05)
 	direction = direction.normalized()
 	var target := 0
-	var closest := float(weapon.range)
+	var closest := Knife.reach(heavy)
 	for other in members_for(id):
 		if other == id or _allied(id, other) or (not friendly_fire and game_mode != "pvp") :
 			continue
@@ -329,13 +332,16 @@ func melee(id: int, direction: Vector3, sequence: int, now: float) -> Dictionary
 		target = other
 	var event := {"ok": true, "shooter": id, "target": target, "health": 0, "damage": 0,
 			"killed": false, "origin": origin, "end": origin + direction * closest, "seq": sequence,
-			"weapon_id": "melee", "hits": [], "melee": true}
+			"weapon_id": "melee", "hits": [], "melee": true, "heavy": heavy, "backstab": false}
 	if target != 0:
-		var result: Dictionary = _damage(target, Catalog.damage_at_distance("melee", closest), now, id)
+		var victim := get_state(target)
+		var backstab := Knife.is_backstab(shooter.position, victim.position, float(victim.get("yaw", 0.0)))
+		var result: Dictionary = _damage(target, Knife.damage(heavy, backstab, combo), now, id)
 		event.hits.append(result)
 		event.health = int(result.health)
 		event.damage = int(result.damage)
 		event.killed = bool(result.killed)
+		event.backstab = backstab
 	return event
 
 

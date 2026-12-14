@@ -91,7 +91,7 @@ test('cadência global impede trocar sniper para arma rápida e repetir sequênc
 });
 test('melee tem dano40, cone, alcance e cadência próprios',()=>{
   const {service,connect}=setup();const a=connect(),b=connect('join',service.peers.get(a).room);
-  place(service,a,[0,.05,0]);place(service,b,[0,.05,-2]);equip(service,a,'melee',1);
+  place(service,a,[0,.05,0]);place(service,b,[0,.05,-2]);service.actor(b).yaw=Math.PI;equip(service,a,'melee',1);
   shoot(service,a,1,2,[0,0,-1],'melee');assert.equal(service.actor(b).health,60);
   shoot(service,a,2,2.2,[0,0,-1],'melee');assert.equal(service.actor(b).health,60);
   shoot(service,a,3,2.8,[0,0,1],'melee');assert.equal(service.actor(b).health,60);

@@ -745,7 +745,8 @@ func _receive_action(peer_id: int, message: Dictionary) -> void:
 				return
 			var direction: Vector3 = _vector(message.get("direction", []))
 			var sequence: int = int(message.get("sequence", -1))
-			var event: Dictionary = _rules.melee(actor, direction, sequence, now) if kind == "melee" else _rules.shoot(actor, direction, sequence, now)
+			var heavy: bool = kind == "melee" and message.get("heavy", false) is bool and bool(message.get("heavy", false))
+			var event: Dictionary = _rules.melee(actor, direction, sequence, now, heavy) if kind == "melee" else _rules.shoot(actor, direction, sequence, now)
 			_send_weapon(peer_id, true)
 			if bool(event.get("ok", false)):
 				# Em coop cada pellet consulta sua própria obstrução. Usar o menor

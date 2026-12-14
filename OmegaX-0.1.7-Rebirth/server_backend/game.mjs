@@ -2,6 +2,7 @@
 import {coastContains} from './coastline012.mjs';
 import {PvpRules012,pvpOptions,resolveTeams} from './pvp012.mjs';
 import {damageAtDistance,WEAPON_BALANCE,zombieDamage} from './combat_balance012.mjs';
+import {KNIFE,knifeInterval,knifeReach,knifeDamage,isBackstab} from './knife021.mjs';
 import {BattleRules012} from './battle012.mjs';
 import {WorldRules012,oceanFatal} from './world012.mjs';
 import {makeResult,respawnLimit} from './rewards012.mjs';
@@ -262,7 +263,7 @@ export class GameService {
     }
     if(type==='shot'||type==='melee') {
       if(m.generation!==a.generation) return this.emit(id,{type:'weapon',weapon:this.weaponState(a,now)});
-      const event=this.attack(a,m.direction,m.sequence,now,type==='melee');
+      const event=this.attack(a,m.direction,m.sequence,now,type==='melee',type==='melee'&&m.heavy===true);
       if(event) for(const other of this.roomFor(id).members.keys()) this.emit(other,{type:'shot',event});
       return this.emit(id,{type:'weapon',weapon:this.weaponState(a,now)});
     }
@@ -378,7 +379,7 @@ export class GameService {
   finishReload(a,now) {
     if(a.alive&&a.reloadUntil>0&&this.weapons[a.weapon_id]&&now>=a.reloadUntil){const needed=this.weapons[a.weapon_id].capacity-a.magazines[a.weapon_id];a.magazines[a.weapon_id]+=this.roomFor(a.id).stage.takeAmmo(a.id,a.weapon_id,needed);a.reloadUntil=0;}
   }
-  attack(a,direction,sequence,now,melee=false) {
+  attack(a,direction,sequence,now,melee=false,heavy=false) {
     if(this.roomFor(a.id)?.battle&&!this.roomFor(a.id).battle.canCombat(a.id))return null;
     if(!a.alive||a.downed||!finite(direction)||!int(sequence)||sequence<=a.lastSequence||length(direction)<0.8||length(direction)>1.2)return null;
     a.lastSequence=sequence;this.finishReload(a,now);this.cancelStageUse(a,now);
@@ -386,15 +387,16 @@ export class GameService {
     if(id==='melee') melee=true;
     if(now<a.nextAttack||(!melee&&a.reloadUntil>now))return null;
     if(!melee&&a.magazines[id]<=0){this.reload(a,now);return null;}
-    a.nextAttack=now+w.interval;a.lastShotAt=now;a.lastShotPosition=[...a.position];a.lastShotWeapon=id;a.protectedUntil=0;this.social.stopEmote(a);
+    heavy=melee&&heavy===true;const combo=melee&&!heavy&&now<(a.knifeComboUntil??-1);if(melee)a.knifeComboUntil=heavy?-1:now+KNIFE.comboWindow;
+    a.nextAttack=now+(melee?knifeInterval(heavy):w.interval);a.lastShotAt=now;a.lastShotPosition=[...a.position];a.lastShotWeapon=id;a.protectedUntil=0;this.social.stopEmote(a);
     if(!melee){a.magazines[id]--;if(a.magazines[id]===0)this.reload(a,now);}
     else a.reloadUntil=0;
     direction=norm(direction);
     const crouched=a.motion===5||a.motion===6||a.motion===7;
     const origin=add(a.position,[0,melee?(crouched?0.70:1.05):(crouched?0.85:1.35),0]);
-    const event={ok:true,shooter:a.id,target:0,health:0,damage:0,killed:false,origin,end:add(origin,mul(direction,w.range)),seq:sequence,
-      weapon_id:id,hits:[],melee,hit:false,normal:[0,1,0]};
-    const room=this.roomFor(a.id),damages=new Map(),headshots=new Set();let nearest=w.range;
+    const event={ok:true,shooter:a.id,target:0,health:0,damage:0,killed:false,origin,end:add(origin,mul(direction,melee?knifeReach(heavy):w.range)),seq:sequence,
+      weapon_id:id,hits:[],melee,heavy,backstab:false,hit:false,normal:[0,1,0]};
+    const room=this.roomFor(a.id),damages=new Map(),headshots=new Set();let nearest=melee?knifeReach(heavy):w.range;
     const targets=[...room.members.values(),...(room.zombies?.enemies.values()||[])];
     const keyFor=target=>target.zombie?'z'+target.id:target.id;
     if(melee){
@@ -406,8 +408,8 @@ export class GameService {
         if(this.world.block(origin,mul(offset,1/distance),distance).distance<distance-0.10)continue;
         target=b;nearest=distance;
       }
-      if(target){damages.set(keyFor(target),damageAtDistance(id,nearest));event.end=add(origin,mul(direction,nearest));event.hit=true;}
-      else {const block=this.world.block(origin,direction,w.range);event.end=add(origin,mul(direction,block.distance));event.hit=block.hit;event.normal=block.normal;}
+      if(target){const back=!target.zombie&&isBackstab(a.position,target.position,target.yaw);event.backstab=back;damages.set(keyFor(target),knifeDamage(heavy,back,combo));event.end=add(origin,mul(direction,nearest));event.hit=true;}
+      else {const block=this.world.block(origin,direction,nearest);event.end=add(origin,mul(direction,block.distance));event.hit=block.hit;event.normal=block.normal;}
     } else {
       for(let pellet=0;pellet<w.pellets;pellet++){
         let ray=direction;

@@ -1,4 +1,5 @@
 // Authoritative transport, flight and bot domain. Bots use the same inventory and combat as humans.
+import {knifeInterval,isBackstab} from './knife021.mjs';
 import {Storm012,createBotNickname} from './storm012.mjs';
 import {BOT_DIFFICULTIES,botWeaponRange} from './combat_balance012.mjs';
 import {makeResult} from './rewards012.mjs';
@@ -226,7 +227,7 @@ export class BattleRules012{
    s.yaw+=Math.max(-tuning.turn_speed*dt,Math.min(tuning.turn_speed*dt,turn));const pitch=Math.atan2(delta[1],Math.hypot(delta[0],delta[2]));s.pitch=(s.pitch||0)+Math.max(-tuning.turn_speed*dt,Math.min(tuning.turn_speed*dt,pitch-(s.pitch||0)));s.aiming=true;
    if(a.combatTarget!==target.id){a.combatTarget=target.id;a.combatSince=now;}
    const spread=tuning.spread*accuracyScale(now-a.combatSince-tuning.reaction,target.motion===2);
-   if(now>=a.nextShot&&distance<botWeaponRange(s.weapon_id,this.difficulty)&&Math.abs(turn)<.18){const facing=[-Math.sin(s.yaw)*Math.cos(s.pitch),Math.sin(s.pitch),-Math.cos(s.yaw)*Math.cos(s.pitch)],direction=norm(add(facing,[(this.random()-.5)*spread,(this.random()-.5)*spread,(this.random()-.5)*spread])),fired=this.service.attack(s,direction,++a.sequence,now);if(fired)this.service.sendRoom(this.room,{type:'shot',event:fired});a.nextShot=now+weapon.interval;}
+   if(now>=a.nextShot&&distance<botWeaponRange(s.weapon_id,this.difficulty)&&Math.abs(turn)<.18){const facing=[-Math.sin(s.yaw)*Math.cos(s.pitch),Math.sin(s.pitch),-Math.cos(s.yaw)*Math.cos(s.pitch)],direction=norm(add(facing,[(this.random()-.5)*spread,(this.random()-.5)*spread,(this.random()-.5)*spread])),knife=s.weapon_id==='melee',heavy=knife&&isBackstab(s.position,target.position,target.yaw),fired=this.service.attack(s,direction,++a.sequence,now,knife,heavy);if(fired)this.service.sendRoom(this.room,{type:'shot',event:fired});a.nextShot=now+(knife?knifeInterval(heavy):weapon.interval);}
    if(s.magazines[s.weapon_id]<=0)this.service.reload(s,now);
    if(now>=a.nextGrenade&&distance>10&&distance<24&&inventory.slots.some(stack=>stack.id==='grenade')&&![...this.room.members.values()].some(other=>other.alive&&this.service.social.same(s,other)&&other.id!==s.id&&dist(other.position,target.position)<9)){const lob=norm(add(norm(delta),[0,.2,0]));this.service.stageAction(s,{type:'throw_grenade',item:'grenade',direction:lob},now);a.nextGrenade=now+8;}
    // 0.1.9: esquiva em zigue-zague + distância ideal da arma (avança atirando ou recua);
