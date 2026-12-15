@@ -1,0 +1,177 @@
+{
+  "version": "0.1.5",
+  "author": "Omega X project original synthesis",
+  "source": "tools/generate_audio_015.py; original deterministic pressure, friction, resonator and oscillator synthesis; no sampled audio",
+  "format": "PCM signed 16-bit mono 22050 Hz",
+  "perceptual_review": "Not auditioned in this environment. Numerical PCM, loop, import and runtime tests do not establish subjective listening quality.",
+  "files": [
+    {
+      "file": "audio/loot_011/chest_hum.wav",
+      "seconds": 2.96,
+      "sha256": "4f092569a2b27cc67fc9f9fa1012a733ff4442c3914e14c2a38544a3d8d24833",
+      "previous_014_sha256": "c02267779ef479d2c6357573d170a5d21550dd19052401fb7de729aa2a56374d",
+      "bytes": 130580,
+      "layers": [
+        "inharmonic chest cavity hum",
+        "slow luminous modulation",
+        "filtered resonance air"
+      ],
+      "loop": true,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -13.096,
+      "dc_offset": 4e-08,
+      "seam_delta": 0,
+      "category": "ambient loop"
+    },
+    {
+      "file": "audio/loot_011/chest_open.wav",
+      "seconds": 0.84,
+      "sha256": "325e7ee987644ff85a604965a248caead391340a2543bfae53bea47c257e0274",
+      "previous_014_sha256": "09cbf45f4b946e7c55e3899538b398018f05532365187b8faac478c5370525ed",
+      "bytes": 37088,
+      "layers": [
+        "soft mallet partials at 293.66 Hz",
+        "soft mallet partials at 440.00 Hz",
+        "soft mallet partials at 587.33 Hz",
+        "soft mallet partials at 880.00 Hz",
+        "latch and cloth transient"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.175,
+      "dc_offset": -6e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/loot_011/drink.wav",
+      "seconds": 0.64,
+      "sha256": "dbe3df69039fdae6a62c82cea087b73e8fa1b2176fea9e83a7d7babd8ecd20fd",
+      "previous_014_sha256": "a95f841d6a8d3b00b2491ec340ce4a6c6237dd9828b1de1ddbc470c1ef02a3fb",
+      "bytes": 28268,
+      "layers": [
+        "seal or cap opening",
+        "fluid swallow",
+        "bottle bubbles or recovery shimmer"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.573,
+      "dc_offset": 8.1e-07,
+      "seam_delta": 0,
+      "category": "consumable handling"
+    },
+    {
+      "file": "audio/loot_011/grenade_explode.wav",
+      "seconds": 1.1499773242630384,
+      "sha256": "ef3a8437940f463a8b528106e86f8370b32b803ae78df13bd942f628033782cb",
+      "previous_014_sha256": "8e941fab4f57a40e2b550f2a1afded9a1536ece03c830d1cef5430fbcd8d65d1",
+      "bytes": 50758,
+      "layers": [
+        "fragmentation pressure crack",
+        "expanding low blast pressure",
+        "diffuse rolling blast tail",
+        "fragment scattering"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.623,
+      "dc_offset": 1.2e-07,
+      "seam_delta": 0,
+      "category": "explosion"
+    },
+    {
+      "file": "audio/loot_011/grenade_throw.wav",
+      "seconds": 0.28,
+      "sha256": "2ef2a53d53c23ee300402eeaa39ad623b5e0dcf01338614a371407789defa5e9",
+      "previous_014_sha256": "496159a24022826b05d20163308eab0edc1b3204384fbfd811d9c1d4e6d2cad7",
+      "bytes": 12392,
+      "layers": [
+        "impact transient",
+        "cloth resonant tail and debris",
+        "secondary debris"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -19.145,
+      "dc_offset": -4e-08,
+      "seam_delta": 0,
+      "category": "material impact cloth"
+    },
+    {
+      "file": "audio/loot_011/medkit.wav",
+      "seconds": 0.5,
+      "sha256": "bcfe51f1131aab9d5e9a99ca3382b44e2c6faec0c011bba906d7cc654c46bd4a",
+      "previous_014_sha256": "784b35ec3c3afeccd1edf81a9da692ddff69c3083a084f773af7263ddb4ee950",
+      "bytes": 22094,
+      "layers": [
+        "seal or cap opening",
+        "bandage and medical wrapper friction",
+        "bottle bubbles or recovery shimmer"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.0,
+      "dc_offset": -4e-08,
+      "seam_delta": 0,
+      "category": "consumable handling"
+    },
+    {
+      "file": "audio/loot_011/pickup.wav",
+      "seconds": 0.24,
+      "sha256": "277308961b3e7ffbadf2d0ad46fc79e13b8ebd6bd45533a252717dbc156df6f7",
+      "previous_014_sha256": "6927566cd5ad2eea9aa0a5bfabaa959d4933a8f9ad5e465acb615d37c5d7ab34",
+      "bytes": 10628,
+      "layers": [
+        "soft mallet partials at 783.99 Hz",
+        "soft mallet partials at 1174.66 Hz",
+        "latch and cloth transient"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.762,
+      "dc_offset": -1e-07,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/loot_011/shield_break.wav",
+      "seconds": 0.48,
+      "sha256": "6c91db0e7bc94ead9133ad0083bf7df1f16d4b050efeba6b9057e023e76499c7",
+      "previous_014_sha256": "7776b458c804c15f7af879c618978598ba873eec4822a1ee90700bc26013843b",
+      "bytes": 21212,
+      "layers": [
+        "soft mallet partials at 987.77 Hz",
+        "soft mallet partials at 698.46 Hz",
+        "soft mallet partials at 349.23 Hz",
+        "electrical shards and energy pressure"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.617,
+      "dc_offset": -2e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/loot_011/shield_recover.wav",
+      "seconds": 0.62,
+      "sha256": "f00222e9bf18b34d4f313710920117a9f9017af467909a253a76cd322acfcb95",
+      "previous_014_sha256": "fe59b522893c3ea028b366cdee7787a54f922697cac236b5dba1a9786693d9c8",
+      "bytes": 27386,
+      "layers": [
+        "soft mallet partials at 440.00 Hz",
+        "soft mallet partials at 659.25 Hz",
+        "soft mallet partials at 880.00 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.74,
+      "dc_offset": -6e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    }
+  ],
+  "complete_manifest": "audio/ORIGINAL_SFX_015.json"
+}

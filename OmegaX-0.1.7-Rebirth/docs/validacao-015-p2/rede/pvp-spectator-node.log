@@ -1,0 +1,10 @@
+✔ P2 PvP existing stage packets expose only the dead viewer approved target and update real data (18.591904ms)
+✔ P2 PvP authoritative stage spectator follows killers, environmental fallback and terminal clearing (5.884454ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48.957282

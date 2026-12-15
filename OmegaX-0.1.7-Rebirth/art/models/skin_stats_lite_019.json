@@ -1,0 +1,65 @@
+{
+  "kuro": {
+    "triangles": 14252,
+    "vertices": 8074,
+    "bones": 30,
+    "weighted_transition_vertices": 3114,
+    "surfaces": 1
+  },
+  "tuneco": {
+    "triangles": 14821,
+    "vertices": 8638,
+    "bones": 30,
+    "weighted_transition_vertices": 2842,
+    "surfaces": 1
+  },
+  "martin": {
+    "triangles": 14420,
+    "vertices": 8346,
+    "bones": 30,
+    "weighted_transition_vertices": 2982,
+    "surfaces": 1
+  },
+  "mr_shadow": {
+    "triangles": 9919,
+    "vertices": 5524,
+    "bones": 28,
+    "weighted_transition_vertices": 1368,
+    "surfaces": 1
+  },
+  "maino": {
+    "triangles": 15273,
+    "vertices": 8956,
+    "bones": 30,
+    "weighted_transition_vertices": 3476,
+    "surfaces": 1
+  },
+  "void": {
+    "triangles": 11422,
+    "vertices": 6767,
+    "bones": 30,
+    "weighted_transition_vertices": 1452,
+    "surfaces": 1
+  },
+  "zero": {
+    "triangles": 8388,
+    "vertices": 4542,
+    "bones": 30,
+    "weighted_transition_vertices": 1251,
+    "surfaces": 1
+  },
+  "raven": {
+    "triangles": 14331,
+    "vertices": 8226,
+    "bones": 30,
+    "weighted_transition_vertices": 3025,
+    "surfaces": 1
+  },
+  "vex": {
+    "triangles": 12748,
+    "vertices": 7392,
+    "bones": 30,
+    "weighted_transition_vertices": 2184,
+    "surfaces": 1
+  }
+}

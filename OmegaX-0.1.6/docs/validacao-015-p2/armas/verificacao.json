@@ -1,0 +1,29 @@
+{
+  "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
+  "renderer": "OpenGL Compatibility / Mesa llvmpipe",
+  "cause": "Barrel rear used fixed z=-0.34 (-0.27 SMG), beyond receiver nose z≈-0.235 (-0.20 SMG), leaving actual breech gap. Low fore-end did not connect upper barrel to receiver.",
+  "fix": "Full-length physical barrel seated inside receiver, overlapping concentric annular chamber and muzzle brake; corrected hardware mounting coordinates. Shared same generated source in hands/loot/bots/icons.",
+  "solid_volume_connections": {
+    "passed": 30,
+    "total": 30,
+    "axial_stations_per_weapon": 161,
+    "circumferential_wall_tracks": 8,
+    "actual_triangle_solid_intersections": true,
+    "intentional_bores_preserved": true
+  },
+  "closed_mesh_normals_ads_loot": 345,
+  "fp_tp_models": 145,
+  "cache_lifecycle": 114,
+  "weapon_catalog_sha256": "be77cd7f908b0281ddc01b11f5642502760e5154383ee7368235487f7d049d1a",
+  "gameplay_stats_unchanged": true,
+  "native_views": [
+    "side",
+    "top",
+    "bottom",
+    "front",
+    "three-quarter"
+  ],
+  "icon_padding_pixels": 3,
+  "weapon_knife_wrap_icons_rendered_from_actual_models": true,
+  "mobile_fps_measured": false
+}

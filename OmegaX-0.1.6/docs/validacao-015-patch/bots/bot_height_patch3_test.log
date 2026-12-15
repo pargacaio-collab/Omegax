@@ -1,0 +1,73 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+PATCH3_HOUSE 0 direction=0 {"airborne":false,"crossed":false,"reached":true,"ticks":27}
+PASS Casa0: porta e piso contínuos direção0
+PATCH3_HOUSE 0 direction=1 {"airborne":false,"crossed":false,"reached":true,"ticks":27}
+PASS Casa0: porta e piso contínuos direção1
+PASS Telhado físico real0 detectado
+PATCH3_ROOF 0 {"airborne":true,"crossed":false,"reached":true,"ticks":72}
+PASS Casa0: saiu do telhado caindo de verdade e alcançou saída
+PATCH3_HOUSE 1 direction=0 {"airborne":false,"crossed":false,"reached":true,"ticks":29}
+PASS Casa1: porta e piso contínuos direção0
+PATCH3_HOUSE 1 direction=1 {"airborne":false,"crossed":false,"reached":true,"ticks":27}
+PASS Casa1: porta e piso contínuos direção1
+PASS Telhado físico real1 detectado
+PATCH3_ROOF 1 {"airborne":true,"crossed":false,"reached":true,"ticks":47}
+PASS Casa1: saiu do telhado caindo de verdade e alcançou saída
+PATCH3_HOUSE 2 direction=0 {"airborne":false,"crossed":false,"reached":true,"ticks":29}
+PASS Casa2: porta e piso contínuos direção0
+PATCH3_HOUSE 2 direction=1 {"airborne":false,"crossed":false,"reached":true,"ticks":29}
+PASS Casa2: porta e piso contínuos direção1
+PASS Telhado físico real2 detectado
+PATCH3_ROOF 2 {"airborne":true,"crossed":false,"reached":true,"ticks":94}
+PASS Casa2: saiu do telhado caindo de verdade e alcançou saída
+PATCH3_HOUSE 3 direction=0 {"airborne":false,"crossed":false,"reached":true,"ticks":30}
+PASS Casa3: porta e piso contínuos direção0
+PATCH3_HOUSE 3 direction=1 {"airborne":false,"crossed":false,"reached":true,"ticks":28}
+PASS Casa3: porta e piso contínuos direção1
+PASS Telhado físico real3 detectado
+PATCH3_ROOF 3 {"airborne":true,"crossed":false,"reached":true,"ticks":50}
+PASS Casa3: saiu do telhado caindo de verdade e alcançou saída
+PATCH3_HOUSE 4 direction=0 {"airborne":false,"crossed":false,"reached":true,"ticks":27}
+PASS Casa4: porta e piso contínuos direção0
+PATCH3_HOUSE 4 direction=1 {"airborne":false,"crossed":false,"reached":true,"ticks":27}
+PASS Casa4: porta e piso contínuos direção1
+PASS Telhado físico real4 detectado
+PATCH3_ROOF 4 {"airborne":true,"crossed":false,"reached":true,"ticks":44}
+PASS Casa4: saiu do telhado caindo de verdade e alcançou saída
+PATCH3_HOUSE 5 direction=0 {"airborne":false,"crossed":false,"reached":true,"ticks":28}
+PASS Casa5: porta e piso contínuos direção0
+PATCH3_HOUSE 5 direction=1 {"airborne":false,"crossed":false,"reached":true,"ticks":28}
+PASS Casa5: porta e piso contínuos direção1
+PASS Telhado físico real5 detectado
+PATCH3_ROOF 5 {"airborne":true,"crossed":false,"reached":true,"ticks":76}
+PASS Casa5: saiu do telhado caindo de verdade e alcançou saída
+PATCH3_HOUSE 6 direction=0 {"airborne":false,"crossed":false,"reached":true,"ticks":27}
+PASS Casa6: porta e piso contínuos direção0
+PATCH3_HOUSE 6 direction=1 {"airborne":false,"crossed":false,"reached":true,"ticks":27}
+PASS Casa6: porta e piso contínuos direção1
+PASS Telhado físico real6 detectado
+PATCH3_ROOF 6 {"airborne":true,"crossed":false,"reached":true,"ticks":46}
+PASS Casa6: saiu do telhado caindo de verdade e alcançou saída
+PATCH3_HOUSE 7 direction=0 {"airborne":false,"crossed":false,"reached":true,"ticks":27}
+PASS Casa7: porta e piso contínuos direção0
+PATCH3_HOUSE 7 direction=1 {"airborne":false,"crossed":false,"reached":true,"ticks":27}
+PASS Casa7: porta e piso contínuos direção1
+PASS Telhado físico real7 detectado
+PATCH3_ROOF 7 {"airborne":true,"crossed":false,"reached":true,"ticks":74}
+PASS Casa7: saiu do telhado caindo de verdade e alcançou saída
+PATCH3_HOUSE 8 direction=0 {"airborne":false,"crossed":false,"reached":true,"ticks":28}
+PASS Casa8: porta e piso contínuos direção0
+PATCH3_HOUSE 8 direction=1 {"airborne":false,"crossed":false,"reached":true,"ticks":28}
+PASS Casa8: porta e piso contínuos direção1
+PASS Telhado físico real8 detectado
+PATCH3_ROOF 8 {"airborne":true,"crossed":false,"reached":true,"ticks":50}
+PASS Casa8: saiu do telhado caindo de verdade e alcançou saída
+PASS Todos os nove telhados exercitados
+PASS Sem salto vertical no piso: maiorpasso=0.30581283569336
+PASS Queda física limitada, sem salto vertical: maiorpasso=1.09999990463257
+PASS Deslocamento horizontal limitado em todos os27trajetos: 0.46000671386719
+PATCH3_BOT_HEIGHT_STATS {"houses":9,"maxAirY":1.09999990463257,"maxGroundY":0.305812835693359,"maxXZ":0.460006713867188}
+BotHeightPatch3: 40/40
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)

@@ -1,0 +1,702 @@
+[
+  {
+    "arquivo": "README.md",
+    "tipo": "alterado",
+    "bytes": 3484
+  },
+  {
+    "arquivo": "art/omega_sky.gdshader",
+    "tipo": "alterado",
+    "bytes": 4227
+  },
+  {
+    "arquivo": "audio/match_012/ORIGINAL.json",
+    "tipo": "alterado",
+    "bytes": 582
+  },
+  {
+    "arquivo": "audio/match_012/storm_energy.wav",
+    "tipo": "adicionado",
+    "bytes": 128044
+  },
+  {
+    "arquivo": "audio/match_012/storm_energy.wav.import",
+    "tipo": "adicionado",
+    "bytes": 510
+  },
+  {
+    "arquivo": "docs/PATCH_0.1.2.md",
+    "tipo": "adicionado",
+    "bytes": 9532
+  },
+  {
+    "arquivo": "docs/validacao-patch/flight/01-transporte-real-25-bots-ocultos.png",
+    "tipo": "adicionado",
+    "bytes": 68539
+  },
+  {
+    "arquivo": "docs/validacao-patch/flight/01-transporte-real-25-bots-ocultos.png.import",
+    "tipo": "adicionado",
+    "bytes": 1033
+  },
+  {
+    "arquivo": "docs/validacao-patch/flight/02-planagem-real.png",
+    "tipo": "adicionado",
+    "bytes": 85291
+  },
+  {
+    "arquivo": "docs/validacao-patch/flight/02-planagem-real.png.import",
+    "tipo": "adicionado",
+    "bytes": 980
+  },
+  {
+    "arquivo": "docs/validacao-patch/flight/headless-stability.log",
+    "tipo": "adicionado",
+    "bytes": 132
+  },
+  {
+    "arquivo": "docs/validacao-patch/flight/opengl-capture.log",
+    "tipo": "adicionado",
+    "bytes": 581
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/final/capturas-opengl.log",
+    "tipo": "adicionado",
+    "bytes": 734
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/final/enet-br.json",
+    "tipo": "adicionado",
+    "bytes": 423
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/final/enet-pvp.json",
+    "tipo": "adicionado",
+    "bytes": 368
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/final/espectador-efeitos-xp.log",
+    "tipo": "adicionado",
+    "bytes": 108
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/final/integracao-cena.log",
+    "tipo": "adicionado",
+    "bytes": 152
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/final/partida-natural-tempestade.log",
+    "tipo": "adicionado",
+    "bytes": 11487
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/final/pvp-autoridade.log",
+    "tipo": "adicionado",
+    "bytes": 110
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/final/skins-preservadas.json",
+    "tipo": "adicionado",
+    "bytes": 683
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/network/README.md",
+    "tipo": "adicionado",
+    "bytes": 2043
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/network/godot-node-client.log",
+    "tipo": "adicionado",
+    "bytes": 130
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/network/godot-node-server.log",
+    "tipo": "adicionado",
+    "bytes": 42
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/network/node-tests.log",
+    "tipo": "adicionado",
+    "bytes": 10745
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/ui/defeat-1280.png",
+    "tipo": "adicionado",
+    "bytes": 170124
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/ui/defeat-640.png",
+    "tipo": "adicionado",
+    "bytes": 78573
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/ui/main-spectator-1280.png",
+    "tipo": "adicionado",
+    "bytes": 1077646
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/ui/main-storm-ground-1280.png",
+    "tipo": "adicionado",
+    "bytes": 1207518
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/ui/main-victory-authority-1280.png",
+    "tipo": "adicionado",
+    "bytes": 904316
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/ui/pvp-manual-host-1280.png",
+    "tipo": "adicionado",
+    "bytes": 25537
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/ui/spectator-1280.png",
+    "tipo": "adicionado",
+    "bytes": 28685
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/ui/spectator-640.png",
+    "tipo": "adicionado",
+    "bytes": 18550
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/ui/storm-wall-minimap-1280.png",
+    "tipo": "adicionado",
+    "bytes": 151442
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/ui/victory-1280.png",
+    "tipo": "adicionado",
+    "bytes": 203534
+  },
+  {
+    "arquivo": "docs/validacao-patch-012/ui/victory-640.png",
+    "tipo": "adicionado",
+    "bytes": 87320
+  },
+  {
+    "arquivo": "docs/validacao-patch012/world/01-island-day.png",
+    "tipo": "adicionado",
+    "bytes": 249049
+  },
+  {
+    "arquivo": "docs/validacao-patch012/world/02-island-night.png",
+    "tipo": "adicionado",
+    "bytes": 87486
+  },
+  {
+    "arquivo": "docs/validacao-patch012/world/03-fig-clearing-day.png",
+    "tipo": "adicionado",
+    "bytes": 610710
+  },
+  {
+    "arquivo": "docs/validacao-patch012/world/04-fig-clearing-night.png",
+    "tipo": "adicionado",
+    "bytes": 427801
+  },
+  {
+    "arquivo": "docs/validacao-patch012/world/05-mountain-footpath.png",
+    "tipo": "adicionado",
+    "bytes": 705118
+  },
+  {
+    "arquivo": "docs/validacao-patch012/world/06-coast-horizon.png",
+    "tipo": "adicionado",
+    "bytes": 223018
+  },
+  {
+    "arquivo": "export_presets.cfg",
+    "tipo": "alterado",
+    "bytes": 4731
+  },
+  {
+    "arquivo": "network/battle_royale_rules_012.gd",
+    "tipo": "alterado",
+    "bytes": 47389
+  },
+  {
+    "arquivo": "network/direct_peer.gd",
+    "tipo": "alterado",
+    "bytes": 59763
+  },
+  {
+    "arquivo": "network/pvp_rules_012.gd",
+    "tipo": "adicionado",
+    "bytes": 7556
+  },
+  {
+    "arquivo": "network/pvp_rules_012.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "network/room_registry.gd",
+    "tipo": "alterado",
+    "bytes": 25081
+  },
+  {
+    "arquivo": "network/session.gd",
+    "tipo": "alterado",
+    "bytes": 40256
+  },
+  {
+    "arquivo": "network/storm_rules_012.gd",
+    "tipo": "adicionado",
+    "bytes": 7562
+  },
+  {
+    "arquivo": "network/storm_rules_012.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "network/zombie_rules.gd",
+    "tipo": "alterado",
+    "bytes": 14955
+  },
+  {
+    "arquivo": "project.godot",
+    "tipo": "alterado",
+    "bytes": 3032
+  },
+  {
+    "arquivo": "scripts/abandoned_settlements.gd",
+    "tipo": "alterado",
+    "bytes": 36445
+  },
+  {
+    "arquivo": "scripts/battle_local_012.gd",
+    "tipo": "alterado",
+    "bytes": 12204
+  },
+  {
+    "arquivo": "scripts/battle_presentation_012.gd",
+    "tipo": "alterado",
+    "bytes": 3527
+  },
+  {
+    "arquivo": "scripts/battle_spectator_012.gd",
+    "tipo": "adicionado",
+    "bytes": 4303
+  },
+  {
+    "arquivo": "scripts/battle_spectator_012.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 19
+  },
+  {
+    "arquivo": "scripts/bot_nicknames_012.gd",
+    "tipo": "adicionado",
+    "bytes": 931
+  },
+  {
+    "arquivo": "scripts/bot_nicknames_012.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "scripts/controlled_layout_012.gd",
+    "tipo": "adicionado",
+    "bytes": 7685
+  },
+  {
+    "arquivo": "scripts/controlled_layout_012.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "scripts/flight_presentation_012.gd",
+    "tipo": "alterado",
+    "bytes": 9526
+  },
+  {
+    "arquivo": "scripts/forest.gd",
+    "tipo": "alterado",
+    "bytes": 19289
+  },
+  {
+    "arquivo": "scripts/grass_field.gd",
+    "tipo": "alterado",
+    "bytes": 13353
+  },
+  {
+    "arquivo": "scripts/launcher.gd",
+    "tipo": "alterado",
+    "bytes": 68070
+  },
+  {
+    "arquivo": "scripts/lobby.gd",
+    "tipo": "alterado",
+    "bytes": 38839
+  },
+  {
+    "arquivo": "scripts/loot_layout_012.gd",
+    "tipo": "alterado",
+    "bytes": 8116
+  },
+  {
+    "arquivo": "scripts/main.gd",
+    "tipo": "alterado",
+    "bytes": 28417
+  },
+  {
+    "arquivo": "scripts/match_results_012.gd",
+    "tipo": "alterado",
+    "bytes": 12909
+  },
+  {
+    "arquivo": "scripts/match_rewards_012.gd",
+    "tipo": "alterado",
+    "bytes": 2641
+  },
+  {
+    "arquivo": "scripts/match_ui_009.gd",
+    "tipo": "alterado",
+    "bytes": 44049
+  },
+  {
+    "arquivo": "scripts/minimap_009.gd",
+    "tipo": "alterado",
+    "bytes": 23689
+  },
+  {
+    "arquivo": "scripts/navigation_compass_011.gd",
+    "tipo": "alterado",
+    "bytes": 2501
+  },
+  {
+    "arquivo": "scripts/online_world.gd",
+    "tipo": "alterado",
+    "bytes": 43870
+  },
+  {
+    "arquivo": "scripts/orbit_camera.gd",
+    "tipo": "alterado",
+    "bytes": 13806
+  },
+  {
+    "arquivo": "scripts/player.gd",
+    "tipo": "alterado",
+    "bytes": 26798
+  },
+  {
+    "arquivo": "scripts/profile_009.gd",
+    "tipo": "alterado",
+    "bytes": 10153
+  },
+  {
+    "arquivo": "scripts/pvp_options_012.gd",
+    "tipo": "adicionado",
+    "bytes": 6848
+  },
+  {
+    "arquivo": "scripts/pvp_options_012.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "scripts/remote_player.gd",
+    "tipo": "alterado",
+    "bytes": 10592
+  },
+  {
+    "arquivo": "scripts/spectator_overlay_012.gd",
+    "tipo": "adicionado",
+    "bytes": 4782
+  },
+  {
+    "arquivo": "scripts/spectator_overlay_012.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "scripts/storm_presentation_012.gd",
+    "tipo": "adicionado",
+    "bytes": 3276
+  },
+  {
+    "arquivo": "scripts/storm_presentation_012.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "scripts/weapon_catalog.gd",
+    "tipo": "alterado",
+    "bytes": 3449
+  },
+  {
+    "arquivo": "scripts/world_environment_012.gd",
+    "tipo": "alterado",
+    "bytes": 13276
+  },
+  {
+    "arquivo": "scripts/world_props_009.gd",
+    "tipo": "alterado",
+    "bytes": 20343
+  },
+  {
+    "arquivo": "scripts/world_rules_012.gd",
+    "tipo": "alterado",
+    "bytes": 5972
+  },
+  {
+    "arquivo": "server_backend/README.md",
+    "tipo": "alterado",
+    "bytes": 5341
+  },
+  {
+    "arquivo": "server_backend/battle012.mjs",
+    "tipo": "alterado",
+    "bytes": 19892
+  },
+  {
+    "arquivo": "server_backend/chest_points_012.json",
+    "tipo": "alterado",
+    "bytes": 21164
+  },
+  {
+    "arquivo": "server_backend/combat_balance012.mjs",
+    "tipo": "adicionado",
+    "bytes": 1991
+  },
+  {
+    "arquivo": "server_backend/export_world.gd",
+    "tipo": "alterado",
+    "bytes": 4122
+  },
+  {
+    "arquivo": "server_backend/features009.test.mjs",
+    "tipo": "alterado",
+    "bytes": 6555
+  },
+  {
+    "arquivo": "server_backend/features011.test.mjs",
+    "tipo": "alterado",
+    "bytes": 11306
+  },
+  {
+    "arquivo": "server_backend/game.mjs",
+    "tipo": "alterado",
+    "bytes": 44585
+  },
+  {
+    "arquivo": "server_backend/game.test.mjs",
+    "tipo": "alterado",
+    "bytes": 15269
+  },
+  {
+    "arquivo": "server_backend/houses.test.mjs",
+    "tipo": "alterado",
+    "bytes": 3947
+  },
+  {
+    "arquivo": "server_backend/package.json",
+    "tipo": "alterado",
+    "bytes": 627
+  },
+  {
+    "arquivo": "server_backend/patch012.test.mjs",
+    "tipo": "adicionado",
+    "bytes": 8023
+  },
+  {
+    "arquivo": "server_backend/pvp012.mjs",
+    "tipo": "adicionado",
+    "bytes": 5299
+  },
+  {
+    "arquivo": "server_backend/rewards012.mjs",
+    "tipo": "alterado",
+    "bytes": 1898
+  },
+  {
+    "arquivo": "server_backend/stage011.mjs",
+    "tipo": "alterado",
+    "bytes": 16032
+  },
+  {
+    "arquivo": "server_backend/storm012.mjs",
+    "tipo": "adicionado",
+    "bytes": 7973
+  },
+  {
+    "arquivo": "server_backend/storm012.test.mjs",
+    "tipo": "adicionado",
+    "bytes": 4628
+  },
+  {
+    "arquivo": "server_backend/websocket009.test.mjs",
+    "tipo": "alterado",
+    "bytes": 12715
+  },
+  {
+    "arquivo": "server_backend/websocket011.test.mjs",
+    "tipo": "alterado",
+    "bytes": 9418
+  },
+  {
+    "arquivo": "server_backend/websocket012.test.mjs",
+    "tipo": "alterado",
+    "bytes": 11612
+  },
+  {
+    "arquivo": "server_backend/websocket_pvp_load012.test.mjs",
+    "tipo": "adicionado",
+    "bytes": 11415
+  },
+  {
+    "arquivo": "server_backend/world.json",
+    "tipo": "alterado",
+    "bytes": 428344
+  },
+  {
+    "arquivo": "server_backend/world012.mjs",
+    "tipo": "alterado",
+    "bytes": 3443
+  },
+  {
+    "arquivo": "shaders/storm_wall_012.gdshader",
+    "tipo": "adicionado",
+    "bytes": 787
+  },
+  {
+    "arquivo": "shaders/storm_wall_012.gdshader.uid",
+    "tipo": "adicionado",
+    "bytes": 19
+  },
+  {
+    "arquivo": "shaders/victory_012.gdshader",
+    "tipo": "alterado",
+    "bytes": 853
+  },
+  {
+    "arquivo": "tests/battle_royale_012_test.gd",
+    "tipo": "alterado",
+    "bytes": 13253
+  },
+  {
+    "arquivo": "tests/battle_runtime_012_test.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "tests/enet_012_client.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "tests/enet_pvp_012_client.gd",
+    "tipo": "adicionado",
+    "bytes": 6124
+  },
+  {
+    "arquivo": "tests/flight_stability_patch_test.gd",
+    "tipo": "adicionado",
+    "bytes": 9310
+  },
+  {
+    "arquivo": "tests/flight_stability_patch_test.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "tests/integration_012_test.gd",
+    "tipo": "alterado",
+    "bytes": 7812
+  },
+  {
+    "arquivo": "tests/integration_012_test.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 19
+  },
+  {
+    "arquivo": "tests/network_012_test.gd",
+    "tipo": "alterado",
+    "bytes": 10208
+  },
+  {
+    "arquivo": "tests/pvp_network_012_test.gd",
+    "tipo": "adicionado",
+    "bytes": 5917
+  },
+  {
+    "arquivo": "tests/pvp_network_012_test.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "tests/spectator_patch_test.gd",
+    "tipo": "adicionado",
+    "bytes": 4891
+  },
+  {
+    "arquivo": "tests/spectator_patch_test.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "tests/storm_balance_012_test.gd",
+    "tipo": "adicionado",
+    "bytes": 8569
+  },
+  {
+    "arquivo": "tests/storm_balance_012_test.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "tests/ui_patch_012_test.gd",
+    "tipo": "adicionado",
+    "bytes": 8046
+  },
+  {
+    "arquivo": "tests/websocket_012_client.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "tests/world_layout_012_test.gd",
+    "tipo": "adicionado",
+    "bytes": 5046
+  },
+  {
+    "arquivo": "tests/world_layout_012_test.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "tests/zombie_rules_007_test.gd",
+    "tipo": "alterado",
+    "bytes": 9808
+  },
+  {
+    "arquivo": "tools/capture_flight_world_012.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 19
+  },
+  {
+    "arquivo": "tools/capture_main_ui_012.gd.uid",
+    "tipo": "adicionado",
+    "bytes": 20
+  },
+  {
+    "arquivo": "tools/capture_patch_main_012.gd",
+    "tipo": "adicionado",
+    "bytes": 3768
+  },
+  {
+    "arquivo": "tools/capture_world_patch_012.gd",
+    "tipo": "adicionado",
+    "bytes": 2830
+  },
+  {
+    "arquivo": "tools/package_012.py",
+    "tipo": "alterado",
+    "bytes": 13473
+  },
+  {
+    "arquivo": "tools/test_enet_pvp_012.py",
+    "tipo": "adicionado",
+    "bytes": 2693
+  }
+]

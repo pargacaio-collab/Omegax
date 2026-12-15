@@ -1,0 +1,32 @@
+[
+  {
+    "skin": "maino",
+    "updated_vertices": 551,
+    "mesh_positions_colors_rig_inverse_binds_preserved": true,
+    "sha256": "d020e70222d0ff36a2dc0cdc57d87a11904fc90e21304502a16b49b2bddc916b"
+  },
+  {
+    "skin": "kuro",
+    "updated_vertices": 362,
+    "mesh_positions_colors_rig_inverse_binds_preserved": true,
+    "sha256": "10955d84c10a097c3a2052714378d6e4f50d8a6fb047d47bacb17e1a9a3d2987"
+  },
+  {
+    "skin": "martin",
+    "updated_vertices": 449,
+    "mesh_positions_colors_rig_inverse_binds_preserved": true,
+    "sha256": "4a888a3d6a8f21bafb20d862d635d062c4aadae7b59ca7800c2fa7a53b997e8f"
+  },
+  {
+    "skin": "tuneco",
+    "updated_vertices": 411,
+    "mesh_positions_colors_rig_inverse_binds_preserved": true,
+    "sha256": "a5be6b0ca65b735916091495be6f6daeb2de98bf50cff6f1aae85743e0f543c4"
+  },
+  {
+    "skin": "mr_shadow",
+    "updated_vertices": 396,
+    "mesh_positions_colors_rig_inverse_binds_preserved": true,
+    "sha256": "0e36a2da9282fc41d95c6270634facf58f725b3ce0638d2bc10a5b77e17ab091"
+  }
+]

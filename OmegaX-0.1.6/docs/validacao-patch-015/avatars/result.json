@@ -1,0 +1,42 @@
+{
+  "files": [
+    "scripts/skin_avatar.gd",
+    "art/skin_surface_010.gdshader",
+    "scripts/simple_gun.gd:_update_arm_ownership/_restore_arms",
+    "tests/avatar_patch_015_test.gd",
+    "tests/models_011_test.gd",
+    "tools/profile_avatar_patch_015.gd"
+  ],
+  "cause": "Neutral dark-cloth diffuse fill plus a white0.035 specular lobe overwhelmed authored near-black pigments on convex torso surfaces. Actual0.1.5GLB colors and reference renders contain no painted white chest patch.",
+  "shader_fix": "Remove added neutral diffusefill; bound broad rough reflection to0.0025. Vertexpigments and all5GLBs unchanged.",
+  "kuro_chest_same_native_pixel_rgb": {
+    "before": [
+      83,
+      80,
+      78
+    ],
+    "after": [
+      21,
+      20,
+      20
+    ]
+  },
+  "animation_fix": "One immutable shared AnimationLibrary; gun owns current actor arm pose by existing0/10/20processorder without mutating shared trackflags. Cache boneparents/descendants/restrelative transforms, upload only changed poses and let RenderingServer update without forced full refresh. Near actors continue everyframe.",
+  "ground_jump": "Physical verticalvelocity and clearance drive anticipation/takeoff/tuck/apex/fall/contact/recovery. No physicsbody or avatarroot transform writes. Localplayer sends physicalsample eachtick; remote modes lacking verticalvelocity snapshots retain timedfallback.",
+  "shadow_preview": "Preview-only relaxed cardhand belowlapel, softelbow, upright torso, subtleheadbalance. Combat/emote/flight retain existingposeownership.",
+  "tests": {
+    "avatar_patch_015": 54,
+    "animation_layers_015": 440,
+    "models_011": 124,
+    "consumable_hands_015": 90
+  },
+  "glb_sha256": {
+    "kuro.glb": "f4e580430ba70876147a9e63fb26f75df543c5b324a585f432b3b1f90cc27b7b",
+    "tuneco.glb": "56af0fb03c16b9e20065d682ad2b39a9be782c09522edc72702f4c395629d970",
+    "mr_shadow.glb": "fe33f7156dadfffdf95ffda8293fdbdd1ff8214fb30cebe95acf66ec6aca7d71",
+    "martin.glb": "d72d2042e531dcbadec67d4a07d65497f453332962ebe156266d176997f9de0b",
+    "maino.glb": "535ee9667578423b3e381f7dfcd8c81d7cc4a46a8f6510537997b3ff68f9fe62"
+  },
+  "all5glbs_equal_original015": true,
+  "limits": "Measured on Linux Godot4.6.3 Compatibility/Mesa llvmpipe. CPUprobe exercises25real weighted avatars but is not fullgameFPS or AndroidGPU evidence. Native final sample has hostcontention; compare headless CPUjson and native firstbefore/after separately."
+}

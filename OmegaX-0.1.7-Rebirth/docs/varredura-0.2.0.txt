@@ -1,0 +1,202 @@
+# Varredura 0.2.0: código|teste|última linha (4 fatias em paralelo, tela virtual, OpenGL, 180 s por teste)
+0|tests/account_adapter_009_test.gd|Account adapter 0.0.9: 19/19 verificações aprovadas.
+0|tests/ammo_server_test.gd|Munição autoritativa: 78/78 verificações aprovadas.
+0|tests/android_network_guard_test.gd|APK/rede e política de exportação: 18/18 verificações aprovadas (sem sockets).
+0|tests/animation_layers_015_test.gd|Animation layers 0.1.5: 801/801
+0|tests/atmosphere_test.gd|Atmosfera e ciclo 0.0.8: 26/26 verificações aprovadas.
+0|tests/audio_fx_010_test.gd|Áudio/VFX/céu 0.1.0: 32/32 verificações aprovadas.
+0|tests/audio_render_015_test.gd|Audio render 0.1.5: 435/435; 145 actual streams; RMS range 0.00537926392279..0.40094743528441
+1|tests/audio_system_014_test.gd|Audio system 0.1.5: 145/146
+0|tests/audio_test.gd|Áudio de movimento: 20/20 verificações aprovadas.
+0|tests/avatar_patch_015_test.gd|Avatar patch 0.1.5: 94/94
+0|tests/battle_royale_012_test.gd|Battle Royale0.1.5: 48/48 verificações aprovadas.
+0|tests/battle_runtime_012_test.gd|Battle runtime012: 6/6
+0|tests/battle_stability_015_test.gd|Battle stability0.1.5: 16/16
+0|tests/beach_grass_patch6_test.gd|BeachGrassPatch6: 5/5
+1|tests/boot_loading_009_test.gd|Boot/loading 0.0.9: 2/3 verificações aprovadas.
+0|tests/bot_ai_014_test.gd|Bot AI 0.1.5: 28/28
+0|tests/bot_ai_019_test.gd|bot_ai_019: 9/9
+0|tests/bot_budget_015_test.gd|
+0|tests/bot_goal_patch3_test.gd|BotGoalPatch3: 4/4
+0|tests/bot_height_patch3_test.gd|BotHeightPatch3: 40/40
+0|tests/bot_navigation_budget_015_test.gd|
+0|tests/bot_navigation_patch2_test.gd|Bot navigation Patch2: 22/22
+0|tests/bot_recovery_014_test.gd|Bot recovery 0.1.5: 6/6
+0|tests/camera_modes_test.gd|Câmeras 0.0.4: 37/37 verificações aprovadas.
+0|tests/camera_wall_017_test.gd|Câmera/paredes 0.1.7: 9/9 verificações aprovadas.
+0|tests/chest_balance_hotfix_015_test.gd|CHEST_BALANCE_HOTFIX 76/76
+0|tests/chest_patch2_015_test.gd|Chest Patch2 0.1.5: 25/25
+0|tests/chest_rebuild_correction_015_test.gd|CHEST_REBUILD_GEOMETRY 1214/1214 basin_core_triangles=108 total_triangles=1036
+0|tests/clock_loot_patch4_test.gd|Clock/loot Patch4: 102/102
+0|tests/coast_patch3_test.gd|Coast Patch3: 9/9 interior_vertices=9260 radius=259.442288493358..285.0
+0|tests/coast_stability_patch4_test.gd|Coast stability Patch4: 6/6
+0|tests/combat_009_test.gd|Combate 0.0.9: 58/58 verificações aprovadas.
+0|tests/consumable_camera_p2_test.gd|Consumable camera P2: 60/60
+0|tests/consumable_hands_015_test.gd|Clean consumable view 0.1.5: 162/162
+0|tests/consumable_rear_grip_correction_015_test.gd|
+0|tests/consumable_simple_hold_hotfix_015_test.gd|HOTFIX_SIMPLE_CONSUMABLES 1308/1308
+0|tests/consumable_stage_015_test.gd|Consumable stage 0.1.5: 33/33
+0|tests/controls_011_test.gd|Controles 0.1.1: 26/26 verificações aprovadas.
+0|tests/corrupted_forest_020_test.gd|Corrupted Forest 0.2.0: 58/58
+0|tests/cosmetics_009_test.gd|Cosméticos 0.0.9: 257/257 verificações aprovadas.
+0|tests/direct_battle_lifecycle_016_test.gd|NETWORK016 realENetworld 58/58
+0|tests/direct_peer_test.gd|IP/VPN ENet: 64/64 verificações aprovadas (sem sockets).
+0|tests/direct_session_test.gd|Fachada IP/VPN: 62/62 verificações aprovadas (sem sockets).
+0|tests/direct_tree_index_016_test.gd|
+0|tests/direct_zombies_007_test.gd|Coop zumbis 0.0.9: 24/24 verificações aprovadas (sem sockets).
+0|tests/direction_indicator_019_test.gd|direction_indicator_019: 10/10
+0|tests/display_settings_016_test.gd|DISPLAY_SETTINGS_016 207/207 backend=X11 physics_hz=60 vsync_switching_supported=false
+0|tests/elimination_drops_015_test.gd|Elimination drops 0.1.5: 27/27 passed
+0|tests/elimination_feedback_patch4_015_test.gd|ELIMINATION_PATCH4 37/37
+0|tests/elimination_loot_runtime_015_test.gd|Elimination loot runtime 0.1.5: 13/13 passed
+0|tests/fall_aim_assist_019_test.gd|fall_aim_assist_019: 13/13
+0|tests/features_004_test.gd|Integração 0.0.4: 79/79 verificações aprovadas (sem sockets; headless).
+0|tests/features_005_test.gd|Integração 0.0.5: 77/77 verificações aprovadas (cena real; sem sockets).
+0|tests/features_006_test.gd|Integração 0.0.6: 16/16 verificações aprovadas (física real; sem sockets).
+0|tests/features_007_test.gd|Integração 0.0.7: 36/36 verificações aprovadas (cena real; sem sockets).
+0|tests/features_008_test.gd|Integração 0.0.8: 40/40 verificações aprovadas.
+0|tests/flight_014_state_test.gd|Flight014State: 13/13
+0|tests/flight_main_patch3_test.gd|FlightMainPatch3: 10/10
+1|tests/flight_patch2_test.gd|Voo patch2: 21/24 verificações aprovadas.
+0|tests/flight_pipeline_015_test.gd|FlightPipeline015: 30/30
+0|tests/flight_stability_patch_test.gd|Estabilidade do voo patch: 22/22 verificações aprovadas.
+0|tests/flight_ten_fps_015_test.gd|
+0|tests/flight_world_012_test.gd|Voo/mundo0.1.5: 36/36 verificações aprovadas.
+0|tests/game_prepare_020_test.gd|Preparação 0.2.0: 15/15
+0|tests/gameplay_010_test.gd|Gameplay 0.1.0: 351/351 verificações aprovadas.
+0|tests/graphics_overrides_019_test.gd|graphics_overrides_019: 25/25
+0|tests/grass_distance_008_test.gd|Alcance da grama 0.0.9: 74/74 verificações aprovadas.
+0|tests/grass_field_test.gd|Campo de grama: 27/27 verificações aprovadas.
+0|tests/houses_008_test.gd|Casas novas 0.0.8: 46/46 verificações aprovadas.
+0|tests/hud_004_test.gd|
+0|tests/hud_011_test.gd|HUD/Mapa/Marcador 0.1.1: 5768/5768 verificações aprovadas.
+0|tests/hud_customization_008_test.gd|HUD 0.0.8: 59/59 verificações aprovadas.
+0|tests/hud_drag_visibility_fix_test.gd|HUD drag and visibility: 50/50 verificações aprovadas.
+0|tests/hud_spectator_p2_015_test.gd|HUD Spectator P2 0.1.5: 30/30
+0|tests/hud_touch_hotfix_test.gd|HUD touch hotfix: 41/41 verificações aprovadas.
+0|tests/integration_009_test.gd|Integração real 0.0.9: 44/44 verificações aprovadas.
+0|tests/integration_011_test.gd|Integração 0.1.1: 43/43 verificações aprovadas (cena real e anfitrião ENet).
+0|tests/integration_012_test.gd|Integração012:28/28
+0|tests/inventory_005_test.gd|
+0|tests/item_surface_stability_016_test.gd|ITEM_SURFACE_STABILITY 7866/7866
+0|tests/knife_016_test.gd|KNIFE_016 23798/23798 max_wrist_error=0.00400035642087 contact_events=4
+0|tests/lan_discovery_test.gd|Descoberta LAN: 52/52 verificações aprovadas (sem sockets).
+0|tests/lan_lobby_006_test.gd|Lobby rede local 0.0.9: 46/46 verificações aprovadas (sem sockets).
+0|tests/lan_session_006_test.gd|Fachada LAN 0.0.6: 58/58 verificações aprovadas (sem sockets).
+0|tests/landscape_008_test.gd|Paisagem 0.0.8: 162/162 verificações aprovadas.
+124|tests/launcher_online_flow_016_test.gd|FAIL Departed guest's 3D representation is removed
+1|tests/launcher_test.gd|Lobby/gráficos 0.0.9: 26/27 verificações aprovadas.
+0|tests/lite_models_019_test.gd|Malhas leves 0.1.9: 32/32 verificações aprovadas.
+0|tests/loading_010_test.gd|Carregamento 0.1.0: 9/9 verificações aprovadas.
+1|tests/loading_barrier_hotfix3_016_test.gd|FAIL Guest joins
+0|tests/loading_world_patch3_test.gd|LoadingPatch3: 9/9
+0|tests/loading_world_patch4_test.gd|LoadingPatch4: 11/11
+0|tests/lobby_009_test.gd|Lobby 0.0.9: 33/33 verificações aprovadas.
+0|tests/lobby_010_test.gd|Lobby e inventário 0.1.0: 62/62 verificações aprovadas.
+0|tests/lobby_011_data_test.gd|Lobby/perfil/áudio 0.1.1: 43/43 verificações aprovadas.
+0|tests/lobby_011_ui_test.gd|Lobby/interface0.1.1: 56/56 verificações aprovadas.
+0|tests/lobby_integration_016_test.gd|LOBBY016 42/42 []
+0|tests/lobby_layout_patch6_test.gd|Lobby layout Patch6: 16/16
+0|tests/lobby_patch3_test.gd|Lobby Patch3: 18/18
+0|tests/locomotion_controls_006_test.gd|Controles de locomoção 0.0.6: 72/72 verificações aprovadas.
+0|tests/loot_domain_011_test.gd|Loot e consumíveis 0.1.1: 37/37 verificações aprovadas.
+0|tests/loot_hands_feed_patch3_test.gd|Loot/mãos/feed Patch3: 48/48
+0|tests/loot_runtime_011_test.gd|Loot runtime 0.1.1: 24/24 verificações aprovadas.
+0|tests/mantle_019_test.gd|mantle_019: 22/22
+0|tests/match_clock_controls_016_test.gd|Clock016: 101/101 checks passed
+0|tests/match_ui_009_test.gd|Partida/minimapa 0.0.9: 50/50 verificações aprovadas.
+0|tests/materials_test.gd|Materiais: 92/92 verificações aprovadas (dados; sem validação visual de GPU).
+0|tests/message_chunks_015_test.gd|Message chunks0.1.5: 18/18 logical_bytes=156182 fragments=5
+0|tests/minimap_020_test.gd|Minimapa 0.2.0: 8/8
+0|tests/minimap_installed_patch4_test.gd|MinimapPatch4: 24/24
+1|tests/mobile_controls_test.gd|
+0|tests/models_010_test.gd|Modelos/animações migrados 0.1.1: 96/96 verificações aprovadas.
+0|tests/models_011_test.gd|Modelos 0.1.1: 220/220 verificações aprovadas.
+0|tests/movement_006_test.gd|Locomoção 0.0.6: 32/32 verificações aprovadas (física real; sem sockets).
+0|tests/movement_011_test.gd|Movimento e câmera 0.1.1: 22/22 verificações aprovadas.
+0|tests/movement_surfaces_008_test.gd|Superfícies de movimento 0.0.8: 10/10 verificações aprovadas.
+0|tests/network_011_test.gd|Rede/autoridade 0.1.1: 37/37 verificações aprovadas.
+0|tests/network_012_test.gd|Network012: 40/40 verificações aprovadas.
+0|tests/network_movement_006_test.gd|Rede/movimento006: 13/13 verificações aprovadas.
+0|tests/network_social_009_test.gd|Rede/social 0.0.9: 72/72 verificações aprovadas.
+1|tests/online_room_wire_016_test.gd|ROOM_WIRE_016 GUEST 1/2
+0|tests/online_touch_dialog_016_test.gd|ONLINE_TOUCH016 8/8 []
+1|tests/online_world_test.gd|Mundo online e UI: 17/18 verificações aprovadas (sem UDP).
+0|tests/player_input_gate_009_test.gd|Entrada e física 0.0.9: 17/17 verificações aprovadas.
+0|tests/player_stats_019_test.gd|player_stats_019: 24/24
+0|tests/player_test.gd|Física do personagem: 20/20 verificações aprovadas.
+0|tests/poi_sites_019_test.gd|POI Sites 0.1.9: 109/109
+0|tests/presentation_idle_015_test.gd|Personal presentation and glide P2: 91/91
+0|tests/pvp_network_012_test.gd|PvpNetwork012: 500/500 checks passed
+0|tests/pvp_observed_hud_p2_test.gd|PvP observed HUD P2: 12/12
+0|tests/pvp_spectator_p2_test.gd|PvpSpectatorP2: 11/11
+0|tests/rebirth_diagnostics_017_test.gd|Rebirth diagnóstico 0.1.7: 8/8 verificações aprovadas.
+0|tests/rebirth_diagnostics_toggle_017_test.gd|Rebirth diagnóstico liga/desliga 0.1.7: 7/7 verificações aprovadas.
+0|tests/rebirth_pose_codec_017_test.gd|Rebirth codec 0.1.7: 11/11 verificações aprovadas.
+0|tests/remote_player_test.gd|Avatar remoto e arma: 36/36 verificações aprovadas.
+1|tests/render_budget_019_test.gd|
+0|tests/render_clip_patch4_test.gd|RenderClipPatch4: 112/112 old_clipped=36
+0|tests/room_registry_test.gd|Salas e combate: 56/56 verificações aprovadas.
+0|tests/runtime_optimization_010_test.gd|Runtime 0.1.0: 67/67 verificações aprovadas.
+0|tests/session_005_test.gd|Protocolo online 0.0.9: 21/21 verificações aprovadas (sem rede).
+0|tests/session_battle_order_016_test.gd|SESSION ORDER016 5/5
+0|tests/session_resume_019_test.gd|Session resume 0.1.9: 19/19
+0|tests/session_retry_test.gd|Reconexão inicial: 47/47 verificações aprovadas (sem sockets).
+0|tests/settlements_007_test.gd|Construções 0.0.8: 122/122 verificações aprovadas; 9 abrigos, 21084 triângulos.
+0|tests/ship_energy_patch2_015_test.gd|ShipEnergyPatch2 0.1.5: 30/30
+0|tests/ship_patch4_test.gd|ShipPatch4: 12/12
+0|tests/spectator_action_p2_test.gd|SpectatorActionP2: 7/7
+0|tests/spectator_audio_orbit_patch2_test.gd|Patch2 espectador áudio/órbita: 25/25
+0|tests/spectator_chain_014_test.gd|Spectator chain0.1.5: 20/20
+0|tests/spectator_inventory_p2_test.gd|SpectatorInventoryP2: 29/29
+0|tests/spectator_patch_test.gd|Patch espectador/efeitos/XP: 21/21
+0|tests/spectator_ui_audio_014_test.gd|Spectator UI/audio0.1.5: 16/16
+0|tests/storm_balance_012_test.gd|Storm/balance012: 44/44
+0|tests/storm_circle_013_test.gd|Storm circle 0.1.5: 198/198
+0|tests/storm_fig_rain_013_test.gd|StormFigRain013: 34/34
+0|tests/storm_geometry_patch6_test.gd|Storm geometry Patch6: 369736/369736
+0|tests/storm_map_015_p2_test.gd|StormMap015P2:28/28
+0|tests/storm_map_patch6_test.gd|Storm map Patch6: 1752/1752
+0|tests/storm_ocean_revision_015_test.gd|StormOceanRevision015:121/121 GPU samples=40 phase+flight=20
+0|tests/tablet_input_hotfix3_016_test.gd|HOTFIX3_TABLET_BUTTON_TOUCH 4/4
+0|tests/terrain_test.gd|Terreno: 15/15 verificações aprovadas; 256 raios, erro máximo 0.00002013741565 m.
+0|tests/time_rules_011_test.gd|Horário 0.1.1: 55/55 verificações aprovadas.
+0|tests/transition_crash_patch4_test.gd|TransitionCrashPatch4: 19/19
+0|tests/transition_main_patch4_test.gd|TransitionMainPatch4: 14/14
+0|tests/ui_modes_010_test.gd|HUD e modos 0.1.0: 38/38 verificações aprovadas.
+0|tests/ui_patch_012_test.gd|UI_PATCH_012 63/63 checks passed
+0|tests/ui_results_012_test.gd|UI/results0.1.5: 112/112 checks passed.
+0|tests/view_hands_patch6_test.gd|PATCH6_HANDS 1936/1936
+0|tests/vpn_lobby_test.gd|Lobby IP/VPN e diagnóstico público 0.0.9: 56/56 verificações aprovadas (sem sockets).
+0|tests/wardrobe_015_test.gd|Wardrobe 0.1.5: 29/29
+0|tests/water_audio_integration_test.gd|Integração água/áudio: 12/12 verificações aprovadas.
+0|tests/water_impacts_008_test.gd|Impactos na água 0.0.8: 20/20 verificações aprovadas.
+0|tests/water_steps_015_patch_test.gd|Water contact/steps 0.1.5 Patch: 16/16
+0|tests/water_test.gd|Água e leito: 16/16 verificações aprovadas; 1244 triângulos; menor normal da margem 0.85421949625015.
+0|tests/weapon_audio_hotfix_015_test.gd|HOTFIX_WEAPON_RUNTIME 36/36 minimumRMS=0.00670183587989 maxPeak=0.31570702791214
+0|tests/weapon_cache_015_test.gd|Weapon cache 0.1.5: 270/270
+0|tests/weapon_connections_p2_test.gd|Weapon solid connections P2: 30/30
+0|tests/weapon_cover_008_test.gd|Cobertura das armas 0.0.8: 8/8 verificações aprovadas.
+0|tests/weapon_effects_test.gd|Efeitos 0.0.5: 120/120 verificações aprovadas.
+0|tests/weapon_geometry_015_test.gd|Weapon geometry 0.1.5: 507/507
+0|tests/weapon_locomotion_006_test.gd|Balanço e postura 0.0.6: 40/40 verificações aprovadas.
+0|tests/weapon_model_test.gd|Modelos 0.0.5: 214/214 verificações aprovadas.
+0|tests/weapon_polish_008_test.gd|Armas 0.0.8: 18473/18473 verificações aprovadas.
+0|tests/weapons_005_test.gd|Armas e melee 0.0.5: 79/79 verificações aprovadas.
+0|tests/weapons_019_test.gd|weapons_019: 37/37
+0|tests/wind_particles_019_test.gd|wind_particles_019: 20/20
+0|tests/window_vault_019_test.gd|window_vault_019: 4/4
+0|tests/wood_entry_015_patch_test.gd|Wood/open entry 0.1.5 Patch: 29/29
+0|tests/world_009_test.gd|Mundo 0.0.9: 100/100 verificações aprovadas.
+0|tests/world_layout_012_test.gd|
+0|tests/world_test.gd|Integração do mapa: 18/18 verificações aprovadas.
+0|tests/zombie_audio_hotfix_015_test.gd|ZOMBIE_AUDIO_HOTFIX 22/22
+0|tests/zombie_audio_test.gd|Áudio zumbi: 25/25 verificações aprovadas (driver dummy; sem avaliação auditiva).
+0|tests/zombie_completion_012_test.gd|Conclusão Zumbi 0.1.5: 9/9 verificações aprovadas.
+0|tests/zombie_presentation_007_test.gd|Zumbis e sangue 0.0.7: 32/32 verificações aprovadas (sem GPU/rede).
+0|tests/zombie_resources_012_test.gd|Recursos Zumbi 0.1.5: 10/10 verificações aprovadas.
+0|tests/zombie_rules_007_test.gd|Zumbis 0.0.7: 50/50 verificações aprovadas (sem sockets).
+0|tests/zombie_ui_007_test.gd|UI zumbis 0.0.9: 38/38 verificações aprovadas (sem sockets).
+0|tests/zombie_wave_counter_013_test.gd|Zombie wave counter 0.1.5: 68/68 checks passed.
+0|tests/zombie_world_007_test.gd|Mundo zumbi 0.0.7: 27/27 verificações aprovadas (regras/apresentação reais; sem sockets).
+1|tests/zombies_rewards_012_test.gd|Ondas/recompensas 0.1.5: 24/25 verificações aprovadas.

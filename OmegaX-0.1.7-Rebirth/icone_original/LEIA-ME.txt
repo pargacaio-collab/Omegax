@@ -1,0 +1,9 @@
+Logo roxo com X recebido nesta revisão: 1000310094.jpg.
+O original foi preservado. A cópia PNG em art/icon.png é o ícone oficial do
+projeto Godot e de todos os presets de exportação Android fornecidos.
+A conversão JPEG → PNG preserva composição, resolução e cores da imagem decodificada.
+
+0.1.9: ícone novo aprovado (coelho armado com X roxo e X vermelho).
+Fonte: proposta_019/icone_novo_coelho_armado.png, copiado para art/icon.png.
+O ícone anterior foi guardado em icone_antigo_ate_0.1.9.png.
+Ferramentas: tools/rebirth/render_icon_hero_019.gd e tools/rebirth/icon019/compose.py.

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="220" viewBox="0 0 1140 220">
+  <!-- Original Omega X sports lettering. Angular bowls, deep counters and cut terminals. -->
+  <g fill="#ffffff" fill-rule="evenodd" transform="translate(63 23) skewX(-12)">
+    <!-- O -->
+    <path d="M22 0H112L128 16V152L106 174H16L0 158V22ZM43 34L36 41V133L43 140H85L92 133V41L85 34Z"/>
+    <!-- M -->
+    <path d="M146 174V0H188L224 69L260 0H302V174H262V70L224 135L186 70V174Z"/>
+    <!-- E -->
+    <path d="M320 0H434V34H360V67H424V101H360V140H434V174H320Z"/>
+    <!-- G -->
+    <path d="M474 0H566L584 18V48H544V40L538 34H494L486 42V132L494 140H538L546 132V111H518V78H584V152L562 174H470L448 152V24Z"/>
+    <!-- A -->
+    <path d="M598 174L650 0H708L760 174H718L708 137H650L640 174ZM660 103H699L680 37Z"/>
+    <!-- X -->
+    <path d="M776 0H823L852 52L884 0H931L878 84L933 174H884L852 117L820 174H772L826 85Z"/>
+    <!-- Exclamation -->
+    <path d="M955 0H998L990 121H962ZM960 138H993V174H960Z"/>
+  </g>
+</svg>

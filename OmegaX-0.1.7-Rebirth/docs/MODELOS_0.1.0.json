@@ -1,0 +1,32 @@
+{
+  "martin": {
+    "surfaces": 19,
+    "materials": 1,
+    "triangles": 13885,
+    "unique_uv_sets": [
+      "TEXCOORD_0"
+    ],
+    "previous_surfaces": 65,
+    "surface_reduction_percent": 70.8
+  },
+  "mr_shadow": {
+    "surfaces": 19,
+    "materials": 1,
+    "triangles": 7942,
+    "unique_uv_sets": [
+      "TEXCOORD_0"
+    ],
+    "previous_surfaces": 44,
+    "surface_reduction_percent": 56.8
+  },
+  "tuneco": {
+    "surfaces": 19,
+    "materials": 1,
+    "triangles": 13993,
+    "unique_uv_sets": [
+      "TEXCOORD_0"
+    ],
+    "previous_surfaces": 62,
+    "surface_reduction_percent": 69.4
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "version": "0.1.5-Patch",
+  "source": "tools/generate_water_steps_015_patch.py; original filtered shallow-wading pressure, water slap, foam and separated droplet impacts; no old waveforms sampled",
+  "format": "PCM signed 16-bit mono 22050 Hz",
+  "files": [
+    {
+      "file": "audio/water_step_1.wav",
+      "seconds": 0.24598639455782312,
+      "sha256": "3d0ca44872d88f47e284f667f10f9080723ede845b148f19167c56601d56d0ea",
+      "previous_014_sha256": "c7dfde69b3d657f64695716fdcbe9d7406acb0fd496aae27e80746106c602688",
+      "bytes": 10892,
+      "layers": [
+        "low boot plunge pressure",
+        "broad shallow-water slap",
+        "dispersing foam",
+        "8\u201312 separate unpitched droplet impacts"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.437,
+      "rms_dbfs": -19.509,
+      "dc_offset": -2.4e-07,
+      "seam_delta": 0,
+      "category": "movement water",
+      "previous_015_sha256": "530d449cb3b400a3b121660451911c9a150b34a38d61a0221bc12c55bc8e02bd",
+      "source": "tools/generate_water_steps_015_patch.py; original filtered shallow-wading pressure, water slap, foam and separated droplet impacts; no old waveforms sampled"
+    },
+    {
+      "file": "audio/water_step_2.wav",
+      "seconds": 0.2619954648526077,
+      "sha256": "0144c5b6a4888281220b37e09a04ee8ee37b6046b5a6c2b89abbae81f00b48a3",
+      "previous_014_sha256": "4cd103a4af1ea625b92543ab823619f6dd1771c660e3c7905b2ffbbd7d3c2d7f",
+      "bytes": 11598,
+      "layers": [
+        "low boot plunge pressure",
+        "broad shallow-water slap",
+        "dispersing foam",
+        "8\u201312 separate unpitched droplet impacts"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.437,
+      "rms_dbfs": -19.971,
+      "dc_offset": 1.3e-07,
+      "seam_delta": 0,
+      "category": "movement water",
+      "previous_015_sha256": "7bbebe1345091d3a7da27317fe982e50dde5dcc37f9a318de7de2f8752f54c00",
+      "source": "tools/generate_water_steps_015_patch.py; original filtered shallow-wading pressure, water slap, foam and separated droplet impacts; no old waveforms sampled"
+    },
+    {
+      "file": "audio/water_step_3.wav",
+      "seconds": 0.2780045351473923,
+      "sha256": "399606ba573f2e3392a7f89b4330de35e76c4ac0b8e4425794b00861981b591a",
+      "previous_014_sha256": "dd6a1421e3abc9ea2b76f14be1a41b05326e511577fc2e7087be73dee84257e4",
+      "bytes": 12304,
+      "layers": [
+        "low boot plunge pressure",
+        "broad shallow-water slap",
+        "dispersing foam",
+        "8\u201312 separate unpitched droplet impacts"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.437,
+      "rms_dbfs": -21.489,
+      "dc_offset": -7e-08,
+      "seam_delta": 0,
+      "category": "movement water",
+      "previous_015_sha256": "69f6635ca954fbcb6dd25d53acb2ba36e3d2f9d8934ac4777f997546d931d80a",
+      "source": "tools/generate_water_steps_015_patch.py; original filtered shallow-wading pressure, water slap, foam and separated droplet impacts; no old waveforms sampled"
+    },
+    {
+      "file": "audio/water_step_4.wav",
+      "seconds": 0.2540136054421769,
+      "sha256": "842e46f365000bd2a6809b495160aacd2e2a372f084a3dcb248e8894042bd14b",
+      "previous_014_sha256": "f651c1111239db47f294b821159d20983e583e400a3e490671db6b5637bd1938",
+      "bytes": 11246,
+      "layers": [
+        "low boot plunge pressure",
+        "broad shallow-water slap",
+        "dispersing foam",
+        "8\u201312 separate unpitched droplet impacts"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.437,
+      "rms_dbfs": -19.881,
+      "dc_offset": -2.1e-07,
+      "seam_delta": 0,
+      "category": "movement water",
+      "previous_015_sha256": "0407ea86013615a98fa89599b72d30babcddb83096708ac4d8207ffa6464ae28",
+      "source": "tools/generate_water_steps_015_patch.py; original filtered shallow-wading pressure, water slap, foam and separated droplet impacts; no old waveforms sampled"
+    }
+  ],
+  "scope": "Only water_step_1..4.wav; earlier wood patch retained; unrelated audio unchanged",
+  "listening": "No subjective audition performed in this environment"
+}

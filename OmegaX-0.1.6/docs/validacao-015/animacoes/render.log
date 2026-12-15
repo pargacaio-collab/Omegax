@@ -1,0 +1,26 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+ANIMATION_CAPTURE crouch_mini_shield
+ANIMATION_CAPTURE crouch_large_shield
+ANIMATION_CAPTURE crouch_medkit
+ANIMATION_CAPTURE cancel_posture
+ANIMATION_CAPTURE emotes_1
+ANIMATION_CAPTURE emotes_2
+ANIMATION_CAPTURE first_person_mr_shadow_mini_shield
+ANIMATION_CAPTURE first_person_mr_shadow_big_shield
+ANIMATION_CAPTURE first_person_mr_shadow_medkit
+ANIMATION_CAPTURE first_person_tuneco_mini_shield
+ANIMATION_CAPTURE first_person_tuneco_big_shield
+ANIMATION_CAPTURE first_person_tuneco_medkit
+ANIMATION_CAPTURE first_person_martin_mini_shield
+ANIMATION_CAPTURE first_person_martin_big_shield
+ANIMATION_CAPTURE first_person_martin_medkit
+ANIMATION_CAPTURE first_person_kuro_mini_shield
+ANIMATION_CAPTURE first_person_kuro_big_shield
+ANIMATION_CAPTURE first_person_kuro_medkit
+ANIMATION_CAPTURE first_person_maino_mini_shield
+ANIMATION_CAPTURE first_person_maino_big_shield
+ANIMATION_CAPTURE first_person_maino_medkit

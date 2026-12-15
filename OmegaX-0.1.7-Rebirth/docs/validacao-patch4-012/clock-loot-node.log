@@ -1,0 +1,14 @@
+PATCH4_NODE_CLOCK_STARTS [13.5,9,20.5,17.75,13.5] periods [13.5,9,20.5,17.75,6.5,0]
+PATCH4_NODE_WEAPON_SELECTION {"rifle":1809,"smg":3119,"shotgun":3137,"sniper":834,"heavy":1101}
+✔ Patch4 BR starts once at varied periods, progresses in9min and stays shared on menu/snapshots (99.538173ms)
+✔ Patch4 zombie/PVP/exploration duration and client-side time restrictions remain intact (0.802995ms)
+✔ Patch4 chest sample keepsrifle18% while increasing sniper andheavy without inventedguns (87.935619ms)
+✔ Patch4 two joined players receive the same liveauthoritativeclock and cannot requestlocaltime (2.804309ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 227.10949

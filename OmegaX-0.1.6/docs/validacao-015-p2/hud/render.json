@@ -1,0 +1,45 @@
+{
+	"engine": "4.7.2-stable (official)",
+	"mobile_device_test": false,
+	"no_combat_controls": true,
+	"notification_confirmed_by_authority": true,
+	"observed_id": 100001,
+	"real_slots": [
+		{
+			"count": 1,
+			"id": "rifle",
+			"magazine": 19,
+			"rarity": "epic"
+		},
+		{
+			"count": 1,
+			"id": "melee",
+			"magazine": 0,
+			"rarity": "common"
+		},
+		{
+			"count": 1,
+			"id": "sniper",
+			"magazine": 5,
+			"rarity": "legendary"
+		},
+		{
+			"count": 3,
+			"id": "mini_shield",
+			"rarity": "rare"
+		},
+		{
+			"count": 2,
+			"id": "medkit",
+			"rarity": "rare"
+		},
+		{
+			"count": 4,
+			"id": "grenade",
+			"rarity": "uncommon"
+		}
+	],
+	"renderer": "gl_compatibility",
+	"selected": 2,
+	"source": "actual main scene and authority elimination/inventory fixtures"
+}

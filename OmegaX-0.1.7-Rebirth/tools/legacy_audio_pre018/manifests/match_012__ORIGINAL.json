@@ -1,0 +1,48 @@
+{
+  "version": "0.1.5",
+  "author": "Omega X project original synthesis",
+  "source": "tools/generate_audio_015.py; original deterministic pressure, friction, resonator and oscillator synthesis; no sampled audio",
+  "format": "PCM signed 16-bit mono 22050 Hz",
+  "perceptual_review": "Not auditioned in this environment. Numerical PCM, loop, import and runtime tests do not establish subjective listening quality.",
+  "files": [
+    {
+      "file": "audio/match_012/storm_energy.wav",
+      "seconds": 2.96,
+      "sha256": "8d33d74f721e24e034bf3b2c19f96f9c78571edd69502085b9d598ae1f99398e",
+      "previous_014_sha256": "4516c453165b52f1801c8c6192779e1b3d9518cc4670b6c862d22f0f4b4576c0",
+      "bytes": 130580,
+      "layers": [
+        "low storm pressure",
+        "electrical rasp",
+        "two Hz pressure modulation"
+      ],
+      "loop": true,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -14.091,
+      "dc_offset": 3e-08,
+      "seam_delta": 0,
+      "category": "ambient loop"
+    },
+    {
+      "file": "audio/match_012/victory.wav",
+      "seconds": 1.46,
+      "sha256": "298d374eeb3ab6dc5b4291049b48fe6a9cb6a208d07a69747fbcd71d6a4b9f25",
+      "previous_014_sha256": "482747497b713d67e61fb3929e5ffa35bd1990d114324cc2a28dfa64ee378c37",
+      "bytes": 64430,
+      "layers": [
+        "soft mallet partials at 392.00 Hz",
+        "soft mallet partials at 493.88 Hz",
+        "soft mallet partials at 587.33 Hz",
+        "soft mallet partials at 783.99 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.8,
+      "dc_offset": -3e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    }
+  ],
+  "complete_manifest": "audio/ORIGINAL_SFX_015.json"
+}

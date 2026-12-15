@@ -1,0 +1,17 @@
+[
+  {
+    "skin": "martin",
+    "triangles": 14821,
+    "mesh_nodes": 17
+  },
+  {
+    "skin": "mr_shadow",
+    "triangles": 8030,
+    "mesh_nodes": 17
+  },
+  {
+    "skin": "tuneco",
+    "triangles": 14927,
+    "mesh_nodes": 17
+  }
+]

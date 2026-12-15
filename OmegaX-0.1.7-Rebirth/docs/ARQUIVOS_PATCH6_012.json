@@ -1,0 +1,195 @@
+{
+  "base": "Omega-X-0.1.2-Patch4",
+  "files": [
+    {
+      "path": "README.md",
+      "change": "modified",
+      "sha256": "e010df7559d051b0d572144c0ed6f3ea8f0e8ae464aebf3d2630a8b1b8014706"
+    },
+    {
+      "path": "docs/PATCH6_0.1.2.md",
+      "change": "added",
+      "sha256": "313c8bcb0a0753778fb3ffda8ced48f04a16208854c20914665a0eb41f63e4fa"
+    },
+    {
+      "path": "docs/validacao-patch6-012/beach-gl.log",
+      "change": "added",
+      "sha256": "b54359b141ba33d24528b990a15472064b2777460cab05e1ae551cf1a764a9da"
+    },
+    {
+      "path": "docs/validacao-patch6-012/beach.log",
+      "change": "added",
+      "sha256": "970ce2fcdaa1854a477dd13ca91825af6b839b3e5b6a794abe459ea2624d02aa"
+    },
+    {
+      "path": "docs/validacao-patch6-012/hands/validation.json",
+      "change": "added",
+      "sha256": "b87f6ce3393aab00e6e2e63d22db432fa64693653905b4b1e26c5fbf0d5016b9"
+    },
+    {
+      "path": "docs/validacao-patch6-012/lobby/equip-emote-profile.log",
+      "change": "added",
+      "sha256": "0b69e51ad3bac2f0dc8d1bda839d969665937582f2c98ce555f80fbbcb2eddec"
+    },
+    {
+      "path": "docs/validacao-patch6-012/lobby/layout-gl.log",
+      "change": "added",
+      "sha256": "ac22c95a0f1dabcd589852804c49be2151f66a248b30de960d5c39d0d5aea341"
+    },
+    {
+      "path": "docs/validacao-patch6-012/lobby/touch.log",
+      "change": "added",
+      "sha256": "607fe12af982f7733e52a1502b05998c841246b342120ec32f4258a5a3569241"
+    },
+    {
+      "path": "docs/validacao-patch6-012/main.log",
+      "change": "added",
+      "sha256": "e9f138b8e9cbedd436c3369f22e3e2ebf9961fee94b81a117fa39c52b8756ce3"
+    },
+    {
+      "path": "docs/validacao-patch6-012/skins-preservadas.json",
+      "change": "added",
+      "sha256": "811ee27f9aaf7fbc03ab539d1d80e499f6b19d9da3b41c4ea1fa44c31afd1ab5"
+    },
+    {
+      "path": "docs/validacao-patch6-012/storm-node.log",
+      "change": "added",
+      "sha256": "d1364e2a60c7278d77f14b67016f65375dd2b50986a047472b45b3daca9fe42a"
+    },
+    {
+      "path": "export_presets.cfg",
+      "change": "modified",
+      "sha256": "d2d41b08c56aacf21e49a921256143849181454b94e5e8bd77a340cb4bc8269b"
+    },
+    {
+      "path": "network/storm_rules_012.gd",
+      "change": "modified",
+      "sha256": "ca2f36422aba3a44d91ec081a8138805c706a0bafcd039277c5ddc668c8375d0"
+    },
+    {
+      "path": "project.godot",
+      "change": "modified",
+      "sha256": "6b732b59ddedb09699630630e67c92b2939334813947b6079788220466b71a8f"
+    },
+    {
+      "path": "scripts/grass_field.gd",
+      "change": "modified",
+      "sha256": "f68ca0a2d8ad8a127d988edceacd9331f5b7eb272a778e3b4518d0961c3e0da2"
+    },
+    {
+      "path": "scripts/launcher.gd",
+      "change": "modified",
+      "sha256": "097cdc57d2aaeb87ce3ec986a9a6b8f270c91e094fb6e5cde0c77702cd717a6b"
+    },
+    {
+      "path": "scripts/minimap_009.gd",
+      "change": "modified",
+      "sha256": "07240dc85fc5e62c511f960689172a89227d7df94a9e7e3c3a96e59cc71a27bd"
+    },
+    {
+      "path": "scripts/simple_gun.gd",
+      "change": "modified",
+      "sha256": "ef0a4505d4c9a7b809d4cba112bc9147d7327fc50285b0a4d32d53a0060d499a"
+    },
+    {
+      "path": "scripts/skin_preview.gd",
+      "change": "modified",
+      "sha256": "b71f0a0ec1f534dfb6aeff9bb42646bb2d852efaab036c9356d4ca0a6558a321"
+    },
+    {
+      "path": "scripts/storm_presentation_012.gd",
+      "change": "modified",
+      "sha256": "d47a8e6695b12301aad04d3d975722ea02f53c35b9dd8adde3ca840dd7b29aca"
+    },
+    {
+      "path": "scripts/terrain.gd",
+      "change": "modified",
+      "sha256": "b52d47420414035c93dd0b1fc8f55ac74b3e07088509c1be21ea22abe3fe6955"
+    },
+    {
+      "path": "server_backend/package.json",
+      "change": "modified",
+      "sha256": "199d5dac726dd632a0fcb10593cbfe9d7be3fe6d2e2ac2164f664b521713c9c0"
+    },
+    {
+      "path": "server_backend/storm012.mjs",
+      "change": "modified",
+      "sha256": "8b5f135b6147e9e007aee354527c3e1a1ce06c856f9387447a5d8e63d160a35f"
+    },
+    {
+      "path": "server_backend/storm_geometry_patch6.test.mjs",
+      "change": "added",
+      "sha256": "bb5a29a2e6b9f60840fedc1634fd294bb5adc40395cc0f3f97ecbce7727542e1"
+    },
+    {
+      "path": "tests/beach_grass_patch6_test.gd",
+      "change": "added",
+      "sha256": "f13968cf45a42f4e8d977e1c0f0dccceaafc79082a8a2eea9c4d44eeb6eadd3f"
+    },
+    {
+      "path": "tests/loading_world_patch4_test.gd.uid",
+      "change": "added",
+      "sha256": "7e2d8549639263f25a83408bcd70d24f031909602327ad8c0dbd854fa7353055"
+    },
+    {
+      "path": "tests/lobby_011_ui_test.gd",
+      "change": "modified",
+      "sha256": "28034955f83517007e29d284aca9bbb2a3fc98ab2d1f926444dd98b21de52890"
+    },
+    {
+      "path": "tests/lobby_layout_patch6_test.gd",
+      "change": "added",
+      "sha256": "fde9adfbaf6594abde2b868a325bf2b22c37365023e5c5134a4680cddeb07bfa"
+    },
+    {
+      "path": "tests/minimap_installed_patch4_test.gd.uid",
+      "change": "added",
+      "sha256": "d1d255af580c4c0b9fc3f422bf1dc1e8f2f8e74312eaeb026beac9b9bfd4d85f"
+    },
+    {
+      "path": "tests/ship_patch4_test.gd.uid",
+      "change": "added",
+      "sha256": "2a8daa0f9660ed7fddb6bfbe06ca6fcb08793a4a93611f0b3bebd5986889b778"
+    },
+    {
+      "path": "tests/storm_geometry_patch6_test.gd",
+      "change": "added",
+      "sha256": "11d3c1bc5a7483326c58be0a7709804807dd57f822c127796ce50eb812d1ffe7"
+    },
+    {
+      "path": "tests/storm_map_patch6_test.gd",
+      "change": "added",
+      "sha256": "dcc36fbdb619f7f50cddb873cda696cf19604d5d37941ff0e69faaa5bd1d1cc3"
+    },
+    {
+      "path": "tests/storm_map_patch6_test.gd.uid",
+      "change": "added",
+      "sha256": "ca4b552e6404ece4c40a2a78bff0b5760fe27564d8f7184d6c8ce9eea463f722"
+    },
+    {
+      "path": "tests/view_hands_patch6_test.gd",
+      "change": "added",
+      "sha256": "1a32e34eebed342dd7cde43da309899510d5953c0d045b3bceca81891ae51263"
+    },
+    {
+      "path": "tools/capture_beach_patch6.gd",
+      "change": "added",
+      "sha256": "26542777a953d69da74856b2e7bc8b9e4c3548bb996de5c5cedafb63efe047e8"
+    },
+    {
+      "path": "tools/capture_coast_patch4.gd.uid",
+      "change": "added",
+      "sha256": "44702a070ee92f91039455d55bcada17db101bd1058f1c989d0c6ccf38cfff76"
+    },
+    {
+      "path": "tools/capture_hands_patch6.gd",
+      "change": "added",
+      "sha256": "ec2081c28ce8d447f68526d7ffff00f4391787cb1aaf31018c6701a7438c3af1"
+    },
+    {
+      "path": "tools/package_012.py",
+      "change": "modified",
+      "sha256": "29895204006aac7fdac90bf815d1da8ae3cb6d2a06b398b0f64b30df7f6c637a"
+    }
+  ]
+}

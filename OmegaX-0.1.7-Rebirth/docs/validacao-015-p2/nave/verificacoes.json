@@ -1,0 +1,27 @@
+{
+  "engine": "Godot4.7.2.stable.official.ed1daf0bf",
+  "ship_energy_test": {
+    "passed": 30,
+    "total": 30
+  },
+  "native_shader_compile_errors": false,
+  "three_fixed_nozzle_emitters": true,
+  "local_particle_count": 28,
+  "opaque_plumes_removed": true,
+  "all_energy_node_transforms_static": true,
+  "complete_level_yaw_rotation": true,
+  "glider_grips_preserved": {
+    "left": [
+      -0.32,
+      -0.27,
+      -0.02
+    ],
+    "right": [
+      0.32,
+      -0.27,
+      -0.02
+    ]
+  },
+  "root_cause": "PurpleThrusters merged nozzle lights and solid plume geometry, then scaled Z each render around the ship origin. This moved the outlets relative to the hull. Energy now animates only within shaders and native local-space particles.",
+  "android_ios_devices_tested": false
+}

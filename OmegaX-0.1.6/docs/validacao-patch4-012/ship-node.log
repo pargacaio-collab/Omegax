@@ -1,0 +1,10 @@
+✔ Patch4 automatic ejection uses the final safe land point before the ship leaves the coast (19.836894ms)
+✔ Patch4 empty ship follows the same unbroken route until beyond the visible horizon then despawns (14.438735ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.563651

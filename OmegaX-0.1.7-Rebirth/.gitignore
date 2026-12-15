@@ -1,0 +1,13 @@
+.godot/
+builds/*
+!builds/.gitkeep
+*.apk
+*.aab
+*.keystore
+*.jks
+export_credentials.cfg
+.DS_Store
+android/build/
+*.plano-launcher.bak
+__pycache__/
+server_backend/node_modules/

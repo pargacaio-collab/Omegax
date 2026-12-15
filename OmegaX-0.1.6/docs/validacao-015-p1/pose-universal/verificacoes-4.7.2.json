@@ -1,0 +1,24 @@
+{
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "presentation_idle_015_test": {
+    "passed": 55,
+    "total": 55
+  },
+  "animation_layers_015_test": {
+    "passed": 440,
+    "total": 440
+  },
+  "models_011_test": {
+    "passed": 124,
+    "total": 124
+  },
+  "actual_skin_icons_regenerated": 5,
+  "card_removed_from": [
+    "art/models/mr_shadow.glb",
+    "art/models/sources/mr_shadow.blend",
+    "tools/build_skins_015.py",
+    "scripts/skin_avatar.gd"
+  ],
+  "other_four_glbs_modified": false,
+  "capture_runtime_note": "OpenGL Compatibility / Mesa llvmpipe; native renders and rig tests do not measure Android FPS."
+}

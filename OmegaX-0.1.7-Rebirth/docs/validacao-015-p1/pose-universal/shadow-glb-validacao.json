@@ -1,0 +1,13 @@
+{
+  "glb_before_bytes": 393156,
+  "glb_after_bytes": 377660,
+  "card_vertices_removed": 185,
+  "card_triangles_removed": 129,
+  "retained_vertices": 4949,
+  "retained_triangles": 8630,
+  "retained_bones": 28,
+  "retained_vertex_normal_uv_color_joint_weight_index_inversebind_bytes_sha256": "404a95d16bc7cb084fdccb30b9d237c46cb9af41e94232f408f081153ec283f5",
+  "retained_binary_exact": true,
+  "bone_nodes_exact": true,
+  "skin_joints_and_inversebind_descriptor_exact": true
+}

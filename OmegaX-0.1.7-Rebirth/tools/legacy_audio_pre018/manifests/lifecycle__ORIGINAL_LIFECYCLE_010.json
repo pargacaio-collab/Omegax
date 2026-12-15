@@ -1,0 +1,104 @@
+{
+  "version": "0.1.5",
+  "author": "Omega X project original synthesis",
+  "source": "tools/generate_audio_015.py; original deterministic pressure, friction, resonator and oscillator synthesis; no sampled audio",
+  "format": "PCM signed 16-bit mono 22050 Hz",
+  "perceptual_review": "Not auditioned in this environment. Numerical PCM, loop, import and runtime tests do not establish subjective listening quality.",
+  "files": [
+    {
+      "file": "audio/lifecycle/death.wav",
+      "seconds": 0.9,
+      "sha256": "8b7025ed5273328181a3f4777442e4835947ca452eae325d45546d0339b0608f",
+      "previous_014_sha256": "7c2670ebb74922ab900e3ae7f17ff5ad620c2552da4e7571caf4c78849911950",
+      "bytes": 39734,
+      "layers": [
+        "soft mallet partials at 196.00 Hz",
+        "soft mallet partials at 146.83 Hz",
+        "soft mallet partials at 98.00 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -14.903,
+      "dc_offset": -3e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/lifecycle/downed.wav",
+      "seconds": 0.64,
+      "sha256": "0e5b9ffb30739e4976ca116cd71a9e7ae55c80d5c6f5b85b2b04546d6cee0a3a",
+      "previous_014_sha256": "52c85b138c4e8b7292a874c7f3593c6d71c211a04085098209f00cd0e22f0bd0",
+      "bytes": 28268,
+      "layers": [
+        "soft mallet partials at 220.00 Hz",
+        "soft mallet partials at 207.65 Hz",
+        "soft mallet partials at 164.81 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.417,
+      "dc_offset": 0.0,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/lifecycle/marker.wav",
+      "seconds": 0.24,
+      "sha256": "11a3697c9750a1ade7db873fa3d86f0fcba2b0e04a45655a3302f76ca3a00b9e",
+      "previous_014_sha256": "814197e0e9656db081cffab4e53d682ad221cce9a1979ada4882641fa3b73358",
+      "bytes": 10628,
+      "layers": [
+        "soft mallet partials at 1318.51 Hz",
+        "soft mallet partials at 1760.00 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.691,
+      "dc_offset": -9e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/lifecycle/revive.wav",
+      "seconds": 0.8,
+      "sha256": "1b4166ecc762d86f8e19cb19a3cab413ec3d15de10a643f97131a398347b5bdd",
+      "previous_014_sha256": "53e7126a004c0586a6d3d6cf87face61b06ae19f398996fdc46b7806444f5916",
+      "bytes": 35324,
+      "layers": [
+        "soft mallet partials at 329.63 Hz",
+        "soft mallet partials at 493.88 Hz",
+        "soft mallet partials at 659.25 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.901,
+      "dc_offset": 6e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    },
+    {
+      "file": "audio/lifecycle/spawn.wav",
+      "seconds": 0.7500226757369615,
+      "sha256": "f95550325d9f89486bcd7d82edb85e18b6cc6af1aeeefb39618ed690fb10d243",
+      "previous_014_sha256": "5f9bc4b4f044cea0f9bcd0c9a1fc82148d6176881c354c96d2296a7cd240ec85",
+      "bytes": 33120,
+      "layers": [
+        "soft mallet partials at 261.63 Hz",
+        "soft mallet partials at 392.00 Hz",
+        "soft mallet partials at 523.25 Hz",
+        "soft tactile onset"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -16.154,
+      "dc_offset": -1e-08,
+      "seam_delta": 0,
+      "category": "event cue"
+    }
+  ],
+  "complete_manifest": "audio/ORIGINAL_SFX_015.json"
+}

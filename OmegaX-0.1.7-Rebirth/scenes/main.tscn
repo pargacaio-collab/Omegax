@@ -1,0 +1,112 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/camera_rig.tscn" id="3_camera"]
+[ext_resource type="Script" path="res://scripts/mobile_controls.gd" id="4_controls"]
+[ext_resource type="Texture2D" path="res://art/grass_ground.png" id="5_grass_texture"]
+[ext_resource type="Shader" path="res://art/grass_ground.gdshader" id="6_ground_shader"]
+[ext_resource type="Texture2D" path="res://art/grass_ground_normal.png" id="14_ground_normal"]
+[ext_resource type="Texture2D" path="res://art/cliff_rock.png" id="15_rock"]
+[ext_resource type="Texture2D" path="res://art/cliff_rock_normal.png" id="16_rock_normal"]
+[ext_resource type="Texture2D" path="res://art/noise_fbm_019.png" id="17_noise_fbm"]
+[ext_resource type="Script" path="res://scripts/grass_field.gd" id="7_grass_field"]
+[ext_resource type="Script" path="res://scripts/terrain.gd" id="8_terrain"]
+[ext_resource type="Script" path="res://scripts/forest.gd" id="9_forest"]
+[ext_resource type="Script" path="res://scripts/water_features.gd" id="10_water"]
+[ext_resource type="Script" path="res://scripts/atmosphere.gd" id="11_atmosphere"]
+[ext_resource type="Script" path="res://scripts/movement_audio.gd" id="12_audio"]
+[ext_resource type="Script" path="res://scripts/online_world.gd" id="13_online"]
+
+[sub_resource type="ProceduralSkyMaterial" id="CartoonSkyMaterial"]
+sky_top_color = Color(0.1, 0.34, 0.74, 1)
+sky_horizon_color = Color(0.67, 0.86, 0.98, 1)
+sky_curve = 0.22
+ground_bottom_color = Color(0.2, 0.39, 0.13, 1)
+ground_horizon_color = Color(0.67, 0.86, 0.98, 1)
+ground_curve = 0.08
+sun_angle_max = 4.0
+sun_curve = 0.12
+
+[sub_resource type="Sky" id="CartoonSky"]
+radiance_size = 2
+process_mode = 2
+sky_material = SubResource("CartoonSkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+background_color = Color(0.67, 0.86, 0.98, 1)
+sky = SubResource("CartoonSky")
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.83, 1, 1)
+ambient_light_energy = 0.55
+reflected_light_source = 1
+tonemap_mode = 0
+ssao_enabled = false
+ssil_enabled = false
+sdfgi_enabled = false
+glow_enabled = false
+fog_enabled = false
+
+[sub_resource type="ShaderMaterial" id="GroundMaterial"]
+shader = ExtResource("6_ground_shader")
+shader_parameter/grass_texture = ExtResource("5_grass_texture")
+shader_parameter/ground_normal = ExtResource("14_ground_normal")
+shader_parameter/rock_texture = ExtResource("15_rock")
+shader_parameter/rock_normal = ExtResource("16_rock_normal")
+shader_parameter/noise_fbm = ExtResource("17_noise_fbm")
+shader_parameter/tile_size = 6.0
+shader_parameter/macro_size = 48.0
+shader_parameter/world_offset = Vector2(0, 0)
+
+[node name="OmegaX" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1_main")
+terrain_material = SubResource("GroundMaterial")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -32, 0)
+light_color = Color(1, 0.91, 0.76, 1)
+light_energy = 0.9
+shadow_enabled = false
+directional_shadow_max_distance = 0.0
+
+[node name="Terrain" type="Node3D" parent="."]
+script = ExtResource("8_terrain")
+
+[node name="Forest" type="Node3D" parent="."]
+script = ExtResource("9_forest")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="CameraRig" parent="." instance=ExtResource("3_camera")]
+
+[node name="Grass" type="Node3D" parent="."]
+script = ExtResource("7_grass_field")
+
+[node name="Water" type="Node3D" parent="."]
+script = ExtResource("10_water")
+
+[node name="Atmosphere" type="Node3D" parent="."]
+script = ExtResource("11_atmosphere")
+
+[node name="MovementAudio" type="Node" parent="."]
+script = ExtResource("12_audio")
+
+[node name="OnlineWorld" type="Node3D" parent="."]
+script = ExtResource("13_online")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="MobileControls" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_controls")

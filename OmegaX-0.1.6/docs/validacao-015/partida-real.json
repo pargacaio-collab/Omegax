@@ -1,0 +1,64 @@
+{
+	"alive": 1,
+	"damage": 3742,
+	"elapsed": 330.700000000007,
+	"finished": true,
+	"indoor_opened": 8,
+	"initial_chests": 50,
+	"kills": 23,
+	"landed": 26,
+	"opened": 35,
+	"pickups": 146,
+	"result": {
+		"eliminated": true,
+		"eliminated_at": 200.099999999993,
+		"elimination_id": "br_738699747_0_2519050270:2",
+		"elimination_position": [
+			-275.788696289062,
+			106.073677062988,
+			-226.661865234375
+		],
+		"finished": true,
+		"global_finished": true,
+		"killer_id": 0,
+		"killer_nick": "",
+		"kills": 0,
+		"match_id": "br_738699747_0_2519050270",
+		"mode": "battle_royale",
+		"placement": 6,
+		"reason": "last_survivor",
+		"rewards": {
+			"already_credited_xp": 0,
+			"final_wave_xp": 0,
+			"kill_xp": 0,
+			"placement_xp": 252,
+			"survival_xp": 40,
+			"total_xp": 292,
+			"victory_xp": 0,
+			"wave_xp": 0,
+			"xp": 292
+		},
+		"survival_seconds": 200.099999999993,
+		"total": 26,
+		"victory": false,
+		"winner_ids": [
+			100013
+		],
+		"won": false,
+		"xp": 292
+	},
+	"shots": 358,
+	"survivors": [
+		{
+			"ammo": 2,
+			"flight": "ground",
+			"goal_id": 196,
+			"goal_kind": "drop",
+			"health": 100,
+			"id": 100013,
+			"position": "(103.5901, 11.81146, -52.17051)",
+			"stuck": 0.0,
+			"weapon": "smg"
+		}
+	]
+}

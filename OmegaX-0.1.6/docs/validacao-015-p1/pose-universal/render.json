@@ -1,0 +1,15 @@
+{
+	"adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+	"all_five_actual_glbs": true,
+	"animation": "presentation_idle",
+	"cycle_seconds": 4.8,
+	"engine": "4.7.2-stable (official)",
+	"light_setup": "same as SkinPreview",
+	"limits": "Native OpenGL llvmpipe capture; visual evidence, not Android FPS measurement.",
+	"phases_seconds": [
+		1.2,
+		3.6
+	],
+	"renderer": "gl_compatibility",
+	"resolution": "1600x800"
+}

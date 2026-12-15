@@ -1,0 +1,29 @@
+{
+	"adapter": "",
+	"all_five_skins": true,
+	"avatars": 25,
+	"cpu_manual_25_actors": {
+		"consume": {
+			"max_ms": 2.887,
+			"mean_ms": 2.21774166666667,
+			"p95_ms": 2.436
+		},
+		"glide": {
+			"max_ms": 4.09,
+			"mean_ms": 2.25568333333333,
+			"p95_ms": 2.523
+		},
+		"idle": {
+			"max_ms": 2.3,
+			"mean_ms": 1.110675,
+			"p95_ms": 1.24
+		},
+		"run": {
+			"max_ms": 1.98,
+			"mean_ms": 1.00969166666667,
+			"p95_ms": 1.132
+		}
+	},
+	"creation_ms": 400.361,
+	"renderer": "gl_compatibility"
+}

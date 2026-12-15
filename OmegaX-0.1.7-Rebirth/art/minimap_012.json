@@ -1,0 +1,11 @@
+{
+	"format": 5,
+	"half_extent": 288.0,
+	"houses": 9,
+	"layout_signature": "d2636262e2079c9c17dc79825a9b880d232ca22793c0dec6c60c0d11de5d4c0f",
+	"pixel_sha256": "4cb8d8b32296589d48e0e4c76e40985f01ea9c729acc5bb59efbbe721b1628d8",
+	"props": 323,
+	"terrain_heights": 16641,
+	"texture_size": 512,
+	"trees": 725
+}

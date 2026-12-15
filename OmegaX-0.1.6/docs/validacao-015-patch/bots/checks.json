@@ -1,0 +1,15 @@
+{
+  "tests": [
+    "battle_runtime_012_test",
+    "bot_ai_014_test",
+    "bot_navigation_patch2_test",
+    "bot_recovery_014_test",
+    "bot_goal_patch3_test",
+    "bot_height_patch3_test",
+    "battle_stability_015_test",
+    "elimination_drops_015_test",
+    "battle_royale_012_test",
+    "bot_navigation_budget_015_test"
+  ],
+  "failed": []
+}

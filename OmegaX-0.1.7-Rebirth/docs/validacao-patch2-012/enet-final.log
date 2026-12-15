@@ -1,0 +1,4 @@
+{"checks": 11, "failures": 0, "markers": 1, "results": 1, "role": "host", "returncode": 0, "errors": []}
+{"checks": 20, "failures": 0, "markers": 1, "results": 1, "role": "alpha", "returncode": 0, "errors": []}
+{"checks": 9, "failures": 0, "markers": 0, "results": 1, "role": "bravo", "returncode": 0, "errors": []}
+Logs: /tmp/omega-x-enet-012-tjpevg1z

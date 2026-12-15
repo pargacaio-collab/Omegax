@@ -1,0 +1,29 @@
+{
+	"adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+	"all_five_skins": true,
+	"avatars": 25,
+	"cpu_manual_25_actors": {
+		"consume": {
+			"max_ms": 22.42,
+			"mean_ms": 2.56279166666667,
+			"p95_ms": 2.352
+		},
+		"glide": {
+			"max_ms": 22.073,
+			"mean_ms": 2.669,
+			"p95_ms": 2.282
+		},
+		"idle": {
+			"max_ms": 17.001,
+			"mean_ms": 1.3214,
+			"p95_ms": 1.138
+		},
+		"run": {
+			"max_ms": 17.132,
+			"mean_ms": 1.09575833333333,
+			"p95_ms": 1.045
+		}
+	},
+	"creation_ms": 468.528,
+	"renderer": "gl_compatibility"
+}

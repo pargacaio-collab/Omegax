@@ -1,0 +1,11 @@
+bots	phase	authority_p95_before_ms	authority_p95_patch_ms	authority_max_before_ms	authority_max_patch_ms	rays_p95_before	rays_p95_patch	heights_p95_before	heights_p95_patch	visible_bots_before	visible_bots_patch	draw_calls_mean_before	draw_calls_mean_patch	frame_mean_before_ms_llvmpipe	frame_mean_patch_ms_llvmpipe
+0	ship	2.053	1.708	2.299	1.796	0	0	0	0	0	0	186.25	190.472	122.741	71.255
+0	fall	2.464	1.669	2.577	2.278	2	2	2	1	0	0	248.0	251.0	101.925	67.787
+0	glide	2.314	1.981	5.161	2.313	2	2	2	1	0	0	264.0	269.0	103.818	70.092
+0	ground	2.018	1.696	2.225	3.59	0	0	0	0	0	0	327.0	336.0	92.802	90.869
+0	glide_groundbots	2.053	1.722	31.016	32.588	2	2	2	1	0	0	264.0	269.0	103.239	78.993
+25	ship	8.654	3.54	9.365	4.805	0	0	0	0	0	0	259.0	262.0	172.815	96.928
+25	fall	7.833	4.099	16.354	4.188	52	52	52	26	9	9	259.5	263.0	91.277	57.993
+25	glide	7.566	3.989	8.237	4.082	52	52	52	26	9	9	307.083	306.306	114.285	67.452
+25	ground	64.44	8.177	75.047	8.191	2718	319	933	117	0	0	327.111	334.0	145.392	82.017
+25	glide_groundbots	134.118	8.232	192.336	9.052	5043	300	1696	115	0	0	262.0	267.0	166.704	66.914

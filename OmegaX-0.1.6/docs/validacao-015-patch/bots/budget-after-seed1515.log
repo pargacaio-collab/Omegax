@@ -1,0 +1,5 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+BOT_BUDGET015 {"baseline":false,"bots":25,"cache":true,"chests":46,"drops":73,"heights_max":120,"heights_p95":90,"max_ms":7.213,"max_nav_jobs":5,"max_nav_samples":79,"max_step":0.597808599472046,"mean_ms":3.157285,"moved_bots":25,"nav_jobs_finished":73,"nav_max_wait":0.5,"nav_work_max_usec":2025,"nav_work_p95_usec":1398,"navigation_queries":74,"p50_ms":2.989,"p95_ms":5.324,"p99_ms":6.727,"rays_max":347,"rays_p95":236,"room_p95":0.065,"rules_p95":5.224,"safe_p95":64,"seed":1515,"stage_p95":0.141,"ticks":200,"wall_crossings":0}
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2663)

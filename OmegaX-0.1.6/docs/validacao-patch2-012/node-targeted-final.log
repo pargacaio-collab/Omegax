@@ -1,0 +1,19 @@
+✔ casas rotacionadas sustentam jogadores e rampas sem alterar o chão externo (0.949476ms)
+✔ paredes orientadas bloqueiam tiros, sem fechar uma abertura que está livre (0.492861ms)
+✔ raio dentro da parede e raio paralelo mantêm resultados finitos (0.157156ms)
+✔ frontão triangular bloqueia sua face e preserva os cantos vazios (0.556085ms)
+✔ exportação 0.0.9 conserva metros, relevo completo e props da partida (27.368087ms)
+✔ pontos de zumbis exportados ficam fora dos interiores e dos props sólidos (4.724436ms)
+✔ Patch2 bots traverse all nine actual house doors in both directions without wall crossing or teleport (713.625628ms)
+✔ Patch2 locomotion continues between brain ticks and elevated visual waypoints cannot trap bots (1.881366ms)
+✔ Patch2 bot resource decisions retain valid targets and safe patrol never exits the future circle (1.734045ms)
+✔ Patch2 accepted reload has one real spatial event for spectators and rejected repeat stays silent (1.523849ms)
+✔ Patch2 flight velocity shares smooth acceleration and brake, and explicit empty forest stays empty (0.235253ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 779.375996

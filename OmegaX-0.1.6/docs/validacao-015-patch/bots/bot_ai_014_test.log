@@ -1,0 +1,31 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+
+PASS Armed bot actually picks compatible reserve ammunition
+PASS Armed bot collects and starts a real shield
+PASS Shield duration completes and consumes inventory
+PASS Mini shield is used before the large shield
+PASS Mini shield respects 50 cap before large shield
+PASS Large shield raises the actual remaining shield to 100
+PASS Medkit actually heals after its duration and is consumed
+PASS Empty weapon requests normal timed reload
+PASS Reload consumes only seven real reserve rounds
+PASS Full backpack swaps its depleted weaker gun for a legendary weapon
+PASS The inventory authority leaves the replaced gun as a genuine ground drop
+PASS A real upgrade with spare slots drops the weaker gun and keeps two firearms
+PASS Selected depleted-gun replacement keeps its real magazine after the next decision
+PASS Equal-distance weapon choices rank actual catalog rarity
+PASS A newly seen opponent receives the configured reaction delay
+PASS Bot combat fires a real registry shot, spends ammunition and damages its visible opponent
+PASS Grenade combat throws a real stage projectile and consumes one carried grenade
+PASS A gunshot behind the bot starts investigation without an unseen combat target
+PASS A single heard shot does not track a hidden moving enemy
+PASS FOV excludes a silent opponent behind the bot
+PASS FOV sees an unobstructed opponent ahead
+PASS Solid cover blocks visual acquisition
+PASS Low health holds one reachable cover destination between decisions
+PASS Bot stays at reached cover after the opponent leaves sight
+PASS Safe bot starts its owned medical consumable
+PASS Storm cancels healing and sets a walking escape without relocation
+PASS The actual match creates all four deterministic personality profiles
+PASS Explorer seeks a farther real chest while an armed aggressive bot keeps its smaller loot radius
+Bot AI 0.1.5: 28/28

@@ -1,0 +1,4 @@
+{"checks": 15, "explosion": true, "failures": 0, "markers": 3, "projectile": true, "role": "host", "shield_hit": true, "returncode": 0, "errors": []}
+{"checks": 26, "explosion": true, "failures": 0, "markers": 3, "projectile": true, "role": "alpha", "shield_hit": true, "returncode": 0, "errors": []}
+{"checks": 11, "explosion": true, "failures": 0, "markers": 0, "projectile": true, "role": "bravo", "shield_hit": true, "returncode": 0, "errors": []}
+Logs: /tmp/omega-x-enet-011-c_wf5y_a

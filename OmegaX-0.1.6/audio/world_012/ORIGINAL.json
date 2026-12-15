@@ -1,0 +1,117 @@
+{
+  "version": "0.1.5",
+  "author": "Omega X project original synthesis",
+  "source": "tools/generate_audio_015.py; original deterministic pressure, friction, resonator and oscillator synthesis; no sampled audio",
+  "format": "PCM signed 16-bit mono 22050 Hz",
+  "perceptual_review": "Not auditioned in this environment. Numerical PCM, loop, import and runtime tests do not establish subjective listening quality.",
+  "files": [
+    {
+      "file": "audio/world_012/air_wind.wav",
+      "seconds": 2.96,
+      "sha256": "d81231058b68ffc191c6f9b9eac189073754e7d7e22215ae0f797f0e477e1fef",
+      "previous_014_sha256": "0730820bc5c7419f29c4f08536e17ea0624e0858258b5343ad7735f147c72964",
+      "bytes": 130580,
+      "layers": [
+        "periodic wide air turbulence",
+        "slow gust envelope",
+        "low air pressure"
+      ],
+      "loop": true,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -14.747,
+      "dc_offset": -3e-08,
+      "seam_delta": 0,
+      "category": "ambient loop"
+    },
+    {
+      "file": "audio/world_012/fig_fire.wav",
+      "seconds": 2.96,
+      "sha256": "5f3aa2946499cb8fd3f966a7afb3f07418474f092d9f646e63584dee8fc38529",
+      "previous_014_sha256": "ae0ab76075df808fcb505dbcd55ce20a5539d3be266d09938eb783db0efa30ea",
+      "bytes": 130580,
+      "layers": [
+        "dry twig crackle",
+        "filtered combustion breath"
+      ],
+      "loop": true,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -14.801,
+      "dc_offset": 4e-08,
+      "seam_delta": 0,
+      "category": "ambient loop"
+    },
+    {
+      "file": "audio/world_012/glider_deploy.wav",
+      "seconds": 0.66,
+      "sha256": "9092c4bb3d13710360a749f5ecb5800f9c78cf579d2c7ea7ed15e6aca86278ac",
+      "previous_014_sha256": "01232fdbb68e3688b907cf5a83360308a8f935dbdb845b6385da0174934e49d9",
+      "bytes": 29150,
+      "layers": [
+        "harness or category sized equipment latch",
+        "canopy opening fabric",
+        "tensioned frame and action lock"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.548,
+      "dc_offset": 1.41e-06,
+      "seam_delta": 0,
+      "category": "equipment mechanism"
+    },
+    {
+      "file": "audio/world_012/ocean_waves.wav",
+      "seconds": 2.96,
+      "sha256": "119f911f5c4ba221774bdf7c5a3344bffe5be54f102d9a2b5ae0c4d6c9daf5b2",
+      "previous_014_sha256": "8c0bb95e84964ffa4019c06b9a332215d63599dcd78db0e1075fff7d317975d9",
+      "bytes": 130580,
+      "layers": [
+        "periodic breaking surf envelope",
+        "wide filtered sea foam",
+        "low shore wash"
+      ],
+      "loop": true,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -14.772,
+      "dc_offset": -5e-08,
+      "seam_delta": 0,
+      "category": "ambient loop"
+    },
+    {
+      "file": "audio/world_012/rock_step.wav",
+      "seconds": 0.26,
+      "sha256": "73936c86f756ed6bdee56c3c6984ce67932c05b5ed6faee55f0703deef3d2d9b",
+      "previous_014_sha256": "4d166b193c62299c58e7d386696fd8f37c3f2606f3604e37249d16a0e41da347",
+      "bytes": 11510,
+      "layers": [
+        "heel or body contact pressure",
+        "rock friction and resonance",
+        "toe and loose grain contact"
+      ],
+      "loop": false,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -18.425,
+      "dc_offset": -5.3e-07,
+      "seam_delta": 0,
+      "category": "movement rock"
+    },
+    {
+      "file": "audio/world_012/ship_engine.wav",
+      "seconds": 2.96,
+      "sha256": "f9b42fca897d6f351f866cfaa0d3566e1779f2ec69a18dca875e508d38dfda7b",
+      "previous_014_sha256": "5e006ac586352ab38492b68587772925628896f3cde5f25d2f346bac0e0601aa",
+      "bytes": 130580,
+      "layers": [
+        "three low rotor harmonics",
+        "periodic exhaust turbulence",
+        "five Hz rotor flutter"
+      ],
+      "loop": true,
+      "peak_dbfs": -3.35,
+      "rms_dbfs": -10.765,
+      "dc_offset": -4e-08,
+      "seam_delta": 0,
+      "category": "ambient loop"
+    }
+  ],
+  "complete_manifest": "audio/ORIGINAL_SFX_015.json"
+}

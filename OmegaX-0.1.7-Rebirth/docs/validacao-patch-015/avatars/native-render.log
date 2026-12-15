@@ -1,0 +1,6 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+{"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","all_five_skins":true,"avatars":25,"cpu_manual_25_actors":{"consume":{"max_ms":32.449,"mean_ms":1.70633333333333,"p95_ms":1.466},"glide":{"max_ms":33.247,"mean_ms":2.05439166666667,"p95_ms":1.409},"idle":{"max_ms":32.726,"mean_ms":1.288525,"p95_ms":0.906},"run":{"max_ms":31.596,"mean_ms":1.26431666666667,"p95_ms":0.844}},"creation_ms":82.006,"limits":"Direct CPU animation/compositor timings for25 actual weighted actors, all5skins; not full-game frame times or AndroidFPS. Native captures use same previewlight setup; host contention affects results.","renderer":"gl_compatibility"}

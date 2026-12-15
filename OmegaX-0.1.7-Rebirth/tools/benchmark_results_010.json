@@ -1,0 +1,944 @@
+{
+  "date_utc": "2026-11-13",
+  "method": "Sequential same-window OpenGL Compatibility, llvmpipe software renderer, real lobby-to-game transition; 1280x720;30 warmup +12 frames per case; VSync off/frame cap0; fixed player path/day9; minimap completed before measurement. No concurrent Godot/Blender/tests.",
+  "limitations": [
+    "Linux software GPU on2CPUcore quota; not an Android FPS prediction.",
+    "12 samples per case: p95 equals maximum, insufficient for stable hitch-rate claims.",
+    "Exploration scene with one local player, completed map and actual effects; no remote clients or active zombie AI load.",
+    "Memory is Godot MEMORY_STATIC, not total app RAM or GPU memory.",
+    "Historic008 baseline used an earlier date and direct scene entry; timing ratios against it are not valid.",
+    "Warmup hides first-use loading in010 as intended; scene_ready_ms includes that work, not just resource loading."
+  ],
+  "comparison": [
+    {
+      "profile": "balanced",
+      "case": "idle",
+      "draw_calls_009": 1237.0,
+      "draw_calls_010": 343.0,
+      "draw_calls_reduction_percent": 72.27162489894907,
+      "frame_p50_ms_009": 129.925,
+      "frame_p50_ms_010": 123.923,
+      "frame_p95_ms_009": 167.214,
+      "frame_p95_ms_010": 160.245
+    },
+    {
+      "profile": "balanced",
+      "case": "travel",
+      "draw_calls_009": 1209.16666666667,
+      "draw_calls_010": 315.083333333333,
+      "draw_calls_reduction_percent": 73.9421088904205,
+      "frame_p50_ms_009": 131.345,
+      "frame_p50_ms_010": 120.7,
+      "frame_p95_ms_009": 162.832,
+      "frame_p95_ms_010": 157.104
+    },
+    {
+      "profile": "balanced",
+      "case": "vfx",
+      "draw_calls_009": 1293.58333333333,
+      "draw_calls_010": 333.5,
+      "draw_calls_reduction_percent": 74.21890098563415,
+      "frame_p50_ms_009": 138.316,
+      "frame_p50_ms_010": 121.262,
+      "frame_p95_ms_009": 501.479,
+      "frame_p95_ms_010": 201.823
+    },
+    {
+      "profile": "ultra",
+      "case": "idle",
+      "draw_calls_009": 1761.0,
+      "draw_calls_010": 767.0,
+      "draw_calls_reduction_percent": 56.44520159000568,
+      "frame_p50_ms_009": 810.62,
+      "frame_p50_ms_010": 802.485,
+      "frame_p95_ms_009": 873.156,
+      "frame_p95_ms_010": 918.533
+    },
+    {
+      "profile": "ultra",
+      "case": "travel",
+      "draw_calls_009": 1712.91666666667,
+      "draw_calls_010": 720.5,
+      "draw_calls_reduction_percent": 57.93724154706892,
+      "frame_p50_ms_009": 960.207,
+      "frame_p50_ms_010": 954.856,
+      "frame_p95_ms_009": 1052.931,
+      "frame_p95_ms_010": 1201.784
+    },
+    {
+      "profile": "ultra",
+      "case": "vfx",
+      "draw_calls_009": 1820.83333333333,
+      "draw_calls_010": 760.833333333333,
+      "draw_calls_reduction_percent": 58.21510297482831,
+      "frame_p50_ms_009": 967.272,
+      "frame_p50_ms_010": 996.944,
+      "frame_p95_ms_009": 1495.02,
+      "frame_p95_ms_010": 1086.276
+    }
+  ],
+  "raw_runs": [
+    {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "cases": [
+        {
+          "case": "idle",
+          "draw_calls": {
+            "max": 1237.0,
+            "mean": 1237.0,
+            "p50": 1237.0,
+            "p95": 1237.0
+          },
+          "frame_ms": {
+            "max": 167.214,
+            "mean": 137.813583333333,
+            "p50": 129.925,
+            "p95": 167.214
+          },
+          "physics_ms": {
+            "max": 1.246,
+            "mean": 0.518333333333333,
+            "p50": 0.418,
+            "p95": 1.246
+          },
+          "primitives": {
+            "max": 125364.0,
+            "mean": 125364.0,
+            "p50": 125364.0,
+            "p95": 125364.0
+          },
+          "process_ms": {
+            "max": 168.503,
+            "mean": 162.341833333333,
+            "p50": 158.409,
+            "p95": 168.503
+          },
+          "render_objects": {
+            "max": 1687.0,
+            "mean": 1687.0,
+            "p50": 1687.0,
+            "p95": 1687.0
+          },
+          "static_memory_mib": {
+            "max": 74.2908277511597,
+            "mean": 74.2899433771769,
+            "p50": 74.290186882019,
+            "p95": 74.2908277511597
+          }
+        },
+        {
+          "case": "travel",
+          "draw_calls": {
+            "max": 1237.0,
+            "mean": 1209.16666666667,
+            "p50": 1210.0,
+            "p95": 1237.0
+          },
+          "frame_ms": {
+            "max": 162.832,
+            "mean": 138.995416666667,
+            "p50": 131.345,
+            "p95": 162.832
+          },
+          "physics_ms": {
+            "max": 4.397,
+            "mean": 2.8215,
+            "p50": 4.397,
+            "p95": 4.397
+          },
+          "primitives": {
+            "max": 129898.0,
+            "mean": 122039.833333333,
+            "p50": 123756.0,
+            "p95": 129898.0
+          },
+          "process_ms": {
+            "max": 165.227,
+            "mean": 161.36,
+            "p50": 165.227,
+            "p95": 165.227
+          },
+          "render_objects": {
+            "max": 1687.0,
+            "mean": 1659.16666666667,
+            "p50": 1660.0,
+            "p95": 1687.0
+          },
+          "static_memory_mib": {
+            "max": 74.9365034103394,
+            "mean": 74.6715068817139,
+            "p50": 74.7302770614624,
+            "p95": 74.9365034103394
+          }
+        },
+        {
+          "case": "vfx",
+          "draw_calls": {
+            "max": 1296.0,
+            "mean": 1293.58333333333,
+            "p50": 1293.0,
+            "p95": 1296.0
+          },
+          "frame_ms": {
+            "max": 501.479,
+            "mean": 165.152416666667,
+            "p50": 138.316,
+            "p95": 501.479
+          },
+          "physics_ms": {
+            "max": 10.227,
+            "mean": 5.30766666666667,
+            "p50": 4.397,
+            "p95": 10.227
+          },
+          "primitives": {
+            "max": 115747.0,
+            "mean": 113907.333333333,
+            "p50": 113365.0,
+            "p95": 115747.0
+          },
+          "process_ms": {
+            "max": 487.506,
+            "mean": 295.367416666667,
+            "p50": 158.231,
+            "p95": 487.506
+          },
+          "render_objects": {
+            "max": 1746.0,
+            "mean": 1743.58333333333,
+            "p50": 1743.0,
+            "p95": 1746.0
+          },
+          "static_memory_mib": {
+            "max": 76.0518894195557,
+            "mean": 76.0494464238485,
+            "p50": 76.0509815216064,
+            "p95": 76.0518894195557
+          }
+        }
+      ],
+      "daytime": 9.0,
+      "entered_via_lobby": true,
+      "frame_cap": 0,
+      "godot": "4.6.3-stable (official)",
+      "grass_quality": 1,
+      "limits": "Linux development PC/software renderer; not Android FPS. Actual scene and current effects are retained.",
+      "minimap_bake_ms": 201.761,
+      "minimap_bake_scheduling": "Development harness completes map before warmup; normal game remains incremental.",
+      "profile": "balanced",
+      "renderer": "gl_compatibility",
+      "sample_frames_per_case": 12,
+      "scene_ready_ms": 13895.184,
+      "startup_frame_ms": {
+        "max": 187.416,
+        "mean": 140.3507,
+        "p50": 133.981,
+        "p95": 186.441
+      },
+      "tree": {
+        "active_subviewports": 0,
+        "audio_players": 17,
+        "internal_processing_nodes": 1,
+        "lobby_nodes": [],
+        "local_avatar_including_weapon": {
+          "active_subviewports": 0,
+          "audio_players": 2,
+          "internal_processing_nodes": 1,
+          "lobby_nodes": [],
+          "mesh_instances": 37,
+          "mesh_surfaces": 64,
+          "nodes": 68,
+          "physics_nodes": 0,
+          "processing_nodes": 2,
+          "shadow_meshes": 0,
+          "subviewports": 0
+        },
+        "mesh_instances": 690,
+        "mesh_surfaces": 789,
+        "nodes": 2357,
+        "orphan_nodes": 0.0,
+        "physics_nodes": 4,
+        "processing_nodes": 14,
+        "shadow_meshes": 0,
+        "subviewports": 0
+      },
+      "tree_before_match": {
+        "active_subviewports": 1,
+        "audio_players": 2,
+        "internal_processing_nodes": 3,
+        "lobby_nodes": [
+          "/root/Launcher",
+          "/root/Launcher/@Node@2",
+          "/root/Launcher/@MarginContainer@6/@VBoxContainer@7/@Control@21/Page_play/@HBoxContainer@22/@VBoxContainer@33/@Control@35",
+          "/root/Launcher/@MarginContainer@6/@VBoxContainer@7/@Control@21/Page_play/@HBoxContainer@22/@VBoxContainer@33/@Control@35/@SubViewportContainer@36/SkinPreviewViewport",
+          "/root/Launcher/@MarginContainer@6/@VBoxContainer@7/@Control@21/Page_play/@HBoxContainer@22/@VBoxContainer@33/@Control@35/@SubViewportContainer@36/SkinPreviewViewport/@Node3D@37/PreviewAvatar",
+          "/root/Launcher/@MarginContainer@6/@VBoxContainer@7/@Control@21/Page_locker/@HBoxContainer@57/@VBoxContainer@58/@Control@60",
+          "/root/Launcher/@MarginContainer@6/@VBoxContainer@7/@Control@21/Page_locker/@HBoxContainer@57/@VBoxContainer@58/@Control@60/@SubViewportContainer@61/SkinPreviewViewport",
+          "/root/Launcher/@MarginContainer@6/@VBoxContainer@7/@Control@21/Page_locker/@HBoxContainer@57/@VBoxContainer@58/@Control@60/@SubViewportContainer@61/SkinPreviewViewport/@Node3D@62/PreviewAvatar"
+        ],
+        "mesh_instances": 38,
+        "mesh_surfaces": 92,
+        "nodes": 292,
+        "orphan_nodes": 0.0,
+        "physics_nodes": 0,
+        "processing_nodes": 7,
+        "shadow_meshes": 38,
+        "subviewports": 2
+      },
+      "version": "0.0.9",
+      "view_distance": 220,
+      "viewport": [
+        1280,
+        720
+      ],
+      "vsync": "disabled",
+      "warmup_frames": 30,
+      "project": "/workspace/Omega-X-0.0.9"
+    },
+    {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "cases": [
+        {
+          "case": "idle",
+          "draw_calls": {
+            "max": 1761.0,
+            "mean": 1761.0,
+            "p50": 1761.0,
+            "p95": 1761.0
+          },
+          "frame_ms": {
+            "max": 873.156,
+            "mean": 813.434166666667,
+            "p50": 810.62,
+            "p95": 873.156
+          },
+          "physics_ms": {
+            "max": 1.272,
+            "mean": 0.467333333333333,
+            "p50": 0.318,
+            "p95": 1.272
+          },
+          "primitives": {
+            "max": 352103.0,
+            "mean": 352103.0,
+            "p50": 352103.0,
+            "p95": 352103.0
+          },
+          "process_ms": {
+            "max": 870.685,
+            "mean": 811.133416666667,
+            "p50": 809.303,
+            "p95": 870.685
+          },
+          "render_objects": {
+            "max": 2211.0,
+            "mean": 2211.0,
+            "p50": 2211.0,
+            "p95": 2211.0
+          },
+          "static_memory_mib": {
+            "max": 78.2306575775146,
+            "mean": 78.2297732035319,
+            "p50": 78.230016708374,
+            "p95": 78.2306575775146
+          }
+        },
+        {
+          "case": "travel",
+          "draw_calls": {
+            "max": 1761.0,
+            "mean": 1712.91666666667,
+            "p50": 1704.0,
+            "p95": 1761.0
+          },
+          "frame_ms": {
+            "max": 1052.931,
+            "mean": 929.162,
+            "p50": 960.207,
+            "p95": 1052.931
+          },
+          "physics_ms": {
+            "max": 38.274,
+            "mean": 14.3358333333333,
+            "p50": 7.164,
+            "p95": 38.274
+          },
+          "primitives": {
+            "max": 409145.0,
+            "mean": 374408.583333333,
+            "p50": 369833.0,
+            "p95": 409145.0
+          },
+          "process_ms": {
+            "max": 972.296,
+            "mean": 876.374166666667,
+            "p50": 898.505,
+            "p95": 972.296
+          },
+          "render_objects": {
+            "max": 2211.0,
+            "mean": 2162.91666666667,
+            "p50": 2154.0,
+            "p95": 2211.0
+          },
+          "static_memory_mib": {
+            "max": 80.4339685440063,
+            "mean": 79.5317172209422,
+            "p50": 79.5111141204834,
+            "p95": 80.4339685440063
+          }
+        },
+        {
+          "case": "vfx",
+          "draw_calls": {
+            "max": 1829.0,
+            "mean": 1820.83333333333,
+            "p50": 1829.0,
+            "p95": 1829.0
+          },
+          "frame_ms": {
+            "max": 1495.02,
+            "mean": 1011.40516666667,
+            "p50": 967.272,
+            "p95": 1495.02
+          },
+          "physics_ms": {
+            "max": 26.496,
+            "mean": 4.08875,
+            "p50": 1.076,
+            "p95": 26.496
+          },
+          "primitives": {
+            "max": 434957.0,
+            "mean": 433282.583333333,
+            "p50": 434957.0,
+            "p95": 434957.0
+          },
+          "process_ms": {
+            "max": 1474.967,
+            "mean": 1012.62283333333,
+            "p50": 970.09,
+            "p95": 1474.967
+          },
+          "render_objects": {
+            "max": 2279.0,
+            "mean": 2270.83333333333,
+            "p50": 2279.0,
+            "p95": 2279.0
+          },
+          "static_memory_mib": {
+            "max": 81.2214517593384,
+            "mean": 81.0391861597697,
+            "p50": 81.0222635269165,
+            "p95": 81.2214517593384
+          }
+        }
+      ],
+      "daytime": 9.0,
+      "entered_via_lobby": true,
+      "frame_cap": 0,
+      "godot": "4.6.3-stable (official)",
+      "grass_quality": 5,
+      "limits": "Linux development PC/software renderer; not Android FPS. Actual scene and current effects are retained.",
+      "minimap_bake_ms": 207.692,
+      "minimap_bake_scheduling": "Development harness completes map before warmup; normal game remains incremental.",
+      "profile": "ultra",
+      "renderer": "gl_compatibility",
+      "sample_frames_per_case": 12,
+      "scene_ready_ms": 18789.456,
+      "startup_frame_ms": {
+        "max": 864.6,
+        "mean": 815.1344,
+        "p50": 815.163,
+        "p95": 862.834
+      },
+      "tree": {
+        "active_subviewports": 0,
+        "audio_players": 17,
+        "internal_processing_nodes": 1,
+        "lobby_nodes": [],
+        "local_avatar_including_weapon": {
+          "active_subviewports": 0,
+          "audio_players": 2,
+          "internal_processing_nodes": 1,
+          "lobby_nodes": [],
+          "mesh_instances": 37,
+          "mesh_surfaces": 64,
+          "nodes": 68,
+          "physics_nodes": 0,
+          "processing_nodes": 2,
+          "shadow_meshes": 36,
+          "subviewports": 0
+        },
+        "mesh_instances": 690,
+        "mesh_surfaces": 789,
+        "nodes": 2565,
+        "orphan_nodes": 0.0,
+        "physics_nodes": 4,
+        "processing_nodes": 14,
+        "shadow_meshes": 439,
+        "subviewports": 0
+      },
+      "tree_before_match": {
+        "active_subviewports": 1,
+        "audio_players": 2,
+        "internal_processing_nodes": 3,
+        "lobby_nodes": [
+          "/root/Launcher",
+          "/root/Launcher/@Node@2",
+          "/root/Launcher/@MarginContainer@6/@VBoxContainer@7/@Control@21/Page_play/@HBoxContainer@22/@VBoxContainer@33/@Control@35",
+          "/root/Launcher/@MarginContainer@6/@VBoxContainer@7/@Control@21/Page_play/@HBoxContainer@22/@VBoxContainer@33/@Control@35/@SubViewportContainer@36/SkinPreviewViewport",
+          "/root/Launcher/@MarginContainer@6/@VBoxContainer@7/@Control@21/Page_play/@HBoxContainer@22/@VBoxContainer@33/@Control@35/@SubViewportContainer@36/SkinPreviewViewport/@Node3D@37/PreviewAvatar",
+          "/root/Launcher/@MarginContainer@6/@VBoxContainer@7/@Control@21/Page_locker/@HBoxContainer@57/@VBoxContainer@58/@Control@60",
+          "/root/Launcher/@MarginContainer@6/@VBoxContainer@7/@Control@21/Page_locker/@HBoxContainer@57/@VBoxContainer@58/@Control@60/@SubViewportContainer@61/SkinPreviewViewport",
+          "/root/Launcher/@MarginContainer@6/@VBoxContainer@7/@Control@21/Page_locker/@HBoxContainer@57/@VBoxContainer@58/@Control@60/@SubViewportContainer@61/SkinPreviewViewport/@Node3D@62/PreviewAvatar"
+        ],
+        "mesh_instances": 38,
+        "mesh_surfaces": 92,
+        "nodes": 292,
+        "orphan_nodes": 0.0,
+        "physics_nodes": 0,
+        "processing_nodes": 7,
+        "shadow_meshes": 38,
+        "subviewports": 2
+      },
+      "version": "0.0.9",
+      "view_distance": 480,
+      "viewport": [
+        1280,
+        720
+      ],
+      "vsync": "disabled",
+      "warmup_frames": 30,
+      "project": "/workspace/Omega-X-0.0.9"
+    },
+    {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "cases": [
+        {
+          "case": "idle",
+          "draw_calls": {
+            "max": 343.0,
+            "mean": 343.0,
+            "p50": 343.0,
+            "p95": 343.0
+          },
+          "frame_ms": {
+            "max": 160.245,
+            "mean": 131.846333333333,
+            "p50": 123.923,
+            "p95": 160.245
+          },
+          "physics_ms": {
+            "max": 4.131,
+            "mean": 1.777,
+            "p50": 0.6,
+            "p95": 4.131
+          },
+          "primitives": {
+            "max": 70004.0,
+            "mean": 70004.0,
+            "p50": 70004.0,
+            "p95": 70004.0
+          },
+          "process_ms": {
+            "max": 157.63,
+            "mean": 147.515333333333,
+            "p50": 142.458,
+            "p95": 157.63
+          },
+          "render_objects": {
+            "max": 777.0,
+            "mean": 777.0,
+            "p50": 777.0,
+            "p95": 777.0
+          },
+          "static_memory_mib": {
+            "max": 76.4225988388062,
+            "mean": 76.4217144648234,
+            "p50": 76.4219579696655,
+            "p95": 76.4225988388062
+          }
+        },
+        {
+          "case": "travel",
+          "draw_calls": {
+            "max": 343.0,
+            "mean": 315.083333333333,
+            "p50": 316.0,
+            "p95": 343.0
+          },
+          "frame_ms": {
+            "max": 157.104,
+            "mean": 130.669,
+            "p50": 120.7,
+            "p95": 157.104
+          },
+          "physics_ms": {
+            "max": 5.045,
+            "mean": 4.7745,
+            "p50": 4.982,
+            "p95": 5.045
+          },
+          "primitives": {
+            "max": 74460.0,
+            "mean": 66549.5,
+            "p50": 68176.0,
+            "p95": 74460.0
+          },
+          "process_ms": {
+            "max": 157.63,
+            "mean": 152.647583333333,
+            "p50": 151.285,
+            "p95": 157.63
+          },
+          "render_objects": {
+            "max": 777.0,
+            "mean": 749.083333333333,
+            "p50": 750.0,
+            "p95": 777.0
+          },
+          "static_memory_mib": {
+            "max": 77.0682744979858,
+            "mean": 76.8032779693604,
+            "p50": 76.8620481491089,
+            "p95": 77.0682744979858
+          }
+        },
+        {
+          "case": "vfx",
+          "draw_calls": {
+            "max": 336.0,
+            "mean": 333.5,
+            "p50": 333.0,
+            "p95": 336.0
+          },
+          "frame_ms": {
+            "max": 201.823,
+            "mean": 132.676416666667,
+            "p50": 121.262,
+            "p95": 201.823
+          },
+          "physics_ms": {
+            "max": 5.045,
+            "mean": 4.66208333333333,
+            "p50": 5.045,
+            "p95": 5.045
+          },
+          "primitives": {
+            "max": 60545.0,
+            "mean": 58586.0,
+            "p50": 58005.0,
+            "p95": 60545.0
+          },
+          "process_ms": {
+            "max": 148.601,
+            "mean": 148.23725,
+            "p50": 148.601,
+            "p95": 148.601
+          },
+          "render_objects": {
+            "max": 770.0,
+            "mean": 767.5,
+            "p50": 767.0,
+            "p95": 770.0
+          },
+          "static_memory_mib": {
+            "max": 77.1381597518921,
+            "mean": 77.1373046239217,
+            "p50": 77.1375188827515,
+            "p95": 77.1381597518921
+          }
+        }
+      ],
+      "daytime": 9.0,
+      "entered_via_lobby": true,
+      "frame_cap": 0,
+      "godot": "4.6.3-stable (official)",
+      "grass_quality": 1,
+      "limits": "Linux development PC/software renderer; not Android FPS. Actual scene and current effects are retained.",
+      "minimap_bake_ms": 226.861,
+      "minimap_bake_scheduling": "Development harness completes map before warmup; normal game remains incremental.",
+      "profile": "balanced",
+      "renderer": "gl_compatibility",
+      "sample_frames_per_case": 12,
+      "scene_ready_ms": 14143.385,
+      "startup_frame_ms": {
+        "max": 217.033,
+        "mean": 125.742,
+        "p50": 117.902,
+        "p95": 147.653
+      },
+      "tree": {
+        "active_subviewports": 0,
+        "audio_players": 17,
+        "internal_processing_nodes": 0,
+        "lobby_nodes": [],
+        "local_avatar_including_weapon": {
+          "active_subviewports": 0,
+          "audio_players": 2,
+          "internal_processing_nodes": 0,
+          "lobby_nodes": [],
+          "mesh_instances": 39,
+          "mesh_surfaces": 39,
+          "nodes": 71,
+          "physics_nodes": 0,
+          "processing_nodes": 2,
+          "shadow_meshes": 0,
+          "subviewports": 0
+        },
+        "mesh_instances": 548,
+        "mesh_surfaces": 620,
+        "nodes": 2230,
+        "orphan_nodes": 0.0,
+        "physics_nodes": 4,
+        "processing_nodes": 19,
+        "shadow_meshes": 0,
+        "subviewports": 0
+      },
+      "tree_before_match": {
+        "active_subviewports": 1,
+        "audio_players": 2,
+        "internal_processing_nodes": 1,
+        "lobby_nodes": [
+          "/root/Launcher",
+          "/root/Launcher/@Node@2",
+          "/root/Launcher/@MarginContainer@6/@VBoxContainer@7/@Control@21/Page_play/@HBoxContainer@22/@VBoxContainer@29/@Control@31/SharedCosmeticPreview",
+          "/root/Launcher/@MarginContainer@6/@VBoxContainer@7/@Control@21/Page_play/@HBoxContainer@22/@VBoxContainer@29/@Control@31/SharedCosmeticPreview/@SubViewportContainer@32/SkinPreviewViewport",
+          "/root/Launcher/@MarginContainer@6/@VBoxContainer@7/@Control@21/Page_play/@HBoxContainer@22/@VBoxContainer@29/@Control@31/SharedCosmeticPreview/@SubViewportContainer@32/SkinPreviewViewport/@Node3D@33/PreviewAvatar"
+        ],
+        "mesh_instances": 21,
+        "mesh_surfaces": 21,
+        "nodes": 281,
+        "orphan_nodes": 0.0,
+        "physics_nodes": 0,
+        "processing_nodes": 3,
+        "shadow_meshes": 21,
+        "subviewports": 1
+      },
+      "version": "0.1.0",
+      "view_distance": 220,
+      "viewport": [
+        1280,
+        720
+      ],
+      "vsync": "disabled",
+      "warmup_frames": 30,
+      "project": "/workspace/Omega-X-0.1.0"
+    },
+    {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "cases": [
+        {
+          "case": "idle",
+          "draw_calls": {
+            "max": 767.0,
+            "mean": 767.0,
+            "p50": 767.0,
+            "p95": 767.0
+          },
+          "frame_ms": {
+            "max": 918.533,
+            "mean": 809.399333333333,
+            "p50": 802.485,
+            "p95": 918.533
+          },
+          "physics_ms": {
+            "max": 0.99,
+            "mean": 0.43325,
+            "p50": 0.402,
+            "p95": 0.99
+          },
+          "primitives": {
+            "max": 296431.0,
+            "mean": 296431.0,
+            "p50": 296431.0,
+            "p95": 296431.0
+          },
+          "process_ms": {
+            "max": 917.191,
+            "mean": 814.499333333333,
+            "p50": 812.21,
+            "p95": 917.191
+          },
+          "render_objects": {
+            "max": 1201.0,
+            "mean": 1201.0,
+            "p50": 1201.0,
+            "p95": 1201.0
+          },
+          "static_memory_mib": {
+            "max": 80.4572353363037,
+            "mean": 80.456350962321,
+            "p50": 80.4565944671631,
+            "p95": 80.4572353363037
+          }
+        },
+        {
+          "case": "travel",
+          "draw_calls": {
+            "max": 767.0,
+            "mean": 720.5,
+            "p50": 717.0,
+            "p95": 767.0
+          },
+          "frame_ms": {
+            "max": 1201.784,
+            "mean": 952.800583333333,
+            "p50": 954.856,
+            "p95": 1201.784
+          },
+          "physics_ms": {
+            "max": 34.949,
+            "mean": 14.38625,
+            "p50": 7.167,
+            "p95": 34.949
+          },
+          "primitives": {
+            "max": 354825.0,
+            "mean": 318653.416666667,
+            "p50": 314548.0,
+            "p95": 354825.0
+          },
+          "process_ms": {
+            "max": 967.968,
+            "mean": 889.403166666667,
+            "p50": 910.449,
+            "p95": 967.968
+          },
+          "render_objects": {
+            "max": 1201.0,
+            "mean": 1154.5,
+            "p50": 1151.0,
+            "p95": 1201.0
+          },
+          "static_memory_mib": {
+            "max": 82.6605463027954,
+            "mean": 81.7582949797312,
+            "p50": 81.7376918792725,
+            "p95": 82.6605463027954
+          }
+        },
+        {
+          "case": "vfx",
+          "draw_calls": {
+            "max": 769.0,
+            "mean": 760.833333333333,
+            "p50": 769.0,
+            "p95": 769.0
+          },
+          "frame_ms": {
+            "max": 1086.276,
+            "mean": 997.34575,
+            "p50": 996.944,
+            "p95": 1086.276
+          },
+          "physics_ms": {
+            "max": 52.048,
+            "mean": 9.69675,
+            "p50": 1.387,
+            "p95": 52.048
+          },
+          "primitives": {
+            "max": 373269.0,
+            "mean": 371949.583333333,
+            "p50": 373269.0,
+            "p95": 373269.0
+          },
+          "process_ms": {
+            "max": 1120.688,
+            "mean": 999.904666666667,
+            "p50": 1003.544,
+            "p95": 1120.688
+          },
+          "render_objects": {
+            "max": 1203.0,
+            "mean": 1194.83333333333,
+            "p50": 1203.0,
+            "p95": 1203.0
+          },
+          "static_memory_mib": {
+            "max": 82.4277286529541,
+            "mean": 82.2471736272176,
+            "p50": 82.2298107147217,
+            "p95": 82.4277286529541
+          }
+        }
+      ],
+      "daytime": 9.0,
+      "entered_via_lobby": true,
+      "frame_cap": 0,
+      "godot": "4.6.3-stable (official)",
+      "grass_quality": 5,
+      "limits": "Linux development PC/software renderer; not Android FPS. Actual scene and current effects are retained.",
+      "minimap_bake_ms": 235.717,
+      "minimap_bake_scheduling": "Development harness completes map before warmup; normal game remains incremental.",
+      "profile": "ultra",
+      "renderer": "gl_compatibility",
+      "sample_frames_per_case": 12,
+      "scene_ready_ms": 22938.424,
+      "startup_frame_ms": {
+        "max": 855.985,
+        "mean": 800.507866666667,
+        "p50": 801.176,
+        "p95": 844.324
+      },
+      "tree": {
+        "active_subviewports": 0,
+        "audio_players": 17,
+        "internal_processing_nodes": 0,
+        "lobby_nodes": [],
+        "local_avatar_including_weapon": {
+          "active_subviewports": 0,
+          "audio_players": 2,
+          "internal_processing_nodes": 0,
+          "lobby_nodes": [],
+          "mesh_instances": 39,
+          "mesh_surfaces": 39,
+          "nodes": 71,
+          "physics_nodes": 0,
+          "processing_nodes": 2,
+          "shadow_meshes": 38,
+          "subviewports": 0
+        },
+        "mesh_instances": 548,
+        "mesh_surfaces": 620,
+        "nodes": 2438,
+        "orphan_nodes": 0.0,
+        "physics_nodes": 4,
+        "processing_nodes": 13,
+        "shadow_meshes": 363,
+        "subviewports": 0
+      },
+      "tree_before_match": {
+        "active_subviewports": 1,
+        "audio_players": 2,
+        "internal_processing_nodes": 1,
+        "lobby_nodes": [
+          "/root/Launcher",
+          "/root/Launcher/@Node@2",
+          "/root/Launcher/@MarginContainer@6/@VBoxContainer@7/@Control@21/Page_play/@HBoxContainer@22/@VBoxContainer@29/@Control@31/SharedCosmeticPreview",
+          "/root/Launcher/@MarginContainer@6/@VBoxContainer@7/@Control@21/Page_play/@HBoxContainer@22/@VBoxContainer@29/@Control@31/SharedCosmeticPreview/@SubViewportContainer@32/SkinPreviewViewport",
+          "/root/Launcher/@MarginContainer@6/@VBoxContainer@7/@Control@21/Page_play/@HBoxContainer@22/@VBoxContainer@29/@Control@31/SharedCosmeticPreview/@SubViewportContainer@32/SkinPreviewViewport/@Node3D@33/PreviewAvatar"
+        ],
+        "mesh_instances": 21,
+        "mesh_surfaces": 21,
+        "nodes": 281,
+        "orphan_nodes": 0.0,
+        "physics_nodes": 0,
+        "processing_nodes": 3,
+        "shadow_meshes": 21,
+        "subviewports": 1
+      },
+      "version": "0.1.0",
+      "view_distance": 480,
+      "viewport": [
+        1280,
+        720
+      ],
+      "vsync": "disabled",
+      "warmup_frames": 30,
+      "project": "/workspace/Omega-X-0.1.0"
+    }
+  ]
+}

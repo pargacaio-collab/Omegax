@@ -1,0 +1,89 @@
+{
+  "version": "0.1.5-Patch",
+  "source": "tools/generate_wood_steps_015_patch.py; newly synthesized damped heel pressure, rubber sole friction and short floor contact; no old audio sampled",
+  "format": "PCM signed 16-bit mono 22050 Hz",
+  "files": [
+    {
+      "file": "audio/wood_step_1.wav",
+      "seconds": 0.17800453514739228,
+      "sha256": "7fda61b8c169e738aa1c010e69a3b044480043ebf5072788ea79ad673efb8dc5",
+      "previous_014_sha256": "ec7f10e6a9e3ec2f207d5bfc67920d38cfbcef502e656a72bc79978c98e9e6f2",
+      "bytes": 7894,
+      "layers": [
+        "rounded low heel pressure",
+        "filtered rubber sole friction",
+        "brief damped timber floor body"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.583,
+      "rms_dbfs": -20.483,
+      "dc_offset": -5e-08,
+      "seam_delta": 0,
+      "category": "movement wood",
+      "previous_015_sha256": "06dacd85f67b0196a09f3d8f32dae91ea196b82717ba4601e53ef80a510c59fa",
+      "source": "tools/generate_wood_steps_015_patch.py; newly synthesized damped heel pressure, rubber sole friction and short floor contact; no old audio sampled"
+    },
+    {
+      "file": "audio/wood_step_2.wav",
+      "seconds": 0.18798185941043083,
+      "sha256": "f0fab7485b43715f0fa64b1f95c9b2c321e830e6df46fc1dd834d21b8f2cbbd1",
+      "previous_014_sha256": "6e341a7edb51ba8cf99eeeba2d5c8327d373236c628d8e087947a2bd6973fd6e",
+      "bytes": 8334,
+      "layers": [
+        "rounded low heel pressure",
+        "filtered rubber sole friction",
+        "brief damped timber floor body"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.583,
+      "rms_dbfs": -21.765,
+      "dc_offset": 5e-08,
+      "seam_delta": 0,
+      "category": "movement wood",
+      "previous_015_sha256": "2a683ffbfe61856e4d73903a2b2f5e58dafa186f787a211f9fa2571477a55e96",
+      "source": "tools/generate_wood_steps_015_patch.py; newly synthesized damped heel pressure, rubber sole friction and short floor contact; no old audio sampled"
+    },
+    {
+      "file": "audio/wood_step_3.wav",
+      "seconds": 0.1980045351473923,
+      "sha256": "b724ef37c8e51d4d28505a1beb4c9822706301a583caddb75d797adb557e6bc9",
+      "previous_014_sha256": "42b3fc0df20e6777720d55f36e8d59d6790279c6f19330c13b5a3b725c9f483a",
+      "bytes": 8776,
+      "layers": [
+        "rounded low heel pressure",
+        "filtered rubber sole friction",
+        "brief damped timber floor body"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.583,
+      "rms_dbfs": -19.034,
+      "dc_offset": 8e-08,
+      "seam_delta": 0,
+      "category": "movement wood",
+      "previous_015_sha256": "a33082f40c1fafd5c80265fd57ffd502139277540112f0cb128c54cbf52f31ec",
+      "source": "tools/generate_wood_steps_015_patch.py; newly synthesized damped heel pressure, rubber sole friction and short floor contact; no old audio sampled"
+    },
+    {
+      "file": "audio/wood_step_4.wav",
+      "seconds": 0.20798185941043085,
+      "sha256": "843e1f3055cc2fe9a1196d457bb946a252a4562e3edbb2d5b7984d7d8b791d51",
+      "previous_014_sha256": null,
+      "previous_015_sha256": null,
+      "bytes": 9216,
+      "layers": [
+        "rounded low heel pressure",
+        "filtered rubber sole friction",
+        "brief damped timber floor body"
+      ],
+      "loop": false,
+      "peak_dbfs": -4.583,
+      "rms_dbfs": -22.007,
+      "dc_offset": -9e-08,
+      "seam_delta": 0,
+      "category": "movement wood",
+      "source": "tools/generate_wood_steps_015_patch.py; newly synthesized damped heel pressure, rubber sole friction and short floor contact; no old audio sampled"
+    }
+  ],
+  "scope": "Only wood_step_1..4.wav written by this generator; subsequent water patch has separate manifest; unrelated audio unchanged",
+  "listening": "No subjective audition performed in this environment"
+}

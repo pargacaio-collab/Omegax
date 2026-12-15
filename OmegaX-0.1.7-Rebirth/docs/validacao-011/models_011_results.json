@@ -1,0 +1,33 @@
+{
+  "version": "0.1.1",
+  "skins": [
+    "mr_shadow",
+    "tuneco",
+    "martin",
+    "kuro",
+    "maino"
+  ],
+  "new_tests": {
+    "passed": 124,
+    "total": 124,
+    "log": "omega011-model-tests-final.log"
+  },
+  "migrated_regression": {
+    "passed": 53,
+    "total": 53,
+    "log": "omega011-model-legacy-final.log"
+  },
+  "actual_renderer": "Godot4.6.3 OpenGL Compatibility, Mesa llvmpipe",
+  "captures": [
+    "five-back.png",
+    "five-disco.png",
+    "five-side.png",
+    "kuro-maino-face.png",
+    "five-front.png",
+    "five-drink.png",
+    "five-crouch.png",
+    "five-run.png"
+  ],
+  "review": "Front/back/side, actual run/crouch/disco and drink poses inspected; open eye regions, contiguous Maino shoulders and closed sleeves.",
+  "limits": "Development captures and rig tests do not establish physical Android FPS or performance under32players."
+}

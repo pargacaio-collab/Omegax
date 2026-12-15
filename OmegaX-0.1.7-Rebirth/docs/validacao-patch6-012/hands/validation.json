@@ -1,0 +1,57 @@
+{
+  "scope": "First-person hands and arm anatomy; all five existing skins and six existing weapon types",
+  "changes": [
+    "Six-ring elliptical forearm profile: 0.128m muscle width tapering to 0.064m wrist width",
+    "Separate wrist, offset palm, four fingers with two segments each, and two-segment thumb",
+    "Distinct trigger, underside support and horizontal melee grip",
+    "Per-instance existing skin materials retained",
+    "Viewmodel depth moved from -0.37m to -0.55m hip and -0.34m to -0.52m ADS so trigger hand is visible; sight x/y alignment preserved"
+  ],
+  "tests": [
+    {
+      "script": "tests/view_hands_patch6_test.gd",
+      "passed": 716,
+      "checks": 716
+    },
+    {
+      "script": "tests/weapon_model_test.gd",
+      "passed": 145,
+      "checks": 145
+    },
+    {
+      "script": "tests/weapon_locomotion_006_test.gd",
+      "passed": 37,
+      "checks": 37
+    },
+    {
+      "script": "tests/loot_hands_feed_patch3_test.gd",
+      "passed": 36,
+      "checks": 36
+    }
+  ],
+  "total_passed": 934,
+  "total_checks": 934,
+  "capture_renderer": "OpenGL 4.5 Compatibility / Mesa llvmpipe LLVM 19.1.7",
+  "capture_size": [
+    1280,
+    720
+  ],
+  "captures": [
+    "kuro-rifle.png",
+    "kuro-shotgun.png",
+    "maino-heavy.png",
+    "maino-melee.png",
+    "maino-rifle-ads.png",
+    "maino-rifle.png",
+    "maino-shotgun.png",
+    "maino-smg.png",
+    "maino-sniper.png",
+    "martin-rifle.png",
+    "martin-shotgun.png",
+    "mr_shadow-rifle.png",
+    "mr_shadow-shotgun.png",
+    "tuneco-rifle.png",
+    "tuneco-shotgun.png"
+  ],
+  "capture_notes": "Actual rendered SimpleGun fixture with camera, directional light and reticle. Rifle and shotgun for each of five skins, maino remaining four weapon types, and rifle ADS. Maino rifle/melee and tuneco shotgun visually inspected."
+}

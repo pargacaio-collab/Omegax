@@ -1,0 +1,107 @@
+OMEGA X — ÁUDIO 0.1.9 — LICENÇAS E ORIGEM
+
+O banco tem 132 efeitos WAV PCM16 mono 44,1 kHz (manifesto: audio/SFX_018.json,
+campo "origin" em cada arquivo).
+
+86 efeitos são feitos a partir de gravações reais com licença CC0 1.0 (Creative
+Commons Zero) ou domínio público: armas (disparos, recargas, sem munição, sacar),
+passos, impactos, rangidos das casas, interface, itens, explosão, motor da nave,
+fogo e vozes dos zumbis. Na 0.1.9 (revisão) os disparos usam gravações próprias para
+cada arma (plinkfx + Warfork) e todos os sons passam por um corte de graves seguro para
+alto-falante de celular. CC0 / domínio público dispensa crédito e permite uso comercial,
+modificação e redistribuição. Os créditos abaixo são cortesia, não obrigação.
+
+Fontes (obtidas pela coleção pública github.com/Robj1925/free-sfx-library, que guarda a
+licença de cada pacote; cada arquivo é conferido por SHA-256 em
+tools/rebirth/audio019/sources_019.py):
+
+  * Ben Burnes — Bottle Plops. Domínio público (CC0). (1 arquivo)
+  * Ben Burnes — Fans and Drones. Domínio público (CC0). (1 arquivo)
+  * Ben Burnes — Micro Pack Organic Wooshes. Domínio público (CC0). (2 arquivos)
+  * Ben Burnes — Pill Bottles. Domínio público (CC0). (2 arquivos)
+  * Ben Burnes — Smol Mechanisms. Domínio público (CC0). (6 arquivos)
+  * Kenney — Impact Sounds (kenney.nl). CC0 1.0. (27 arquivos)
+  * Kenney — Interface Sounds (kenney.nl). CC0 1.0. (11 arquivos)
+  * Kenney — RPG Audio (kenney.nl). CC0 1.0. (16 arquivos)
+  * Kenney — Sci-fi Sounds (kenney.nl). CC0 1.0. (1 arquivo, 0.2.1)
+  * Pacote "100 CC0 SFX #2". CC0 1.0. (7 arquivos)
+  * Pacote "100 CC0 SFX". CC0 1.0. (2 arquivos)
+  * Pacote "25 CC0 bang/firework SFX". CC0 1.0. (2 arquivos)
+  * Pacote "40 CC0 water/splash/slime SFX". CC0 1.0. (15 arquivos)
+  * Pacote "50 CC0 sci-fi SFX". CC0 1.0. (1 arquivo)
+  * Pacote "80 CC0 creature SFX #2". CC0 1.0. (2 arquivos)
+  * Pacote "80 CC0 creature SFX". CC0 1.0. (4 arquivos)
+  * Red Eclipse — ambiências CC0. CC0 1.0. (1 arquivo)
+  * Team Forbidden — sons CC0 do jogo livre Warfork. CC0 1.0. (7 arquivos)
+  * plinkfx (github.com/maximilianfeix/plinkfx) — tiros gravados. CC0 1.0. (6 arquivos)
+  * sfx-kit (github.com/wyzowl/sfx-kit) — respingo e zíperes. CC0 1.0. (3 arquivos, 0.2.0)
+
+0.2.0: os passos na água agora usam gravação real de água em movimento (pacote
+"100 CC0 SFX #2", loops de água) com o baque do pé molhado e um respingo real baixo,
+no lugar do respingo agudo de "slime". Abrir/fechar o inventário passou a soar como
+mochila (zíper + couro/tecido) em vez do bipe de interface.
+
+0.2.1: o motor da nave deixou de usar a turbina/máquina industrial (achada "estrondosa")
+e virou um zumbido suave de nave (Kenney Sci-fi Sounds) com sopro de ar macio, sem grave
+pesado, e toca mais baixo no jogo.
+
+As gravações foram cortadas, mudadas de tom, combinadas em camadas, comprimidas e
+niveladas pelo gerador tools/rebirth/audio019/build.py (recriável: baixa as fontes,
+confere os hashes e gera os mesmos arquivos).
+
+Os outros 46 efeitos continuam com a síntese original do projeto
+(tools/rebirth/audio018): marcadores de acerto, confirmações de eliminação, eventos de
+partida, tempestade, vento, oceano, pássaros, insetos, deslizes, consumíveis de escudo e
+cura, XP. Nenhum som de outro jogo comercial foi usado.
+
+A música Clássica é composição original do projeto; o MP3 Omega X Remix foi fornecido
+pelo criador. Ambos estão preservados byte a byte (audio/menu/MUSICAS_011.json).
+
+A verificação automática (tests/test_audio_018.py) confere formato, hashes, níveis, finais
+sem corte e loops sem emenda. Ela não substitui ouvir no celular.
+
+----------------------------------------------------------------------
+HISTÓRICO (texto das versões 0.1.5–0.1.8, mantido como registro):
+
+OMEGA X — AUDIO 0.1.5
+
+Copyright (c) 2026 Project X. Todos os direitos reservados.
+
+O banco atual contém 133 WAVs PCM16 mono (4.114.690 bytes): 122 a 22050 Hz
+e 11 a 44100 Hz. Os caminhos foram preservados. As seis vozes originais
+dos zumbis foram restauradas; as demais revisões são sínteses próprias do projeto.
+Patch: quatro passos de madeira novos, sem reaproveitar os WAVs anteriores;
+quatro passos de água também foram substituídos por novos impactos e splashes
+de água rasa. As duas músicas permanecem byte a byte como na versão base;
+as revisões de SFX estão discriminadas no manifesto por arquivo. O Patch 4 acrescenta confirmações originais de 0,76 s e 0,82 s,
+com impacto de pressão, ressonâncias metálicas e energia ascendente, produzidas
+por tools/build_elimination_audio_015.py, sem amostras externas.
+Geradores dos passos: tools/generate_wood_steps_015_patch.py e
+tools/generate_water_steps_015_patch.py. Nenhuma gravação externa ou amostra de outro
+jogo foi usada. Gerador: tools/generate_audio_015.py (Python 3/numpy).
+Manifesto completo, camadas, métricas PCM e hashes antes/depois:
+audio/ORIGINAL_SFX_015.json. A checagem usa --check.
+
+A música Clássica permanece a composição original do projeto. O MP3 Omega X
+Remix foi fornecido pelo criador e não é atribuído ao gerador. Ambos os arquivos
+de música são preservados byte a byte da 0.1.4; origem e hashes históricos:
+audio/menu/MUSICAS_011.json. As músicas não são efeitos substituídos.
+
+A síntese de zumbis é não verbal, sem voz de pessoa identificável. Pássaros e
+insetos são timbres sintéticos estilizados. A validação automática verifica PCM,
+recursos e eventos; audição subjetiva em fones/celular não foi realizada neste
+ambiente e permanece uma verificação de qualidade separada.
+
+HOTFIX — ZUMBIS
+As seis vozes originais de idle/dano/morte foram restauradas byte a byte da
+0.1.4 (mesmos arquivos desde a 0.0.9), por solicitação do criador. Elas são
+exceção à renovação geral anterior e permanecem preservadas pelo gerador.
+
+HOTFIX — ARMAS E TROCA
+Sniper, escopeta, faca e os seis equipamentos de armas receberam novos WAVs
+de pressão e atrito aperiódicos, sem as notas/chirps do gerador genérico.
+Fonte reproduzível: tools/build_weapon_hotfix_015.py (44100 Hz, PCM16 mono).
+Não foram usadas gravações nem amostras externas. A verificação numérica e de
+reprodução não substitui avaliação subjetiva em fones ou no celular.
+
+Hotfix 2 — sniper: composição original de estalo balístico, corpo curto, reflexos externos e ferrolho; tools/build_weapon_hotfix_015.py. Sem amostras de Fortnite ou de terceiros.
