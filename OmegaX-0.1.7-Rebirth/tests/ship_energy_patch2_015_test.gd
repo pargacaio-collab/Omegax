@@ -28,7 +28,7 @@ func run() -> void:
 	check(flight.ship.get_node("AngularTitaniumHull").mesh == second.get_node("AngularTitaniumHull").mesh, "Ship hull geometry remains shared")
 	var local_poses := {}
 	var particle_count := 0
-	for label in ["EngineLeft", "EngineRight", "EngineCenter"]:
+	for label in Models.ENGINE_SOCKETS:
 		var socket: Node3D = flight.ship.get_node("PurpleThrusters/" + label)
 		local_poses[label] = socket.transform
 		check(socket.position.is_equal_approx(socket.get_meta("nozzle_local_position")), label + ": fixed outlet is placed in local coordinates")
@@ -38,8 +38,8 @@ func run() -> void:
 		check(sparks.local_coords and sparks.gravity == Vector3.ZERO, label + ": native particles move within the attached engine coordinate system")
 		particle_count += sparks.amount
 		check(sparks.color_ramp.get_color(sparks.color_ramp.get_point_count() - 1).a < 0.001, label + ": sparks fade fully instead of ending as white orbs")
-		check(not socket.get_node("NozzleLight").shadow_enabled and socket.get_node("NozzleLight").omni_range <= 3.41, label + ": local energy light is bounded and shadowless")
-	check(particle_count == 28, "All three engines use only 28 particles")
+		check(not socket.get_node("NozzleLight").shadow_enabled and socket.get_node("NozzleLight").omni_range <= 9.0, label + ": local energy light is bounded and shadowless")
+	check(Models.ENGINE_SOCKETS.size() == 5 and particle_count <= 50, "All five transport engines stay within a 50-particle budget")
 	flight._ship_target = Vector3(12, 90, -55)
 	flight._route_start = flight._ship_target
 	flight._route_end = Vector3(-200, 90, -200)

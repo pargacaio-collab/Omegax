@@ -1,8 +1,17 @@
-# Omega X — ALPHA 0.2.3
+# Omega X — ALPHA 0.2.4
 
-Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.2.3, código 43. Abra `project.godot` e aguarde a importação.
+Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.2.4, código 44. Abra `project.godot` e aguarde a importação.
 
 Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
+
+## Novidades da 0.2.4 (modelos)
+
+- **Nave de transporte nova e maior:** 48 m de comprimento (antes ~20 m), casco de passageiros com 28 janelas acesas, cabine elevada, asas enflechadas com flaps, derivas duplas, rampa de carga e cinco turbinas roxas (quatro sob as asas, ocas, com hélice visível, e o motor principal na cauda). O jato roxo ganhou "diamantes" de choque e núcleo quente perto do bocal. A câmera da nave foi afastada para mostrar a nave inteira.
+- **Zumbis refeitos (comum e corrompido, o mesmo corpo):** crânio facetado com sobrancelha, órbitas fundas e olhos acesos, mandíbula caída com dentes, camisa rasgada com farrapos, costelas expostas, cinto, mãos com garras, joelhos e cotovelos articulados, calça rasgada e sapatos. Andar arrastado (cada um manca de um lado e inclina a cabeça de um jeito) e golpe alternado com as garras. O corrompido usa a paleta roxa e tem cristais saindo das costas e do ombro.
+- **Locais do mapa com acabamento:** Laboratório, Bunker, Armazéns, Usina, Posto de Observação e Floresta Corrompida ganharam rodapé, quinas, cornija, platibanda, molduras de janelas, letreiros, postes de luz, móveis, prateleiras, tubulações, treliças, passarela, cabos, sacos de areia de verdade, telhado de duas águas, runas acesas e veios roxos no chão. Só visual: colisões, obstáculos e baús continuam iguais.
+- **Casas comuns:** almofadas, cadeiras, louça, cobertor, criado-mudo com abajur, armário de cozinha, fogão, quadro e estante com livros.
+- **Mais leve:** os móveis de dentro das casas só são desenhados a menos de 55 m (de longe a casa desenha menos triângulos que antes), e a montagem das construções no carregamento deixou de copiar a malha inteira a cada peça.
+- Detalhes em `docs/RELATORIO-0.2.4.md`.
 
 ## Novidades da 0.2.3 (correções)
 
@@ -129,7 +138,7 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
   - `python3 tests/test_online.py` (WebSocket);
   - `python3 tests/test_lan_integration.py` (UDP + ENet).
 - **Áudio:** `python3 -m unittest tests.test_audio_018`.
-- Resultados da 0.2.3: `docs/RELATORIO-0.2.3.md` (anteriores: `docs/RELATORIO-0.2.2.md`, `docs/RELATORIO-0.2.1.md`, `docs/RELATORIO-0.1.8.md`).
+- Resultados da 0.2.4: `docs/RELATORIO-0.2.4.md` (anteriores: `docs/RELATORIO-0.2.3.md`, `docs/RELATORIO-0.2.2.md`, `docs/RELATORIO-0.2.1.md`, `docs/RELATORIO-0.1.8.md`).
 
 ## Limites honestos
 

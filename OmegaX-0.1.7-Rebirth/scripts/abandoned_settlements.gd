@@ -43,6 +43,14 @@ var _box_arrays: Array
 var _buffers: Dictionary = {}
 var _built := false
 var _triangle_count := 0
+## 0.2.4: móveis e objetos de dentro das casas ficam numa malha própria que só
+## aparece de perto (INTERIOR_DISTANCE): de longe não se vê pela janela e a GPU
+## deixa de desenhá-los. As colisões continuam iguais.
+const INTERIOR_DISTANCE := 55.0
+var _interior_triangle_count := 0
+var _detail_pass := false
+var _detail_buffers: Dictionary = {}
+var _interior_visuals: Array[MeshInstance3D] = []
 var _collision_count := 0
 var _quality := "balanced"
 var _visuals: Array[MeshInstance3D] = []
@@ -229,6 +237,11 @@ func get_triangle_count() -> int:
 	return _triangle_count
 
 
+## Triângulos dos interiores, desenhados só a menos de INTERIOR_DISTANCE metros.
+func get_interior_triangle_count() -> int:
+	return _interior_triangle_count
+
+
 func get_collision_shape_count() -> int:
 	return _collision_count
 
@@ -364,8 +377,10 @@ func _prepare_materials() -> void:
 
 func _build_building(site: Dictionary, footprint: Vector2, style: int, number: int) -> void:
 	_buffers.clear()
+	_detail_buffers.clear()
 	for key in MATERIAL_KEYS:
 		_buffers[key] = {"vertices": PackedVector3Array(), "normals": PackedVector3Array(), "indices": PackedInt32Array(), "uvs": PackedVector2Array(), "colors": PackedColorArray()}
+		_detail_buffers[key] = {"vertices": PackedVector3Array(), "normals": PackedVector3Array(), "indices": PackedInt32Array(), "uvs": PackedVector2Array(), "colors": PackedColorArray()}
 	_palette = {"facade": PAINTS[number % PAINTS.size()], "roof": ROOFS_021[number % ROOFS_021.size()],
 		"stone": Color(0.66, 0.60, 0.54), "trim": Color(0.97, 0.95, 0.89), "wood": Color(0.62, 0.43, 0.25),
 		"glass": Color(0.35, 0.65, 0.85, 0.34), "metal": Color(0.20, 0.23, 0.28), "cloth": Color(0.34, 0.50, 0.66), "dark": Color(0.13, 0.17, 0.20)}
@@ -465,6 +480,30 @@ func _build_building(site: Dictionary, footprint: Vector2, style: int, number: i
 	visual.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	group.add_child(visual)
 	_visuals.append(visual)
+	var interior_mesh := ArrayMesh.new()
+	for key in MATERIAL_KEYS:
+		var buffer: Dictionary = _detail_buffers[key]
+		if (buffer.vertices as PackedVector3Array).is_empty():
+			continue
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = buffer.vertices
+		arrays[Mesh.ARRAY_NORMAL] = buffer.normals
+		arrays[Mesh.ARRAY_INDEX] = buffer.indices
+		arrays[Mesh.ARRAY_TEX_UV] = buffer.uvs
+		arrays[Mesh.ARRAY_COLOR] = buffer.colors
+		interior_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		interior_mesh.surface_set_material(interior_mesh.get_surface_count() - 1, _materials[key])
+		_interior_triangle_count += (buffer.indices as PackedInt32Array).size() / 3
+	if interior_mesh.get_surface_count() > 0:
+		var interior := MeshInstance3D.new()
+		interior.name = "InteriorVisual"
+		interior.mesh = interior_mesh
+		interior.visibility_range_end = INTERIOR_DISTANCE
+		interior.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		interior.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		group.add_child(interior)
+		_interior_visuals.append(interior)
 	_make_aerial_proxy(group,footprint,wall_height,pitch,number)
 	# Warm interior lighting is only enabled in the high graphics profiles.
 	var lamp := OmniLight3D.new()
@@ -589,6 +628,7 @@ func _make_interior(body: StaticBody3D, size: Vector2, height: float, number: in
 	_part(body, "RoomPartition", Vector3(right_width, height - 0.10, 0.14), Vector3(opening_right + right_width * 0.5, (height - 0.10) * 0.5, partition_z), "facade", true)
 	_part(body, "InteriorLintel", Vector3(opening_right - opening_left, height - 2.23, 0.15), Vector3((opening_right + opening_left) * 0.5, (height + 2.23) * 0.5, partition_z), "trim", true)
 	# Furnished rooms retain broad routes from porch to the rear bedroom.
+	_detail_pass = true
 	var sofa := Vector3(-size.x * 0.31, 0, -size.y * 0.18)
 	_part(body, "SofaSeat", Vector3(1.84, 0.44, 0.83), sofa + Vector3.UP * 0.32, "cloth", true)
 	_part(body, "SofaBack", Vector3(1.84, 0.87, 0.18), sofa + Vector3(0, 0.64, 0.37), "cloth", true)
@@ -611,8 +651,58 @@ func _make_interior(body: StaticBody3D, size: Vector2, height: float, number: in
 	for drawer in 3:
 		_part(body, "CabinetHandle", Vector3(0.29, 0.045, 0.06), kitchen + Vector3(float(drawer) * 0.62 - 0.62, 0.23, -0.37), "metal")
 	_part(body, "Sink", Vector3(0.66, 0.026, 0.42), kitchen + Vector3(0.39, 0.55, 0), "metal")
+	_furnish_024(body, size, height, number, partition_z, left_width, opening_right, right_width, sofa, table, bed, kitchen)
 	_part(body, "LampShade", Vector3(0.42, 0.25, 0.42), Vector3(0, 2.67, -0.6), "trim")
 	_part(body, "LampStem", Vector3(0.05, maxf(height - 2.8, 0.05), 0.05), Vector3(0, (height + 2.8) * 0.5, -0.6), "metal")
+	_detail_pass = false
+
+
+## 0.2.4: detalhes só visuais (sem colisão nem obstáculo): almofadas, cadeiras,
+## louça, cobertor, criado-mudo, armário alto, fogão, quadro e estante com livros.
+func _furnish_024(body: StaticBody3D, size: Vector2, height: float, number: int, partition_z: float, left_width: float,
+		opening_right: float, right_width: float, sofa: Vector3, table: Vector3, bed: Vector3, kitchen: Vector3) -> void:
+	var accent := [Color(0.80, 0.36, 0.30), Color(0.30, 0.52, 0.72), Color(0.42, 0.62, 0.36), Color(0.86, 0.68, 0.30)]
+	var tone: Color = accent[number % accent.size()]
+	for side in [-1.0, 1.0]:
+		_part(body, "Cushion", Vector3(0.62, 0.42, 0.16), sofa + Vector3(side * 0.48, 0.74, 0.22), "cloth", false, false, Vector3(-0.2, 0, side * 0.08), tone)
+	for side in [-1.0, 1.0]:
+		var chair := table + Vector3(0, 0, side * 0.78)
+		_part(body, "ChairSeat", Vector3(0.46, 0.06, 0.44), chair + Vector3.UP * 0.47, "wood")
+		_part(body, "ChairBack", Vector3(0.46, 0.52, 0.06), chair + Vector3(0, 0.76, side * 0.2), "wood")
+		for x in [-0.19, 0.19]:
+			for z in [-0.17, 0.17]:
+				_part(body, "ChairLeg", Vector3(0.05, 0.45, 0.05), chair + Vector3(x, 0.22, z), "wood")
+	for plate in [-0.35, 0.35]:
+		_part(body, "Plate", Vector3(0.26, 0.02, 0.26), table + Vector3(plate, 0.84, 0.1), "trim", false, false, Vector3.ZERO, Color(0.92, 0.92, 0.88))
+	_part(body, "Vase", Vector3(0.14, 0.28, 0.14), table + Vector3(0, 0.97, -0.18), "glass", false, false, Vector3.ZERO, Color(0.55, 0.75, 0.8))
+	_part(body, "Flower", Vector3(0.18, 0.12, 0.18), table + Vector3(0, 1.17, -0.18), "cloth", false, false, Vector3.ZERO, tone.lightened(0.2))
+	_part(body, "Blanket", Vector3(1.66, 0.06, 1.3), bed + Vector3(0, 0.6, -0.32), "cloth", false, false, Vector3.ZERO, tone.darkened(0.1))
+	_part(body, "BlanketFold", Vector3(1.66, 0.08, 0.2), bed + Vector3(0, 0.63, 0.3), "trim")
+	var nightstand := bed + Vector3(-1.2, 0, 0.75)
+	_part(body, "Nightstand", Vector3(0.5, 0.55, 0.45), nightstand + Vector3.UP * 0.28, "wood")
+	_part(body, "NightstandKnob", Vector3(0.06, 0.06, 0.04), nightstand + Vector3(0, 0.38, -0.24), "metal")
+	_part(body, "BedLampBase", Vector3(0.14, 0.24, 0.14), nightstand + Vector3(0, 0.68, 0), "metal")
+	_part(body, "BedLampShade", Vector3(0.3, 0.22, 0.3), nightstand + Vector3(0, 0.88, 0), "trim", false, false, Vector3.ZERO, Color(0.98, 0.9, 0.7))
+	_part(body, "WallCabinet", Vector3(2.0, 0.62, 0.36), kitchen + Vector3(0, 1.42, 0.16), "facade")
+	for door in 3:
+		_part(body, "WallCabinetHandle", Vector3(0.05, 0.16, 0.04), kitchen + Vector3(float(door) * 0.62 - 0.4, 1.3, -0.04), "metal")
+	_part(body, "Stove", Vector3(0.62, 0.03, 0.5), kitchen + Vector3(-0.55, 0.555, 0), "dark")
+	for burner in [Vector2(-0.14, -0.11), Vector2(0.14, -0.11), Vector2(-0.14, 0.11), Vector2(0.14, 0.11)]:
+		_part(body, "Burner", Vector3(0.16, 0.02, 0.16), kitchen + Vector3(-0.55 + burner.x, 0.58, burner.y), "metal")
+	_part(body, "Faucet", Vector3(0.05, 0.28, 0.05), kitchen + Vector3(0.39, 0.68, 0.2), "metal")
+	_part(body, "FaucetSpout", Vector3(0.05, 0.05, 0.22), kitchen + Vector3(0.39, 0.8, 0.11), "metal")
+	# Quadro na divisória (lado da sala) e estante com livros do outro lado.
+	var picture := Vector3(-size.x * 0.5 + left_width * 0.5, 1.65, partition_z - 0.09)
+	_part(body, "PictureFrame", Vector3(1.0, 0.72, 0.04), picture, "wood")
+	_part(body, "PictureCanvas", Vector3(0.86, 0.58, 0.02), picture + Vector3(0, 0, -0.02), "cloth", false, false, Vector3.ZERO, accent[(number + 1) % accent.size()].lightened(0.15))
+	_part(body, "PictureSun", Vector3(0.18, 0.18, 0.02), picture + Vector3(0.22, 0.12, -0.03), "cloth", false, false, Vector3.ZERO, Color(0.98, 0.86, 0.35))
+	if right_width > 1.2:
+		var shelf := Vector3(opening_right + right_width * 0.5, 1.45, partition_z - 0.2)
+		_part(body, "WallShelf", Vector3(minf(right_width - 0.3, 1.4), 0.05, 0.26), shelf, "wood")
+		for book in 6:
+			var book_height := 0.22 + 0.05 * float((book * 7 + number) % 3)
+			_part(body, "Book", Vector3(0.09, book_height, 0.2), shelf + Vector3(-0.45 + book * 0.12, 0.025 + book_height * 0.5, 0), "cloth",
+					false, false, Vector3(0, 0, 0.12 if book == 5 else 0.0), accent[(book + number) % accent.size()].darkened(0.1 * float(book % 2)))
 
 
 func _make_steps(body: StaticBody3D, transform: Transform3D, footprint: Vector2) -> Array:
@@ -680,12 +770,13 @@ func _part(body: StaticBody3D, node_name: String, size: Vector3, at: Vector3, ma
 
 
 func _append_box(size: Vector3, local: Transform3D, material_key: String, tint: Color) -> void:
-	var buffer: Dictionary = _buffers[material_key]
+	var buffer: Dictionary = _detail_buffers[material_key] if _detail_pass else _buffers[material_key]
 	var vertices: PackedVector3Array = buffer.vertices
 	var normals: PackedVector3Array = buffer.normals
 	var indices: PackedInt32Array = buffer.indices
 	var uvs: PackedVector2Array = buffer.uvs
 	var colors: PackedColorArray = buffer.colors
+	_release_buffer(buffer)
 	var color: Color = _palette[material_key] if tint.r < 0 else tint
 	var base: int = vertices.size()
 	var box_vertices: PackedVector3Array = _box_arrays[Mesh.ARRAY_VERTEX]
@@ -710,7 +801,7 @@ func _append_box(size: Vector3, local: Transform3D, material_key: String, tint: 
 	buffer.indices = indices
 	buffer.uvs = uvs
 	buffer.colors = colors
-	_buffers[material_key] = buffer
+	(_detail_buffers if _detail_pass else _buffers)[material_key] = buffer
 
 
 func _gable(body: StaticBody3D, z: float, width: float, base_y: float, height: float, thickness: float) -> void:
@@ -747,6 +838,22 @@ func _gable(body: StaticBody3D, z: float, width: float, base_y: float, height: f
 	_convex_obstacles.append({"transform": world, "points": (collision.shape as ConvexPolygonShape3D).points.duplicate()})
 
 
+## 0.2.4: tira o array do dicionário antes de crescer (evita cópia do lote inteiro
+## a cada peça: os arrays empacotados copiam na escrita quando há duas referências).
+static func _release_buffer(buffer: Dictionary) -> void:
+	for key in ["vertices", "normals", "indices", "uvs", "colors"]:
+		if buffer.has(key): buffer[key] = _empty_like(buffer[key])
+
+
+static func _empty_like(value: Variant) -> Variant:
+	match typeof(value):
+		TYPE_PACKED_VECTOR3_ARRAY: return PackedVector3Array()
+		TYPE_PACKED_VECTOR2_ARRAY: return PackedVector2Array()
+		TYPE_PACKED_INT32_ARRAY: return PackedInt32Array()
+		TYPE_PACKED_COLOR_ARRAY: return PackedColorArray()
+	return value
+
+
 func _append_facade_face(points: Array[Vector3], normal: Vector3) -> void:
 	var buffer: Dictionary = _buffers.facade
 	var vertices: PackedVector3Array = buffer.vertices
@@ -754,6 +861,7 @@ func _append_facade_face(points: Array[Vector3], normal: Vector3) -> void:
 	var indices: PackedInt32Array = buffer.indices
 	var uvs: PackedVector2Array = buffer.uvs
 	var colors: PackedColorArray = buffer.colors
+	_release_buffer(buffer)
 	var base: int = vertices.size()
 	for point in points:
 		vertices.append(point)

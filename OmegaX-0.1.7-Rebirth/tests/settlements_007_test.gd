@@ -54,6 +54,9 @@ func run() -> void:
 	await process_frame
 	check(buildings.get_building_count() == 9, "A 0.0.8 substitui todos os modelos antigos por nove casas novas.")
 	check(buildings.get_triangle_count() < 30000, "As construções respeitam um orçamento leve de triângulos.")
+	check(buildings.get_interior_triangle_count() > 0 and buildings.get_interior_triangle_count() < 12000, "0.2.4: móveis internos ficam numa malha separada e leve (%d)." % buildings.get_interior_triangle_count())
+	check(buildings._interior_visuals.size() == buildings.get_building_count() and buildings._interior_visuals.all(func(v): return v.visibility_range_end <= 60.0 and v.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF),
+			"0.2.4: interiores só são desenhados de perto e sem sombra.")
 	check(buildings.get_collision_shape_count() < 600, "Colisões usam poucas caixas compartilhadas.")
 	check(not buildings.is_processing() and not buildings.is_physics_processing(), "As construções não processam geometria por quadro.")
 	check(buildings.get_zombie_spawn_points().size() >= 21, "Há vários pontos externos para zumbis perto dos abrigos.")

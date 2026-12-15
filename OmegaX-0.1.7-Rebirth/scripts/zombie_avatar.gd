@@ -1,5 +1,7 @@
 class_name ZombieAvatar
 extends Node3D
+
+const Model = preload("res://scripts/zombie_model_024.gd")
 ## Zumbi original de pivôs rígidos: malhas pequenas compartilhadas e sem esqueleto.
 
 const HEIGHT := 1.65
@@ -27,11 +29,16 @@ var _left_leg: Node3D
 var _right_leg: Node3D
 var _left_arm: Node3D
 var _right_arm: Node3D
+var _left_knee: Node3D
+var _right_knee: Node3D
+var _left_elbow: Node3D
+var _right_elbow: Node3D
+var _head: MeshInstance3D
 var _hit_body: StaticBody3D
 var _hit_shape: CollisionShape3D
 ## 0.2.0: zumbi corrompido (Floresta Corrompida): mesmo modelo, pele roxa e olhos acesos.
 var corrupted := false
-var _parts: Array = [] # [MeshInstance3D, material_id]
+var _parts: Array = [] # [MeshInstance3D, mesh_id, material_id]
 var _aura: CPUParticles3D
 
 
@@ -41,32 +48,43 @@ func _ready() -> void:
 	_body = Node3D.new()
 	_body.name = "Body"
 	add_child(_body)
-	_part(_body, "Torso", "torso", "coat", Vector3(0, 1.05, 0))
-	_part(_body, "Belt", "belt", "pants", Vector3(0, 0.80, 0))
-	_part(_body, "Head", "head", "skin", Vector3(0, 1.43, -0.035))
-	_part(_body, "Jaw", "jaw", "dark_skin", Vector3(0.014, 1.30, -0.11))
-	_part(_body, "Eyes", "eyes", "eyes", Vector3(0, 1.46, -0.174))
-	_part(_body, "Mouth", "mouth", "pants", Vector3(0.018, 1.35, -0.178))
+	# 0.2.4: corpo facetado com detalhes (camisa rasgada, costelas, garras, sapatos).
+	_part(_body, "Torso", "torso", "baked", Vector3.ZERO)
+	_head = _part(_body, "Head", "cranium", "skin", Vector3(0, 1.43, -0.035))
+	_part(_head, "HeadDetail", "head_detail", "baked", Vector3.ZERO)
+	_part(_head, "Eyes", "eyes", "eyes", Vector3(0, 0.022, -0.156))
 	for side in [-1.0, 1.0]:
 		var prefix := "Left" if side < 0.0 else "Right"
 		var leg := Node3D.new()
 		leg.name = prefix + "Leg"
-		leg.position = Vector3(side * 0.115, 0.79, 0)
+		leg.position = Vector3(side * 0.112, 0.79, 0)
 		_body.add_child(leg)
-		_part(leg, "Leg", "leg", "pants", Vector3(0, -0.33, 0))
-		_part(leg, "Foot", "foot", "dark_skin", Vector3(0, -0.72, -0.055))
+		_part(leg, "Thigh", "thigh", "baked", Vector3.ZERO)
+		var knee := Node3D.new()
+		knee.name = "Knee"
+		knee.position = Vector3(0, -0.38, 0)
+		leg.add_child(knee)
+		_part(knee, "Shin", "shin", "baked", Vector3.ZERO)
 		var arm := Node3D.new()
 		arm.name = prefix + "Arm"
-		arm.position = Vector3(side * 0.25, 1.20, -0.025)
+		arm.position = Vector3(side * 0.255, 1.2, -0.045)
 		_body.add_child(arm)
-		_part(arm, "Arm", "arm", "skin", Vector3(0, -0.26, 0))
-		_part(arm, "Cuff", "cuff", "coat", Vector3(0, -0.08, 0))
+		_part(arm, "UpperArm", "upper_arm", "baked", Vector3.ZERO)
+		var elbow := Node3D.new()
+		elbow.name = "Elbow"
+		elbow.position = Vector3(0, -0.27, 0)
+		arm.add_child(elbow)
+		_part(elbow, "Forearm", "forearm", "baked", Vector3.ZERO)
 		if side < 0:
 			_left_leg = leg
 			_left_arm = arm
+			_left_knee = knee
+			_left_elbow = elbow
 		else:
 			_right_leg = leg
 			_right_arm = arm
+			_right_knee = knee
+			_right_elbow = elbow
 	_hit_body = StaticBody3D.new()
 	_hit_body.name = "ZombieHitBody"
 	_hit_body.collision_layer = 0
@@ -100,46 +118,31 @@ static func _material(color: Color, unshaded: bool = false) -> StandardMaterial3
 	return material
 
 
-static func _box(size: Vector3) -> BoxMesh:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	return mesh
-
-
-static func _capsule(radius: float, height: float) -> CapsuleMesh:
-	var mesh := CapsuleMesh.new()
-	mesh.radius = radius
-	mesh.height = height
-	mesh.radial_segments = 6
-	mesh.rings = 1
-	return mesh
-
-
 static func _prepare_resources() -> void:
 	if not _meshes.is_empty():
 		return
 	_materials["skin"] = _material(Color(0.34, 0.70, 0.24))
-	_materials["dark_skin"] = _material(Color(0.19, 0.42, 0.15))
-	_materials["coat"] = _material(Color(0.29, 0.22, 0.39))
-	_materials["pants"] = _material(Color(0.16, 0.20, 0.23))
 	_materials["eyes"] = _material(Color(0.95, 0.91, 0.42), true)
 	_materials["corrupted_skin"] = _material(Color(0.52, 0.30, 0.78))
-	_materials["corrupted_dark_skin"] = _material(Color(0.30, 0.14, 0.48))
-	_materials["corrupted_coat"] = _material(Color(0.14, 0.09, 0.20))
-	_materials["corrupted_pants"] = _material(Color(0.10, 0.07, 0.14))
-	var glow := _material(Color(0.96, 0.52, 1.0), true)
-	_materials["corrupted_eyes"] = glow
-	_meshes["torso"] = _capsule(0.21, 0.49)
-	_meshes["belt"] = _box(Vector3(0.33, 0.20, 0.23))
-	_meshes["head"] = _box(Vector3(0.28, 0.30, 0.27))
-	_meshes["jaw"] = _box(Vector3(0.22, 0.105, 0.16))
-	_meshes["mouth"] = _box(Vector3(0.12, 0.025, 0.008))
+	_materials["corrupted_eyes"] = _material(Color(0.96, 0.52, 1.0), true)
+	var baked := _material(Color.WHITE)
+	baked.vertex_color_use_as_albedo = true
+	_materials["baked"] = baked
+	_materials["corrupted_baked"] = baked
+	for corrupted_look in [false, true]:
+		var meshes: Dictionary = Model.build(corrupted_look)
+		for id in meshes:
+			_meshes[("corrupted_" if corrupted_look else "") + str(id)] = meshes[id]
+	_meshes["cranium"] = Model.cranium()
 	var eyes := ArrayMesh.new()
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
-	for x in [-0.061, 0.061]:
-		for point in [Vector3(x - 0.027, -0.02, 0), Vector3(x + 0.027, 0.02, 0), Vector3(x + 0.027, -0.02, 0),
-				Vector3(x - 0.027, -0.02, 0), Vector3(x - 0.027, 0.02, 0), Vector3(x + 0.027, 0.02, 0)]:
+	# Olhos acesos dentro das órbitas, visíveis dos dois lados (sem depender da ordem dos vértices).
+	for x in [-0.056, 0.056]:
+		for point in [Vector3(x - 0.022, -0.015, 0), Vector3(x + 0.022, 0.015, 0), Vector3(x + 0.022, -0.015, 0),
+				Vector3(x - 0.022, -0.015, 0), Vector3(x - 0.022, 0.015, 0), Vector3(x + 0.022, 0.015, 0),
+				Vector3(x - 0.022, -0.015, 0), Vector3(x + 0.022, -0.015, 0), Vector3(x + 0.022, 0.015, 0),
+				Vector3(x - 0.022, -0.015, 0), Vector3(x + 0.022, 0.015, 0), Vector3(x - 0.022, 0.015, 0)]:
 			vertices.append(point)
 			normals.append(Vector3.FORWARD)
 	var arrays := []
@@ -148,17 +151,13 @@ static func _prepare_resources() -> void:
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	eyes.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	_meshes["eyes"] = eyes
-	_meshes["leg"] = _capsule(0.09, 0.68)
-	_meshes["foot"] = _box(Vector3(0.13, 0.14, 0.25))
-	_meshes["arm"] = _capsule(0.069, 0.55)
-	_meshes["cuff"] = _capsule(0.078, 0.19)
 	var shape := CapsuleShape3D.new()
 	shape.radius = RADIUS
 	shape.height = HEIGHT
 	_meshes["hit_capsule"] = shape
 
 
-func _part(parent: Node3D, label: String, mesh_id: String, material_id: String, at: Vector3) -> void:
+func _part(parent: Node3D, label: String, mesh_id: String, material_id: String, at: Vector3) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	instance.name = label
 	instance.mesh = _meshes[mesh_id]
@@ -168,14 +167,18 @@ func _part(parent: Node3D, label: String, mesh_id: String, material_id: String, 
 	instance.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	instance.visibility_range_end = 110.0
 	parent.add_child(instance)
-	_parts.append([instance, material_id])
+	_parts.append([instance, mesh_id, material_id])
+	return instance
 
 
 func _apply_look(value: bool) -> void:
 	corrupted = value
 	for part in _parts:
-		var id: String = part[1]
-		(part[0] as MeshInstance3D).material_override = _materials["corrupted_" + id] if value and _materials.has("corrupted_" + id) else _materials[id]
+		var instance := part[0] as MeshInstance3D
+		var mesh_id: String = part[1]
+		var material_id: String = part[2]
+		instance.mesh = _meshes["corrupted_" + mesh_id] if value and _meshes.has("corrupted_" + mesh_id) else _meshes[mesh_id]
+		instance.material_override = _materials["corrupted_" + material_id] if value and _materials.has("corrupted_" + material_id) else _materials[material_id]
 	_body.set_meta("corrupted", value)
 	if value and _aura == null:
 		_aura = CPUParticles3D.new()
@@ -307,14 +310,35 @@ func _process(delta: float) -> void:
 
 func _pose(phase: float) -> void:
 	var moving := state in ["walk", "chase", "attack", "1", "2"]
-	var stride: float = sin(phase) * 0.33 if moving else 0.0
-	_left_leg.rotation.x = stride
-	_right_leg.rotation.x = -stride
-	_body.position = Vector3(0, absf(sin(phase)) * 0.025 if moving else 0.0, 0)
-	_body.rotation = Vector3(-0.08, 0, 0)
-	var attack: float = sin(phase) * 0.30 if state in ["attack", "2"] else 0.0
-	_left_arm.rotation = Vector3(1.1 + attack + stride * 0.15, 0.0, -0.12)
-	_right_arm.rotation = Vector3(1.17 + attack - stride * 0.15, 0.0, 0.12)
+	var attacking := state in ["attack", "2"]
+	# Cada zumbi manca de um lado e inclina a cabeça de um jeito (varia pelo id).
+	var limp := 0.55 if zombie_id % 2 == 0 else 1.0
+	var tilt := (0.16 if zombie_id % 3 == 0 else -0.12)
+	var droop := 0.32 if zombie_id % 4 == 1 else 0.0
+	var swing := sin(phase)
+	var stride: float = swing * 0.36 if moving else 0.0
+	_left_leg.rotation.x = stride * (limp if swing > 0.0 else 1.0)
+	_right_leg.rotation.x = -stride * (1.0 if swing > 0.0 else limp)
+	# Joelho dobra quando a perna volta, pé arrastado no chão.
+	_left_knee.rotation.x = -(0.08 + maxf(0.0, -swing) * 0.55) if moving else -0.06
+	_right_knee.rotation.x = -(0.08 + maxf(0.0, swing) * 0.55) if moving else -0.06
+	_body.position = Vector3(0, -0.02 + (absf(swing) * 0.03 if moving else 0.0), 0)
+	# Tronco curvado que balança de um lado para o outro a cada passo.
+	_body.rotation = Vector3(-0.17, sin(phase) * 0.06 if moving else 0.0, sin(phase) * 0.07 if moving else 0.0)
+	_head.rotation = Vector3(0.18 + sin(phase * 2.0) * 0.05, sin(phase * 0.5) * 0.12, tilt + sin(phase) * 0.05)
+	if attacking:
+		# Golpe com as garras: braços alternados descem do alto para frente.
+		var hit := sin(phase)
+		_left_arm.rotation = Vector3(1.35 + hit * 0.55, 0.0, -0.18)
+		_right_arm.rotation = Vector3(1.35 - hit * 0.55, 0.0, 0.18)
+		_left_elbow.rotation.x = 0.15 + maxf(0.0, -hit) * 0.7
+		_right_elbow.rotation.x = 0.15 + maxf(0.0, hit) * 0.7
+	else:
+		# Braços esticados para frente, um mais caído e com balanço solto.
+		_left_arm.rotation = Vector3(1.12 - droop + stride * 0.15, 0.0, -0.14)
+		_right_arm.rotation = Vector3(1.2 - stride * 0.15, 0.0, 0.12)
+		_left_elbow.rotation.x = -0.18 + sin(phase + 0.8) * 0.08
+		_right_elbow.rotation.x = -0.12 + sin(phase + 2.3) * 0.08
 
 
 static func _vector(value: Variant) -> Vector3:
