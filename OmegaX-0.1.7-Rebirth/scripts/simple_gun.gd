@@ -7,7 +7,11 @@ signal weapon_sound(kind: StringName)
 
 const FLASH_DURATION := 0.075
 const MODEL_ORIGIN := Vector3(0.045, 1.35, -0.31)
-const VIEW_HIP_POSITION := Vector3(0.21, -0.235, -0.55)
+const VIEW_HIP_POSITION := Vector3(0.235, -0.255, -0.40)
+## Hotfix 0.2.1: em 1ª pessoa a arma fica mais perto e baixa, levemente virada para o
+## centro, com a coronha saindo pelo canto inferior direito (antes a câmera via só a
+## traseira e a soleira da coronha virava um bloco preto "solto" na tela).
+const VIEW_HIP_ROTATION := Vector3(0.02, 0.07, 0.05)
 const VIEW_AIM_POSITION := Vector3(0.0, -0.19, -0.52)
 const MUZZLE_POSITION := MODEL_ORIGIN + Vector3(0, 0.09, -0.62)
 const AIM_SPEED := 16.0
@@ -538,6 +542,7 @@ func _update_pose() -> void:
 	at.z += _recoil
 	at += _motion_offset
 	var rotation_pose := (Vector3(-0.30, 0.12, 0.38) if _viewmodel else Vector3(-0.18, 0.07, 0.24)) * reload_drop + _motion_rotation
+	if _viewmodel and weapon_id != "melee": rotation_pose += VIEW_HIP_ROTATION * (1.0 - _aim_blend)
 	if not _viewmodel:
 		rotation_pose.x += _aim_pitch
 		if is_instance_valid(_body):

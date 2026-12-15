@@ -67,7 +67,7 @@ func run() -> void:
 	view.set_aiming(false)
 	view.set_locomotion(0.0)
 	advance(view, 120)
-	check(view_model.position.is_equal_approx(SimpleGun.VIEW_HIP_POSITION) and view_model.rotation.is_zero_approx(),
+	check(view_model.position.is_equal_approx(SimpleGun.VIEW_HIP_POSITION) and view_model.rotation.is_equal_approx(SimpleGun.VIEW_HIP_ROTATION),
 			"Parar recupera posição e rotação exatas, sem acumular deslocamento.")
 	check(not view.is_processing(), "Viewmodel parado suspende o processamento de animação.")
 	view.set_locomotion(7.8, true)

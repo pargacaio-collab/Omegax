@@ -58,8 +58,14 @@ static func build(terrain:Node,settlements:Node,forest:Node=null,props:Node=null
 			var approach:=_approach(at,routes,obstacles)
 			if not approach.is_finite():continue
 			accepted.append(at)
-			# The decorated front faces the room; the back is parallel to its wall.
-			var yaw := transform.basis.get_euler().y + (PI if local.z < 0.0 else 0.0)
+			# Hotfix 0.2.1: a frente decorada olha para o lado de onde se chega (eixo da
+			# casa mais próximo da chegada); as costas ficam paralelas a uma parede.
+			var house_yaw:=transform.basis.get_euler().y
+			var toward:=transform.basis.inverse()*Vector3(approach.x-at.x,0,approach.z-at.z)
+			var quarter:=0.0
+			if absf(toward.x)>absf(toward.z):quarter=-PI*0.5 if toward.x>0.0 else PI*0.5
+			else:quarter=PI if toward.z>0.0 else 0.0
+			var yaw:=house_yaw+quarter
 			result.append({"position":at,"region":_region(at),"kind":"house","house_id":house_id,"approach":approach,"yaw":yaw})
 			if accepted.size()>=3:break
 	for x in range(-240,241,48):

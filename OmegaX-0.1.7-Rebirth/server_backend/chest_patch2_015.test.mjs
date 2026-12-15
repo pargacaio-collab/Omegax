@@ -19,7 +19,7 @@ test('fixed native export and backend choose the same ids and chest yaw',()=>{
  assert.deepEqual(points,data.loot_candidates);
  const chosen=selectFixedChests(points.map((c,i)=>({...c,id:i+1})));
  assert.deepEqual([...make(1).chests.keys()],chosen.map(c=>c.id));
- for(const c of chosen.filter(c=>c.kind==='house'))assert.ok(Math.abs(Math.sin(c.yaw-data.floors[c.house_id-1].yaw))<1e-6);
+ for(const c of chosen.filter(c=>c.kind==='house'))assert.ok(Math.abs(Math.sin(2*(c.yaw-data.floors[c.house_id-1].yaw)))<1e-6);
  const native=JSON.parse(readFileSync(new URL('../docs/validacao-015-p2/chests/fixed-chests.json',import.meta.url)));
  const actual=[...make(1).chests.values()];assert.deepEqual(actual.map(c=>c.id),native.map(c=>c.id));
  for(let i=0;i<actual.length;i++)for(let a=0;a<3;a++)assert.ok(Math.abs(actual[i].position[a]-native[i].position[a])<1e-4);

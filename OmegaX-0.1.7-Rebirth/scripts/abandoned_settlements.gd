@@ -432,7 +432,7 @@ func _build_building(site: Dictionary, footprint: Vector2, style: int, number: i
 		for side in [-1.0, 1.0]:
 			_part(body, "AtticWindowFrame", Vector3(0.10, 1.02, 0.10), attic + Vector3(side * 0.57, 0, -0.02), "trim")
 			_part(body, "AtticWindowSill", Vector3(1.24, 0.10, 0.10), attic + Vector3(0, side * 0.46, -0.02), "trim")
-		_part(body, "AtticWindowCross", Vector3(0.07, 0.85, 0.10), attic + Vector3(0, 0, -0.02), "trim")
+		_part(body, "AtticWindowCross", Vector3(0.07, 0.85, 0.12), attic + Vector3(0, 0, -0.02), "trim")
 	# Chimney, hearth cap and flashing are visible silhouettes rather than paint.
 	var chimney_at := Vector3(width * 0.28, wall_height + width * 0.15 * tan(pitch) + 0.67, depth * 0.20)
 	_part(body, "BrickChimney", Vector3(0.76, 1.60, 0.76), chimney_at, "stone", true)
@@ -549,7 +549,8 @@ func _window_dress_021(body: StaticBody3D, opening: float, at: Vector3, lateral:
 
 func _make_porch(body: StaticBody3D, floor_body: StaticBody3D, size: Vector2, height: float, style: int) -> void:
 	var front: float = -size.y * 0.5
-	_part(floor_body, "PorchDeck", Vector3(4.6, FLOOR_THICKNESS, 1.65), Vector3(0, -FLOOR_THICKNESS * 0.5, front - 0.76), "wood", true, false)
+	# Hotfix 0.2.1: a varanda encosta no piso da casa sem entrar nele (sem faces no mesmo plano).
+	_part(floor_body, "PorchDeck", Vector3(4.6, FLOOR_THICKNESS, 1.6), Vector3(0, -FLOOR_THICKNESS * 0.5, front - 0.80), "wood", true, false)
 	_part(body, "PorchSkirt", Vector3(4.70, 0.23, 0.13), Vector3(0, -0.17, front - 1.56), "trim")
 	var canopy_height: float = minf(height - 0.40, 2.80)
 	for side in [-1.0, 1.0]:

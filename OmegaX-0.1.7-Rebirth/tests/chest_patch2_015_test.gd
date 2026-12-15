@@ -36,7 +36,7 @@ func run() -> void:
  var aligned := true
  for chest in fixed:
   if chest.kind != "house":continue
-  aligned = aligned and absf(sin(float(chest.yaw)-float(floors[int(chest.house_id)-1].yaw)))<0.00001
+  aligned = aligned and absf(sin(2.0*(float(chest.yaw)-float(floors[int(chest.house_id)-1].yaw))))<0.00001
  check(aligned,"Indoor chest orientation is parallel to real house walls")
  var out := "res://docs/validacao-015-p2/chests"
  DirAccess.make_dir_recursive_absolute(out)

@@ -32,6 +32,7 @@ var _triangles := 0
 var _site_transform := Transform3D.IDENTITY
 var _body: StaticBody3D
 var _buffers: Dictionary = {}
+var _posts: Dictionary = {}
 
 
 func setup(terrain: Node3D, trees: PackedVector3Array = PackedVector3Array()) -> void:
@@ -137,6 +138,7 @@ func _build_site(site: Dictionary) -> void:
 	var base_y: float = _terrain.get_height(at.x, at.y)
 	_site_transform = Transform3D(Basis(Vector3.UP, float(site.yaw)), Vector3(at.x, base_y, at.y))
 	_buffers.clear()
+	_posts.clear()
 	for key in MATERIALS:
 		_buffers[key] = {"vertices": PackedVector3Array(), "normals": PackedVector3Array(), "colors": PackedColorArray(), "indices": PackedInt32Array()}
 	_body = StaticBody3D.new()
@@ -310,13 +312,23 @@ func _loot_point(x: float, z: float, approach_x: float, approach_z: float, facin
 	if flat.length() > 2.2: from = Vector3(at.x, 0, at.z) + flat.normalized() * 2.2
 	at.y = _terrain.get_height(at.x, at.z)
 	from.y = _terrain.get_height(from.x, from.z)
+	# Hotfix 0.2.1: a frente do baú (lado -z do modelo) olha para quem chega,
+	# nunca para a parede. "facing" só vale se não houver direção de chegada.
+	var yaw := _site_transform.basis.get_euler().y + facing
+	var toward := Vector3(from.x - at.x, 0, from.z - at.z)
+	if toward.length() > 0.2: yaw = facing_yaw(toward)
 	if not is_nan(floor):
 		# 0.2.0: baú dentro de um prédio fica sobre o piso, e a chegada também.
 		at.y = _site_transform.origin.y + floor
 		from.y = at.y
-		_loot.append({"position": at, "approach": from, "yaw": _site_transform.basis.get_euler().y + facing, "indoor": true})
+		_loot.append({"position": at, "approach": from, "yaw": yaw, "indoor": true})
 		return
-	_loot.append({"position": at, "approach": from, "yaw": _site_transform.basis.get_euler().y + facing})
+	_loot.append({"position": at, "approach": from, "yaw": yaw})
+
+
+## Giro (rotation.y) que deixa a frente do baú (-z local) apontando para "toward".
+static func facing_yaw(toward: Vector3) -> float:
+	return atan2(-toward.x, -toward.z)
 
 
 var _unit: BoxMesh
@@ -370,6 +382,10 @@ func _fence(from: Vector2, to: Vector2, gap_center := -1.0, gap := 0.0) -> void:
 		var posts := ceili((b - a) / 3.0)
 		for index in posts + 1:
 			var post := from.lerp(to, (a + (b - a) * float(index) / float(posts)) / length)
+			# Hotfix 0.2.1: um poste só por ponto (dois iguais no canto piscavam).
+			var key := Vector2i(roundi(post.x * 10.0), roundi(post.y * 10.0))
+			if _posts.has(key): continue
+			_posts[key] = true
 			_block(post.x, post.y, Vector3(0.18, 2.4, 0.18), Color(0.30, 0.33, 0.36), "metal", false)
 
 
@@ -389,7 +405,9 @@ func _hollow(cx: float, cz: float, size: Vector3, wall: Color, floor_color: Colo
 	var hx := size.x * 0.5
 	var hz := size.z * 0.5
 	var walls := {"+z": [Vector3(cx, 0, cz + hz - T * 0.5), size.x, true], "-z": [Vector3(cx, 0, cz - hz + T * 0.5), size.x, true],
-		"+x": [Vector3(cx + hx - T * 0.5, 0, cz), size.z, false], "-x": [Vector3(cx - hx + T * 0.5, 0, cz), size.z, false]}
+		"+x": [Vector3(cx + hx - T * 0.5, 0, cz), size.z - T * 2.0, false], "-x": [Vector3(cx - hx + T * 0.5, 0, cz), size.z - T * 2.0, false]}
+	# Hotfix 0.2.1: as laterais ficam ENTRE a frente e o fundo. Antes as quatro
+	# paredes se cruzavam nos cantos com faces no mesmo plano (parede "tremendo").
 	var wall_height := top - floor
 	for side in walls:
 		var center: Vector3 = walls[side][0]
@@ -409,7 +427,7 @@ func _hollow(cx: float, cz: float, size: Vector3, wall: Color, floor_color: Colo
 		_box(Vector3(center.x, floor + door_height + lintel * 0.5, center.z), Vector3(door_width, lintel, T) if along_x else Vector3(T, lintel, door_width), wall, material, true)
 		# Batente escuro em volta do vão (marca a entrada de longe).
 		var frame := wall.darkened(0.45)
-		_box(Vector3(center.x, floor + door_height + 0.08, center.z), Vector3(door_width + 0.3, 0.16, T + 0.06) if along_x else Vector3(T + 0.06, 0.16, door_width + 0.3), frame, "matte", false)
+		_box(Vector3(center.x, floor + door_height + 0.06, center.z), Vector3(door_width + 0.3, 0.16, T + 0.06) if along_x else Vector3(T + 0.06, 0.16, door_width + 0.3), frame, "matte", false)
 		var outward_dir := (Vector3(0, 0, 1) if side == "+z" else Vector3(0, 0, -1)) if along_x else (Vector3(1, 0, 0) if side == "+x" else Vector3(-1, 0, 0))
 		_entrances.append({"outside": _site_transform * (center + outward_dir * 3.2 + Vector3(0, floor, 0)),
 			"inside": _site_transform * (center - outward_dir * 2.0 + Vector3(0, floor, 0))})
@@ -463,8 +481,8 @@ func _build_lab() -> void:
 		_box(Vector3(float(x), floor + 0.5, -4.0), Vector3(3.6, 1.0, 1.2), Color(0.80, 0.83, 0.85), "metal", true)
 		_box(Vector3(float(x), floor + 1.08, -4.0), Vector3(3.4, 0.12, 1.0), Color(0.20, 0.24, 0.26), "matte", false)
 		_box(Vector3(float(x) - 0.8, floor + 1.35, -4.0), Vector3(0.35, 0.45, 0.35), Color(0.4, 1.0, 0.7), "glow", false)
-	_box(Vector3(-7.45, floor + 1.4, -6.5), Vector3(0.7, 2.8, 2.4), Color(0.62, 0.66, 0.70), "metal", true)
-	_box(Vector3(7.45, floor + 1.4, -6.5), Vector3(0.7, 2.8, 2.4), Color(0.62, 0.66, 0.70), "metal", true)
+	_box(Vector3(-7.25, floor + 1.4, -6.5), Vector3(0.7, 2.8, 2.4), Color(0.62, 0.66, 0.70), "metal", true)
+	_box(Vector3(7.25, floor + 1.4, -6.5), Vector3(0.7, 2.8, 2.4), Color(0.62, 0.66, 0.70), "metal", true)
 	_column(0, -6.6, 0.9, 0.9, 0.3, Color(0.3, 0.32, 0.35), "metal", false, 12, floor - _ground(0, -6.6))
 	_box(Vector3(0, floor + 1.4, -6.6), Vector3(1.1, 2.2, 1.1), Color(0.45, 0.95, 1.0), "glow", true)
 	for x in [-4.0, 0.0, 4.0]:
@@ -538,7 +556,7 @@ func _build_warehouses() -> void:
 		for z in [-6.8, -2.0, 2.0, 6.8]:
 			_block(cx + 4.85, cz + float(z), Vector3(0.35, height, 0.35), Color(0.32, 0.34, 0.36), "metal")
 		_box(Vector3(cx, span.y + height + 0.25, cz), Vector3(10.8, 0.4, 15), roof, "metal", true)
-		_box(Vector3(cx, span.y + height + 0.9, cz), Vector3(0.6, 1.0, 15), roof.darkened(0.2), "metal", false)
+		_box(Vector3(cx, span.y + height + 0.9, cz), Vector3(0.6, 1.0, 14.9), roof.darkened(0.2), "metal", false)
 		# Pilhas de caixas e paletes como cobertura interna.
 		_crate(cx - 2.5, cz - 4.5)
 		_crate(cx - 1.2, cz - 4.5)
@@ -572,8 +590,8 @@ func _build_power_plant() -> void:
 	turbine.rings = 1
 	_append(turbine, Transform3D(Basis(Vector3(0, 0, 1), PI * 0.5), Vector3(7, floor + 1.45, -4.6)), Color(0.55, 0.60, 0.40), "metal")
 	_box(Vector3(7, floor + 0.55, -4.6), Vector3(5.2, 1.1, 2.6), Color(0.30, 0.32, 0.30), "metal", true)
-	_box(Vector3(10.8, floor + 0.7, -1.4), Vector3(0.9, 1.4, 2.4), Color(0.26, 0.28, 0.30), "metal", true)
-	_box(Vector3(10.36, floor + 1.15, -1.4), Vector3(0.06, 0.6, 2.0), Color(1.0, 0.65, 0.2), "glow", false)
+	_box(Vector3(10.7, floor + 0.7, -1.4), Vector3(0.9, 1.4, 2.4), Color(0.26, 0.28, 0.30), "metal", true)
+	_box(Vector3(10.22, floor + 1.15, -1.4), Vector3(0.06, 0.6, 2.0), Color(1.0, 0.65, 0.2), "glow", false)
 	for x in [5.0, 9.0]:
 		_ceiling_light(float(x), -3.0, top - 0.3)
 	_column(12.6, -5, 0.9, 0.75, 19.0, Color(0.70, 0.68, 0.66), "matte", true, 10)

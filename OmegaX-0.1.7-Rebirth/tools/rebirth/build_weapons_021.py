@@ -269,8 +269,12 @@ def iron_sights(w, sight, rear_z, front_z, key="metal"):
     for side in (-1.0, 1.0):
         w.add("RearSight%s" % ("-1.0" if side < 0 else "1.0"), key,
               box((0.016, 0.034, 0.026), (side * 0.031, sight - 0.004, rear_z), 0.004))
+    # Hotfix 0.2.1: um pé desce da base até o cano (antes a massa de mira flutuava).
+    base_bottom = sight - 0.057
+    foot = base_bottom - AXIS_Y + 0.006
     w.add("FrontSight", key, [box((0.012, 0.052, 0.022), (0.0, sight - 0.014, front_z), 0.003),
-                              box((0.05, 0.018, 0.03), (0.0, sight - 0.048, front_z), 0.004)])
+                              box((0.05, 0.018, 0.03), (0.0, sight - 0.048, front_z), 0.004),
+                              box((0.026, foot, 0.022), (0.0, AXIS_Y + foot * 0.5, front_z), 0.004)])
     w.detail("RearBase", key, box((0.094, 0.022, 0.05), (0.0, sight - 0.03, rear_z), 0.005))
 
 
@@ -304,7 +308,7 @@ def rifle():
                             xcylinder(0.06, 0.075, 0.008, 0.118, -0.07, 8)], (0.086, 0.118, -0.07))
     iron_sights(w, 0.19, 0.0, muzzle + 0.09)
     # Trilho superior baixo, abaixo da linha de mira.
-    w.detail("Rail", "metal", [box((0.034, 0.010, 0.016), (0.0, 0.158, z), 0.002) for z in
+    w.detail("Rail", "metal", [box((0.034, 0.010, 0.016), (0.0, 0.154, z), 0.002) for z in
                                (-0.215, -0.185, -0.155, -0.125, -0.095, -0.065, -0.035)])
     w.detail("GasBlock", "metal", [box((0.05, 0.05, 0.04), (0, 0.104, -0.535), 0.008)])
     w.detail("Glow", "glow", [box((0.006, 0.012, 0.20), (s * 0.069, 0.095, -0.115), 0.003) for s in (-1, 1)] +
@@ -317,6 +321,11 @@ def rifle():
                                       for s in (-1, 1) for z in (-0.30, -0.37, -0.44)])
     w.detail("MagRibs", "steel", [box((0.068, 0.006, 0.010), (0, -0.04 - n * 0.04, -0.12 + n * 0.012), 0.002)
                                   for n in range(4)])
+    # Hotfix 0.2.1: janela de ejeção, alavanca de manejo e argolas de bandoleira.
+    w.detail("EjectPort", "metal", [box((0.006, 0.032, 0.07), (0.068, 0.105, -0.09), 0.003)])
+    w.detail("Charging", "steel", [box((0.05, 0.012, 0.02), (0.0, 0.142, 0.040), 0.004),
+                                   box((0.018, 0.016, 0.02), (0.03, 0.142, 0.040), 0.004)])
+    w.detail("Sling", "steel", [torus((0.05, 0.03, 0.10), 0.014, 0.004, 8, 4)])
     return w.export()
 
 
@@ -350,6 +359,8 @@ def smg():
                                   prism([(-0.006, -0.075), (-0.006, -0.005), (-0.014, -0.005), (-0.014, -0.075)],
                                         -0.011, 0.011, 0.003)])
     w.detail("Hinge", "steel", [xcylinder(-0.04, 0.04, 0.012, 0.095, 0.05, 10)])
+    w.detail("EjectPort", "metal", [box((0.006, 0.03, 0.06), (0.059, 0.115, -0.10), 0.003)])
+    w.detail("TopRail", "metal", [box((0.03, 0.008, 0.012), (0.0, 0.156, z), 0.002) for z in (-0.16, -0.13, -0.10, -0.07, -0.04)])
     return w.export()
 
 
@@ -390,6 +401,8 @@ def shotgun():
                                   prism([(-0.006, -0.09), (-0.006, -0.005), (-0.014, -0.005), (-0.014, -0.09)],
                                         -0.011, 0.011, 0.003)])
     w.detail("Bead", "steel", [box((0.012, 0.012, 0.012), (0, 0.128, muzzle + 0.04), 0.004)])
+    w.detail("EjectPort", "metal", [box((0.006, 0.034, 0.08), (0.071, 0.11, -0.12), 0.003)])
+    w.detail("Sling", "steel", [torus((0.0, 0.0, -0.62), 0.014, 0.004, 8, 4)])
     return w.export()
 
 
@@ -433,6 +446,8 @@ def sniper():
     w.detail("Trigger", "steel", [box((0.014, 0.04, 0.014), (0, -0.045, -0.04), 0.003),
                                   prism([(-0.006, -0.085), (-0.006, -0.005), (-0.014, -0.005), (-0.014, -0.085)],
                                         -0.011, 0.011, 0.003)])
+    w.detail("EjectPort", "metal", [box((0.006, 0.03, 0.08), (0.068, 0.11, -0.08), 0.003)])
+    w.detail("ScopeCaps", "rubber", [tube(-0.40, -0.38, 0.064, 0.050, sy, 12), tube(0.04, 0.06, 0.057, 0.044, sy, 12)])
     return w.export()
 
 
@@ -462,8 +477,12 @@ def heavy():
                                       -0.08, 0.08, 0.006), (0, 0.18, -0.085))
     # Alça de transporte acima da mira, apoiada nas laterais (canal livre).
     w.add("TopHandle", "rubber", [box((0.14, 0.024, 0.16), (0, 0.262, -0.10), 0.008)])
-    w.detail("HandleLegs", "metal", [box((0.016, 0.05, 0.02), (s * 0.06, 0.232, z), 0.004)
+    # Hotfix 0.2.1: as pernas descem até a tampa (antes paravam 1,7 cm acima e a alça flutuava).
+    w.detail("HandleLegs", "metal", [box((0.018, 0.074, 0.022), (s * 0.06, 0.223, z), 0.004)
                                      for s in (-1, 1) for z in (-0.165, -0.035)])
+    w.detail("CoverRail", "metal", [box((0.05, 0.008, 0.014), (0.0, 0.192, z), 0.002) for z in (-0.17, -0.13, -0.09, -0.05, -0.01)])
+    w.detail("Charging", "steel", [box((0.03, 0.018, 0.026), (0.104, 0.13, -0.19), 0.005)])
+    w.detail("Sling", "steel", [torus((0.06, 0.05, 0.14), 0.016, 0.004, 8, 4)])
     iron_sights(w, 0.205, 0.04, muzzle + 0.1)
     w.detail("Ammo", "brass", [xcylinder(-0.012, 0.012, 0.011, 0.02 - n * 0.026, -0.12, 8) for n in range(3)])
     w.detail("Holes", "rubber", [ycylinder(0.128, 0.135, 0.012, 0.0, z, 8) for z in (-0.32, -0.38, -0.44, -0.50)] +
