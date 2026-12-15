@@ -53,3 +53,15 @@ Arquivo: `scripts/abandoned_settlements.gd`.
 ## 6. Testes
 
 Executados no computador de testes (Godot 4.7.2, Linux, OpenGL via xvfb). Não testado num celular real.
+
+- **Varredura completa:** 222 arquivos de teste rodados em 3 filas paralelas. Todos passam, contando as repetições abaixo.
+- Sob carga (3 filas ao mesmo tempo) falharam testes que dependem de tempo e de duas instâncias. Repetidos sozinhos, todos passam: `audio_system_014` 154/154, `flight_patch2` 24/24, `online_world` 18/18, `flight_main_patch3` 10/10, `launcher` 33/33; e pelo `run_pair_016.sh`: `online_room_wire` 12/12, `launcher_online_flow` 3/3, `loading_barrier` 4/4.
+- Nave: `ship_energy_patch2_015` 40/40 (atualizado para as cinco turbinas: no máximo 50 faíscas e luz de até 9 m), `flight_world_012` 36/36, `ship_patch4` 12/12.
+- Zumbis: `zombie_presentation_007` 32/32, `corrupted_forest_020` 59/59, `combat_009` 57/57, `game_prepare_020` 22/22.
+- Locais e casas: `poi_sites_019` 111/111, `indoor_chests_021` 26/26, `settlements_007` 124/124 (duas verificações novas: interiores numa malha separada e leve, desenhados só de perto e sem sombra).
+- Imagens de antes e depois da nave, dos zumbis, dos seis locais e do interior de uma casa foram geradas e conferidas no computador de testes (não fazem parte do repositório).
+
+## 7. Limites honestos
+
+- Não foi testado num celular real nesta versão; o efeito no FPS da nave maior e dos locais detalhados no celular não foi medido. A otimização geral de FPS para celulares fracos vem na próxima etapa.
+- O jogo não está livre de bugs; esta versão não mudou regras, rede nem servidor.
