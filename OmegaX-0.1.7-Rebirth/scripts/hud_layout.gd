@@ -5,6 +5,7 @@ extends RefCounted
 signal changed(id: String)
 
 const PATH := "user://omega_x_hud_008.cfg"
+const SafeConfig = preload("res://scripts/safe_config_023.gd")
 const MIN_SCALE := 0.45
 const MAX_SCALE := 2.4
 static var safe_area_override := Rect2()
@@ -18,7 +19,7 @@ var _options := {"ammo_mode": 1, "zombie_mode": 1, "room_mode": 1, "show_empty_z
 
 func _init() -> void:
 	var config := ConfigFile.new()
-	if config.load(PATH) != OK:
+	if SafeConfig.read(config, PATH) != OK:
 		return
 	_layout_revision = int(config.get_value("meta", "layout_revision", 0))
 	_position_fixes = config.get_value("meta", "position_fixes_011", [])
@@ -192,7 +193,7 @@ func save() -> Error:
 			config.set_value(id, key, _saved[id][key])
 	for key in _options:
 		config.set_value("options", key, _options[key])
-	return config.save(PATH)
+	return SafeConfig.write(config, PATH)
 
 
 func _save_position_repairs() -> void:

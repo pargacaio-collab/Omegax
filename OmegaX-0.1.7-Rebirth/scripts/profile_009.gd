@@ -3,6 +3,7 @@ extends RefCounted
 ## Perfil local permanente. Unicidade global depende do serviço de contas.
 
 const PATH := "user://omega_x_profile_009.cfg"
+const SafeConfig = preload("res://scripts/safe_config_023.gd")
 const OWNED_DEFAULTS := {"skin": ["mr_shadow", "tuneco", "martin", "kuro", "maino", "void", "zero", "raven", "vex"],
 	"wrap": ["classic", "ember", "arctic", "nebula"], "melee": ["classic", "circuit", "solstice"],
 	"emote": ["shuffle_011", "robot_011", "moonwalk_011", "disco_011", "sync_011", "hiphop_011", "festival_011", "fusion_011"],
@@ -16,7 +17,7 @@ static var _cache: Dictionary = {}
 static func _ensure_loaded() -> void:
 	if _cache.is_empty():
 		var config := ConfigFile.new()
-		config.load(PATH)
+		SafeConfig.read(config, PATH)
 		_cache = {
 			"profile_id": str(config.get_value("profile", "profile_id", "")),
 			"nick": str(config.get_value("profile", "nick", "")),
@@ -131,7 +132,7 @@ static func _save() -> Error:
 	for key in _cache:
 		if key not in ["level", "id", "user_id"]:
 			config.set_value("profile", key, _cache[key])
-	var result := config.save(PATH)
+	var result := SafeConfig.write(config, PATH)
 	if result == OK:
 		var loop := Engine.get_main_loop()
 		if loop is SceneTree:

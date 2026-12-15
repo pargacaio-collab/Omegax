@@ -19,6 +19,7 @@ const TimeRules = preload("res://scripts/time_rules_011.gd")
 const Settings = preload("res://scripts/user_settings.gd")
 const HEADER_RECT := Rect2(0, 0, 356, 190)
 const INVENTORY_FILE := "user://omega_x_inventory.cfg"
+const SafeConfig = preload("res://scripts/safe_config_023.gd")
 const INVENTORY_IDS := ["melee", "rifle", "smg", "shotgun", "sniper", "heavy"]
 const SLOT_NAMES := {"melee": "Faca", "rifle": "Rifle", "smg": "SMG", "shotgun": "Escopeta", "sniper": "Sniper", "heavy": "Pesada"}
 const SLOT_COLORS := {"melee": Color(0.55, 0.62, 0.67), "rifle": Color(0.27, 0.72, 0.44),
@@ -572,7 +573,8 @@ func get_slot_rect(index: int) -> Rect2:
 func _input(event: InputEvent) -> void:
 	if _spectator_read_only: return
 	if is_instance_valid(_controls) and _controls.input_blocked and not _inventory_editing and not is_instance_valid(_editor):
-		_cancel_touch()
+		if not _hotbar_input(event):
+			_cancel_touch_except_hotbar()
 		return
 	if event is InputEventKey:
 		var focus := get_viewport().gui_get_focus_owner()
@@ -627,6 +629,31 @@ func _input(event: InputEvent) -> void:
 			_begin_hud_pointer(-2, event.position)
 		else:
 			_end_hud_pointer(-2, event.position, false)
+
+
+## Com os controles bloqueados, só toques que começam num espaço da barra seguem.
+func _hotbar_input(event: InputEvent) -> bool:
+	if not _hotbar_open(): return false
+	var id := -99
+	var point := Vector2.ZERO
+	var pressed := false
+	if event is InputEventScreenTouch:
+		id = event.index; point = event.position; pressed = event.pressed and not event.canceled
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION:
+		id = -2; point = event.position; pressed = event.pressed
+	else:
+		return event is InputEventScreenDrag or event is InputEventMouseMotion
+	if pressed:
+		if _pointer_actions.has(id): _forget_pointer(id)
+		if hotbar_slot_at(point) < 0: return false
+		_pointer_actions[id] = "slot:%d" % hotbar_slot_at(point)
+		_pointer_origins[id] = point
+		get_viewport().set_input_as_handled()
+		return true
+	if not _pointer_actions.has(id) or not str(_pointer_actions[id]).begins_with("slot:"): return false
+	_active_touches.erase(id)
+	_end_hud_pointer(id, point, event is InputEventScreenTouch and event.canceled)
+	return true
 
 
 func _recovery_gesture() -> bool:
@@ -722,6 +749,12 @@ func _action_at(point: Vector2) -> String:
 			if _slot_rects[index].has_point(point):
 				return "slot:%d" % index
 		return "reserved"
+	# 0.2.3: o espaço do inventário vem primeiro. Antes, COLETAR/ABRIR/USAR/GRANADA
+	# (que aparecem e somem durante a partida) eram testados antes e, num HUD
+	# personalizado em que encostassem na barra, roubavam o toque da troca de arma.
+	var slot := hotbar_slot_at(point)
+	if slot >= 0:
+		return "slot:%d" % slot
 	for stage_id in _action_rects:
 		if _stage_action_visible(stage_id) and Rect2(_action_rects[stage_id]).has_point(point):
 			return "stage:" + stage_id
@@ -730,9 +763,6 @@ func _action_at(point: Vector2) -> String:
 	for pair in [["hud_settings", _settings_rect, "hud_settings"], ["inventory", _edit_rect, "edit"], ["aim_mode", _aim_option_rect, "aim_mode"]]:
 		if hud_layout.is_visible(str(pair[0])) and Rect2(pair[1]).has_point(point):
 			return str(pair[2])
-	for index in range(_slot_rects.size()):
-		if hud_layout.is_visible("slot_%d" % index) and _slot_rects[index].has_point(point):
-			return "slot:%d" % index
 	for id in ["health", "shield", "room", "ammo", "zombies"]:
 		if _widgets[id][0].visible and hud_layout.get_rect(id, size).has_point(point):
 			return "reserved"
@@ -876,6 +906,37 @@ func _notification(what: int) -> void:
 		_cancel_touch()
 
 
+## Índice do espaço do inventário sob o ponto (-1 se nenhum). Usado também pela
+## MatchUI para nunca engolir um toque na barra de itens.
+func hotbar_slot_at(point: Vector2) -> int:
+	if _spectator_read_only or _inventory_editing or not is_visible_in_tree() or hud_layout == null: return -1
+	for index in range(_slot_rects.size()):
+		if hud_layout.is_visible("slot_%d" % index) and _slot_rects[index].has_point(point):
+			return index
+	return -1
+
+
+## 0.2.3: a troca de arma pela barra não depende do bloqueio geral dos controles.
+## O bloqueio liga por vários motivos (chat com foco, mapa, carregamento, painéis)
+## e, se algum deles ficasse preso, a barra inteira morria no meio da partida.
+## A barra só exige o que a troca precisa de verdade: estar vivo e sem pausa.
+func _hotbar_open() -> bool:
+	if not _alive or _spectator_read_only or get_tree().paused or is_instance_valid(_editor): return false
+	var ui := get_parent().get_node_or_null("MatchUI009") if get_parent() != null else null
+	return not (is_instance_valid(ui) and ui.has_method("blocks_hotbar") and bool(ui.blocks_hotbar()))
+
+
+func _cancel_touch_except_hotbar() -> void:
+	var kept := {}
+	for id in _pointer_actions:
+		if str(_pointer_actions[id]).begins_with("slot:") and _hotbar_open(): kept[id] = _pointer_origins.get(id, Vector2.ZERO)
+	var actions := {}
+	for id in kept: actions[id] = _pointer_actions[id]
+	_cancel_touch()
+	_pointer_actions = actions
+	_pointer_origins = kept
+
+
 func _cancel_touch() -> void:
 	_dragging = false
 	_drag_pointer = -99
@@ -956,7 +1017,7 @@ func move_selected_slot(direction: int) -> void:
 
 func _load_preferences() -> void:
 	var config := ConfigFile.new()
-	if config.load(INVENTORY_FILE) != OK:
+	if SafeConfig.read(config, INVENTORY_FILE) != OK:
 		return
 	_aim_toggle_enabled = str(Settings.get_value("aim_mode", "hold")) == "toggle"
 	var saved_order: Variant = config.get_value("inventory", "order", INVENTORY_IDS)
@@ -976,7 +1037,7 @@ func _save_preferences() -> void:
 	var config := ConfigFile.new()
 	config.set_value("controls", "aim_toggle", _aim_toggle_enabled)
 	config.set_value("inventory", "order", _inventory)
-	config.save(INVENTORY_FILE)
+	SafeConfig.write(config, INVENTORY_FILE)
 
 
 func _draw() -> void:

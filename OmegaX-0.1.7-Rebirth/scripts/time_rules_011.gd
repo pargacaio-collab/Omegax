@@ -1,5 +1,6 @@
 class_name TimeRules011
 extends RefCounted
+const SafeConfig = preload("res://scripts/safe_config_023.gd")
 ## Política comum de tempo/menus dos modos solo, competitivos e online.
 
 const START_HOURS := [6.5, 9.0, 13.5, 17.75, 20.5, 0.0]
@@ -30,18 +31,18 @@ static func save_time(mode: String, hours: float) -> void:
 	if not can_choose_time(mode, false) or not is_finite(hours):
 		return
 	var config := ConfigFile.new()
-	config.load("user://graphics.cfg")
+	SafeConfig.read(config, "user://graphics.cfg")
 	config.set_value("world", mode + "_time_of_day", fposmod(hours, 24.0))
-	config.save("user://graphics.cfg")
+	SafeConfig.write(config, "user://graphics.cfg")
 
 
 static func save_cycle(mode: String, enabled: bool) -> void:
 	if not can_choose_time(mode, false):
 		return
 	var config := ConfigFile.new()
-	config.load("user://graphics.cfg")
+	SafeConfig.read(config, "user://graphics.cfg")
 	config.set_value("world", mode + "_day_night_enabled", enabled)
-	config.save("user://graphics.cfg")
+	SafeConfig.write(config, "user://graphics.cfg")
 
 
 static func can_pause_simulation(mode: String, in_room: bool) -> bool:

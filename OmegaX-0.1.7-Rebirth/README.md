@@ -1,8 +1,16 @@
-# Omega X — ALPHA 0.2.2
+# Omega X — ALPHA 0.2.3
 
-Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.2.2, código 42. Abra `project.godot` e aguarde a importação.
+Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.2.3, código 43. Abra `project.godot` e aguarde a importação.
 
 Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
+
+## Novidades da 0.2.3 (correções)
+
+- **Barra de itens (troca de arma):** investigado todo o caminho do toque. A barra agora tem prioridade sobre botões que encostam nela (COLETAR/USAR/GRANADA) e sobre a tela da partida, e não depende mais do bloqueio geral dos controles, que podia ficar preso no meio da partida.
+- **Instalação de conteúdo:** não volta mais ao trocar a qualidade e voltar, nem por causa do nome da placa de vídeo. Ela continua acontecendo uma vez a cada versão nova.
+- **Opções salvas (ex.: tocar para mirar):** gravação à prova de fechamento no meio do salvamento, com cópia de reserva. Se o celular não deixar gravar (armazenamento cheio), o lobby avisa.
+- **Sons:** passos na areia mais baixos e som do kit médico refeito (pano, fita, atadura).
+- Detalhes em `docs/RELATORIO-0.2.3.md`.
 
 ## Novidades da 0.2.2 (hotfix)
 
@@ -121,7 +129,7 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
   - `python3 tests/test_online.py` (WebSocket);
   - `python3 tests/test_lan_integration.py` (UDP + ENet).
 - **Áudio:** `python3 -m unittest tests.test_audio_018`.
-- Resultados da 0.2.2: `docs/RELATORIO-0.2.2.md` (anteriores: `docs/RELATORIO-0.2.1.md`, `docs/RELATORIO-0.1.8.md`).
+- Resultados da 0.2.3: `docs/RELATORIO-0.2.3.md` (anteriores: `docs/RELATORIO-0.2.2.md`, `docs/RELATORIO-0.2.1.md`, `docs/RELATORIO-0.1.8.md`).
 
 ## Limites honestos
 
@@ -129,7 +137,7 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
 - Os personagens são procedurais e melhoraram muito, mas ainda ficam abaixo de skins feitas à mão por artistas (Fortnite/Free Fire).
 - O backend remoto não foi publicado nem testado contra servidor externo.
 - Os sons novos da 0.2.1 e da 0.2.2 foram medidos por teste (volume e mistura), mas não foram ouvidos num celular.
-- A falha da troca de arma não se repetiu nos testes locais; a correção cobre a causa encontrada no modo em rede, sem teste num aparelho.
+- A trava da barra de itens não foi reproduzida num celular; a 0.2.3 remove todos os caminhos de bloqueio encontrados no código e testados no Godot, sem teste num aparelho.
 - Nos modos ondas e PvP de zumbis não há horda corrompida (ela existe no modo livre e no Battle Royale).
 - O jogo **não** está livre de bugs. Documentos antigos ficam em `docs/` e `docs/historico/`.
 

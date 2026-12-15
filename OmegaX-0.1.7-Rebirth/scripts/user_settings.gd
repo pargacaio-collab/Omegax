@@ -2,6 +2,7 @@ class_name OmegaSettings
 extends RefCounted
 
 const PATH := "user://omega_x_settings_009.cfg"
+const SafeConfig = preload("res://scripts/safe_config_023.gd")
 # Rendering cadence is independent from visual quality and the 60 Hz simulation.
 const FPS_LIMITS := [30, 60, 90, 120, 0]
 const DEFAULTS := {"language": "pt", "camera_sensitivity": 1.0, "aim_sensitivity": 0.65,
@@ -17,7 +18,7 @@ static var _revision := 0
 static func _ensure_loaded() -> void:
 	if _cache.is_empty():
 		var config := ConfigFile.new()
-		config.load(PATH)
+		SafeConfig.read(config, PATH)
 		var migrated_aim := false
 		for key in DEFAULTS:
 			_cache[key] = config.get_value("settings", key, DEFAULTS[key])
@@ -56,7 +57,7 @@ static func _ensure_loaded() -> void:
 			# Persistir só este campo preserva opções legadas/desconhecidas e garante
 			# que uma escolha explícita posterior prevaleça sobre o arquivo antigo.
 			config.set_value("settings", "aim_mode", _cache.aim_mode)
-			config.save(PATH)
+			SafeConfig.write(config, PATH)
 
 
 static func load_settings() -> Dictionary:
@@ -113,7 +114,7 @@ static func set_value(key: String, value: Variant) -> Error:
 	var config := ConfigFile.new()
 	for setting in _cache:
 		config.set_value("settings", setting, _cache[setting])
-	var result := config.save(PATH)
+	var result := SafeConfig.write(config, PATH)
 	if result != OK:
 		_cache = previous
 		return result

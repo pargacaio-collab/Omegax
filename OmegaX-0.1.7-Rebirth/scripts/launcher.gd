@@ -19,6 +19,7 @@ const Icons = preload("res://scripts/weapon_icons.gd")
 const Weapons = preload("res://scripts/weapon_catalog.gd")
 const TimeRules = preload("res://scripts/time_rules_011.gd")
 const SETTINGS_PATH := "user://graphics.cfg"
+const SafeConfig = preload("res://scripts/safe_config_023.gd")
 const GAME_SCENE := "res://scenes/main.tscn"
 const LOBBY_SCENE := "res://scenes/lobby.tscn"
 const QUALITY_IDS := ["economy", "balanced", "high", "ultra"]
@@ -195,6 +196,7 @@ func _ready() -> void:
 	_load_preferences()
 	_update_profile()
 	_select_mode(_next_game_mode)
+	_check_storage.call_deferred()
 	_bind_session()
 	_bind_accounts.call_deferred()
 	if not Profile.has_nick():
@@ -290,7 +292,7 @@ func _build_menu() -> void:
 	_build_online(_pages.online)
 	var footer := HBoxContainer.new()
 	column.add_child(footer)
-	var version := _label(str(ProjectSettings.get_setting("application/config/version", "ALPHA 0.2.2")) + " · Project X", 11, Color(0.85, 0.78, 1.0, 0.38))
+	var version := _label(str(ProjectSettings.get_setting("application/config/version", "ALPHA 0.2.3")) + " · Project X", 11, Color(0.85, 0.78, 1.0, 0.38))
 	version.name = "GameVersion"
 	version.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(version)
@@ -1703,23 +1705,47 @@ func _apply_game_preferences() -> void:
 	get_tree().set_meta("graphics_from_launcher", true)
 
 
+## 0.2.3: se o aparelho não deixa o jogo guardar nada (memória cheia, por exemplo),
+## as opções e a instalação de conteúdo se perdem ao fechar. Agora isso aparece.
+func _check_storage() -> void:
+	if not is_inside_tree() or SafeConfig.storage_works():
+		return
+	var warning := Label.new()
+	warning.name = "StorageWarning023"
+	warning.text = _tr("O celular não deixou o jogo salvar suas opções. Libere espaço no armazenamento e abra o jogo de novo.",
+		"Your phone did not let the game save your options. Free up storage and open the game again.")
+	warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	warning.add_theme_font_size_override("font_size", 16)
+	warning.add_theme_color_override("font_color", Color(1.0, 0.86, 0.35))
+	warning.add_theme_constant_override("outline_size", 6)
+	warning.add_theme_color_override("font_outline_color", Color(0.06, 0.015, 0.12))
+	warning.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	warning.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	warning.offset_top = 8
+	warning.offset_left = 60
+	warning.offset_right = -60
+	warning.z_index = 200
+	add_child(warning)
+
+
 func _save_preferences() -> void:
 	var config := ConfigFile.new()
-	config.load(SETTINGS_PATH)
+	SafeConfig.read(config, SETTINGS_PATH)
 	# Remove a preferência antiga sem apagar as outras configurações do usuário.
 	if config.has_section_key("graphics", "renderer"):
 		config.erase_section_key("graphics", "renderer")
 	config.set_value("graphics", "quality", QUALITY_IDS[quality_option.selected])
 	config.set_value("graphics", "view_distance", VIEW_DISTANCES[distance_option.selected])
 	config.set_value("graphics", "grass_quality", grass_option.selected)
-	config.save(SETTINGS_PATH)
+	SafeConfig.write(config, SETTINGS_PATH)
 
 
 func _load_preferences() -> void:
 	_loading_preferences = true
 	var config := ConfigFile.new()
-	var has_saved_preferences := FileAccess.file_exists(SETTINGS_PATH)
-	config.load(SETTINGS_PATH)
+	var has_saved_preferences := FileAccess.file_exists(SETTINGS_PATH) or FileAccess.file_exists(SETTINGS_PATH + ".bak")
+	SafeConfig.read(config, SETTINGS_PATH)
 	var quality := str(config.get_value("graphics", "quality", "balanced"))
 	var distance := int(config.get_value("graphics", "view_distance", 220))
 	var grass_quality := int(config.get_value("graphics", "grass_quality", 1))

@@ -127,17 +127,19 @@ def sand_step(variant: int) -> np.ndarray:
             length = int(rng.uniform(0.0006, 0.0022) * SR)
             grain = rng.standard_normal(length) * np.hanning(length)
             out[i:i + length] += grain * g
-    out = dsp.bandpass(out, 900 + 120 * variant, 7200, order=2)
+    # 0.2.2b: areia mais abafada (o chiado agudo soava alto no celular).
+    out = dsp.bandpass(out, 500 + 80 * variant, 3600, order=2)
     # chiado contínuo de areia deslizando sob o pé
     hiss = rng.standard_normal(n)
-    hiss = dsp.bandpass(hiss, 1500, 6500, order=2)
+    hiss = dsp.bandpass(hiss, 700, 3000, order=2)
     hiss_env = np.exp(-((t - 0.07) / 0.06) ** 2) + 0.5 * np.exp(-((t - 0.13) / 0.05) ** 2)
     out += hiss * hiss_env * 0.10
     # baque abafado do calcanhar (o corte do celular tira o que estiver abaixo de 100 Hz)
     thump = dsp.lowpass(rng.standard_normal(n), 420, order=2) * np.exp(-t / 0.025)
     out += thump * 0.9
     out = dsp.highpass(out, 110, order=2)
-    out = level(out, "footstep")
+    # 6 dB abaixo dos outros passos: areia é um chão macio e silencioso.
+    out = level(out, "footstep") * 0.5
     return tail_release(out, 0.35)
 
 
@@ -242,7 +244,9 @@ def storm_forming() -> np.ndarray:
     n = dsp.samples(dur)
     t = np.arange(n) / SR
     rise = dsp.sweep_filter(rng.standard_normal(n), 300, 4200, "lowpass")
-    rise *= np.clip(t / 0.75, 0, 1) ** 2 * np.exp(-np.maximum(0, t - 0.75) / 0.18)
+    # 0.2.3: o alerta já começa audível (antes subia do silêncio por meio segundo e
+    # o começo do aviso se perdia); 6 ms de entrada evitam estalo.
+    rise *= (0.32 + 0.68 * np.clip(t / 0.75, 0, 1) ** 2) * np.clip(t / 0.006, 0, 1) * np.exp(-np.maximum(0, t - 0.75) / 0.18)
     impact_at = 0.74
     i0 = dsp.samples(impact_at)
     # acorde grave (lá menor com quinta) com ataque firme
@@ -355,30 +359,44 @@ def shield_use_loop(seconds: float = 2.8) -> np.ndarray:
 
 
 def medkit_use_loop(seconds: float = 2.8) -> np.ndarray:
-    """Usando kit médico: pano/gaze sendo enrolado (ruído com "puxões"), cliques
-    leves de fita e um zumbido quente e calmo de cura com batida lenta."""
-    rng = np.random.default_rng(2213)
+    """Usando kit médico (0.2.2b, sem nota musical): mexer no kit e na gaze
+    (farfalhar de tecido com toques de mão), um rasgo de fita/velcro, a atadura
+    sendo esticada e enrolada (atrito "zzt" curto) e estalinhos de embalagem.
+    Tudo periódico: o laço não marca a emenda."""
+    rng = np.random.default_rng(2223)
     n = dsp.samples(seconds)
     t = np.arange(n) / SR
-    cloth = periodic_noise(rng, n, 0.8, 600.0, 5200.0)
-    pulls = np.zeros(n)
-    for k in range(4):
-        pulls += circular_bump(n, (k + 0.3) * seconds / 4 + rng.uniform(-0.05, 0.05), 0.09, 0.22)
-    cloth *= 0.08 + pulls
-    tape = np.zeros(n)
-    for k in range(6):
+    # farfalhar de tecido: ruído médio com "mãos" mexendo (vários toques suaves)
+    cloth = periodic_noise(rng, n, 0.9, 350.0, 4200.0)
+    handling = np.full(n, 0.05)
+    for k in range(7):
+        handling += rng.uniform(0.35, 0.8) * circular_bump(n, rng.uniform(0, seconds), 0.03, rng.uniform(0.08, 0.18))
+    cloth *= handling
+    # rasgo de fita/velcro: rajada de microestalos bem juntos (~0,25 s)
+    rip = np.zeros(n)
+    rip_at = 0.35 * seconds
+    count = 240
+    for at in rip_at + np.sort(rng.uniform(0, 0.26, count)):
+        i = int(at * SR) % n
+        length = int(0.0012 * SR)
+        rip[(np.arange(length) + i) % n] += rng.standard_normal(length) * np.hanning(length) * rng.uniform(0.4, 1.0)
+    rip = circular_filter(rip, 900.0, 6000.0) * circular_bump(n, rip_at + 0.12, 0.02, 0.2)
+    # atadura sendo enrolada: dois puxões com atrito (ruído modulado rápido)
+    wrap = np.zeros(n)
+    for at in (0.68 * seconds, 0.86 * seconds):
+        env = circular_bump(n, at, 0.06, 0.16)
+        grit = periodic_noise(rng, n, 0.4, 900.0, 3800.0)
+        am = 0.55 + 0.45 * np.sin(TAU * round(38 * seconds) / seconds * t + rng.uniform(0, TAU))
+        wrap += grit * am * env
+    # estalinhos de embalagem plástica
+    crinkle = np.zeros(n)
+    for k in range(9):
         i = int(rng.uniform(0, seconds) * SR)
-        length = int(0.012 * SR)
-        click = rng.standard_normal(length) * np.exp(-np.linspace(0, 7, length))
-        tape[(np.arange(length) + i) % n] += click
-    tape = circular_filter(tape, 2000.0, 8000.0)
-    warm = np.zeros(n)
-    for f, g in [(261.6, 0.6), (392.0, 0.35), (523.3, 0.22), (659.3, 0.12)]:
-        ff = round(f * seconds) / seconds
-        warm += g * np.sin(TAU * ff * t)
-    beat = 0.55 + 0.45 * np.sin(TAU * round(1.4 * seconds) / seconds * t) ** 2
-    out = cloth * 0.55 + tape * 0.25 + warm * beat * 0.14
-    out = circular_filter(out, 150.0, 8000.0)
+        length = int(0.006 * SR)
+        crinkle[(np.arange(length) + i) % n] += rng.standard_normal(length) * np.exp(-np.linspace(0, 6, length)) * rng.uniform(0.3, 1.0)
+    crinkle = circular_filter(crinkle, 2500.0, 7500.0)
+    out = cloth * 0.55 + rip * 0.9 + wrap * 0.35 + crinkle * 0.25
+    out = circular_filter(out, 180.0, 7000.0)
     return loop_fix(level(out, "consumable"))
 
 

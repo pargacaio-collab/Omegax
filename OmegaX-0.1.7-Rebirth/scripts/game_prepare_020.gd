@@ -13,7 +13,8 @@ const Settings = preload("res://scripts/user_settings.gd")
 const Layout = preload("res://scripts/world_layout.gd")
 const Cosmetics = preload("res://scripts/cosmetic_catalog.gd")
 const FLAG := "user://omega_preparo_020.cfg"
-const FORMAT := 1
+const SafeConfig = preload("res://scripts/safe_config_023.gd")
+const FORMAT := 2
 const META := "omega_first_run_prepare"
 const FRAMES_PER_STOP := 3
 
@@ -21,36 +22,63 @@ const FRAMES_PER_STOP := 3
 ## Perfil gráfico salvo no lobby (o mesmo que a partida vai usar).
 static func saved_graphics() -> Dictionary:
 	var config := ConfigFile.new()
-	config.load("user://graphics.cfg")
+	SafeConfig.read(config, "user://graphics.cfg")
 	return {"quality": str(config.get_value("graphics", "quality", "balanced")),
 		"view_distance": int(config.get_value("graphics", "view_distance", 220)),
 		"grass_quality": int(config.get_value("graphics", "grass_quality", 1))}
 
 
 static func signature() -> String:
-	var version := str(ProjectSettings.get_setting("application/config/version", ""))
-	var graphics := str(saved_graphics().quality)
-	var adapter := RenderingServer.get_video_adapter_name() + "|" + RenderingServer.get_video_adapter_vendor()
-	return "%d|%s|%s|%s" % [FORMAT, version, graphics, adapter]
+	return "%d|%s|%s" % [FORMAT, _version(), str(saved_graphics().quality)]
 
 
+static func _version() -> String:
+	return str(ProjectSettings.get_setting("application/config/version", ""))
+
+
+## 0.2.3: a instalação vale por versão do jogo. Antes a assinatura levava também o
+## nome da placa de vídeo e só guardava UM perfil gráfico: trocar Mínimo/Médio no
+## lobby (ou o driver do celular informar o nome da GPU de outro jeito) apagava a
+## instalação e ela voltava a cada abertura. Agora cada perfil já instalado nesta
+## versão fica guardado e o nome da GPU não conta mais.
 static func needs_preparation() -> bool:
 	if DisplayServer.get_name() == "headless": return false
+	return not is_prepared(str(saved_graphics().quality))
+
+
+static func is_prepared(quality: String) -> bool:
 	var config := ConfigFile.new()
-	if config.load(FLAG) != OK: return true
-	return str(config.get_value("preparo", "assinatura", "")) != signature()
+	if SafeConfig.read(config, FLAG) != OK: return false
+	if int(config.get_value("preparo", "formato", 0)) == FORMAT and str(config.get_value("preparo", "versao", "")) == _version():
+		return quality in Array(config.get_value("preparo", "perfis", []))
+	# Arquivo da 0.2.0–0.2.2: "FORMATO|versão|perfil|GPU". Vale se versão e perfil batem.
+	var parts := str(config.get_value("preparo", "assinatura", "")).split("|")
+	return parts.size() >= 3 and parts[1] == _version() and parts[2] == quality
 
 
 static func mark_prepared(seconds: float, stops: int) -> void:
 	var config := ConfigFile.new()
+	var profiles: Array = []
+	if SafeConfig.read(config, FLAG) == OK and int(config.get_value("preparo", "formato", 0)) == FORMAT \
+			and str(config.get_value("preparo", "versao", "")) == _version():
+		profiles = Array(config.get_value("preparo", "perfis", []))
+	var quality := str(saved_graphics().quality)
+	if not quality in profiles: profiles.append(quality)
+	config = ConfigFile.new()
+	config.set_value("preparo", "formato", FORMAT)
+	config.set_value("preparo", "versao", _version())
+	config.set_value("preparo", "perfis", profiles)
 	config.set_value("preparo", "assinatura", signature())
 	config.set_value("preparo", "segundos", snappedf(seconds, 0.1))
 	config.set_value("preparo", "paradas", stops)
-	config.save(FLAG)
+	var error := SafeConfig.write(config, FLAG)
+	if error != OK:
+		push_warning("Omega X: não foi possível salvar a instalação de conteúdo (%s)." % error_string(error))
 
 
 static func forget() -> void:
-	if FileAccess.file_exists(FLAG): DirAccess.remove_absolute(ProjectSettings.globalize_path(FLAG))
+	for path in [FLAG, FLAG + ".tmp", FLAG + ".bak"]:
+		if FileAccess.file_exists(path): DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 ## Abre o mapa do Battle Royale só para preparar (chamado pela abertura).

@@ -1,5 +1,6 @@
 class_name TimeSettings016
 extends VBoxContainer
+const SafeConfig = preload("res://scripts/safe_config_023.gd")
 ## Shared view of the existing clock; this control never advances simulation time.
 
 const Rules = preload("res://scripts/time_rules_011.gd")
@@ -84,7 +85,7 @@ func refresh(mode: String = "") -> void:
 	if in_room:
 		_mode = str(_session.get("game_mode"))
 	var config := ConfigFile.new()
-	config.load("user://graphics.cfg")
+	SafeConfig.read(config, "user://graphics.cfg")
 	var hours := Rules.saved_time(_mode, config)
 	var enabled := Rules.saved_cycle(_mode, config)
 	var scene: Node = _scene.get_ref() if _scene != null else null

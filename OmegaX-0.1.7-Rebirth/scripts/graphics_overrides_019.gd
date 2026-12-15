@@ -1,5 +1,6 @@
 class_name GraphicsOverrides019
 extends RefCounted
+const SafeConfig = preload("res://scripts/safe_config_023.gd")
 ## 0.1.9: ajustes gráficos individuais por cima do preset (Mínimo/Equilibrado/Alto/Ultra).
 ## "auto" segue o preset, como nas versões anteriores. Fica em graphics.cfg, seção própria.
 
@@ -21,7 +22,7 @@ static func _path() -> String:
 
 static func load_all() -> Dictionary:
 	var config := ConfigFile.new()
-	config.load(_path())
+	SafeConfig.read(config, _path())
 	var values := {}
 	for key in OPTIONS:
 		var value := str(config.get_value(SECTION, key, "auto"))
@@ -33,9 +34,9 @@ static func set_value(key: String, value: String) -> Error:
 	if not OPTIONS.has(key) or value not in OPTIONS[key]:
 		return ERR_INVALID_PARAMETER
 	var config := ConfigFile.new()
-	config.load(_path())
+	SafeConfig.read(config, _path())
 	config.set_value(SECTION, key, value)
-	return config.save(_path())
+	return SafeConfig.write(config, _path())
 
 
 ## Converte as escolhas em valores concretos para o nível do preset (0..3).

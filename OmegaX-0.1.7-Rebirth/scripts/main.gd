@@ -4,6 +4,7 @@ const SettlementsScript = preload("res://scripts/abandoned_settlements.gd")
 const ZombieWorldScript = preload("res://scripts/zombie_world.gd")
 const PropsScript = preload("res://scripts/world_props_009.gd")
 const MatchUIScript = preload("res://scripts/match_ui_009.gd")
+const SafeConfig = preload("res://scripts/safe_config_023.gd")
 const PauseScript = preload("res://scripts/pause_menu_009.gd")
 const MarkerScript = preload("res://scripts/world_marker_009.gd")
 const EventAudio015 = preload("res://scripts/event_audio_014.gd")
@@ -492,7 +493,7 @@ func _configure_match_clock() -> void:
 	var in_room := Session.is_in_room()
 	var clock: Dictionary = Session.get_match_clock() if Session.has_method("get_match_clock") and in_room else {}
 	var saved := ConfigFile.new()
-	saved.load("user://graphics.cfg")
+	SafeConfig.read(saved, "user://graphics.cfg")
 	var saved_hour := TimeRules.saved_time(Session.game_mode, saved)
 	atmosphere.set_time_of_day(TimeRules.initial_hours(Session.game_mode, in_room, saved_hour, clock))
 	if in_room:

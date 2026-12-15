@@ -1185,14 +1185,14 @@
    "rate": 44100,
    "loop": false,
    "category": "event",
-   "peak_dbfs": -2.048,
-   "rms_dbfs": -16.969,
-   "dc_offset": 0.00010823,
-   "active_rms_dbfs": -13.537,
+   "peak_dbfs": -2.046,
+   "rms_dbfs": -16.954,
+   "dc_offset": 0.00010878,
+   "active_rms_dbfs": -13.536,
    "origin": "synth",
    "file": "audio/omega_014/storm_warning.wav",
    "bytes": 211724,
-   "sha256": "b538217f43977ad161d3c6b02145e6cbc05a4038d68cd80663cddcaade1216d2"
+   "sha256": "b2d65b0974a542b7b75d6c77d810d201eef48d083704aa7a4fe6e961485ae349"
   },
   {
    "seconds": 0.42,
@@ -2093,42 +2093,42 @@
    "rate": 44100,
    "loop": false,
    "category": "footstep",
-   "peak_dbfs": -4.116,
-   "rms_dbfs": -22.291,
-   "dc_offset": -5.024e-05,
-   "active_rms_dbfs": -19.576,
+   "peak_dbfs": -10.237,
+   "rms_dbfs": -28.279,
+   "dc_offset": -9.56e-06,
+   "active_rms_dbfs": -25.565,
    "origin": "synth",
    "file": "audio/omega_022/sand_step_1.wav",
    "bytes": 26504,
-   "sha256": "4145c92db67272463d279206380f0cf8d0b420b1fd3da3b752aee7b8412d7453"
+   "sha256": "bd317514bac91afedc1b42223464e30151ae6d283dedbfe679a03cf95ab210c9"
   },
   {
    "seconds": 0.3,
    "rate": 44100,
    "loop": false,
    "category": "footstep",
-   "peak_dbfs": -4.094,
-   "rms_dbfs": -21.764,
-   "dc_offset": -1.947e-05,
-   "active_rms_dbfs": -19.556,
+   "peak_dbfs": -10.213,
+   "rms_dbfs": -27.777,
+   "dc_offset": 3.631e-05,
+   "active_rms_dbfs": -25.568,
    "origin": "synth",
    "file": "audio/omega_022/sand_step_2.wav",
    "bytes": 26504,
-   "sha256": "1c9b4ac98945305963e3a282ccb19b05c8a70cbfbc0fa274d02caf76b909bd16"
+   "sha256": "f6c364dd835cf5b109ea71cde357eba057e91d21d193c22b5f172a655af298ce"
   },
   {
    "seconds": 0.3,
    "rate": 44100,
    "loop": false,
    "category": "footstep",
-   "peak_dbfs": -4.229,
-   "rms_dbfs": -21.755,
-   "dc_offset": 2.328e-05,
-   "active_rms_dbfs": -19.55,
+   "peak_dbfs": -10.123,
+   "rms_dbfs": -27.767,
+   "dc_offset": 3.827e-05,
+   "active_rms_dbfs": -25.56,
    "origin": "synth",
    "file": "audio/omega_022/sand_step_3.wav",
    "bytes": 26504,
-   "sha256": "d854094d5c7ceb347805d18849dd72b8a360645a07f0eba9de3169445db60ca0"
+   "sha256": "c511bbb0a9eac8ae60a0569a4a9200b1b048017250fbde66c8d73a938d8f4d02"
   },
   {
    "seconds": 2.2,
@@ -2178,15 +2178,15 @@
    "rate": 44100,
    "loop": true,
    "category": "consumable",
-   "peak_dbfs": -3.558,
-   "rms_dbfs": -18.03,
+   "peak_dbfs": -3.502,
+   "rms_dbfs": -18.92,
    "dc_offset": -0.0,
-   "seam_delta": 0.003712,
-   "active_rms_dbfs": -18.03,
+   "seam_delta": 0.011722,
+   "active_rms_dbfs": -18.318,
    "origin": "synth",
    "file": "audio/omega_022/medkit_use_loop.wav",
    "bytes": 247004,
-   "sha256": "63000ba9558b65823ff565636d18c532fd53b16d6748a790efe2559054cfd88c"
+   "sha256": "9183ceb08b76d8bc23ae4f533cdd9b44b5e60b965ac0e4730276022dde2f2dc4"
   }
  ]
 }

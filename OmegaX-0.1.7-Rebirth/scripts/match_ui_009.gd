@@ -886,6 +886,13 @@ func _update_input_block() -> void:
 	_publish_reserved.call_deferred()
 
 
+## Painéis desta camada que cobrem a barra de itens (resultado, morte, convites,
+## emotes, esquadrão, mapa grande, carregamento ou pausa).
+func blocks_hotbar() -> bool:
+	return _terminal_result or _active_modal() != null or (is_instance_valid(minimap) and minimap.expanded) \
+		or _scene_overlay_active() or get_tree().paused
+
+
 func refresh_input_block() -> void:
 	if _was_paused and not get_tree().paused:
 		_was_paused = false
@@ -1201,6 +1208,12 @@ func _input(event: InputEvent) -> void:
 		# Mesmo dedo pressionando de novo: a soltura anterior se perdeu.
 		_touch_id = -99
 		_touch_control = null
+	# 0.2.3: um toque na barra de itens nunca é engolido aqui sem um painel aberto
+	# por cima (antes, qualquer controle desta camada que encostasse na barra, ou um
+	# dedo "preso" nela, levava a troca de arma junto).
+	if pressed and not blocks_hotbar() and is_instance_valid(_game_hud) and _game_hud.has_method("hotbar_slot_at") \
+			and int(_game_hud.hotbar_slot_at(point)) >= 0:
+		return
 	if pressed and (_ui_at(point) or _active_modal() != null or minimap.expanded):
 		if _touch_id != -99:
 			get_viewport().set_input_as_handled()
