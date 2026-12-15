@@ -16,6 +16,8 @@ const DROP_GROUND_CLEARANCE := 0.025
 const FALLBACK_POINTS := [Vector3(5, 0, -42), Vector3(-65, 0, -40), Vector3(-119, 0, -102),
 	Vector3(122, 0, -30), Vector3(158, 0, -13), Vector3(-104, 0, 126), Vector3(85, 0, 142),
 	Vector3(-150, 0, 23), Vector3(139, 0, -90), Vector3(32, 0, 18), Vector3(-32, 0, 24), Vector3(26, 0, -14)]
+var _pack_support_memo: Dictionary = {}
+var _pack_clear_memo: Dictionary = {}
 var match_seed := 0
 var mode := "explore"
 var elimination_match_id := ""
@@ -309,7 +311,16 @@ func _chest_drop_positions(chest: Dictionary, chosen: Array) -> Array:
 	var planned: Array = []
 	planned.resize(chosen.size())
 	var budget := [1600]
-	return planned if _pack_chest_drops(chest, chosen, order, 0, planned, occupied, [], budget) else []
+	# 0.2.7: a busca volta atrás e testa de novo as mesmas posições, cada uma com
+	# dezenas de raios de colisão (num baú apertado chegava a ~76 ms no PC, meio
+	# segundo travado no celular). O mundo não muda durante a busca: cada posição
+	# e cada folga de item são calculadas uma vez só. O resultado é o mesmo.
+	_pack_support_memo.clear()
+	_pack_clear_memo.clear()
+	var packed := _pack_chest_drops(chest, chosen, order, 0, planned, occupied, [], budget)
+	_pack_support_memo.clear()
+	_pack_clear_memo.clear()
+	return planned if packed else []
 
 
 func _pack_chest_drops(chest: Dictionary, chosen: Array, order: Array, depth: int, planned: Array, occupied: Array, directions: Array, budget: Array) -> bool:
@@ -329,7 +340,11 @@ func _pack_chest_drops(chest: Dictionary, chosen: Array, order: Array, depth: in
 				if direction.dot(previous) > cos(0.22): distinct = false; break
 			if not distinct: continue
 			var at: Vector3 = chest.position + direction * radius
-			at = _supported_drop_position(at)
+			var support_key := at
+			if _pack_support_memo.has(support_key): at = _pack_support_memo[support_key]
+			else:
+				at = _supported_drop_position(at)
+				_pack_support_memo[support_key] = at
 			var shape := Placement.footprint(str(chosen[index]), _next_drop + index, at)
 			var free := true
 			for other: Dictionary in occupied:
@@ -337,7 +352,13 @@ func _pack_chest_drops(chest: Dictionary, chosen: Array, order: Array, depth: in
 			if not free: continue
 			budget[0] -= 1
 			if int(budget[0]) <= 0: return false
-			if not _chest_landing_clear(chest, shape): continue
+			var clear_key := [str(chosen[index]), _next_drop + index, support_key]
+			var clear: bool
+			if _pack_clear_memo.has(clear_key): clear = bool(_pack_clear_memo[clear_key])
+			else:
+				clear = _chest_landing_clear(chest, shape)
+				_pack_clear_memo[clear_key] = clear
+			if not clear: continue
 			planned[index] = at
 			occupied.append(shape)
 			directions.append(direction)

@@ -84,7 +84,7 @@ func run()->void:
 	check(alive>0 and active==alive,"Todos os bots vivos pensaram/andaram em 1 s (%d de %d)"%[active,alive])
 	# Quadro atrasado (celular travou): termina as fatias pendentes antes do próximo passo.
 	battle._advance_authority(0.25)
-	check(battle._bot_pending.size()<=battle.BOT_SLICES+1,"Atraso não acumula fatias (%d)"%battle._bot_pending.size())
+	check(battle._bot_pending.size()<=battle.BOT_SLICES+2,"Atraso não acumula fatias (%d)"%battle._bot_pending.size())
 	# 10 s seguidos de partida com fatias, sem erro e com bots ainda vivos/ativos.
 	for frame in 600:
 		battle._advance_authority(1.0/60.0)

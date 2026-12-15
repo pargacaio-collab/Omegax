@@ -90,7 +90,11 @@ func _process(delta: float) -> void:
 ## e a atualização da tela ganha um quadro só para ela. Cada bot continua
 ## pensando/andando uma vez a cada STEP (0,1 s), mas o trabalho não cai todo no
 ## mesmo quadro (era a origem das travadinhas periódicas).
-const BOT_SLICES := 5
+# 0.2.7: 4 fatias de bots + estado do inventário/itens + tela = 6 quadros de física
+# por passo (0,1 s). Antes o inventário/itens e a tela caíam no MESMO quadro, o
+# mais pesado da partida (~4 ms no PC, ~20 ms num celular fraco, 10x por segundo).
+const BOT_SLICES := 4
+const STAGE_MARK := -2
 const PUBLISH_MARK := -1
 var _bot_pending: Array = []
 var _bot_step_time := 0.0
@@ -115,13 +119,15 @@ func _advance_authority(delta: float) -> void:
 		_rule_events(rules.step(STEP,elapsed,false))
 		_bot_step_time = elapsed
 		_bot_pending = range(BOT_SLICES)
+		_bot_pending.append(STAGE_MARK)
 		_bot_pending.append(PUBLISH_MARK)
 		# Fim de partida (vitória pela tempestade etc.) aparece na hora.
 		if rules.phase == "finished": _publish()
 	if not _bot_pending.is_empty() and rules.phase != "finished":
 		var slice := int(_bot_pending.pop_front())
 		# A tela recebe o estado uma vez por passo, depois que todos os bots andaram.
-		if slice == PUBLISH_MARK: _publish()
+		if slice == PUBLISH_MARK: _publish(false)
+		elif slice == STAGE_MARK: _publish_stage(true)
 		else:
 			_rule_events(rules.step_bots(slice, BOT_SLICES, STEP, _bot_step_time))
 			if rules.phase == "finished": _publish()
@@ -130,7 +136,8 @@ func _advance_authority(delta: float) -> void:
 func _flush_bot_slices() -> void:
 	while not _bot_pending.is_empty() and rules.phase != "finished":
 		var slice := int(_bot_pending.pop_front())
-		if slice == PUBLISH_MARK: _publish()
+		if slice == PUBLISH_MARK: _publish(false)
+		elif slice == STAGE_MARK: _publish_stage(true)
 		else: _rule_events(rules.step_bots(slice, BOT_SLICES, STEP, _bot_step_time))
 
 
@@ -237,13 +244,15 @@ func _stage_event(event: Dictionary) -> void:
 	stage_event.emit(event)
 
 
-func _publish() -> void:
+## Ações do jogador (pegar, usar, trocar, recarregar) publicam tudo na hora.
+## O ciclo de 0,1 s publica o inventário/itens e a tela em quadros separados.
+func _publish(include_stage := true) -> void:
 	if not _configured: return
 	# Confirm elimination feedback before a winning snapshot opens the terminal
 	# result HUD. This also covers immediate shots, grenades and environment hits.
 	_drain_life_events()
 	# The bridge owns Stage.step; StageOne only receives this authoritative state.
-	_stage.publish_external_state()
+	if include_stage: _stage.publish_external_state()
 	var snapshot := get_snapshot()
 	snapshot_changed.emit(snapshot)
 	var final_result := get_result()
@@ -253,6 +262,12 @@ func _publish() -> void:
 		_result_sent=true
 		_global_result_sent = global_done
 		match_finished.emit(final_result)
+
+
+func _publish_stage(periodic: bool) -> void:
+	if not _configured: return
+	_drain_life_events()
+	_stage.publish_external_state(periodic)
 
 
 func _drain_life_events() -> void:

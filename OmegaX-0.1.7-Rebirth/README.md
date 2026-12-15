@@ -1,8 +1,15 @@
-# Omega X — ALPHA 0.2.6
+# Omega X — ALPHA 0.2.7
 
-Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.2.6, código 46. Abra `project.godot` e aguarde a importação.
+Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.2.7, código 47. Abra `project.godot` e aguarde a importação.
 
 Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
+
+## Novidades da 0.2.7 (menos travadas na partida)
+
+- **Causa achada:** 10 vezes por segundo a partida copiava o estado inteiro do jogador e do mundo (com cópias profundas) só para atualizar a tela, e outra parte do jogo fazia o mesmo trabalho de novo; isso gerava picos de 5 a 30 ms. Ao abrir baús, a busca do lugar para soltar os itens repetia as mesmas contas muitas vezes.
+- **Correção:** a atualização só é feita quando algo mudou (vida, escudo, arma, munição, itens) e em fatias separadas; a cópia duplicada foi removida; a busca dos baús guarda resultados já calculados (os itens caem nos mesmos lugares de antes).
+- Medido no computador (120 s de partida real): pior quadro de 52 ms para 29 ms; quadros acima de 4 ms na lógica da partida de 893 para 238.
+- Detalhes em `docs/RELATORIO-0.2.7.md`.
 
 ## Novidades da 0.2.6 (troca de arma pela barra)
 

@@ -59,7 +59,8 @@ func apply_snapshot(data: Dictionary) -> void:
 		if not actor is Dictionary: continue
 		var id := int(actor.get("id",0))
 		if id <= 0: continue
-		var copy: Dictionary = actor.duplicate(true)
+		# 0.2.7: cópia rasa; só campos de primeiro nível são alterados aqui.
+		var copy: Dictionary = actor.duplicate()
 		if _eliminations.has(id):
 			copy.alive = false
 			if int(copy.get("killer_id",0)) > 0:

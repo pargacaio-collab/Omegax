@@ -59,6 +59,9 @@ var _switching_slot := false
 # respondeu. Snapshots antigos, que chegam depois do toque mas foram feitos antes
 # dele, não podem desfazer a troca (antes a arma "voltava" e parecia não trocar).
 var _pending_select := {}
+var _external_key: Array = []
+var _world_published_at := -INF
+const WORLD_REFRESH_SECONDS := 0.3
 const PENDING_SELECT_SECONDS := 1.5
 var _published_revision := -1
 var _auto_ammo_clock := 0.0
@@ -111,8 +114,32 @@ func bind_external_battle(controller: Node, registry: RefCounted, stage: RefCoun
 	_publish_local()
 
 
-func publish_external_state() -> void:
+func publish_external_state(periodic := false) -> void:
+	# 0.2.7: a partida solo chamava isto 10 vezes por segundo e refazia o estado
+	# de todos os baús e itens do chão mesmo sem mudança (~2 ms no PC, ~10 ms no
+	# celular, a cada 0,1 s). Só republica quando algo do jogador ou do mundo mudou;
+	# usos e granadas em andamento continuam atualizando sempre.
+	if authority != null and authority.actions.is_empty() and authority.grenades.is_empty():
+		var key := _external_state_key()
+		if key == _external_key: return
+		# Só o mundo mudou (bots pegando itens/abrindo baús longe): basta 0,3 s.
+		# O que é do jogador (vida, escudo, inventário, seleção) segue na hora.
+		if periodic and _external_key.size() == key.size() and key.slice(1) == _external_key.slice(1) \
+				and _elapsed - _world_published_at < WORLD_REFRESH_SECONDS:
+			return
+		_external_key = key
+	else:
+		_external_key = []
+	_world_published_at = _elapsed
 	_publish_local()
+
+
+func _external_state_key() -> Array:
+	var inventory: RefCounted = authority.inventories.get(_actor_id)
+	var player: Dictionary = authority.states.get(_actor_id, {})
+	if inventory == null: return [int(authority.revision)]
+	return [int(authority.revision), int(player.get("health", 100)), int(player.get("shield", 0)), bool(player.get("alive", true)),
+		int(inventory.selected), hash(inventory.slots), hash(inventory.reserves)]
 
 
 func get_slots() -> Array:
@@ -322,7 +349,10 @@ func _process(delta: float) -> void:
 	_refresh_clock += delta
 	if _refresh_clock >= 0.10:
 		_refresh_clock = 0.0
-		if authority != null and (int(authority.revision) != _published_revision or not authority.actions.is_empty() or not authority.grenades.is_empty()):
+		# 0.2.7: na partida solo contra bots quem publica é a partida (publish_external_state),
+		# com o ritmo certo. Antes este relógio publicava de novo a cada mudança de
+		# qualquer bot no mapa, em dobro e sem economia.
+		if authority != null and not is_instance_valid(_external_battle) and (int(authority.revision) != _published_revision or not authority.actions.is_empty() or not authority.grenades.is_empty()):
 			_publish_local()
 		_detect_interaction()
 	_auto_ammo_clock += delta
@@ -336,17 +366,18 @@ func _process(delta: float) -> void:
 func _publish_local() -> void:
 	if authority != null:
 		_published_revision = int(authority.revision)
-		_on_stage_state(authority.snapshot(_actor_id))
+		# O snapshot da autoridade local já é uma cópia nova; não precisa de outra.
+		_on_stage_state(authority.snapshot(_actor_id), true)
 
 
-func _on_stage_state(data: Dictionary) -> void:
+func _on_stage_state(data: Dictionary, owned := false) -> void:
 	if data.is_empty() or not data.get("inventory") is Array: return
 	if not _state.is_empty() and int(data.get("seed", -1)) == int(_state.get("seed", -1)) and int(data.get("revision", 0)) < int(_state.get("revision", 0)): return
 	# A pickup event followed by its authoritative snapshot completes the request.
 	# Until then, stale snapshots cannot enqueue another pickup of the same pile.
 	if bool(_auto_ammo_pending.get("resolved", false)) or int(data.get("seed", -1)) != int(_state.get("seed", -1)) or not bool(data.get("alive", true)):
 		_auto_ammo_pending.clear()
-	_state = data.duplicate(true)
+	_state = data if owned else data.duplicate(true)
 	_keep_pending_select()
 	_state_received_at = _elapsed
 	presentation.apply_state(_state)
