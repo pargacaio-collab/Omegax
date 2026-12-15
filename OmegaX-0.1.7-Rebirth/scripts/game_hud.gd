@@ -83,6 +83,10 @@ var _selected_weapon := "rifle"
 var _inventory_editing := false
 var _aim_toggle_enabled := false
 var _hotbar_rect := Rect2()
+# 0.2.6: dedos que já trocaram a arma ao encostar; a soltura deles só é descartada.
+var _hotbar_fingers: Dictionary = {}
+var _slot_refused_index := -1
+var _slot_refused_until := 0.0
 var _slot_rects: Array = []
 var _edit_rect := Rect2()
 var _settings_rect := Rect2()
@@ -552,7 +556,13 @@ func _process(delta: float) -> void:
 	_hit_time = maxf(0, _hit_time - delta)
 	_damage_overlay.color.a = 0.18 * _damage_time / 0.24
 	_hit_marker.visible = not _spectator_read_only and _hit_time > 0 and hud_layout.is_visible("hit_marker") and not _inventory_editing
-	if _damage_time <= 0 and _hit_time <= 0 and _shield_flash <= 0 and absf(_health_bar.value - _last_health) < 0.05 and absf(_shield_bar.value - _shield_target) < 0.05:
+	var refusal_flash := _slot_refused_index >= 0
+	if refusal_flash:
+		queue_redraw()
+		if Time.get_ticks_msec() * 0.001 >= _slot_refused_until:
+			_slot_refused_index = -1
+			refusal_flash = false
+	if not refusal_flash and _damage_time <= 0 and _hit_time <= 0 and _shield_flash <= 0 and absf(_health_bar.value - _last_health) < 0.05 and absf(_shield_bar.value - _shield_target) < 0.05:
 		_health_bar.value = _last_health
 		_shield_bar.value = _shield_target
 		set_process(false)
@@ -572,6 +582,8 @@ func get_slot_rect(index: int) -> Rect2:
 
 func _input(event: InputEvent) -> void:
 	if _spectator_read_only: return
+	# 0.2.6: a barra de armas é atendida antes de tudo e no instante do toque.
+	if _hotbar_touch(event): return
 	if is_instance_valid(_controls) and _controls.input_blocked and not _inventory_editing and not is_instance_valid(_editor):
 		if not _hotbar_input(event):
 			_cancel_touch_except_hotbar()
@@ -629,6 +641,42 @@ func _input(event: InputEvent) -> void:
 			_begin_hud_pointer(-2, event.position)
 		else:
 			_end_hud_pointer(-2, event.position, false)
+
+
+## 0.2.6: a troca de arma acontece quando o dedo ENCOSTA no espaço, não ao soltar.
+## No celular o jogo roda em tela cheia e a barra fica na borda de baixo, a faixa
+## que o Android vigia para o gesto de "ir para a tela inicial". Um dedo que mexe
+## um pouco ali vira gesto do sistema, e o Android cancela todos os toques; antes
+## a troca esperava uma soltura normal e o cancelamento a perdia. A soltura (ou o
+## cancelamento) desse dedo agora só é descartada.
+func _hotbar_touch(event: InputEvent) -> bool:
+	var id := -99
+	var point := Vector2.ZERO
+	var pressed := false
+	if event is InputEventScreenTouch:
+		id = event.index; point = event.position; pressed = event.pressed and not event.canceled
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION:
+		id = -2; point = event.position; pressed = event.pressed
+	elif event is InputEventScreenDrag and _hotbar_fingers.has(event.index):
+		get_viewport().set_input_as_handled()
+		return true
+	else:
+		return false
+	if not pressed:
+		if not _hotbar_fingers.has(id): return false
+		_hotbar_fingers.erase(id)
+		_active_touches.erase(id)
+		get_viewport().set_input_as_handled()
+		return true
+	_hotbar_fingers.erase(id)
+	if _inventory_editing or not _hotbar_open(): return false
+	var slot := hotbar_slot_at(point)
+	if slot < 0: return false
+	if _pointer_actions.has(id): _forget_pointer(id)
+	_hotbar_fingers[id] = true
+	_activate_action("slot:%d" % slot)
+	get_viewport().set_input_as_handled()
+	return true
 
 
 ## Com os controles bloqueados, só toques que começam num espaço da barra seguem.
@@ -819,7 +867,11 @@ func _activate_action(action: String) -> void:
 		var index := int(action.trim_prefix("slot:"))
 		if index >= 0 and index < _inventory.size():
 			if is_instance_valid(_stage):
-				_stage.select_slot(index)
+				if not bool(_stage.select_slot(index)) and int(_stage.get_selected_slot()) != index:
+					# O toque chegou, mas não há o que equipar (vazio, caído...): mostra.
+					_slot_refused_index = index
+					_slot_refused_until = Time.get_ticks_msec() * 0.001 + 0.45
+					set_process(true)
 				var item := _selected_stage_item()
 				if ItemCatalog.is_weapon(str(item.get("id", ""))):
 					set_selected_weapon(str(item.id))
@@ -910,10 +962,40 @@ func _notification(what: int) -> void:
 ## MatchUI para nunca engolir um toque na barra de itens.
 func hotbar_slot_at(point: Vector2) -> int:
 	if _spectator_read_only or _inventory_editing or not is_visible_in_tree() or hud_layout == null: return -1
+	var nearest := -1
+	var nearest_distance := INF
 	for index in range(_slot_rects.size()):
-		if hud_layout.is_visible("slot_%d" % index) and _slot_rects[index].has_point(point):
+		if not hud_layout.is_visible("slot_%d" % index): continue
+		var rect: Rect2 = _slot_rects[index]
+		if rect.has_point(point):
 			return index
-	return -1
+		# 0.2.6: o espaço tem uns 6 mm no celular. A fresta entre dois espaços, a
+		# faixa até a borda da tela e uma margem curta em volta também contam.
+		var margin := maxf(6.0, rect.size.y * 0.22)
+		var area := rect.grow_individual(margin, margin, margin, margin)
+		if size.y - rect.end.y <= rect.size.y * 0.6:
+			area.end.y = maxf(area.end.y, size.y)
+		if area.has_point(point):
+			var distance := absf(point.x - rect.get_center().x) / maxf(1.0, rect.size.x) + absf(point.y - rect.get_center().y) / maxf(1.0, rect.size.y)
+			if distance < nearest_distance:
+				nearest_distance = distance
+				nearest = index
+	if nearest < 0 or _other_control_at(point): return -1
+	return nearest
+
+
+## Na margem tolerante, nenhum outro botão perde o toque para a barra.
+func _other_control_at(point: Vector2) -> bool:
+	for stage_id in _action_rects:
+		if _stage_action_visible(stage_id) and Rect2(_action_rects[stage_id]).has_point(point): return true
+	for pair in [["inventory", _edit_rect], ["hud_settings", _settings_rect], ["aim_mode", _aim_option_rect]]:
+		if hud_layout.is_visible(str(pair[0])) and Rect2(pair[1]).has_point(point): return true
+	if _leave_button.is_visible_in_tree() and hud_layout.get_rect("leave", size).has_point(point): return true
+	for id in ["health", "shield", "room", "ammo", "zombies"]:
+		if _widgets[id][0].visible and hud_layout.get_rect(id, size).has_point(point): return true
+	if is_instance_valid(_controls) and _controls.has_method("_in_action_button") and (bool(_controls._in_action_button(point)) or bool(_controls._in_joystick_region(point))): return true
+	var ui := get_parent().get_node_or_null("MatchUI009") if get_parent() != null else null
+	return is_instance_valid(ui) and ui.has_method("_ui_at") and bool(ui._ui_at(point))
 
 
 ## 0.2.3: a troca de arma pela barra não depende do bloqueio geral dos controles.
@@ -938,6 +1020,7 @@ func _cancel_touch_except_hotbar() -> void:
 
 
 func _cancel_touch() -> void:
+	_hotbar_fingers.clear()
 	_dragging = false
 	_drag_pointer = -99
 	_drag_from = -1
@@ -1081,6 +1164,8 @@ func _draw_slot(font: Font, rect: Rect2, id: String, index: int, detailed: bool,
 	if not id.is_empty():
 		fill = fill.lerp(Color(color.darkened(0.55), fill.a), 0.35)
 	HudStyle.panel(self, rect, HudStyle.fade(fill, opacity), radius, HudStyle.fade(HudStyle.ACCENT if selected else HudStyle.EDGE, opacity), 2 if selected else 1)
+	if not detailed and index == _slot_refused_index and Time.get_ticks_msec() * 0.001 < _slot_refused_until:
+		HudStyle.panel(self, rect, Color(0.85, 0.12, 0.1, 0.32 * opacity), radius, Color(1.0, 0.3, 0.25, opacity), 2)
 	if not id.is_empty():
 		# Raridade: um traço discreto na base, no lugar do bloco colorido antigo.
 		var stripe := Rect2(rect.position + Vector2(rect.size.x * 0.22, rect.size.y - maxf(3, rect.size.y * 0.05) - 3), Vector2(rect.size.x * 0.56, maxf(3, rect.size.y * 0.05)))

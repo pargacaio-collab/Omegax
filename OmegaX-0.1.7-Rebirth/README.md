@@ -1,8 +1,14 @@
-# Omega X — ALPHA 0.2.5
+# Omega X — ALPHA 0.2.6
 
-Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.2.5, código 45. Abra `project.godot` e aguarde a importação.
+Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.2.6, código 46. Abra `project.godot` e aguarde a importação.
 
 Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
+
+## Novidades da 0.2.6 (troca de arma pela barra)
+
+- **Causa achada:** no celular o jogo roda em tela cheia e a barra de armas fica na borda de baixo, a faixa que o Android usa para o gesto de "ir para a tela inicial". Se o dedo mexia um pouco ao tocar, o Android tomava o toque e o jogo recebia um "toque cancelado"; a troca só acontecia numa soltura normal e se perdia.
+- **Correção:** a arma troca no instante em que o dedo encosta no espaço; a fresta entre os espaços, a faixa até a borda da tela e uma margem curta em volta também contam (sem tomar o toque de outros botões); um espaço vazio pisca em vermelho para mostrar que o toque chegou.
+- Detalhes em `docs/RELATORIO-0.2.6.md`.
 
 ## Novidades da 0.2.5 (hotfix da nave)
 
@@ -144,7 +150,7 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
   - `python3 tests/test_online.py` (WebSocket);
   - `python3 tests/test_lan_integration.py` (UDP + ENet).
 - **Áudio:** `python3 -m unittest tests.test_audio_018`.
-- Resultados da 0.2.5: `docs/RELATORIO-0.2.5.md` (anteriores: `docs/RELATORIO-0.2.4.md`, `docs/RELATORIO-0.2.3.md`, `docs/RELATORIO-0.2.2.md`, `docs/RELATORIO-0.2.1.md`, `docs/RELATORIO-0.1.8.md`).
+- Resultados da 0.2.6: `docs/RELATORIO-0.2.6.md` (anteriores: `docs/RELATORIO-0.2.5.md`, `docs/RELATORIO-0.2.4.md`, `docs/RELATORIO-0.2.3.md`, `docs/RELATORIO-0.2.2.md`, `docs/RELATORIO-0.2.1.md`, `docs/RELATORIO-0.1.8.md`).
 
 ## Limites honestos
 

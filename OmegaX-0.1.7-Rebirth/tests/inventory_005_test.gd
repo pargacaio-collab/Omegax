@@ -92,7 +92,11 @@ func _run() -> void:
 	_touch(200, first_slot, false, true)
 	_touch(201, first_slot, true)
 	_touch(201, Vector2(800, 100), false)
-	_check(_selected.size() == before, "Cancelamento ou liberação fora do slot não pode equipar outra arma.")
+	# 0.2.6: a troca acontece ao encostar no espaço (o Android cancela toques na
+	# borda de baixo e a troca se perdia). Cancelar ou soltar fora depois não
+	# repete a troca nem equipa outra arma.
+	_check(_selected.size() == before + 2 and _selected[before] == HUDScript.INVENTORY_IDS[0] and _selected[before + 1] == HUDScript.INVENTORY_IDS[0],
+			"Cancelamento ou liberação fora do slot não pode equipar outra arma.")
 
 	_hud.set_selected_weapon("rifle")
 	_tap(300, _hud._edit_rect.get_center())
