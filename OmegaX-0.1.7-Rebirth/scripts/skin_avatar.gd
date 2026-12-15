@@ -684,9 +684,10 @@ func _apply_action_pose() -> void:
 	var head := _posed_anchor("Head", RIG_POSITIONS.Head)
 	var chest := _posed_anchor("Spine", RIG_POSITIONS.Torso)
 	match _action:
-		"consume", "mini_shield", "large_shield", "medkit":
-			# Use timing remains authoritative, but the body uses its ordinary pose.
-			pass
+		"consume", "mini_shield", "large_shield":
+			_apply_drink_pose(progress, weight)
+		"medkit":
+			_apply_medkit_pose(progress, weight)
 
 		"reload":
 			# The animated magazine and gun grips drive armed hands together.
@@ -720,6 +721,51 @@ func _apply_action_pose() -> void:
 			if not _ground_jump_active and not _weapon_held:
 				_rotate_bone_chain("LeftUpperArm", Vector3(-0.06, 0, -0.08) * weight)
 				_rotate_bone_chain("RightUpperArm", Vector3(-0.06, 0, 0.08) * weight)
+
+
+## 0.2.2: beber o escudo em 3ª pessoa (simples, no espírito dos battle royales
+## antigos): leva a garrafa à boca, inclina a cabeça para trás e dá goles; no fim
+## abaixa o braço. Só tronco, cabeça e braço direito: pernas e corrida continuam.
+const DRINK_REST := Vector3(0.16, -0.10, -0.25)
+const DRINK_MOUTH := Vector3(0.03, -0.17, -0.20)
+
+func drink_phase(progress: float) -> float:
+	return smoothstep(0.0, 0.16, progress) * (1.0 - smoothstep(0.86, 1.0, progress))
+
+
+func _apply_drink_pose(progress: float, weight: float) -> void:
+	var raise := drink_phase(progress)
+	var gulps := 3.0 if _action == "mini_shield" else 6.0
+	var gulp := sin(progress * TAU * gulps) * 0.5 + 0.5
+	_rotate_bone_chain("Spine", Vector3(-0.07 * raise, 0.05 * raise, 0) * weight)
+	var head := _posed_anchor("Head", RIG_POSITIONS.Head)
+	var chest := _posed_anchor("Spine", RIG_POSITIONS.Torso)
+	var target := (chest + DRINK_REST).lerp(head + DRINK_MOUTH, raise)
+	# Garrafa deitando conforme sobe (mais inclinada a cada gole).
+	var tilt := lerpf(0.55, 2.0 + 0.14 * gulp, raise)
+	_pose_action_hand("Right", target, weight, Vector3(tilt, 0.10, 0.0))
+	_rotate_bone_chain("Head", Vector3((0.36 + 0.07 * gulp) * raise, 0, 0) * weight)
+
+
+## 0.2.2: kit médico em 3ª pessoa: curva o tronco, olha para baixo, segura o kit
+## à frente com a mão direita e a esquerda "enfaixa" em voltas sobre o braço/kit.
+const MEDKIT_HOLD := Vector3(0.10, -0.12, -0.30)
+const MEDKIT_WRAP := Vector3(0.0, -0.02, -0.31)
+
+func medkit_wrap_offset(progress: float) -> Vector3:
+	var turns := progress * 2.2 * _action_duration
+	var angle := turns * TAU
+	return Vector3(cos(angle) * 0.075, sin(angle) * 0.055, sin(angle) * 0.045)
+
+
+func _apply_medkit_pose(progress: float, weight: float) -> void:
+	var settle := smoothstep(0.0, 0.10, progress) * (1.0 - smoothstep(0.90, 1.0, progress))
+	_rotate_bone_chain("Spine", Vector3(0.17 * settle, -0.06 * settle, 0) * weight)
+	var chest := _posed_anchor("Spine", RIG_POSITIONS.Torso)
+	_pose_action_hand("Right", chest + MEDKIT_HOLD, weight, Vector3(-0.10, -0.25, 0.0))
+	var wrap := chest + MEDKIT_WRAP + medkit_wrap_offset(progress) * settle
+	_pose_action_hand("Left", wrap, weight, Vector3(0.35, 0.40, 0.0))
+	_rotate_bone_chain("Head", Vector3(-0.38 * settle, 0.08 * settle, 0) * weight)
 
 
 func _apply_air_pose() -> void:

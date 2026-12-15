@@ -105,6 +105,12 @@ var _game_hud: Node
 var _spectator_overlay: Control
 var _spectator_state: Dictionary = {}
 var _storm_state: Dictionary = {}
+# 0.2.2: alertas sonoros da tempestade (zona se formando, começando a fechar,
+# tique nos últimos 5 s antes de fechar).
+var _storm_alert_state := ""
+var _storm_alert_phase := -1
+var _storm_tick_second := -1
+var storm_alerts_played: Array[StringName] = []
 var _storm_label: Label
 var _elimination_notice: Control
 var _seen_eliminations: Dictionary = {}
@@ -1279,6 +1285,7 @@ func set_storm_state(state: Dictionary) -> void:
 	if is_instance_valid(minimap) and minimap.has_method("set_storm_state"): minimap.set_storm_state(_storm_state)
 	if not is_instance_valid(_storm_label): return
 	var phase := str(_storm_state.get("state",_storm_state.get("phase","FINISHED"))).to_upper()
+	_storm_alerts(phase)
 	_storm_label.visible = not _storm_state.is_empty() and phase != "FINISHED" and bool(_storm_state.get("active",true)) and not _terminal_result
 	if not _storm_label.visible: return
 	var countdown := maxi(0,ceili(float(_storm_state.get("remaining",_storm_state.get("countdown",0)))))
@@ -1302,6 +1309,35 @@ func set_storm_state(state: Dictionary) -> void:
 	_storm_label.position = Vector2(safe.get_center().x-width*.5,safe.position.y+(151 if bool(_spectator_state.get("active",false)) else 104))
 	_storm_label.size = Vector2(width,48)
 	_storm_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+func _storm_alerts(phase: String) -> void:
+	if _storm_state.is_empty() or _terminal_result or not bool(_storm_state.get("active", true)):
+		return
+	var number := int(_storm_state.get("phase", 0))
+	var first := _storm_alert_state.is_empty()
+	var changed := phase != _storm_alert_state or number != _storm_alert_phase
+	var previous := _storm_alert_state
+	_storm_alert_state = phase
+	_storm_alert_phase = number
+	var cue := &""
+	if changed and not first:
+		if phase == "WARNING": cue = &"storm_warning"
+		elif phase in ["SHRINKING", "FINAL_PHASE"] and previous in ["WARNING", "PAUSED"]: cue = &"storm_shrink"
+	elif first and phase == "WARNING" and float(_storm_state.get("reveal_progress", 1.0)) < 0.5:
+		cue = &"storm_warning" # a primeira zona acabou de aparecer
+	if cue != &"":
+		_storm_tick_second = -1
+		EventAudio.play_ui(self, cue)
+		storm_alerts_played.append(cue)
+		return
+	if phase == "WARNING":
+		var left := ceili(float(_storm_state.get("remaining", _storm_state.get("countdown", 0))))
+		if left >= 1 and left <= 5 and left != _storm_tick_second:
+			_storm_tick_second = left
+			EventAudio.play_ui(self, &"storm_tick")
+			storm_alerts_played.append(&"storm_tick")
+	if storm_alerts_played.size() > 32: storm_alerts_played = storm_alerts_played.slice(-16)
 
 
 func notify_elimination(data: Dictionary) -> bool:

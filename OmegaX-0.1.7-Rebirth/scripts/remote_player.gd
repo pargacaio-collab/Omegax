@@ -7,6 +7,7 @@ const HIT_LAYER := 4
 const FOLLOW_SPEED := 16.0
 const TELEPORT_DISTANCE_SQUARED := 64.0
 const ConsumableModels = preload("res://scripts/item_models_011.gd")
+const HealLoop = preload("res://scripts/heal_loop_022.gd")
 var _use_item: Node3D
 var _use_item_id := ""
 var _use_visual_queued := false
@@ -296,6 +297,8 @@ func play_action(action: String, duration: float) -> void:
 			_use_item = ConsumableModels.create_item(item)
 			add_child(_use_item)
 			_use_item_id = item
+			# 0.2.2: quem está perto ouve o escudo/kit sendo usado.
+			HealLoop.attach_remote(_use_item, item)
 	else:
 		_clear_consumable_visual()
 	if mannequin.has_method("play_action"): mannequin.play_action(action, duration)
@@ -313,6 +316,7 @@ func stop_action() -> void:
 
 func _clear_consumable_visual() -> void:
 	if is_instance_valid(_use_item):
+		HealLoop.stop(_use_item)
 		_use_item.hide()
 		_use_item.queue_free()
 	_use_item = null

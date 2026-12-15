@@ -113,8 +113,10 @@ func _process(delta:float)->void:
 	var distance:=Vector2(_player.global_position.x,_player.global_position.z).distance_to(center)
 	var radius:=float(_state.get("current_radius",_state.get("radius",420)))
 	var proximity:=1.0-clampf(absf(distance-radius)/55.0,0,1)
-	if distance>radius:proximity=maxf(proximity,0.5)
-	_audio.volume_db=-80.0 if proximity<0.005 else linear_to_db(proximity)-24.0
+	# 0.2.2: dentro da tempestade o som novo envolve o jogador (volume cheio);
+	# perto da parede, do lado seguro, ele cresce aos poucos.
+	if distance>radius:proximity=1.0
+	_audio.volume_db=-80.0 if proximity<0.005 else linear_to_db(proximity)-(17.0 if distance>radius else 22.0)
 
 static func _center(value:Variant)->Vector2:
 	if value is Vector2:return value

@@ -1,6 +1,6 @@
 # Omega X — compila os APKs de debug do jogo (pasta OmegaX-0.1.7-Rebirth) e publica como artefatos:
-#   OmegaX-0.2.1-apk-gradle   preset "Omega X Seletor (Gradle)": template Gradle, OpenGL forçado no GodotApp
-#   OmegaX-0.2.1-apk-padrao   preset "Omega X Android Debug": exportação padrão, sem Gradle
+#   OmegaX-0.2.2-apk-gradle   preset "Omega X Seletor (Gradle)": template Gradle, OpenGL forçado no GodotApp
+#   OmegaX-0.2.2-apk-padrao   preset "Omega X Android Debug": exportação padrão, sem Gradle
 # Os dois são conferidos por dentro (versão, permissão INTERNET, scripts de rede no pacote).
 # Rode em: Actions > "Omega X APK" > Run workflow, ou faça push em OmegaX-0.1.7-Rebirth/.
 # A chave de assinatura é de DEBUG e FIXA (permite atualizar por cima); não serve para publicar na loja.
@@ -97,8 +97,8 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p builds
-          ../godot --headless --export-debug "Omega X Android Debug" builds/OmegaX-0.2.1-padrao-debug.apk 2>&1 | tail -40
-          test -s builds/OmegaX-0.2.1-padrao-debug.apk
+          ../godot --headless --export-debug "Omega X Android Debug" builds/OmegaX-0.2.2-padrao-debug.apk 2>&1 | tail -40
+          test -s builds/OmegaX-0.2.2-padrao-debug.apk
           ls -la builds
 
       - name: "Gradle: instalar o template e o abridor OpenGL"
@@ -116,38 +116,38 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
-          ../godot --headless --export-debug "Omega X Seletor (Gradle)" builds/OmegaX-0.2.1-gradle-debug.apk 2>&1 | tail -80
-          test -s builds/OmegaX-0.2.1-gradle-debug.apk
+          ../godot --headless --export-debug "Omega X Seletor (Gradle)" builds/OmegaX-0.2.2-gradle-debug.apk 2>&1 | tail -80
+          test -s builds/OmegaX-0.2.2-gradle-debug.apk
           ls -la builds
 
       - name: Conferir os APKs por dentro
         run: |
           AAPT2=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2
-          for APK in builds/OmegaX-0.2.1-padrao-debug.apk builds/OmegaX-0.2.1-gradle-debug.apk; do
+          for APK in builds/OmegaX-0.2.2-padrao-debug.apk builds/OmegaX-0.2.2-gradle-debug.apk; do
             echo "== $APK"
             python3 tools/inspect_android_apk.py "$APK"
-            python3 tools/inspect_android_apk.py "$APK" --json | python3 -c 'import json,sys; r=json.load(sys.stdin); assert r["network_manifest_ok"] and not r["problems"], r["problems"]; assert r["version_name"]=="0.2.1", r["version_name"]'
+            python3 tools/inspect_android_apk.py "$APK" --json | python3 -c 'import json,sys; r=json.load(sys.stdin); assert r["network_manifest_ok"] and not r["problems"], r["problems"]; assert r["version_name"]=="0.2.2", r["version_name"]'
             "$AAPT2" dump badging "$APK" | grep -E "^package:|sdkVersion|targetSdkVersion|native-code"
           done
           # aapt2 não lista em "launchable-activity" a abertura feita por <activity-alias>; confere no manifesto.
-          "$AAPT2" dump xmltree --file AndroidManifest.xml builds/OmegaX-0.2.1-gradle-debug.apk > manifesto-gradle.txt
+          "$AAPT2" dump xmltree --file AndroidManifest.xml builds/OmegaX-0.2.2-gradle-debug.apk > manifesto-gradle.txt
           grep -A12 "E: activity-alias" manifesto-gradle.txt | grep -E "android:name|targetActivity|category"
           grep -A12 "E: activity-alias" manifesto-gradle.txt | grep -q 'targetActivity.*GodotApp'
           grep -A12 "E: activity-alias" manifesto-gradle.txt | grep -q 'android.intent.category.LAUNCHER'
           grep -q ":plano_game" manifesto-gradle.txt
-          unzip -o -q builds/OmegaX-0.2.1-gradle-debug.apk 'classes*.dex' -d dex
+          unzip -o -q builds/OmegaX-0.2.2-gradle-debug.apk 'classes*.dex' -d dex
           grep -l -a "plano-native-selector" dex/*.dex
           echo "OK: APK Gradle abre o jogo em OpenGL pelo GodotApp do projeto, em processo próprio"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: OmegaX-0.2.1-apk-gradle
-          path: OmegaX-0.1.7-Rebirth/builds/OmegaX-0.2.1-gradle-debug.apk
+          name: OmegaX-0.2.2-apk-gradle
+          path: OmegaX-0.1.7-Rebirth/builds/OmegaX-0.2.2-gradle-debug.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: OmegaX-0.2.1-apk-padrao
-          path: OmegaX-0.1.7-Rebirth/builds/OmegaX-0.2.1-padrao-debug.apk
+          name: OmegaX-0.2.2-apk-padrao
+          path: OmegaX-0.1.7-Rebirth/builds/OmegaX-0.2.2-padrao-debug.apk
 
       # Link direto e fixo (abre o instalador de pacotes no celular):
       #   https://github.com/<dono>/<repo>/releases/download/omegax-apk/OmegaX-padrao.apk
@@ -157,9 +157,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp builds/OmegaX-0.2.1-padrao-debug.apk builds/OmegaX-padrao.apk
-          cp builds/OmegaX-0.2.1-gradle-debug.apk builds/OmegaX-gradle.apk
+          cp builds/OmegaX-0.2.2-padrao-debug.apk builds/OmegaX-padrao.apk
+          cp builds/OmegaX-0.2.2-gradle-debug.apk builds/OmegaX-gradle.apk
           gh release delete omegax-apk --yes --cleanup-tag 2>/dev/null || true
           gh release create omegax-apk builds/OmegaX-padrao.apk builds/OmegaX-gradle.apk \
-            --target "$GITHUB_SHA" --prerelease --title "Omega X ALPHA 0.2.1 (APK de teste)" \
+            --target "$GITHUB_SHA" --prerelease --title "Omega X ALPHA 0.2.2 (APK de teste)" \
             --notes "APKs de debug gerados automaticamente do commit $GITHUB_SHA (branch $GITHUB_REF_NAME). OmegaX-padrao.apk é o recomendado; OmegaX-gradle.apk é a variante com Gradle. Assinatura de debug fixa desde 15/12/2026: os próximos APKs atualizam por cima deste."

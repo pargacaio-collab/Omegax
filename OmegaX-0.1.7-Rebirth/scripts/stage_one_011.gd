@@ -20,6 +20,7 @@ const Settings = preload("res://scripts/user_settings.gd")
 const AUTO_AMMO_RANGE := 1.8
 const AUTO_AMMO_INTERVAL := 0.20
 const GRENADE_IDS := ["grenade", "impulse_grenade"]
+const HealLoop = preload("res://scripts/heal_loop_022.gd")
 var authority: RefCounted
 var presentation: Node3D
 var _world: Node3D
@@ -54,6 +55,11 @@ var _notice_until := 0.0
 var _grenade_choice := ""
 var _last_interaction_hash := -1
 var _switching_slot := false
+# 0.2.2: troca prevista enquanto a autoridade (servidor/anfitrião) ainda não
+# respondeu. Snapshots antigos, que chegam depois do toque mas foram feitos antes
+# dele, não podem desfazer a troca (antes a arma "voltava" e parecia não trocar).
+var _pending_select := {}
+const PENDING_SELECT_SECONDS := 1.5
 var _published_revision := -1
 var _auto_ammo_clock := 0.0
 var _auto_ammo_pending: Dictionary = {}
@@ -132,6 +138,7 @@ func select_slot(index: int) -> bool:
 	# A seleção visual é prevista, sem conceder posse ou munição. O servidor
 	# valida a propriedade antes do tiro e corrige o próximo snapshot.
 	_state.selected = index
+	_pending_select = {"slot": index, "id": str(slots[index].get("id","")), "until": _elapsed + PENDING_SELECT_SECONDS}
 	var id := str(slots[index].get("id",""))
 	if id in GRENADE_IDS: _grenade_choice = id
 	if Catalog.is_weapon(id) and _online.has_method("select_weapon"):
@@ -340,6 +347,7 @@ func _on_stage_state(data: Dictionary) -> void:
 	if bool(_auto_ammo_pending.get("resolved", false)) or int(data.get("seed", -1)) != int(_state.get("seed", -1)) or not bool(data.get("alive", true)):
 		_auto_ammo_pending.clear()
 	_state = data.duplicate(true)
+	_keep_pending_select()
 	_state_received_at = _elapsed
 	presentation.apply_state(_state)
 	var signature := hash([_state.inventory,_state.get("selected",1)])
@@ -369,6 +377,17 @@ func _on_stage_state(data: Dictionary) -> void:
 	if not selected_weapon.is_empty() and not has_weapon(selected_weapon):
 		var replacement := get_selected_item_id()
 		if Catalog.is_weapon(replacement): _online.select_weapon(replacement)
+
+
+func _keep_pending_select() -> void:
+	if _pending_select.is_empty(): return
+	var slot := int(_pending_select.slot)
+	var inventory: Array = _state.get("inventory", [])
+	var still_there := slot >= 0 and slot < inventory.size() and inventory[slot] is Dictionary and str(inventory[slot].get("id","")) == str(_pending_select.id)
+	if int(_state.get("selected", -1)) == slot or _elapsed > float(_pending_select.until) or not still_there or not bool(_state.get("alive", true)):
+		_pending_select.clear()
+		return
+	_state.selected = slot
 
 
 func _on_stage_event(event: Dictionary) -> void:
@@ -438,6 +457,8 @@ func _start_action_visuals(item: String, duration: float, total_duration: float 
 	# a drink/kit at the authority instead of trapping the player in a pose.
 	_held_item = Models.create_item(item)
 	_world.add_child(_held_item)
+	# 0.2.2: som de cura/escudo enquanto o item está sendo usado.
+	HealLoop.attach_local(_held_item, item)
 	if item in UseHands.ITEMS:
 		_use_hands = UseHands.new()
 		_use_hands.name = "UseHands"
@@ -449,10 +470,11 @@ func _clear_action_visuals(smooth: bool = true) -> void:
 	# Gameplay references and controls clear immediately. At most one old
 	# visual finishes a short camera-following lower, owned by this stage.
 	if is_instance_valid(_held_item):
+		HealLoop.stop(_held_item)
 		_finish_retiring_visual()
 		var view: Node = _world.get("camera_rig") if is_instance_valid(_world) else null
 		var first_person := is_instance_valid(view) and view.has_method("is_first_person") and bool(view.is_first_person())
-		# Third person has no consumption animation, including no detached exit.
+		# 0.2.2: a 3ª pessoa tem animação simples no corpo; o item some junto com ela.
 		if smooth and first_person and is_instance_valid(_use_hands) and is_instance_valid(_player):
 			_retiring_item = _held_item
 			_retiring_hands = _use_hands

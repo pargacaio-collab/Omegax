@@ -14,6 +14,7 @@ const UPDATE_INTERVAL := 0.25
 const AMBIENT_DISTANCE := 28.0
 const REACTION_DISTANCE := 48.0
 const EventAudio = preload("res://scripts/event_audio_014.gd")
+const IndoorAcoustics = preload("res://scripts/indoor_acoustics_022.gd")
 
 @export var enabled := true:
 	set(value):
@@ -35,6 +36,10 @@ var _accumulator := 0.0
 var _variant := 0
 var _next_ambient_at := 0.0
 var _event_health: Dictionary = {}
+# 0.2.2: dentro de casas/prédios os zumbis de fora não são ouvidos (só na porta).
+var _indoor := IndoorAcoustics.new()
+var _voice_points: Array[Vector3] = []
+var _voice_base_db: Array[float] = []
 
 
 static func _one_shot(source: AudioStream) -> AudioStream:
@@ -60,6 +65,8 @@ func _ready() -> void:
 		_voices.append(voice)
 		_voice_kinds.append(&"")
 		_voice_times.append(0.0)
+		_voice_points.append(Vector3.INF)
+		_voice_base_db.append(0.0)
 	set_process(false)
 
 
@@ -179,9 +186,10 @@ func _process(delta: float) -> void:
 	if _accumulator < UPDATE_INTERVAL:
 		return
 	_accumulator = fmod(_accumulator, UPDATE_INTERVAL)
-	if _clock < _next_ambient_at: return
 	var listener := EventAudio.listener_position(self)
 	if not listener.is_finite(): return
+	_update_occlusion(listener)
+	if _clock < _next_ambient_at: return
 	var selected := 0
 	var nearest := AMBIENT_DISTANCE * AMBIENT_DISTANCE
 	for id in _records:
@@ -208,6 +216,9 @@ func _play(kind: StringName, id: int, point: Vector3) -> void:
 	var listener := EventAudio.listener_position(self)
 	var distance := AMBIENT_DISTANCE if kind == &"idle" else REACTION_DISTANCE
 	if not listener.is_finite() or listener.distance_squared_to(point) > distance * distance:
+		return
+	var occlusion := indoor_gain_db(listener, point)
+	if occlusion == IndoorAcoustics.MUTED:
 		return
 	var ambient_count := 0
 	var free := -1
@@ -237,7 +248,10 @@ func _play(kind: StringName, id: int, point: Vector3) -> void:
 	voice.stream = _one_shot(streams[_variant % streams.size()])
 	_variant += 1
 	voice.pitch_scale = _rng.randf_range(0.90, 1.08)
-	voice.volume_db = -6.5 if kind == &"idle" else (-2.5 if kind == &"hurt" else -1.5)
+	var base_db := -6.5 if kind == &"idle" else (-2.5 if kind == &"hurt" else -1.5)
+	voice.volume_db = base_db + occlusion
+	_voice_points[free] = point
+	_voice_base_db[free] = base_db
 	voice.max_distance = distance
 	voice.global_position = point
 	voice.play()
@@ -245,6 +259,32 @@ func _play(kind: StringName, id: int, point: Vector3) -> void:
 	_voice_times[free] = _clock
 	_counts[kind] = int(_counts.get(kind, 0)) + 1
 	sound_played.emit(kind, id)
+
+
+## Ganho de interior para uma fonte (0 dB ao ar livre; MUTED = parede no meio).
+func indoor_gain_db(listener: Vector3, point: Vector3) -> float:
+	var world := _world_node()
+	if not is_instance_valid(world): return 0.0
+	if not _indoor.is_ready_for(world): _indoor.refresh(world)
+	return _indoor.gain_db(listener, point)
+
+
+func _world_node() -> Node:
+	var node: Node = get_parent()
+	while is_instance_valid(node):
+		if "settlements" in node: return node
+		node = node.get_parent()
+	return null
+
+
+func _update_occlusion(listener: Vector3) -> void:
+	# Entrou numa casa com um gemido tocando lá fora: ele para; perto da porta abafa.
+	for index in _voices.size():
+		var voice: AudioStreamPlayer3D = _voices[index]
+		if not voice.playing or not _voice_points[index].is_finite(): continue
+		var gain := indoor_gain_db(listener, _voice_points[index])
+		if gain == IndoorAcoustics.MUTED: voice.stop()
+		else: voice.volume_db = _voice_base_db[index] + gain
 
 
 func clear() -> void:

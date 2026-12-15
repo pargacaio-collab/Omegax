@@ -3,7 +3,7 @@
 O som antigo era um laço de 2,96 s com "ondas" a cada 1,5 s e grãos de chiado:
 soava estourado e repetitivo. Este gera um laço de 20 s:
 
-  * fundo grave e constante do mar ao longe (ruído marrom abaixo de ~380 Hz);
+  * marulho distante baixo e claro (0.2.2: sem o ronco grave constante de antes);
   * quatro ondas em intervalos irregulares (5–6 s), cada uma sobe devagar, quebra
     suave e recua com uma espuma baixinha (sem ataque seco, sem estalos);
   * todo o filtro é feito no domínio da frequência sobre um sinal periódico, então
@@ -58,9 +58,14 @@ def build() -> np.ndarray:
     n = int(RATE * SECONDS)
     rng = np.random.default_rng(SEED)
     t = np.arange(n) / RATE
-    bed = periodic_noise(rng, n, 2.0, 35.0, 380.0)            # fundo grave
-    body = periodic_noise(rng, n, 1.3, 120.0, 1100.0)         # corpo da onda
-    foam = periodic_noise(rng, n, 1.0, 900.0, 3800.0)         # espuma recuando
+    # 0.2.2 (hotfix): o fundo antigo era ruído marrom de 35-380 Hz sempre ligado.
+    # No celular ele virava um "ronco" constante, parecido com motor/vento, por
+    # baixo das ondas — o "som interferindo" que o jogador ouviu. Agora o fundo é
+    # um marulho distante bem mais claro e baixo (sem grave abaixo de ~160 Hz) e
+    # o som vem quase todo das próprias ondas. Sem compressão tanh (não colore).
+    bed = periodic_noise(rng, n, 1.1, 170.0, 1300.0)          # marulho distante
+    body = periodic_noise(rng, n, 1.2, 160.0, 1500.0)         # corpo da onda
+    foam = periodic_noise(rng, n, 0.7, 1200.0, 5200.0)        # espuma recuando
     swell = np.zeros(n)
     crest = np.zeros(n)
     recede = np.zeros(n)
@@ -69,13 +74,17 @@ def build() -> np.ndarray:
         crest += strength * wave_envelope(t, peak + 0.25, 1.1, 1.3)
         recede += strength * wave_envelope(t, peak + 1.4, 1.2, 1.9)
     swell, crest, recede = smooth(swell, 0.08), smooth(crest, 0.08), smooth(recede, 0.12)
-    # Respiração lenta do fundo junto com as ondas (nunca some, nunca explode).
-    out = bed * (0.30 + 0.32 * swell) + body * (0.03 + 0.62 * crest) + foam * (0.01 + 0.17 * recede)
-    # Compressão bem leve só para segurar os picos do ruído (sem distorcer).
-    out = np.tanh(out * 0.6) / 0.6
+    # espuma "chiando" de verdade: modulação rápida e irregular (bolhinhas estourando)
+    fizz = smooth(np.abs(periodic_noise(rng, n, 0.0, 20.0, 160.0)), 0.004)
+    fizz = 0.55 + 0.45 * fizz / (np.max(fizz) + 1e-12)
+    out = bed * (0.07 + 0.10 * swell) + body * (0.02 + 0.55 * crest) + foam * fizz * (0.01 + 0.24 * recede)
     out -= np.mean(out)
-    peak_target = 10 ** (-10.0 / 20.0)                          # pico em -10 dBFS
-    out *= peak_target / np.max(np.abs(out))
+    # Volume pelo RMS (as ondas têm picos altos): -21 dBFS de RMS, como os outros
+    # laços de ambiente, e só os picos raros acima de -9 dBFS são arredondados.
+    out *= 10 ** (-21.0 / 20.0) / (np.sqrt(np.mean(out * out)) + 1e-12)
+    knee, ceiling = 10 ** (-9.0 / 20.0), 10 ** (-6.0 / 20.0)
+    over = np.abs(out) > knee
+    out[over] = np.sign(out[over]) * (knee + (ceiling - knee) * np.tanh((np.abs(out[over]) - knee) / (ceiling - knee)))
     return out
 
 
@@ -93,4 +102,4 @@ if __name__ == "__main__":
     signal = build()
     write(target, signal)
     rms = 20 * np.log10(np.sqrt(np.mean(signal ** 2)))
-    print(f"{target}: {SECONDS:.1f}s, pico -10.0 dBFS, rms {rms:.1f} dBFS")
+    print(f"{target}: {SECONDS:.1f}s, rms {rms:.1f} dBFS")

@@ -29,7 +29,10 @@ const EVENTS := {
 	"fig_hit":NEW_ROOT+"fig_hit.wav", "fig_ignited":NEW_ROOT+"fig_ignited.wav",
 	"fig_charred":NEW_ROOT+"fig_charred.wav", "environment_heal":NEW_ROOT+"environment_heal.wav",
 	"emote_start":NEW_ROOT+"emote_start.wav", "emote_stop":NEW_ROOT+"emote_stop.wav",
-	"storm_hit":NEW_ROOT+"storm_hit.wav", "spectator_switch":NEW_ROOT+"spectator_switch.wav"
+	"storm_hit":NEW_ROOT+"storm_hit.wav", "spectator_switch":NEW_ROOT+"spectator_switch.wav",
+	# 0.2.2: alertas da tempestade e cura em andamento (tools/rebirth/audio022).
+	"storm_shrink":"res://audio/omega_022/storm_shrink.wav", "storm_tick":"res://audio/omega_022/storm_tick.wav",
+	"shield_use_loop":"res://audio/omega_022/shield_use_loop.wav", "medkit_use_loop":"res://audio/omega_022/medkit_use_loop.wav"
 }
 static var _cache: Dictionary = {}
 
@@ -59,6 +62,8 @@ static func gain(event: StringName) -> float:
 	if key == "ui_hover": return -21.0
 	if key.begins_with("ui_") or key.begins_with("inventory_"): return -13.0
 	if key in ["victory","defeat","match_start","level_up"]: return -15.0
+	if key in ["storm_warning","storm_shrink"]: return -13.0
+	if key == "storm_tick": return -16.0
 	return -18.0
 
 static func reach(event: StringName) -> float:
@@ -74,5 +79,7 @@ static func cooldown_ms(event: StringName) -> int:
 	if key in ["victory","defeat","match_start","level_up"]: return 900
 	if key == "ui_hover": return 65
 	if key == "storm_hit": return 180
+	if key == "storm_tick": return 600
+	if key in ["storm_warning","storm_shrink"]: return 1500
 	if key.begins_with("emote_"): return 140
 	return 35

@@ -8,6 +8,7 @@ const LoadingOverlay = preload("res://scripts/loading_overlay_010.gd")
 const InstallScreen = preload("res://scripts/install_screen_021.gd")
 const Prepare = preload("res://scripts/game_prepare_020.gd")
 const LobbyWarmup = preload("res://scripts/lobby_warmup_021.gd")
+const LoadingX = preload("res://scripts/loading_x_022.gd")
 const LAUNCHER := "res://scenes/launcher.tscn"
 var _target := "res://scenes/launcher.tscn"
 var _bar: ProgressBar
@@ -44,6 +45,8 @@ func _ready() -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.color = Color(0.022, 0.012, 0.063)
 	add_child(background)
+	# 0.2.2: X decorativo do Omega X atrás do texto (também nas partidas).
+	add_child(LoadingX.new())
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:

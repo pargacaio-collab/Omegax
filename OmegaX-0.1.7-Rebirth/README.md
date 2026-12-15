@@ -1,8 +1,19 @@
-# Omega X — ALPHA 0.2.1
+# Omega X — ALPHA 0.2.2
 
-Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.2.1, código 41. Abra `project.godot` e aguarde a importação.
+Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.2.2, código 42. Abra `project.godot` e aguarde a importação.
 
 Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
+
+## Novidades da 0.2.2 (hotfix)
+
+- **Troca de arma:** em partidas online/LAN um pacote antigo do servidor desfazia a troca logo depois do toque (a arma "voltava"). Agora a troca prevista fica até o servidor confirmar.
+- **Construções:** paredes sem tremer (sem faces no mesmo plano) e baús internos virados para a entrada.
+- **Armas:** peças conectadas (sem partes soltas), mais detalhes em todas e arma em 1ª pessoa sem o "bloco preto"; ícone do jogo com o rifle novo.
+- **Escudo e kit médico em 3ª pessoa:** animação simples de beber (garrafa na boca, cabeça para trás, goles) e de enfaixar (curvado, olhando o kit, mão girando), mais som contínuo de cura enquanto usa.
+- **Tempestade:** som novo (vento elétrico rodopiando, trovões ao longe), efeito novo na tela dentro dela (energia roxa girando nas bordas, riscos de vento, clarões) e alertas quando a zona se forma, quando começa a fechar e tique nos 5 últimos segundos.
+- **Sons:** passos na areia próprios, nave com som de propulsores, mar sem o ronco grave que atrapalhava e zumbis de fora sem som quando você está dentro de casas/prédios (só os que entram ou chegam na porta).
+- **Telas de carregamento** com o X do Omega X.
+- Detalhes em `docs/RELATORIO-0.2.2.md`.
 
 ## Novidades da 0.2.1
 
@@ -110,14 +121,15 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
   - `python3 tests/test_online.py` (WebSocket);
   - `python3 tests/test_lan_integration.py` (UDP + ENet).
 - **Áudio:** `python3 -m unittest tests.test_audio_018`.
-- Resultados da 0.2.1: `docs/RELATORIO-0.2.1.md` (anteriores: `docs/RELATORIO-0.1.8.md`).
+- Resultados da 0.2.2: `docs/RELATORIO-0.2.2.md` (anteriores: `docs/RELATORIO-0.2.1.md`, `docs/RELATORIO-0.1.8.md`).
 
 ## Limites honestos
 
 - O APK é compilado no GitHub Actions (workflow "Omega X APK"), mas não foi instalado nem testado em aparelho físico (Galaxy A07 ou outro). A meta de 30 FPS **não foi medida** no aparelho.
 - Os personagens são procedurais e melhoraram muito, mas ainda ficam abaixo de skins feitas à mão por artistas (Fortnite/Free Fire).
 - O backend remoto não foi publicado nem testado contra servidor externo.
-- Os sons novos da 0.2.1 foram medidos por teste (volume e mistura), mas não foram ouvidos num celular.
+- Os sons novos da 0.2.1 e da 0.2.2 foram medidos por teste (volume e mistura), mas não foram ouvidos num celular.
+- A falha da troca de arma não se repetiu nos testes locais; a correção cobre a causa encontrada no modo em rede, sem teste num aparelho.
 - Nos modos ondas e PvP de zumbis não há horda corrompida (ela existe no modo livre e no Battle Royale).
 - O jogo **não** está livre de bugs. Documentos antigos ficam em `docs/` e `docs/historico/`.
 
@@ -130,4 +142,5 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
 | `render_portraits.gd` | Retratos e ícones do armário |
 | `capture_*.gd` | Capturas de validação visual (lobby, armário, mundo, poses, árvores) |
 | `audio018/build.py` | Sintetiza os 148 efeitos sonoros e grava `audio/SFX_018.json`. Precisa de numpy e scipy: `python3 tools/rebirth/audio018/build.py` |
+| `audio022/hotfix_022.py` | 0.2.2: sons novos de síntese própria (areia, propulsores, mar, tempestade e alertas, cura). Rode depois do gerador acima: `python3 tools/rebirth/audio022/hotfix_022.py`; o manifesto passa a ter 155 efeitos |
 | `capture_results_018.gd` | Capturas das telas de vitória, derrota e espectador |

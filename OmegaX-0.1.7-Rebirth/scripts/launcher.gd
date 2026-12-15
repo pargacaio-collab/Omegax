@@ -290,7 +290,7 @@ func _build_menu() -> void:
 	_build_online(_pages.online)
 	var footer := HBoxContainer.new()
 	column.add_child(footer)
-	var version := _label(str(ProjectSettings.get_setting("application/config/version", "ALPHA 0.2.1")) + " · Project X", 11, Color(0.85, 0.78, 1.0, 0.38))
+	var version := _label(str(ProjectSettings.get_setting("application/config/version", "ALPHA 0.2.2")) + " · Project X", 11, Color(0.85, 0.78, 1.0, 0.38))
 	version.name = "GameVersion"
 	version.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(version)

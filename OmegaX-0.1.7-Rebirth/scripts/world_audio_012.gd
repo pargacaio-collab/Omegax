@@ -219,10 +219,10 @@ func _surface_at(at: Vector3) -> StringName:
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
 		var material := Foley.floor_material(hit.collider, int(hit.shape))
-		if material in [&"wood",&"metal",&"dirt",&"stone",&"rock"]: return material
+		if material in [&"wood",&"metal",&"dirt",&"sand",&"stone",&"rock"]: return material
 	if is_instance_valid(terrain):
 		if terrain.is_rocky_surface(at.x,at.z): return &"stone"
-		if terrain.is_sandy_surface(at.x,at.z): return &"dirt"
+		if terrain.is_sandy_surface(at.x,at.z): return &"sand"
 	return &"grass"
 
 func _steps_for(surface: StringName) -> Array[AudioStream]:
@@ -230,6 +230,7 @@ func _steps_for(surface: StringName) -> Array[AudioStream]:
 	if surface == &"water": return Foley.WATER_STEPS
 	if surface in [&"rock",&"stone"]: return Foley.ROCK_STEPS
 	if surface == &"dirt": return Foley.DIRT_STEPS
+	if surface == &"sand": return Foley.SAND_STEPS
 	if surface == &"metal": return Foley.METAL_STEPS
 	return Foley.GRASS_STEPS
 

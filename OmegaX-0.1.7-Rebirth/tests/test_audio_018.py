@@ -41,7 +41,8 @@ class Audio018(unittest.TestCase):
         self.assertEqual(listed, shipped)
         # 0.1.9 somou os sons das armas e locais novos: 145 efeitos.
         # 0.2.1: +3 laços de natureza (árvore de cura, Floresta Corrompida, florestas).
-        self.assertEqual(len(listed), 148)
+        # 0.2.2: +3 passos na areia, +2 alertas da tempestade, +2 laços de cura.
+        self.assertEqual(len(listed), 155)
 
     def test_bytes_match_manifest_hash(self):
         for entry in self.entries:
@@ -58,7 +59,10 @@ class Audio018(unittest.TestCase):
                 # 0.2.1: o mar da praia e os laços de natureza são longos (16-20 s)
                 # para não soarem repetitivos.
                 long_loops = {"audio/world_012/ocean_waves.wav", "audio/world_021/heal_tree_hum.wav",
-                              "audio/world_021/corrupted_forest_night.wav", "audio/world_021/forest_day.wav"}
+                              "audio/world_021/corrupted_forest_night.wav", "audio/world_021/forest_day.wav",
+                              # 0.2.2: propulsores da nave (8 s) e tempestade (12 s) sem repetição marcada.
+                              "audio/omega_014/flight_ship_engine.wav", "audio/world_012/ship_engine.wav",
+                              "audio/match_012/storm_energy.wav"}
                 limit = 21.0 if entry["file"] in long_loops else 3.0
                 self.assertLess(params.nframes / 44100, limit)
 
@@ -84,7 +88,7 @@ class Audio018(unittest.TestCase):
 
     def test_loops_are_seamless(self):
         loops = [entry for entry in self.entries if entry["loop"]]
-        self.assertEqual(len(loops), 12)
+        self.assertEqual(len(loops), 14)
         for entry in loops:
             with self.subTest(path=entry["file"]):
                 _, samples = read_pcm(ROOT / entry["file"])

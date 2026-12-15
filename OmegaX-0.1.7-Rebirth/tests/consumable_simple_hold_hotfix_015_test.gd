@@ -19,15 +19,23 @@ func run():
    for frame in 20:a.animation_player.advance(.016);a._process(.016)
    a._sync_skeleton()
    var base:Array=a._last_poses.duplicate()
-   var hand:Transform3D=a.get_hand_transform("Right")
    for item in ["mini_shield","big_shield","medkit"]:
     var prop=Models.create_item(item);scene.add_child(prop)
     a.play_action("large_shield" if item=="big_shield" else item,8)
     for phase in [.0,.15,.4,.65,.95]:
      a.set_consumable_visual_progress(item,phase);a._sync_skeleton()
-     var unchanged:=true
-     for bone in base.size():unchanged=unchanged and (a._last_poses[bone] as Transform3D).is_equal_approx(base[bone])
-     check(unchanged,skin+" "+mode+" "+item+": no consumption bone layer")
+     # 0.2.2: em 3ª pessoa há animação simples (beber / enfaixar) só da cintura
+     # para cima: pernas e quadril ficam iguais, e no começo o corpo está parado.
+     var lower_same:=true
+     for bone_name in ["Hips","LeftUpperLeg","RightUpperLeg","LeftLowerLeg","RightLowerLeg","LeftFoot","RightFoot"]:
+      var bone:int=int(a._bone_ids.get(bone_name,-1))
+      if bone>=0:lower_same=lower_same and (a._last_poses[bone] as Transform3D).is_equal_approx(base[bone])
+     check(lower_same,skin+" "+mode+" "+item+": consumption animates the upper body only")
+     if phase==0.0:
+      var unchanged:=true
+      for bone in base.size():unchanged=unchanged and (a._last_poses[bone] as Transform3D).is_equal_approx(base[bone])
+      check(unchanged,skin+" "+mode+" "+item+": no pose before the use starts")
+     var hand:Transform3D=a.get_hand_transform("Right")
      prop.global_transform=a.get_action_item_transform(item)
      # 0.1.8: o ponto de encaixe considera o volume real da mão de cada skin.
      var grip:Vector3=a.get_action_item_grip(item)

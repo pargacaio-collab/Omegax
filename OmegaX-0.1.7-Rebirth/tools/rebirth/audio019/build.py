@@ -201,8 +201,15 @@ def main(argv):
         "format": "PCM 16-bit mono 44100 Hz",
         "files": [],
     }
+    # 0.2.2: estes sons vêm de tools/rebirth/audio022/hotfix_022.py (síntese nova);
+    # rode aquele gerador depois deste. Aqui eles não são refeitos.
+    _hf_spec = importlib.util.spec_from_file_location("hotfix_022", os.path.join(HERE, "..", "audio022", "hotfix_022.py"))
+    _hf = importlib.util.module_from_spec(_hf_spec)
+    _hf_spec.loader.exec_module(_hf)
     for path in base.SOUNDS:
         if only and only not in path:
+            continue
+        if path in _hf.SOUNDS:
             continue
         x, info = base.render(path)
         target = os.path.join(root, path)
@@ -214,7 +221,8 @@ def main(argv):
                      "origin": "cc0" if path in cc0.RECIPES else "synth"})
         entries[path] = info
         print(f"{path:58s} {info['origin']:5s} {info['seconds']:.3f}s pico {info['peak_dbfs']:6.1f} rms {info['rms_dbfs']:6.1f}")
-    manifest["files"] = [entries[p] for p in base.SOUNDS if p in entries]
+    # Mantém também as entradas geradas por outros geradores (0.2.1 natureza, 0.2.2 hotfix).
+    manifest["files"] = [entries[p] for p in base.SOUNDS if p in entries] + [e for p, e in entries.items() if p not in base.SOUNDS]
     json.dump(manifest, open(manifest_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(len(manifest["files"]), "sons no manifesto;", len(cc0.RECIPES), "de gravações CC0")
 

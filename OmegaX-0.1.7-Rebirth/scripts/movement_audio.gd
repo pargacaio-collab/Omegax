@@ -25,6 +25,11 @@ const DIRT_STEPS: Array[AudioStream] = [
 	preload("res://audio/omega_014/dirt_step_1.wav"),
 	preload("res://audio/omega_014/dirt_step_2.wav"),
 	preload("res://audio/omega_014/dirt_step_3.wav")]
+# 0.2.2: areia tem passo próprio (grãos secos e macios), não usa mais o de terra.
+const SAND_STEPS: Array[AudioStream] = [
+	preload("res://audio/omega_022/sand_step_1.wav"),
+	preload("res://audio/omega_022/sand_step_2.wav"),
+	preload("res://audio/omega_022/sand_step_3.wav")]
 const METAL_STEPS: Array[AudioStream] = [
 	preload("res://audio/omega_014/metal_step_1.wav"),
 	preload("res://audio/omega_014/metal_step_2.wav"),
@@ -147,7 +152,7 @@ func _physics_process(_delta: float) -> void:
 	if sliding:
 		if _slide_audio_clock <= 0.0:
 			_slide_audio_clock = 0.31
-			var material := "stone" if surface == &"rock" else String(surface)
+			var material := "stone" if surface == &"rock" else ("dirt" if surface == &"sand" else String(surface))
 			_play(StringName("slide_"+String(surface)), Catalog.load_stream(Catalog.ROOT+"slide_"+material+".wav"), _rng.randf_range(.94,1.04), -5.0)
 			if rock_slide: _ensure_mineral_dust()
 		return
@@ -212,10 +217,10 @@ static func floor_material(collider: Object, shape_index: int = -1) -> StringNam
 		if is_instance_valid(surface_owner):
 			var shape_material := StringName(surface_owner.get_meta(&"surface_type", &""))
 			if shape_material in [&"grass",&"dirt",&"sand",&"stone",&"rock",&"wood",&"metal",&"water"]:
-				return &"dirt" if shape_material == &"sand" else shape_material
+				return shape_material
 	var material := StringName(collider.get_meta(&"surface_type", &""))
 	if material in [&"grass",&"dirt",&"sand",&"stone",&"rock",&"wood",&"metal",&"water"]:
-		return &"dirt" if material == &"sand" else material
+		return material
 	if collider is Node:
 		for surface_name in [&"wood",&"metal",&"stone",&"dirt"]:
 			if collider.is_in_group(StringName(String(surface_name)+"_floor")): return surface_name
@@ -229,7 +234,7 @@ static func stride_for_motion(motion: int) -> float:
 
 func _terrain_surface() -> StringName:
 	if is_instance_valid(_terrain) and is_instance_valid(_player) and _terrain.is_rocky_surface(_player.global_position.x,_player.global_position.z):return &"rock"
-	if is_instance_valid(_terrain) and is_instance_valid(_player) and _terrain.is_sandy_surface(_player.global_position.x,_player.global_position.z):return &"dirt"
+	if is_instance_valid(_terrain) and is_instance_valid(_player) and _terrain.is_sandy_surface(_player.global_position.x,_player.global_position.z):return &"sand"
 	return &"grass"
 
 
@@ -263,6 +268,8 @@ func _choose_step(surface: StringName) -> AudioStream:
 		choices = ROCK_STEPS
 	elif surface == &"dirt":
 		choices = DIRT_STEPS
+	elif surface == &"sand":
+		choices = SAND_STEPS
 	elif surface == &"metal":
 		choices = METAL_STEPS
 	# Escolha aleatória sem repetição imediata; mantém cada material independente.
