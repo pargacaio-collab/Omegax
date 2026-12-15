@@ -143,6 +143,24 @@ static func _hull(tool: SurfaceTool, sections: Array, color: Color, at := Vector
 			_face(tool,ring[0],ring[n],ring[n+1],color.darkened(.12),
 				Vector3.FORWARD if index==0 else Vector3.BACK)
 
+# Open surface of revolution along Z (no caps): nacelles and hollow tunnels.
+static func _lathe(tool: SurfaceTool, at: Vector3, profile: Array, color: Color,
+		segments := 16, inward := false) -> void:
+	for step in profile.size() - 1:
+		var z0: float = profile[step][0]
+		var r0: float = profile[step][1]
+		var z1: float = profile[step + 1][0]
+		var r1: float = profile[step + 1][1]
+		for index in segments:
+			var a := TAU * index / segments
+			var b := TAU * (index + 1) / segments
+			var da := Vector3(cos(a), sin(a), 0)
+			var db := Vector3(cos(b), sin(b), 0)
+			var outward := (da + db).normalized() * (-1.0 if inward else 1.0)
+			var shade := color.darkened(0.2) if sin((a + b) * 0.5) < -0.3 else color
+			_quad(tool, at + da * r0 + Vector3(0, 0, z0), at + db * r0 + Vector3(0, 0, z0),
+				at + db * r1 + Vector3(0, 0, z1), at + da * r1 + Vector3(0, 0, z1), shade, outward)
+
 # Machined polygonal annulus, with a visible bore, lips and inner wall.
 static func _ring(tool: SurfaceTool, at: Vector3, radius: float, bore: float,
 		depth: float, color: Color, vertical := false, segments := 16) -> void:
@@ -192,72 +210,163 @@ static func _rod(tool: SurfaceTool, start: Vector3, end: Vector3, radius: float,
 	var basis := Basis(right,direction,right.cross(direction).normalized())
 	_append(tool,mesh,Transform3D(basis,(start+end)*.5),color)
 
+## 0.2.4: NAVE DE TRANSPORTE OMEGA refeita em tamanho de transporte de verdade
+## (cerca de 48 m de comprimento e 46 m de envergadura) para caber todos os
+## jogadores: casco largo de passageiros com janelas acesas, cabine elevada,
+## rampa traseira, asas enflechadas com quatro turbinas (hélice de admissão,
+## carenagem e bocal roxo) e um motor principal na cauda. Mesmo estilo da nave
+## anterior: grafite e titânio com costuras violeta. Frente = -Z, metros.
+const SHIP_LENGTH := 48.0
+const ENGINE_SOCKETS := {
+	"EngineLeft": [Vector3(-10.4, -2.3, 12.35), 1.32, 8.5],
+	"EngineRight": [Vector3(10.4, -2.3, 12.35), 1.32, 8.5],
+	"EngineOuterLeft": [Vector3(-17.2, -2.2, 13.6), 1.05, 6.8],
+	"EngineOuterRight": [Vector3(17.2, -2.2, 13.6), 1.05, 6.8],
+	"EngineCenter": [Vector3(0.0, 1.55, 21.55), 1.62, 10.0],
+}
+
+static func _panel_seam(tool: SurfaceTool, section: Array) -> void:
+	# Junta de painel: anel fino e escuro um pouco acima do casco.
+	var z: float = section[0]
+	_hull(tool, [[z - 0.07, section[1] + 0.035, section[2] - 0.035, section[3] + 0.035],
+		[z + 0.07, section[1] + 0.035, section[2] - 0.035, section[3] + 0.035]], SHADOW)
+
+static func _nacelle(tool: SurfaceTool, energy: SurfaceTool, at: Vector3, radius: float, length: float) -> void:
+	# Carenagem: casco redondo e oco, aberto na frente para ver a hélice.
+	var r := radius
+	_lathe(tool, at, [[-length * 0.5, r * 1.0], [-length * 0.36, r * 1.12], [length * 0.18, r * 1.1],
+		[length * 0.5, r * 0.94]], GRAPHITE, 20)
+	# Parede interna escura do túnel de admissão, vista de dentro.
+	_lathe(tool, at, [[-length * 0.5, r * 0.86], [-length * 0.5 + 1.3, r * 0.8]], SHADOW, 20, true)
+	# Admissão: lábio de titânio, hélice com 12 pás e cone central.
+	var intake := at + Vector3(0, 0, -length * 0.5)
+	_ring(tool, intake, r * 1.08, r * 0.84, 0.36, TITANIUM, false, 20)
+	_disc(tool, intake + Vector3(0, 0, 1.3), r * 0.82, SHADOW, false, 20)
+	for blade in 12:
+		var angle := TAU * blade / 12.0
+		var direction := Vector3(cos(angle), sin(angle), 0)
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(r * 0.56, r * 0.14, 0.05)
+		var basis := Basis(Vector3.BACK, angle) * Basis(Vector3.RIGHT, 0.55)
+		_append(tool, mesh, Transform3D(basis, intake + Vector3(0, 0, 0.9) + direction * r * 0.46), TITANIUM.darkened(0.15))
+	_sphere(tool, intake + Vector3(0, 0, 0.8), Vector3(r * 0.3, r * 0.3, r * 0.46), TITANIUM.lightened(0.1), 12, 6)
+	# Tampa interna da traseira, atrás do bocal.
+	_disc(tool, at + Vector3(0, 0, length * 0.5 - 0.25), r * 0.95, SHADOW, false, 20)
+	# Faixas de serviço e escape: anéis escalonados, bocal roxo e núcleo claro.
+	for band in [-0.18, 0.06, 0.3]:
+		_ring(tool, at + Vector3(0, 0, length * band), r * 1.17, r * 1.08, 0.14, SHADOW, false, 16)
+	var outlet := at + Vector3(0, 0, length * 0.5)
+	_ring(tool, outlet, r * 0.96, r * 0.74, 0.5, TITANIUM.darkened(0.18), false, 20)
+	_ring(tool, outlet + Vector3(0, 0, 0.32), r * 0.8, r * 0.64, 0.24, SHADOW, false, 20)
+	for petal in 10:
+		# Pétalas do bocal (bocal variável), como em turbinas reais.
+		var angle := TAU * (petal + 0.5) / 10.0
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(r * 0.42, 0.06, 0.62)
+		var dir := Vector3(cos(angle), sin(angle), 0)
+		var basis := Basis(Vector3.BACK, angle + PI * 0.5)
+		_append(tool, mesh, Transform3D(basis, outlet + Vector3(0, 0, 0.45) + dir * r * 0.86), TITANIUM.darkened(0.3))
+	_ring(tool, outlet + Vector3(0, 0, 0.12), r * 0.7, r * 0.58, 0.16, PURPLE, false, 20)
+	_disc(energy, outlet + Vector3(0, 0, -0.06), r * 0.6, VIOLET, false, 20)
+	_disc(energy, outlet + Vector3(0, 0, -0.04), r * 0.32, CORE, false, 16)
+	_rod(energy, at + Vector3(-r * 1.11, 0, -length * 0.3), at + Vector3(-r * 1.11, 0, length * 0.2), 0.05, VIOLET)
+	_rod(energy, at + Vector3(r * 1.11, 0, -length * 0.3), at + Vector3(r * 1.11, 0, length * 0.2), 0.05, VIOLET)
+
 static func ship() -> Node3D:
 	if not _meshes.has("ship"):
 		var metal := _surface()
 		var energy := _surface()
-		# Long tapered keel, broken shoulder silhouette and raised flight deck.
-		_hull(metal,[[-12.1,.24,-.47,-.17],[-10.4,1.3,-.82,.28],
-			[-7.1,2.45,-1.12,.62],[-2.7,3.0,-1.17,.74],
-			[3.7,3.17,-1.02,.66],[7.1,2.55,-.8,.45],[8.1,1.85,-.58,.17]],GRAPHITE)
-		_hull(metal,[[-9.0,.48,.35,.61],[-7.15,1.42,.51,1.75],
-			[-4.7,1.62,.60,1.95],[-3.25,1.32,.65,1.2]],TITANIUM.darkened(.15))
-		# Inset canopy panes remain faceted and surrounded by a titanium frame.
-		_hull(metal,[[-8.62,.47,.64,.73],[-7.05,1.30,.75,1.76],
-			[-4.85,1.48,.81,1.93],[-3.62,1.17,.8,1.27]],Color("172C46"))
-		for side in [-1.0,1.0]:
+		# Casco de passageiros: largo e alto, nariz afilado e cauda que sobe.
+		var fuselage := [[-26.0, 0.5, 0.25, 0.95], [-24.2, 1.7, -0.55, 1.95], [-21.0, 3.3, -1.45, 3.45],
+			[-16.5, 4.4, -2.05, 4.55], [-9.0, 4.95, -2.3, 5.05], [3.0, 5.1, -2.35, 5.15],
+			[11.5, 4.75, -2.0, 4.95], [16.5, 3.9, -1.05, 4.75], [20.4, 2.65, 0.25, 4.25], [21.3, 2.2, 0.55, 3.75]]
+		_hull(metal, fuselage, GRAPHITE)
+		for index in [2, 3, 4, 5, 6, 7]:
+			_panel_seam(metal, fuselage[index])
+		for z in [-12.5, -4.0, 7.5]:
+			var w := 5.05 if z < 0 else 5.1
+			_panel_seam(metal, [z, w, -2.33, 5.12])
+		# Dorso blindado com espinha central e escotilhas de serviço.
+		_hull(metal, [[-15.0, 2.3, 4.6, 5.55], [-2.0, 3.1, 5.0, 5.75], [10.0, 2.8, 4.8, 5.45], [16.0, 1.6, 4.5, 5.0]], ARMOR)
+		for hatch in 4:
+			_box(metal, Vector3(0, 5.8, -9.0 + hatch * 6.0), Vector3(1.6, 0.08, 2.2), TITANIUM.darkened(0.2))
+		# Cabine elevada: vidro facetado escuro com moldura de titânio.
+		_hull(metal, [[-23.6, 1.15, 1.45, 2.1], [-21.0, 2.55, 2.55, 3.85], [-17.8, 2.95, 3.6, 4.95], [-15.2, 2.45, 4.25, 5.05]], TITANIUM)
+		_hull(metal, [[-23.4, 1.0, 1.6, 2.15], [-20.9, 2.35, 2.7, 3.92], [-17.9, 2.75, 3.75, 5.0], [-15.5, 2.2, 4.38, 5.08]], Color("172C46"))
+		for strut in [-21.0, -19.3, -17.6]:
+			_rod(metal, Vector3(-2.7, 3.2 + (strut + 21.0) * 0.4, strut), Vector3(2.7, 3.2 + (strut + 21.0) * 0.4, strut), 0.06, TITANIUM)
+		_rod(energy, Vector3(-0.6, 0.7, -25.75), Vector3(0.6, 0.7, -25.75), 0.06, CORE)
+		# Janelas dos passageiros acesas nas duas laterais (cabe todo mundo aqui dentro).
+		for side in [-1.0, 1.0]:
+			for window in 14:
+				var z := -12.0 + window * 1.85
+				var w := 5.08 if z < 4.0 else 4.9
+				_box(metal, Vector3(side * w, 2.35, z), Vector3(0.12, 0.95, 0.95), SHADOW)
+				_box(energy, Vector3(side * (w + 0.05), 2.35, z), Vector3(0.04, 0.72, 0.7), Color("C9A8FF"))
+			# Porta de embarque, faixa violeta e grelhas de ventilação.
+			_box(metal, Vector3(side * 5.1, 1.2, -14.6), Vector3(0.14, 3.4, 2.1), ARMOR)
+			_box(metal, Vector3(side * 5.16, 1.2, -14.6), Vector3(0.05, 3.1, 0.06), SHADOW)
+			_rod(energy, Vector3(side * 5.14, 3.6, -15.8), Vector3(side * 5.14, 3.6, 13.5), 0.045, VIOLET)
+			for vent in 6:
+				_box(metal, Vector3(side * 5.05, -0.95, 4.0 + vent * 0.9), Vector3(0.1, 0.9, 0.35), SHADOW)
+			# Asa principal enflechada com painel externo, flaps e bordo de ataque de titânio.
 			var x: float = side
-			# Canards, broad swept wing and a separate outer armor panel.
-			_plate(metal,[Vector3(x*2.05,.35,-7.1),Vector3(x*4.65,.14,-4.8),
-				Vector3(x*4.1,.1,-3.5),Vector3(x*2.65,.34,-4.1)],Vector3(0,-.18,0),ARMOR)
-			_plate(metal,[Vector3(x*2.72,.30,-2.9),Vector3(x*8.5,.03,1.55),
-				Vector3(x*10.05,-.08,5.8),Vector3(x*8.62,-.10,6.9),
-				Vector3(x*3.0,.14,4.65)],Vector3(0,-.34,0),ARMOR)
-			_plate(metal,[Vector3(x*5.85,.055,.26),Vector3(x*8.31,.10,1.94),
-				Vector3(x*9.68,.005,5.65),Vector3(x*8.61,-.015,6.43),
-				Vector3(x*6.8,.07,4.85)],Vector3(0,-.09,0),GRAPHITE)
-			_plate(metal,[Vector3(x*3.2,.41,-2.31),Vector3(x*5.69,.28,-.32),
-				Vector3(x*5.24,.25,3.89),Vector3(x*3.33,.38,3.57)],Vector3(0,-.12,0),TITANIUM.darkened(.22))
-			# Thin leading edges are structural alloy; violet follows a recessed seam.
-			_rod(metal,Vector3(x*3.1,.36,-2.45),Vector3(x*8.37,.08,1.70),.055,TITANIUM)
-			_rod(energy,Vector3(x*5.97,.08,.69),Vector3(x*8.16,.12,2.25),.033,VIOLET)
-			_rod(energy,Vector3(x*8.16,.12,2.25),Vector3(x*9.24,.04,5.21),.033,VIOLET)
-			# Pod is lofted into the wing root and finishes in a deeply inset socket.
-			_hull(metal,[[-1.7,.36,-.68,.05],[.1,.88,-.98,.36],
-				[5.9,1.05,-1.12,.50],[7.5,.98,-1.03,.4]],GRAPHITE,Vector3(x*4.65,0,0))
-			_plate(metal,[Vector3(x*4.07,.43,.3),Vector3(x*5.16,.43,.3),
-				Vector3(x*5.27,.53,5.5),Vector3(x*4.0,.53,5.5)],Vector3(0,-.13,0),ARMOR)
-			# Inlet recess and seven separated cooling louvers.
-			_box(metal,Vector3(x*3.0,.77,.1),Vector3(.48,.09,3.8),SHADOW)
-			for vent in 7:
-				_box(metal,Vector3(x*3.0,.84,-1.43+vent*.49),Vector3(.37,.055,.12),TITANIUM.darkened(.25))
-			# Recessed side gills read from both top and side camera angles.
-			for vent in 5:
-				_box(metal,Vector3(x*3.16,-.15,-2.0+vent*.55),Vector3(.045,.43,.27),SHADOW)
-			_ring(metal,Vector3(x*4.65,-.28,7.55),1.02,.79,.84,TITANIUM.darkened(.18))
-			_ring(metal,Vector3(x*4.65,-.28,7.91),.86,.70,.32,SHADOW)
-			_ring(metal,Vector3(x*4.65,-.28,7.87),.695,.57,.18,PURPLE)
-			_ring(metal,Vector3(x*4.65,-.28,8.08),.82,.765,.075,TITANIUM)
-			_disc(energy,Vector3(x*4.65,-.28,7.83),.565,VIOLET)
-			_disc(energy,Vector3(x*4.65,-.28,7.85),.31,CORE)
-			# Canted twin tail fins: thin polygonal armor with inset violet markings.
-			_plate(metal,[Vector3(x*2.02,.53,3.7),Vector3(x*2.48,2.72,5.50),
-				Vector3(x*2.71,2.83,7.42),Vector3(x*2.38,.39,7.23)],Vector3(x*.13,0,0),ARMOR)
-			_rod(energy,Vector3(x*2.51,2.42,5.61),Vector3(x*2.67,2.53,6.98),.04,VIOLET)
-		# Spine armor and a small central auxiliary engine.
-		_hull(metal,[[-2.45,.72,.72,.85],[.0,.84,.70,1.23],
-			[4.3,.68,.6,1.04],[6.6,.44,.44,.65]],ARMOR)
-		_ring(metal,Vector3(0,-.22,8.04),.63,.45,.42,TITANIUM.darkened(.22))
-		_ring(metal,Vector3(0,-.22,8.22),.46,.34,.15,SHADOW)
-		_disc(energy,Vector3(0,-.22,8.20),.33,VIOLET)
-		# Nose identification light and cockpit seam.
-		_rod(energy,Vector3(-.38,.31,-10.34),Vector3(.38,.31,-10.34),.035,CORE)
-		_rod(metal,Vector3(0,1.78,-7.0),Vector3(0,1.965,-4.85),.045,TITANIUM)
+			_plate(metal, [Vector3(x * 4.6, 0.35, -5.5), Vector3(x * 19.5, -0.2, 6.5), Vector3(x * 23.0, -0.25, 11.0),
+				Vector3(x * 21.0, -0.3, 13.0), Vector3(x * 4.8, 0.1, 13.5)], Vector3(0, -0.75, 0), ARMOR)
+			_plate(metal, [Vector3(x * 12.0, -0.02, 3.6), Vector3(x * 19.0, -0.16, 8.4), Vector3(x * 21.4, -0.2, 11.2),
+				Vector3(x * 20.3, -0.22, 12.25), Vector3(x * 12.0, -0.12, 11.9)], Vector3(0, -0.12, 0), GRAPHITE)
+			for flap in 3:
+				var fx := 6.5 + flap * 4.6
+				_plate(metal, [Vector3(x * fx, 0.12, 13.55), Vector3(x * (fx + 4.1), 0.02, 13.4),
+					Vector3(x * (fx + 4.1), -0.05, 14.7), Vector3(x * fx, 0.05, 14.85)], Vector3(0, -0.22, 0), TITANIUM.darkened(0.25))
+			_rod(metal, Vector3(x * 4.7, 0.42, -5.4), Vector3(x * 19.6, -0.12, 6.45), 0.12, TITANIUM)
+			_rod(metal, Vector3(x * 19.6, -0.12, 6.45), Vector3(x * 23.05, -0.2, 10.95), 0.11, TITANIUM)
+			_rod(energy, Vector3(x * 6.5, 0.4, -2.6), Vector3(x * 18.8, -0.04, 7.0), 0.05, VIOLET)
+			_rod(energy, Vector3(x * 18.8, -0.04, 7.0), Vector3(x * 21.7, -0.1, 10.9), 0.05, VIOLET)
+			# Luzes de navegação nas pontas (vermelha à esquerda, verde à direita).
+			_sphere(energy, Vector3(x * 23.1, -0.2, 11.1), Vector3(0.36, 0.36, 0.36), Color("FF3B4E") if side < 0 else Color("3DFF8A"), 8, 4)
+			# Canards perto da cabine.
+			_plate(metal, [Vector3(x * 3.6, 1.0, -19.5), Vector3(x * 8.4, 0.75, -16.0), Vector3(x * 8.0, 0.7, -14.8),
+				Vector3(x * 3.9, 0.95, -15.2)], Vector3(0, -0.28, 0), ARMOR)
+			# Pilones e turbinas (interna maior, externa menor).
+			_plate(metal, [Vector3(x * 9.6, -0.3, 6.5), Vector3(x * 11.2, -0.3, 6.5), Vector3(x * 11.2, -0.3, 11.0),
+				Vector3(x * 9.6, -0.3, 11.0)], Vector3(0, -0.5, 0), ARMOR)
+			_nacelle(metal, energy, Vector3(x * 10.4, -2.3, 7.4), 1.55, 9.9)
+			_plate(metal, [Vector3(x * 16.5, -0.45, 8.9), Vector3(x * 17.9, -0.45, 8.9), Vector3(x * 17.9, -0.45, 12.0),
+				Vector3(x * 16.5, -0.45, 12.0)], Vector3(0, -0.45, 0), ARMOR)
+			_nacelle(metal, energy, Vector3(x * 17.2, -2.2, 9.6), 1.22, 8.0)
+			# Derivas duplas inclinadas com marcação violeta.
+			_plate(metal, [Vector3(x * 2.1, 4.5, 11.0), Vector3(x * 4.6, 10.2, 16.4), Vector3(x * 5.0, 10.4, 19.6),
+				Vector3(x * 2.4, 4.3, 20.2)], Vector3(x * 0.3, 0, 0), ARMOR)
+			_rod(energy, Vector3(x * 4.2, 9.3, 16.6), Vector3(x * 4.55, 9.5, 19.2), 0.06, VIOLET)
+			_sphere(energy, Vector3(x * 5.0, 10.45, 19.5), Vector3(0.26, 0.26, 0.26), Color("F4F0FF"), 8, 4)
+			# Estabilizadores horizontais.
+			_plate(metal, [Vector3(x * 2.2, 3.0, 15.0), Vector3(x * 9.5, 2.7, 19.4), Vector3(x * 9.2, 2.65, 21.0),
+				Vector3(x * 2.2, 2.9, 21.0)], Vector3(0, -0.3, 0), ARMOR)
+		# Rampa traseira de carga (fechada) com contorno e trilhos.
+		_plate(metal, [Vector3(-3.0, -0.95, 13.0), Vector3(3.0, -0.95, 13.0), Vector3(2.5, 0.35, 20.2), Vector3(-2.5, 0.35, 20.2)],
+			Vector3(0, -0.12, 0), ARMOR)
+		_rod(metal, Vector3(-3.05, -1.05, 13.0), Vector3(-2.55, 0.28, 20.2), 0.07, SHADOW)
+		_rod(metal, Vector3(3.05, -1.05, 13.0), Vector3(2.55, 0.28, 20.2), 0.07, SHADOW)
+		_rod(energy, Vector3(-2.2, -0.98, 13.3), Vector3(2.2, -0.98, 13.3), 0.05, VIOLET)
+		# Barriga: trem de pouso recolhido (portas) e antenas.
+		for door in [[-17.0, 0.0], [6.0, -3.2], [6.0, 3.2]]:
+			_box(metal, Vector3(door[1], -2.42, door[0]), Vector3(2.0, 0.06, 3.6), ARMOR)
+			_box(metal, Vector3(door[1], -2.45, door[0]), Vector3(0.05, 0.04, 3.5), SHADOW)
+		_rod(metal, Vector3(0, 5.7, -13.0), Vector3(0.0, 7.1, -12.4), 0.05, TITANIUM)
+		_sphere(energy, Vector3(0, -2.5, -2.0), Vector3(0.3, 0.2, 0.3), Color("FF3B4E"), 8, 4)
+		# Motor principal da cauda.
+		_ring(metal, Vector3(0, 1.55, 21.0), 2.1, 1.72, 0.9, TITANIUM.darkened(0.18), false, 24)
+		_ring(metal, Vector3(0, 1.55, 21.35), 1.78, 1.5, 0.4, SHADOW, false, 24)
+		_ring(metal, Vector3(0, 1.55, 21.2), 1.52, 1.25, 0.2, PURPLE, false, 24)
+		_disc(energy, Vector3(0, 1.55, 21.5), 1.3, VIOLET, false, 24)
+		_disc(energy, Vector3(0, 1.55, 21.52), 0.7, CORE, false, 18)
 		_meshes.ship = _finish(metal)
 		_meshes.ship_energy = _finish(energy)
 	var root := Node3D.new()
 	root.name = "OmegaTransportShip"
 	root.set_meta("design_name","NAVE DE TRANSPORTE OMEGA")
+	root.set_meta("length_m", SHIP_LENGTH)
 	var body := _node(_meshes.ship)
 	body.name = "AngularTitaniumHull"
 	root.add_child(body)
@@ -265,11 +374,10 @@ static func ship() -> Node3D:
 	glow.name = "PurpleThrusters"
 	glow.material_override = ShipEnergy.light_material()
 	root.add_child(glow)
-	# Each outlet is a stationary child in the ship's local coordinate system.
-	# The energy flows within translucent shader ribbons and local particles.
-	ShipEnergy.attach(glow, "EngineLeft", Vector3(-4.65, -0.28, 8.09), 0.47, 2.6)
-	ShipEnergy.attach(glow, "EngineRight", Vector3(4.65, -0.28, 8.09), 0.47, 2.6)
-	ShipEnergy.attach(glow, "EngineCenter", Vector3(0, -0.22, 8.28), 0.25, 1.55)
+	# Cada saída fica parada no sistema local da nave; o jato corre no shader.
+	for label in ENGINE_SOCKETS:
+		var spec: Array = ENGINE_SOCKETS[label]
+		ShipEnergy.attach(glow, label, spec[0], spec[1], spec[2])
 	root.rotation = Vector3.ZERO
 	return root
 

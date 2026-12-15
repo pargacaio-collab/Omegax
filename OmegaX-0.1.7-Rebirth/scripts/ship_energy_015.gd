@@ -26,10 +26,11 @@ static func attach(parent: Node3D, label: String, outlet: Vector3, radius: float
 	ribbon.mesh = _ribbons()
 	ribbon.scale = Vector3(radius * 1.5, radius * 1.5, length)
 	ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ribbon.visibility_range_end = 170.0
+	ribbon.visibility_range_end = 170.0 if radius < 0.9 else 420.0
 	var material := ShaderMaterial.new()
 	material.shader = ENERGY_SHADER
 	material.set_shader_parameter("phase", outlet.x * 0.21)
+	material.set_shader_parameter("diamonds", 1.0 if radius >= 0.9 else 0.0)
 	ribbon.material_override = material
 	socket.add_child(ribbon)
 	var sparks := CPUParticles3D.new()
@@ -46,26 +47,27 @@ static func attach(parent: Node3D, label: String, outlet: Vector3, radius: float
 	sparks.gravity = Vector3.ZERO
 	sparks.initial_velocity_min = length * 0.75
 	sparks.initial_velocity_max = length * 1.2
-	sparks.scale_amount_min = 0.055
-	sparks.scale_amount_max = 0.12
+	var spark_size := maxf(1.0, radius / 0.47)
+	sparks.scale_amount_min = 0.055 * spark_size
+	sparks.scale_amount_max = 0.12 * spark_size
 	var ramp := Gradient.new()
 	ramp.set_color(0, Color(0.77, 0.43, 1.0, 0.72))
 	ramp.add_point(0.35, Color(0.52, 0.14, 1.0, 0.48))
 	ramp.set_color(ramp.get_point_count() - 1, Color(0.33, 0.04, 0.8, 0.0))
 	sparks.color_ramp = ramp
 	sparks.mesh = _sparks()
-	sparks.visibility_range_end = 130.0
+	sparks.visibility_range_end = 130.0 if radius < 0.9 else 320.0
 	socket.add_child(sparks)
 	var light := OmniLight3D.new()
 	light.name = "NozzleLight"
 	light.light_color = Color(0.57, 0.20, 1.0)
-	light.light_energy = 0.36 if radius < 0.4 else 0.65
-	light.omni_range = 2.2 if radius < 0.4 else 3.4
+	light.light_energy = 0.36 if radius < 0.4 else (0.65 if radius < 0.9 else 1.1)
+	light.omni_range = 2.2 if radius < 0.4 else minf(3.4 * maxf(1.0, radius / 0.47), 9.0)
 	light.omni_attenuation = 1.6
 	light.shadow_enabled = false
 	light.distance_fade_enabled = true
-	light.distance_fade_begin = 45.0
-	light.distance_fade_length = 22.0
+	light.distance_fade_begin = 45.0 if radius < 0.9 else 140.0
+	light.distance_fade_length = 22.0 if radius < 0.9 else 60.0
 	socket.add_child(light)
 	return socket
 

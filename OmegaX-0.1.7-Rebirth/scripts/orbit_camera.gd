@@ -51,7 +51,7 @@ var _weapon_fov_tp: float = SHOULDER_FOV
 var _spectator_target: Node3D
 var _transport_target: Node3D
 var _transport_enabled := false
-const TRANSPORT_DISTANCE := 34.0
+const TRANSPORT_DISTANCE := 74.0 # 0.2.4: nave de transporte maior (48 m)
 const TRANSPORT_FOV := 68.0
 var camera_sensitivity := 1.0
 var aim_sensitivity := 0.65
@@ -414,7 +414,7 @@ func _process_transport(delta: float) -> void:
 	var blend := 1.0 - exp(-6.0 * delta)
 	_view_distance = lerpf(_view_distance, TRANSPORT_DISTANCE, blend)
 	_view_shoulder = lerpf(_view_shoulder, 0.0, blend)
-	_view_height = lerpf(_view_height, 0.7, blend)
+	_view_height = lerpf(_view_height, 4.0, blend) # 0.2.4: centro da nave maior
 	_first_person_blend = lerpf(_first_person_blend, 0.0, blend)
 	spring_arm.spring_length = _view_distance
 	spring_arm.position.x = _view_shoulder
