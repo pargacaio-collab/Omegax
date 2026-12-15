@@ -7,8 +7,8 @@ signal weapon_sound(kind: StringName)
 
 const FLASH_DURATION := 0.075
 const MODEL_ORIGIN := Vector3(0.045, 1.35, -0.31)
-const VIEW_HIP_POSITION := Vector3(0.235, -0.255, -0.40)
-## Hotfix 0.2.1: em 1ª pessoa a arma fica mais perto e baixa, levemente virada para o
+const VIEW_HIP_POSITION := Vector3(0.235, -0.24, -0.42)
+## Hotfix 0.2.1 (ajuste 0.2.2: um pouco mais alta/afastada para a palma direita seguir na tela): em 1ª pessoa a arma fica mais perto e baixa, levemente virada para o
 ## centro, com a coronha saindo pelo canto inferior direito (antes a câmera via só a
 ## traseira e a soleira da coronha virava um bloco preto "solto" na tela).
 const VIEW_HIP_ROTATION := Vector3(0.02, 0.07, 0.05)

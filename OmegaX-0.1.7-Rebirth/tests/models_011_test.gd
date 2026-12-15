@@ -145,11 +145,11 @@ func _run() -> void:
 		for _step in 5:
 			avatar._process(0.1)
 		var bottle_cap: Vector3 = avatar.get_action_item_transform("mini_shield") * Vector3(0, 0.43 * 0.72, 0)
-		# Since 0.1.6 third-person consumables keep the ordinary body pose and a
-		# closed prop held by the real right hand (no drink-to-mouth clip).
+		# 0.2.2: a garrafa fechada fica na palma da mão direita real e sobe até
+		# a boca (animação simples de beber em 3ª pessoa).
 		var hand_at: Vector3 = avatar.get_hand_transform("Right").origin
 		var item_at: Vector3 = avatar.get_action_item_transform("mini_shield").origin
-		_check(bottle_cap.is_finite() and bottle_cap.y > hand_at.y and item_at.distance_to(hand_at) < 0.3, id + ": consume animation keeps the closed bottle in the actual right hand.")
+		_check(bottle_cap.is_finite() and bottle_cap.distance_to(hand_at) < 0.3 and item_at.distance_to(hand_at) < 0.3, id + ": consume animation keeps the closed bottle in the actual right hand.")
 		avatar.play_action("", 0)
 		_check(avatar._action.is_empty() and avatar._action_remaining == 0, id + ": cancellation immediately releases the action controller.")
 		var actions_good := true

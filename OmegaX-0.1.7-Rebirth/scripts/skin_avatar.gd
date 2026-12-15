@@ -349,8 +349,14 @@ func _process(delta: float) -> void:
 	_action_remaining = maxf(0, _action_remaining - delta)
 	if _action_remaining <= 0 and _action != "death":
 		_action = ""
+	# 0.2.2: a mão fecha em volta da garrafa e fica aberta sob o kit.
 	var gripping := _weapon_held or _air_pose == "glide"
-	_finger_curl = lerpf(_finger_curl, 0.86 if gripping else (0.18 if emote_id.is_empty() else 0.3), 1.0 - exp(-delta * 14.0))
+	var curl_target := 0.86 if gripping else (0.18 if emote_id.is_empty() else 0.3)
+	if _action in ["consume", "mini_shield", "large_shield"]:
+		curl_target = SHIELD_FINGER_CURL
+	elif _action == "medkit":
+		curl_target = 0.12
+	_finger_curl = lerpf(_finger_curl, curl_target, 1.0 - exp(-delta * 14.0))
 	_visibility_clock += delta
 	if _visibility_clock >= 0.25:
 		_visibility_clock = 0
@@ -456,55 +462,76 @@ func get_hand_transform(side: String = "Right") -> Transform3D:
 
 
 func get_action_item_transform(item: String) -> Transform3D:
-	# Only an item attached to the real hand. The static socket is its handle,
-	# not its bottom; the ordinary forearm must not pass through the case.
-	# Locomotion/crouching retain every bone, with no drink or healing pose.
+	# 0.2.2: o item fica de verdade na palma da mão direita (os dedos fecham em
+	# volta da garrafa; o kit fica apoiado na palma), seguindo o osso da mão.
 	if item not in ["consume", "mini_shield", "big_shield", "large_shield", "medkit"]:
 		return get_hand_transform("Right")
-	return get_hand_transform("Right") * Transform3D(Basis.IDENTITY, -get_action_item_grip(item))
+	return _hand_frame("Right") * action_item_palm_offset(item)
 
 
 ## Ponto do item (espaço do item) que fica no pulso direito.
 func get_action_item_grip(item: String) -> Vector3:
+	return action_item_palm_offset(item).affine_inverse().origin
+
+
+## Quadro ortonormal do osso da mão (global): x = lado oposto ao polegar,
+## y = direção dos dedos, z = palma (para onde os dedos fecham).
+func _hand_frame(side: String) -> Transform3D:
+	var index := int(_bone_ids.get(side + "Hand", -1))
+	if not is_instance_valid(_skeleton) or index < 0 or index >= _last_poses.size():
+		return get_hand_transform(side)
+	var pose := _skeleton.global_transform * _last_poses[index]
+	return Transform3D(pose.basis.orthonormalized(), pose.origin)
+
+
+## Onde o item fica no quadro da mão. Garrafa: o eixo atravessa a palma e o
+## gargalo sai do lado do polegar (-x). Kit: deitado sobre a palma aberta.
+func action_item_palm_offset(item: String) -> Transform3D:
+	var palm := maxf(_hand_extent("Right").end.z, SHIELD_PALM_GAP)
+	if item == "medkit":
+		# y do kit = palma (z da mão); a caixa (fundo em y=.02) encosta na
+		# palma e fica à frente do pulso, sem o antebraço entrar nela.
+		return Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0)),
+				Vector3(0.0, MEDKIT_ALONG_FINGERS, palm - 0.02 + MEDKIT_PALM_GAP))
 	var size := 0.72 if item == "mini_shield" else 1.0
-	# O encaixe é o pulso. A palma e os dedos de cada skin têm volumes
-	# diferentes: o objeto encosta na superfície real da mão, sem atravessá-la.
-	var hand := _right_hand_extent()
-	var grip := Vector3(0, 0.266, 0) if item == "medkit" else Vector3(0, 0.205 * size, 0.105 * size)
-	if hand.size != Vector3.ZERO:
-		if item == "medkit":
-			# Tampa fechada termina em y=.224; a alça fica entre os dedos.
-			grip.y = maxf(grip.y, 0.229 - hand.position.y)
-		else:
-			grip.z = maxf(grip.z, 0.105 * size - hand.position.z + 0.003)
-	return grip
+	return Transform3D(Basis(Vector3(0, 1, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1)),
+			Vector3(SHIELD_GRIP_HEIGHT * size, SHIELD_PALM_ALONG, 0.105 * size + palm))
+
+
+const SHIELD_FINGER_CURL := 0.6
+const SHIELD_GRIP_HEIGHT := 0.19
+const SHIELD_PALM_ALONG := 0.045
+const SHIELD_PALM_GAP := 0.02
+const MEDKIT_ALONG_FINGERS := 0.11
+const MEDKIT_PALM_GAP := 0.021
 
 
 var _hand_extents: Dictionary = {}
 
 
-func _right_hand_extent() -> AABB:
-	var extent_key := get_model_path()
+## Volume da mão (sem os dedos) no quadro ortonormal do osso da mão; serve
+## para encostar a garrafa/o kit na superfície real da palma de cada skin.
+func _hand_extent(side: String = "Right") -> AABB:
+	var extent_key := get_model_path() + ":" + side
 	if _hand_extents.has(extent_key): return _hand_extents[extent_key]
 	var box := AABB()
 	if not is_instance_valid(_model) or not is_instance_valid(_skeleton) or _last_poses.is_empty():
 		return box
-	var hand_index := int(_bone_ids.get("RightHand", -1))
+	var hand_index := int(_bone_ids.get(side + "Hand", -1))
 	if hand_index < 0 or hand_index >= _last_poses.size(): return box
-	var to_hand: Transform3D = get_hand_transform("Right").affine_inverse() * _skeleton.global_transform
-	var wrist: Vector3 = to_hand * _last_poses[hand_index].origin
+	var to_hand: Transform3D = _hand_frame(side).affine_inverse() * _skeleton.global_transform
 	var first := true
 	for mi in _model.find_children("*", "MeshInstance3D", true, false):
 		var mesh_instance := mi as MeshInstance3D
 		if mesh_instance.skin == null or mesh_instance.mesh == null: continue
 		var bind_map: Array[int] = []
-		var right_side: Array[bool] = []
+		var hand_side: Array[bool] = []
 		for b in mesh_instance.skin.get_bind_count():
 			var bone := mesh_instance.skin.get_bind_bone(b)
 			if bone < 0: bone = _skeleton.find_bone(mesh_instance.skin.get_bind_name(b))
 			bind_map.append(bone)
 			var bone_name := str(_skeleton.get_bone_name(bone)) if bone >= 0 else ""
-			right_side.append(("Hand" in bone_name or "Finger" in bone_name))
+			hand_side.append(bone_name == side + "Hand")
 		for surface in mesh_instance.mesh.get_surface_count():
 			var arrays := mesh_instance.mesh.surface_get_arrays(surface)
 			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -515,7 +542,7 @@ func _right_hand_extent() -> AABB:
 			for i in verts.size():
 				var hand_weight := 0.0
 				for j in n:
-					if right_side[int(ids[i*n + j])]: hand_weight += weights[i*n + j]
+					if hand_side[int(ids[i*n + j])]: hand_weight += weights[i*n + j]
 				if hand_weight < 0.5: continue
 				var point := Vector3.ZERO
 				for j in n:
@@ -525,12 +552,10 @@ func _right_hand_extent() -> AABB:
 					if bind_map[idx] < 0 or bind_map[idx] >= _last_poses.size(): continue
 					point += (_last_poses[bind_map[idx]] * mesh_instance.skin.get_bind_pose(idx)) * verts[i] * w
 				var local: Vector3 = to_hand * point
-				# Só a mão direita: a esquerda fica a mais de 30 cm do pulso.
-				if local.distance_to(wrist) > 0.3: continue
 				if first: box = AABB(local, Vector3.ZERO); first = false
 				else: box = box.expand(local)
 	if not first:
-		box = box.grow(0.002)
+		box = box.grow(0.003)
 		_hand_extents[extent_key] = box
 	return box
 
@@ -627,7 +652,7 @@ func _move_bone_chain(bone_name: String, destination: Transform3D, weight: float
 		_pose_owners[_bindings[index].name] = owner_label
 
 
-func _pose_action_hand(side: String, at: Vector3, weight: float, palm_rotation: Vector3 = Vector3.INF, pose_owner: String = "") -> void:
+func _pose_action_hand(side: String, at: Vector3, weight: float, palm_rotation: Vector3 = Vector3.INF, pose_owner: String = "", elbow_hint: Vector3 = Vector3.INF) -> void:
 	var upper := int(_bone_ids.get(side + "UpperArm", -1))
 	var lower := int(_bone_ids.get(side + "LowerArm", -1))
 	var hand := int(_bone_ids.get(side + "Hand", -1))
@@ -646,7 +671,9 @@ func _pose_action_hand(side: String, at: Vector3, weight: float, palm_rotation: 
 	var target := shoulder + direction * distance
 	var along := (upper_length * upper_length - lower_length * lower_length + distance * distance) / (2.0 * distance)
 	var height := sqrt(maxf(0.0, upper_length * upper_length - along * along))
-	var hint := _avatar_to_model.basis * Vector3(-0.65 if side == "Left" else 0.65, -0.55, 0.45)
+	if not elbow_hint.is_finite():
+		elbow_hint = Vector3(-0.65 if side == "Left" else 0.65, -0.55, 0.45)
+	var hint := _avatar_to_model.basis * elbow_hint
 	var bend := (hint - direction * hint.dot(direction)).normalized()
 	var elbow := shoulder + direction * along + bend * height
 	var upper_direction := (_last_poses[lower].origin - shoulder).normalized()
@@ -724,48 +751,120 @@ func _apply_action_pose() -> void:
 
 
 ## 0.2.2: beber o escudo em 3ª pessoa (simples, no espírito dos battle royales
-## antigos): leva a garrafa à boca, inclina a cabeça para trás e dá goles; no fim
-## abaixa o braço. Só tronco, cabeça e braço direito: pernas e corrida continuam.
-const DRINK_REST := Vector3(0.16, -0.10, -0.25)
-const DRINK_MOUTH := Vector3(0.03, -0.17, -0.20)
+## antigos): a mão fecha em volta da garrafa, sobe com ela em pé, encosta o
+## gargalo na boca, inclina a cabeça para trás e dá goles; no fim abaixa.
+## O escudo grande é pesado: a mão esquerda apoia o fundo. Pernas não mudam.
+const MOUTH_FROM_HEAD := Vector3(0.0, -0.10, -0.105)
+const DRINK_LOW_CAP := Vector3(0.14, -0.30, -0.17)
 
 func drink_phase(progress: float) -> float:
-	return smoothstep(0.0, 0.16, progress) * (1.0 - smoothstep(0.86, 1.0, progress))
+	return smoothstep(0.0, 0.18, progress) * (1.0 - smoothstep(0.84, 1.0, progress))
+
+
+## Peso do braço: entra rápido (≈0,25 s) mesmo em usos longos.
+func _consumable_weight(progress: float, weight: float) -> float:
+	var ramp := minf(0.08, 0.25 / maxf(_action_duration, 0.01))
+	return smoothstep(0.0, ramp, progress) * (1.0 - smoothstep(0.92, 1.0, progress)) * signf(weight + progress)
+
+
+## Coloca o pulso de `side` exatamente no quadro pedido (espaço do avatar).
+func _pose_hand_frame(side: String, frame: Transform3D, weight: float, elbow_hint: Vector3 = Vector3.INF) -> void:
+	var hand := int(_bone_ids.get(side + "Hand", -1))
+	if hand < 0:
+		return
+	var rest := (_model_to_avatar.basis * _bone_rests[hand].basis).orthonormalized()
+	var turn := frame.basis.orthonormalized() * rest.inverse()
+	_pose_action_hand(side, frame.origin, weight, turn.get_euler(), "", elbow_hint)
+
+
+## Quadro da mão (x, y=dedos, z=palma) a partir da palma e dos dedos desejados.
+static func _palm_basis(palm: Vector3, fingers: Vector3) -> Basis:
+	var z := palm.normalized()
+	var y := (fingers - z * fingers.dot(z)).normalized()
+	return Basis(y.cross(z), y, z)
+
+
+func _mouth_point() -> Vector3:
+	var index := int(_bone_ids.get("Head", -1))
+	if index < 0:
+		return RIG_POSITIONS.Head + MOUTH_FROM_HEAD
+	var head := _model_to_avatar * _last_poses[index]
+	return head * (head.basis.inverse() * MOUTH_FROM_HEAD)
 
 
 func _apply_drink_pose(progress: float, weight: float) -> void:
+	weight = _consumable_weight(progress, weight)
+	if weight <= 0.0:
+		return
 	var raise := drink_phase(progress)
-	var gulps := 3.0 if _action == "mini_shield" else 6.0
-	var gulp := sin(progress * TAU * gulps) * 0.5 + 0.5
-	_rotate_bone_chain("Spine", Vector3(-0.07 * raise, 0.05 * raise, 0) * weight)
-	var head := _posed_anchor("Head", RIG_POSITIONS.Head)
-	var chest := _posed_anchor("Spine", RIG_POSITIONS.Torso)
-	var target := (chest + DRINK_REST).lerp(head + DRINK_MOUTH, raise)
-	# Garrafa deitando conforme sobe (mais inclinada a cada gole).
-	var tilt := lerpf(0.55, 2.0 + 0.14 * gulp, raise)
-	_pose_action_hand("Right", target, weight, Vector3(tilt, 0.10, 0.0))
-	_rotate_bone_chain("Head", Vector3((0.36 + 0.07 * gulp) * raise, 0, 0) * weight)
+	var item := "mini_shield" if _action == "mini_shield" else "big_shield"
+	var size := 0.72 if item == "mini_shield" else 1.0
+	var seconds := progress * _action_duration
+	var gulp := (sin(seconds * TAU * 1.6) * 0.5 + 0.5) * smoothstep(0.25, 0.4, progress)
+	# Corpo levemente para trás e cabeça inclinada (mais a cada gole).
+	_rotate_bone_chain("Spine", Vector3(-0.08 * raise, 0.06 * raise, 0) * weight)
+	var rest_mouth := _mouth_point()
+	_rotate_bone_chain("Head", Vector3((0.42 + 0.10 * gulp) * raise, -0.05 * raise, 0) * weight)
+	var mouth := _mouth_point()
+	# Garrafa: em pé perto do peito -> deitada com o gargalo na boca.
+	var low_axis := Vector3(-0.05, 1.0, 0.18).normalized()
+	var drink_axis := Vector3(-0.10, -0.38 - 0.22 * gulp, 0.90).normalized()
+	var axis := low_axis.slerp(drink_axis, smoothstep(0.15, 0.85, raise))
+	var cap := (rest_mouth + DRINK_LOW_CAP).lerp(mouth + Vector3(0, 0.005, -0.022), raise)
+	var bottle_origin := cap - axis * (0.4225 * size)
+	# Quadro da mão: polegar para o gargalo (x = -eixo), palma (z) abraçando a
+	# garrafa por fora e por baixo, dedos (y) dando a volta pela frente.
+	var palm := Vector3(-0.85, 0.55, 0.0)
+	palm = (palm - axis * palm.dot(axis)).normalized()
+	var hand_basis := Basis(-axis, palm.cross(-axis), palm)
+	var offset := action_item_palm_offset(item)
+	var bottle := Transform3D(Basis(hand_basis.y, axis, hand_basis.z), bottle_origin)
+	var wrist := bottle * offset.affine_inverse()
+	_pose_hand_frame("Right", wrist, weight)
+	if item == "big_shield":
+		# Mão esquerda apoia a garrafa grande por baixo, perto do fundo.
+		var under := Vector3.DOWN - axis * Vector3.DOWN.dot(axis)
+		under = under.normalized() if under.length_squared() > 0.0001 else Vector3.FORWARD
+		var left_basis := _palm_basis(-under, axis.cross(under))
+		var left_palm := maxf(_hand_extent("Left").end.z, 0.03)
+		var support := bottle_origin + axis * (0.11 * size) + under * (0.105 * size + left_palm)
+		var left := Transform3D(left_basis, support - left_basis.y * 0.035)
+		_pose_hand_frame("Left", left, weight * smoothstep(0.1, 0.5, raise))
 
 
-## 0.2.2: kit médico em 3ª pessoa: curva o tronco, olha para baixo, segura o kit
-## à frente com a mão direita e a esquerda "enfaixa" em voltas sobre o braço/kit.
-const MEDKIT_HOLD := Vector3(0.10, -0.12, -0.30)
-const MEDKIT_WRAP := Vector3(0.0, -0.02, -0.31)
+## 0.2.2: kit médico em 3ª pessoa: o kit fica apoiado na palma direita na
+## altura da barriga; a esquerda pega o curativo no kit (dois toques) e
+## aperta/esfrega no peito, em ciclos. Tronco curvado e olhar no kit.
+const MEDKIT_CYCLE_SECONDS := 1.8
+const MEDKIT_BOTTOM_FROM_HEAD := Vector3(0.07, -0.65, -0.35)
 
-func medkit_wrap_offset(progress: float) -> Vector3:
-	var turns := progress * 2.2 * _action_duration
-	var angle := turns * TAU
-	return Vector3(cos(angle) * 0.075, sin(angle) * 0.055, sin(angle) * 0.045)
+func medkit_cycle(progress: float) -> float:
+	return fposmod(progress * _action_duration / MEDKIT_CYCLE_SECONDS, 1.0)
 
 
 func _apply_medkit_pose(progress: float, weight: float) -> void:
-	var settle := smoothstep(0.0, 0.10, progress) * (1.0 - smoothstep(0.90, 1.0, progress))
-	_rotate_bone_chain("Spine", Vector3(0.17 * settle, -0.06 * settle, 0) * weight)
-	var chest := _posed_anchor("Spine", RIG_POSITIONS.Torso)
-	_pose_action_hand("Right", chest + MEDKIT_HOLD, weight, Vector3(-0.10, -0.25, 0.0))
-	var wrap := chest + MEDKIT_WRAP + medkit_wrap_offset(progress) * settle
-	_pose_action_hand("Left", wrap, weight, Vector3(0.35, 0.40, 0.0))
-	_rotate_bone_chain("Head", Vector3(-0.38 * settle, 0.08 * settle, 0) * weight)
+	weight = _consumable_weight(progress, weight)
+	if weight <= 0.0:
+		return
+	var u := medkit_cycle(progress)
+	var at_chest := smoothstep(0.40, 0.55, u) * (1.0 - smoothstep(0.85, 1.0, u))
+	_rotate_bone_chain("Spine", Vector3(0.17, -0.05, 0) * weight)
+	var head_rest := _posed_anchor("Head", RIG_POSITIONS.Head)
+	_rotate_bone_chain("Head", Vector3(lerpf(-0.55, -0.30, at_chest), lerpf(0.06, -0.10, at_chest), 0) * weight)
+	# Kit deitado na palma direita, de frente para o jogador.
+	var tray := _palm_basis(Vector3.UP, Vector3(-0.2, 0, -1))
+	var kit_bottom := head_rest + MEDKIT_BOTTOM_FROM_HEAD
+	var kit := Transform3D(Basis(tray.x, tray.z, -tray.y), kit_bottom)
+	_pose_hand_frame("Right", kit * action_item_palm_offset("medkit").affine_inverse(), weight)
+	# Esquerda: pega no kit (toques) -> peito (esfrega em círculos) -> volta.
+	var dip := sin(clampf(u / 0.40, 0.0, 1.0) * TAU * 2.0) * 0.025 if u < 0.40 else 0.0
+	var on_kit := Transform3D(_palm_basis(Vector3.DOWN, Vector3(0.25, 0, -1)), kit * Vector3(-0.11, 0.37 + dip, 0.0))
+	var rub := (u - 0.55) / 0.30 * TAU * 2.0
+	var chest := head_rest + Vector3(-0.08, -0.225, -0.14) + Vector3(cos(rub) * 0.025, sin(rub) * 0.018, 0) * smoothstep(0.55, 0.6, u) * (1.0 - smoothstep(0.8, 0.85, u))
+	var on_chest := Transform3D(_palm_basis(Vector3.BACK, Vector3(0.45, 1, 0)), chest)
+	var left := Transform3D(Basis(on_kit.basis.get_rotation_quaternion().slerp(on_chest.basis.get_rotation_quaternion(), at_chest)), on_kit.origin.lerp(on_chest.origin, at_chest))
+	# Cotovelo aberto para o lado: o antebraço passa por cima do kit.
+	_pose_hand_frame("Left", left, weight, Vector3(lerpf(-0.75, -0.9, at_chest), lerpf(-0.30, -0.25, at_chest), lerpf(0.45, 0.15, at_chest)))
 
 
 func _apply_air_pose() -> void:

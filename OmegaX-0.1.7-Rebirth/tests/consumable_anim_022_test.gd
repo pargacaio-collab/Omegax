@@ -1,5 +1,5 @@
 extends SceneTree
-## 0.2.2: animações simples de escudo (beber) e kit médico (enfaixar) em 3ª pessoa
+## 0.2.2: animações simples de escudo (beber) e kit médico (curativo) em 3ª pessoa
 ## e o som contínuo de cura enquanto o item é usado.
 const Avatar=preload("res://scripts/skin_avatar.gd")
 const Models=preload("res://scripts/item_models_011.gd")
@@ -30,7 +30,14 @@ func run()->void:
 			a.play_action("large_shield" if item=="big_shield" else item,5.0)
 			a.set_consumable_visual_progress(item,0.5);a._sync_skeleton()
 			var head:=bone_pos(a,"Head");var hand:=bone_pos(a,"RightHand")
-			check(hand.distance_to(head)<0.32 and hand.distance_to(rest_right)>0.2,skin+" "+item+": leva a garrafa até a boca")
+			var size:=0.72 if item=="mini_shield" else 1.0
+			var cap:Vector3=a.get_action_item_transform(item)*Vector3(0,0.4225*size,0)
+			check(cap.distance_to(a._mouth_point())<0.05 and hand.distance_to(rest_right)>0.2,skin+" "+item+": leva o gargalo até a boca")
+			var bottle_axis:Vector3=a.get_action_item_transform(item).basis.y.normalized()
+			check(bottle_axis.y<-0.2,skin+" "+item+": garrafa inclinada para beber (fundo para cima)")
+			if item=="big_shield":
+				var left_local:Vector3=a.get_action_item_transform(item).affine_inverse()*bone_pos(a,"LeftHand")
+				check(left_local.y>0.0 and left_local.y<0.25 and Vector2(left_local.x,left_local.z).length()<0.2,skin+" big_shield: a mão esquerda apoia a garrafa grande")
 			check(not (a._last_poses[int(a._bone_ids["Head"])] as Transform3D).basis.is_equal_approx(rest_head),skin+" "+item+": inclina a cabeça para beber")
 			check(arm_lengths(a,"Right").distance_to(arms)<0.002,skin+" "+item+": braço não estica")
 			var prop=Models.create_item(item);scene.add_child(prop)
@@ -40,13 +47,24 @@ func run()->void:
 			a.set_consumable_visual_progress(item,0.99);a._sync_skeleton()
 			check(bone_pos(a,"RightHand").distance_to(head)>bone_pos(a,"RightHand").distance_to(rest_right),skin+" "+item+": no fim abaixa o braço")
 			a.play_action("",0)
+		a.play_action("mini_shield",2.0)
+		for k in 10:a._process(0.05)
+		check(a._finger_curl>0.45,skin+": dedos fecham em volta da garrafa")
+		a.play_action("",0)
 		a.play_action("medkit",8.0)
+		for k in 10:a._process(0.05)
+		check(a._finger_curl<0.2,skin+": mão aberta por baixo do kit")
+		var kit_up:Vector3=a.get_action_item_transform("medkit").basis.y.normalized()
 		a.set_consumable_visual_progress("medkit",0.40);a._sync_skeleton()
+		kit_up=a.get_action_item_transform("medkit").basis.y.normalized()
+		var kit_at:Vector3=a.get_action_item_transform("medkit").origin
+		check(kit_up.y>0.95,skin+" medkit: kit em pé sobre a palma")
+		check(kit_at.y>bone_pos(a,"Hips").y+0.05 and kit_at.z<-0.2,skin+" medkit: kit na frente da barriga, não pendurado no quadril")
 		var left_a:=bone_pos(a,"LeftHand");var right_a:=bone_pos(a,"RightHand")
 		var head_down:Basis=(a._last_poses[int(a._bone_ids["Head"])] as Transform3D).basis
 		a.set_consumable_visual_progress("medkit",0.43);a._sync_skeleton()
 		var left_b:=bone_pos(a,"LeftHand");var right_b:=bone_pos(a,"RightHand")
-		check(left_a.distance_to(left_b)>0.02,skin+" medkit: a mão esquerda enfaixa em voltas")
+		check(left_a.distance_to(left_b)>0.02,skin+" medkit: a mão esquerda trabalha (kit -> peito)")
 		check(right_a.distance_to(right_b)<0.02,skin+" medkit: a direita segura o kit parado")
 		check(not head_down.is_equal_approx(rest_head),skin+" medkit: olha para o kit")
 		check(arm_lengths(a,"Left").distance_to(arms_left)<0.002 and arm_lengths(a,"Right").distance_to(arms)<0.002,skin+" medkit: braços não esticam")
