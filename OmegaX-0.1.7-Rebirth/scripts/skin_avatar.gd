@@ -357,6 +357,9 @@ func _process(delta: float) -> void:
 	elif _action == "medkit":
 		curl_target = 0.12
 	_finger_curl = lerpf(_finger_curl, curl_target, 1.0 - exp(-delta * 14.0))
+	# Indicador meio esticado só no gatilho da arma; na garrafa fecha junto.
+	var index_target := 0.9 if not _weapon_held and _action in ["consume", "mini_shield", "large_shield"] else 0.45
+	_index_curl = lerpf(_index_curl, index_target, 1.0 - exp(-delta * 14.0))
 	_visibility_clock += delta
 	if _visibility_clock >= 0.25:
 		_visibility_clock = 0
@@ -437,7 +440,7 @@ func _sync_skeleton() -> void:
 		_apply_action_pose()
 	var curl := _finger_curl
 	var thumb := Basis(Vector3.RIGHT, curl * 0.35)
-	var trigger := Basis(Vector3.RIGHT, curl * 0.45)
+	var trigger := Basis(Vector3.RIGHT, curl * _index_curl)
 	var fingers := Basis(Vector3.RIGHT, curl)
 	for index in _bindings.size():
 		var finger: float = _bindings[index].finger
@@ -494,11 +497,13 @@ func action_item_palm_offset(item: String) -> Transform3D:
 		return Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0)),
 				Vector3(0.0, MEDKIT_ALONG_FINGERS, palm - 0.02 + MEDKIT_PALM_GAP))
 	var size := 0.72 if item == "mini_shield" else 1.0
-	return Transform3D(Basis(Vector3(0, 1, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1)),
-			Vector3(SHIELD_GRIP_HEIGHT * size, SHIELD_PALM_ALONG, 0.105 * size + palm))
+	# Garrafa em pé no punho: o eixo atravessa a palma (x da mão), a palma (z)
+	# encosta no corpo da garrafa e os dedos (y) dão a volta pela frente dela.
+	return Transform3D(Basis(Vector3(0, -1, 0), Vector3(1, 0, 0), Vector3(0, 0, 1)),
+			Vector3(-SHIELD_GRIP_HEIGHT * size, SHIELD_PALM_ALONG, 0.105 * size + palm))
 
 
-const SHIELD_FINGER_CURL := 0.6
+const SHIELD_FINGER_CURL := 1.15
 const SHIELD_GRIP_HEIGHT := 0.19
 const SHIELD_PALM_ALONG := 0.045
 const SHIELD_PALM_GAP := 0.02
@@ -507,6 +512,7 @@ const MEDKIT_PALM_GAP := 0.021
 
 
 var _hand_extents: Dictionary = {}
+var _index_curl := 0.45
 
 
 ## Volume da mão (sem os dedos) no quadro ortonormal do osso da mão; serve
@@ -807,18 +813,19 @@ func _apply_drink_pose(progress: float, weight: float) -> void:
 	_rotate_bone_chain("Head", Vector3((0.42 + 0.10 * gulp) * raise, -0.05 * raise, 0) * weight)
 	var mouth := _mouth_point()
 	# Garrafa: em pé perto do peito -> deitada com o gargalo na boca.
-	var low_axis := Vector3(-0.05, 1.0, 0.18).normalized()
+	var low_axis := Vector3(0.0, 1.0, 0.08).normalized()
 	var drink_axis := Vector3(-0.10, -0.38 - 0.22 * gulp, 0.90).normalized()
 	var axis := low_axis.slerp(drink_axis, smoothstep(0.15, 0.85, raise))
 	var cap := (rest_mouth + DRINK_LOW_CAP).lerp(mouth + Vector3(0, 0.005, -0.022), raise)
 	var bottle_origin := cap - axis * (0.4225 * size)
-	# Quadro da mão: polegar para o gargalo (x = -eixo), palma (z) abraçando a
-	# garrafa por fora e por baixo, dedos (y) dando a volta pela frente.
-	var palm := Vector3(-0.85, 0.55, 0.0)
+	# Pegada de verdade: a palma encosta no lado de fora da garrafa, os dedos
+	# abraçam pela frente e o pulso/antebraço vêm do lado do corpo. Ao beber,
+	# a palma vira um pouco para cima e os dedos passam por cima da garrafa.
+	var palm := Vector3(-1.0, 0.0, -0.15).lerp(Vector3(-1.0, 0.3, 0.0), smoothstep(0.15, 0.85, raise))
 	palm = (palm - axis * palm.dot(axis)).normalized()
-	var hand_basis := Basis(-axis, palm.cross(-axis), palm)
+	var hand_basis := Basis(axis, palm.cross(axis), palm)
 	var offset := action_item_palm_offset(item)
-	var bottle := Transform3D(Basis(hand_basis.y, axis, hand_basis.z), bottle_origin)
+	var bottle := Transform3D(Basis(-hand_basis.y, axis, hand_basis.z), bottle_origin)
 	var wrist := bottle * offset.affine_inverse()
 	_pose_hand_frame("Right", wrist, weight)
 	if item == "big_shield":
