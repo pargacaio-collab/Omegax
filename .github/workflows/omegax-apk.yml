@@ -3,7 +3,7 @@
 #   OmegaX-0.2.1-apk-padrao   preset "Omega X Android Debug": exportação padrão, sem Gradle
 # Os dois são conferidos por dentro (versão, permissão INTERNET, scripts de rede no pacote).
 # Rode em: Actions > "Omega X APK" > Run workflow, ou faça push em OmegaX-0.1.7-Rebirth/.
-# A chave de assinatura é de DEBUG, gerada na hora; não serve para publicar na loja.
+# A chave de assinatura é de DEBUG e FIXA (permite atualizar por cima); não serve para publicar na loja.
 name: Omega X APK
 
 on:
@@ -57,9 +57,22 @@ jobs:
           cat $D/version.txt
 
       - name: Configurar editor (SDK, Java e keystore de debug)
+        env:
+          KEYSTORE_B64: ${{ secrets.OMEGAX_DEBUG_KEYSTORE_B64 }}
         run: |
-          keytool -genkeypair -v -keystore $RUNNER_TEMP/debug.keystore -storepass android -alias androiddebugkey \
-            -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          # Assinatura FIXA: o Android só atualiza por cima quando todo APK tem a mesma chave.
+          # Usa o segredo OMEGAX_DEBUG_KEYSTORE_B64 (keystore em base64, senha "android") se existir;
+          # senão, a chave de debug fixa do repositório (.github/omegax/omegax-debug.keystore).
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > $RUNNER_TEMP/debug.keystore
+          elif [ -f "$GITHUB_WORKSPACE/.github/omegax/omegax-debug.keystore" ]; then
+            cp "$GITHUB_WORKSPACE/.github/omegax/omegax-debug.keystore" $RUNNER_TEMP/debug.keystore
+          else
+            echo "::warning::Sem chave fixa: gerando uma nova (este APK não atualiza por cima do anterior)."
+            keytool -genkeypair -v -keystore $RUNNER_TEMP/debug.keystore -storepass android -alias androiddebugkey \
+              -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          keytool -list -keystore $RUNNER_TEMP/debug.keystore -storepass android -alias androiddebugkey | grep -i "fingerprint"
           ../godot --headless --editor --quit > /dev/null 2>&1 || true
           F=$(ls ~/.config/godot/editor_settings-4*.tres | head -1)
           sed -i '/export\/android\/android_sdk_path/d;/export\/android\/java_sdk_path/d' "$F"
@@ -148,5 +161,5 @@ jobs:
           cp builds/OmegaX-0.2.1-gradle-debug.apk builds/OmegaX-gradle.apk
           gh release delete omegax-apk --yes --cleanup-tag 2>/dev/null || true
           gh release create omegax-apk builds/OmegaX-padrao.apk builds/OmegaX-gradle.apk \
-            --target "$GITHUB_SHA" --prerelease --title "Omega X ALPHA 0.1.9 (APK de teste)" \
-            --notes "APKs de debug gerados automaticamente do commit $GITHUB_SHA (branch $GITHUB_REF_NAME). OmegaX-padrao.apk é o recomendado; OmegaX-gradle.apk é a variante com Gradle. Assinatura de debug: se não instalar por cima, desinstale a versão anterior."
+            --target "$GITHUB_SHA" --prerelease --title "Omega X ALPHA 0.2.1 (APK de teste)" \
+            --notes "APKs de debug gerados automaticamente do commit $GITHUB_SHA (branch $GITHUB_REF_NAME). OmegaX-padrao.apk é o recomendado; OmegaX-gradle.apk é a variante com Gradle. Assinatura de debug fixa desde 15/12/2026: os próximos APKs atualizam por cima deste."
