@@ -272,6 +272,43 @@ static func _nacelle(tool: SurfaceTool, energy: SurfaceTool, at: Vector3, radius
 	_rod(energy, at + Vector3(-r * 1.11, 0, -length * 0.3), at + Vector3(-r * 1.11, 0, length * 0.2), 0.05, VIOLET)
 	_rod(energy, at + Vector3(r * 1.11, 0, -length * 0.3), at + Vector3(r * 1.11, 0, length * 0.2), 0.05, VIOLET)
 
+## Canopy do piloto: casco de vidro escuro com arestas de titânio, faixa de
+## reflexo clara e luzes internas suaves do painel.
+static func _cockpit(tool: SurfaceTool, energy: SurfaceTool) -> void:
+	var sections := [[-24.0, 0.7, 1.45, 2.3], [-22.2, 1.75, 2.35, 3.55], [-19.6, 2.55, 3.15, 4.5],
+		[-17.0, 2.6, 3.7, 4.98], [-15.2, 2.2, 3.95, 5.12]]
+	_hull(tool, sections, Color("15263A"))
+	var frame := TITANIUM.lightened(0.05)
+	var rings: Array = []
+	for section in sections:
+		var z: float = section[0]
+		var w: float = section[1]
+		var low: float = section[2]
+		var high: float = section[3]
+		var bevel := (high - low) * 0.26
+		rings.append([Vector3(-w, high - bevel, z), Vector3(-w * 0.72, high, z), Vector3(w * 0.72, high, z), Vector3(w, high - bevel, z)])
+	# Arestas longitudinais (as quinas do vidro) e travessas em cada seção.
+	for edge in 4:
+		for step in rings.size() - 1:
+			_rod(tool, rings[step][edge] + Vector3.UP * 0.02, rings[step + 1][edge] + Vector3.UP * 0.02, 0.075, frame)
+	for step in range(1, rings.size()):
+		var ring: Array = rings[step]
+		for edge in 3:
+			_rod(tool, ring[edge] + Vector3.UP * 0.02, ring[edge + 1] + Vector3.UP * 0.02, 0.07, frame)
+	# Montante central do para-brisa e base da cabine.
+	_rod(tool, Vector3(0, 2.32, -24.0), Vector3(0, 3.57, -22.2), 0.065, frame)
+	for side in [-1.0, 1.0]:
+		var base: Array = []
+		for section in sections:
+			base.append(Vector3(side * float(section[1]), float(section[2]) + (float(section[3]) - float(section[2])) * 0.32, float(section[0])))
+		for step in base.size() - 1:
+			_rod(tool, base[step], base[step + 1], 0.09, GRAPHITE.lightened(0.1))
+		# Reflexo do céu no vidro lateral (faixa clara estreita).
+		_rod(energy, Vector3(side * 1.95, 3.35, -21.4), Vector3(side * 2.4, 4.2, -18.2), 0.035, Color("9FC4FF"))
+	# Painel aceso visto através do vidro (fica dentro, sob o vidro).
+	_box(energy, Vector3(0, 3.0, -21.6), Vector3(2.2, 0.12, 0.4), Color("6FE3FF"))
+
+
 static func ship() -> Node3D:
 	if not _meshes.has("ship"):
 		var metal := _surface()
@@ -290,11 +327,10 @@ static func ship() -> Node3D:
 		_hull(metal, [[-15.0, 2.3, 4.6, 5.55], [-2.0, 3.1, 5.0, 5.75], [10.0, 2.8, 4.8, 5.45], [16.0, 1.6, 4.5, 5.0]], ARMOR)
 		for hatch in 4:
 			_box(metal, Vector3(0, 5.8, -9.0 + hatch * 6.0), Vector3(1.6, 0.08, 2.2), TITANIUM.darkened(0.2))
-		# Cabine elevada: vidro facetado escuro com moldura de titânio.
-		_hull(metal, [[-23.6, 1.15, 1.45, 2.1], [-21.0, 2.55, 2.55, 3.85], [-17.8, 2.95, 3.6, 4.95], [-15.2, 2.45, 4.25, 5.05]], TITANIUM)
-		_hull(metal, [[-23.4, 1.0, 1.6, 2.15], [-20.9, 2.35, 2.7, 3.92], [-17.9, 2.75, 3.75, 5.0], [-15.5, 2.2, 4.38, 5.08]], Color("172C46"))
-		for strut in [-21.0, -19.3, -17.6]:
-			_rod(metal, Vector3(-2.7, 3.2 + (strut + 21.0) * 0.4, strut), Vector3(2.7, 3.2 + (strut + 21.0) * 0.4, strut), 0.06, TITANIUM)
+		# Cabine elevada (hotfix 0.2.4): um único vidro facetado assentado no nariz,
+		# com moldura de titânio nas arestas. Antes eram dois cascos quase iguais um
+		# sobre o outro (vidro e moldura) e as faces brigavam na tela (z-fighting).
+		_cockpit(metal, energy)
 		_rod(energy, Vector3(-0.6, 0.7, -25.75), Vector3(0.6, 0.7, -25.75), 0.06, CORE)
 		# Janelas dos passageiros acesas nas duas laterais (cabe todo mundo aqui dentro).
 		for side in [-1.0, 1.0]:

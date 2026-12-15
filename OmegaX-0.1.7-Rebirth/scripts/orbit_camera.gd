@@ -52,6 +52,9 @@ var _spectator_target: Node3D
 var _transport_target: Node3D
 var _transport_enabled := false
 const TRANSPORT_DISTANCE := 74.0 # 0.2.4: nave de transporte maior (48 m)
+## Hotfix 0.2.4: depois que o jogador mexe a câmera na nave, ela fica onde ele
+## deixou (não volta sozinha para trás da nave ao soltar a tela).
+var _transport_manual := false
 const TRANSPORT_FOV := 68.0
 var camera_sensitivity := 1.0
 var aim_sensitivity := 0.65
@@ -189,6 +192,8 @@ func add_look(delta: Vector2) -> void:
 	_target_yaw = wrapf(_target_yaw - delta.x * look_sensitivity * horizontal, -PI, PI)
 	_target_pitch = clampf(_target_pitch - delta.y * look_sensitivity * vertical, _minimum_pitch(), _maximum_pitch())
 	_manual_cooldown = 1.0
+	if _transport_enabled:
+		_transport_manual = true
 
 
 func _physics_process(_delta: float) -> void:
@@ -311,6 +316,7 @@ func set_transport_target(target: Node3D, enabled: bool) -> void:
 		_target_pitch = -0.29
 		_target_yaw = target.global_rotation.y + 0.48
 		_manual_cooldown = 0.0
+		_transport_manual = false
 
 
 func is_spectating() -> bool:
@@ -425,7 +431,7 @@ func _process_transport(delta: float) -> void:
 	camera.rotation = Vector3.ZERO
 	global_position = global_position.lerp(_transport_target.global_position + Vector3.UP * _view_height, 1.0 - exp(-follow_response * delta))
 	_manual_cooldown = maxf(0.0, _manual_cooldown - delta)
-	if _manual_cooldown <= 0.0:
+	if _manual_cooldown <= 0.0 and not _transport_manual:
 		_target_yaw = lerp_angle(_target_yaw, _transport_target.global_rotation.y + 0.48, blend)
 		_target_pitch = lerpf(_target_pitch, -0.29, blend)
 	_yaw = lerp_angle(_yaw, _target_yaw, 1.0 - exp(-rotation_response * delta))

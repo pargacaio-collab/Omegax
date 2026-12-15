@@ -1,8 +1,14 @@
-# Omega X — ALPHA 0.2.4
+# Omega X — ALPHA 0.2.5
 
-Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.2.4, código 44. Abra `project.godot` e aguarde a importação.
+Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.2.5, código 45. Abra `project.godot` e aguarde a importação.
 
 Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
+
+## Novidades da 0.2.5 (hotfix da nave)
+
+- **Vidro do piloto:** a cabine piscava em manchas porque eram dois cascos sobrepostos; agora é um vidro único com moldura de titânio.
+- **Câmera da nave:** não volta mais sozinha para trás da nave ao soltar a tela; fica onde você deixou.
+- Detalhes em `docs/RELATORIO-0.2.5.md`.
 
 ## Novidades da 0.2.4 (modelos)
 
@@ -138,7 +144,7 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
   - `python3 tests/test_online.py` (WebSocket);
   - `python3 tests/test_lan_integration.py` (UDP + ENet).
 - **Áudio:** `python3 -m unittest tests.test_audio_018`.
-- Resultados da 0.2.4: `docs/RELATORIO-0.2.4.md` (anteriores: `docs/RELATORIO-0.2.3.md`, `docs/RELATORIO-0.2.2.md`, `docs/RELATORIO-0.2.1.md`, `docs/RELATORIO-0.1.8.md`).
+- Resultados da 0.2.5: `docs/RELATORIO-0.2.5.md` (anteriores: `docs/RELATORIO-0.2.4.md`, `docs/RELATORIO-0.2.3.md`, `docs/RELATORIO-0.2.2.md`, `docs/RELATORIO-0.2.1.md`, `docs/RELATORIO-0.1.8.md`).
 
 ## Limites honestos
 
