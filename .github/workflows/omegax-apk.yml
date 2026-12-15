@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, "claude/**"]
-    paths: ["OmegaX-0.1.7-Rebirth/**", ".github/workflows/omegax-apk.yml"]
+    paths: ["OmegaX-0.1.7-Rebirth/**", ".github/workflows/omegax-apk.yml", ".github/omegax/**"]
 
 env:
   GODOT_VERSAO: "4.7.2"
