@@ -1,8 +1,15 @@
-# Omega X — ALPHA 0.2.7
+# Omega X — ALPHA 0.2.8
 
-Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.2.7, código 47. Abra `project.godot` e aguarde a importação.
+Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.2.8, código 48. Abra `project.godot` e aguarde a importação.
 
 Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
+
+## Novidades da 0.2.8 (arma que não trocava pela barra)
+
+- **Causa achada:** a barra de armas só conhecia as 6 armas originais (faca, rifle, SMG, escopeta, sniper e pesada). Com uma das 3 armas novas (DMR, Escopeta Tática ou SMG Compacta) no espaço, o toque trocava a arma, mas a barra continuava achando que a arma era a anterior e mandava o jogo voltar para ela na mesma hora. Parecia que o espaço "não pegava"; era a arma.
+- **Correção:** a barra aceita qualquer arma do jogo e manda a arma que está de fato no espaço.
+- Partida real (nave, salto, pouso, armas pegas do chão, toques com o dedo): antes 11 de 23 toques funcionavam (todos os erros nessas 3 armas); depois 24/24 e 37/37. Todas as 8 armas em todos os 6 espaços: antes 30/48, depois 48/48.
+- Detalhes em `docs/RELATORIO-0.2.8.md`.
 
 ## Novidades da 0.2.7 (menos travadas na partida)
 

@@ -874,8 +874,12 @@ func _activate_action(action: String) -> void:
 					set_process(true)
 				var item := _selected_stage_item()
 				if ItemCatalog.is_weapon(str(item.get("id", ""))):
+					# 0.2.8: envia a arma que está de fato no espaço. Antes ia
+					# _selected_weapon, que não aceitava as 3 armas da 0.1.9 (DMR,
+					# Escopeta Tática, SMG Compacta) e ficava com a arma anterior;
+					# o mundo então voltava para o espaço da arma anterior na hora.
 					set_selected_weapon(str(item.id))
-					weapon_selected.emit(_selected_weapon)
+					weapon_selected.emit(str(item.id))
 				_refresh_ammo()
 				queue_redraw()
 			else:
@@ -1069,7 +1073,8 @@ func set_inventory(order: Array, selected: String = "") -> void:
 
 func set_selected_weapon(id: String) -> void:
 	if _spectator_read_only and not _applying_observed: return
-	if _inventory.has(id):
+	# 0.2.8: qualquer arma válida do jogo (a lista antiga só tinha as 6 originais).
+	if _inventory.has(id) or ItemCatalog.is_weapon(id):
 		_selected_weapon = id
 		_weapon_label.text = _weapon_name(id)
 		_refresh_ammo()
