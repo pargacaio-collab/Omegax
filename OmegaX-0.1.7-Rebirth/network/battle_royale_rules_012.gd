@@ -237,7 +237,9 @@ func _make_route() -> void:
 	for sample in range(185,100,-1):
 		var progress := float(sample)/200.0
 		var point := from.lerp(to,progress)
-		if Coast.contains(point.x,point.z,18.0) and _safe(point.x,point.z):
+		# 0.2.1: o salto real cai até um passo depois; o ponto à frente também é terra.
+		var ahead := from.lerp(to,progress+0.005)
+		if Coast.contains(point.x,point.z,18.0) and Coast.contains(ahead.x,ahead.z,18.0) and _safe(point.x,point.z):
 			drop_progress=progress
 			break
 	route = {"start": from, "end": to, "altitude": altitude, "speed": float(config.ship_speed),

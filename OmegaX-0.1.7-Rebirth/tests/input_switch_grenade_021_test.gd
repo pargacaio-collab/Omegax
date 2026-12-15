@@ -46,7 +46,16 @@ func run()->void:
 	await frames(60)
 	battle=world.battle
 	battle.rules.phase="active"
+	battle.registry.get_state(2).protected_until=1.0e9
 	for id in battle.rules.actors:battle.rules.actors[id].flight_state="ground"
+	# 0.2.1: o jogador começa sobre a rota da nave; põe em terra firme para o oceano não eliminá-lo.
+	var land_at: Vector3 = battle.rules._landing_point(2)
+	battle.registry.get_state(2).position = land_at
+	for settle in 3:
+		await process_frame
+		battle.registry.get_state(2).position = land_at
+		world.player.global_position = land_at + Vector3.UP * 0.2
+		world.player.velocity = Vector3.ZERO
 	await frames(1)
 	inv=battle.authority.inventories[2]
 	inv.slots[0]=Catalog.make_stack("rifle",1);inv.slots[0].magazine=30

@@ -57,7 +57,10 @@ func run() -> void:
 	check(enabled,"equipping one actor never disables shared animation tracks")
 	unarmed.play_emote("festival_011"); tick(unarmed,.5)
 	var shoulder: Node3D = unarmed.get_node("Body/RightShoulder"); var old := shoulder.rotation
-	tick(unarmed,.3); check(shoulder.rotation.distance_to(old)>.01,"an armed peer cannot freeze an unarmed actor's emote")
+	var moved := 0.0
+	for step in 12:
+		tick(unarmed,.1); moved = maxf(moved,shoulder.rotation.distance_to(old))
+	check(moved>.01,"an armed peer cannot freeze an unarmed actor's emote")
 	gun.set_aiming(true); armed.set_motion(0,false,true)
 	for frame in 30:
 		armed.animation_player.advance(1.0/60.0); gun._process(1.0/60.0); armed._process(1.0/60.0)

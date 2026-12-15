@@ -1,8 +1,22 @@
-# Omega X — ALPHA 0.2.0
+# Omega X — ALPHA 0.2.1
 
-Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.2.0, código 40. Abra `project.godot` e aguarde a importação.
+Reconstrução da 0.1.6 sem criar um jogo novo: todos os modos, sistemas, salvamentos e o backend foram mantidos e evoluídos. Godot 4.7.2 / GDScript, renderizador GL Compatibility (Android). Android: versão 0.2.1, código 41. Abra `project.godot` e aguarde a importação.
 
 Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
+
+## Novidades da 0.2.1
+
+- **Correções:** sem nuvens 3D baixas; baús dentro do laboratório, bunker e usina sobre o piso; botões redondos sem o tracinho escuro; troca de arma no inventário não trava; GRANADA lança a granada escolhida; nomes do minimapa presos ao lugar; placa roxa embaixo dos cristais removida; som do mar não toca mais na nave do Battle Royale.
+- **Marcador do mapa** bem mais alto e grosso (90 m × 3,2 m por padrão), engrossa de longe e mostra nome/distância sempre legíveis.
+- **Zumbis corrompidos** também moram na Floresta Corrompida no modo livre e aparecem no minimapa. Bots e zumbis corrompidos se enfrentam. Navegação dos bots refeita.
+- **Faca estilo CS:GO:** golpe rápido, golpe forte, dano pelas costas e inspeção.
+- **Modelos novos:** armas antigas e facas (Blender), envelopes, emotes, asa-delta, baú roxo místico, pedras, arbustos, carros e casas comuns. Colisões sem mudança.
+- **Árvore de cura nova** com aura roxa de cura (brilho, cortina de luz no raio de cura, faíscas e pétalas de luz), flores de luz e coração de cristal.
+- **Sons novos de síntese própria:** mar calmo, som místico de cura perto da árvore, noite mística da Floresta Corrompida (grilos e vaga-lumes) e folhas/passarinhos nas florestas, tudo baixinho. Na Floresta Corrompida também há faíscas roxas no ar e neblina roxa.
+- **Tela própria de instalação de conteúdo** com porcentagem exata.
+- **Desempenho:** fim das travadinhas periódicas com bots, lobby a 30 FPS quando parado, itens do armário pré-carregados, faíscas só simuladas perto.
+- Protocolos de rede sem mudança (IP/LAN `0.1.9-r2`; online `0.1.6-r2`).
+- Detalhes em `docs/RELATORIO-0.2.1.md`.
 
 ## Novidades da 0.2.0
 
@@ -88,7 +102,7 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
 
 ## Testes
 
-- **Godot (185 testes):** rode cada um com `godot --headless --script res://tests/<nome>.gd`.
+- **Godot (216 testes):** rode cada um com `godot --headless --script res://tests/<nome>.gd`.
   - Os testes que leem pixels precisam de tela: `xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --script …`.
   - Os testes de dois processos rodam com `bash tests/run_pair_016.sh <modo>`.
 - **Servidor:** dentro de `server_backend`, rode `npm ci` e depois `npm test`. No Node 22, use `node --test --experimental-test-isolation=none <arquivos>`.
@@ -96,13 +110,15 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
   - `python3 tests/test_online.py` (WebSocket);
   - `python3 tests/test_lan_integration.py` (UDP + ENet).
 - **Áudio:** `python3 -m unittest tests.test_audio_018`.
-- Resultados e comparação com a 0.1.6/0.1.7: `docs/RELATORIO-0.1.8.md`.
+- Resultados da 0.2.1: `docs/RELATORIO-0.2.1.md` (anteriores: `docs/RELATORIO-0.1.8.md`).
 
 ## Limites honestos
 
 - O APK é compilado no GitHub Actions (workflow "Omega X APK"), mas não foi instalado nem testado em aparelho físico (Galaxy A07 ou outro). A meta de 30 FPS **não foi medida** no aparelho.
 - Os personagens são procedurais e melhoraram muito, mas ainda ficam abaixo de skins feitas à mão por artistas (Fortnite/Free Fire).
 - O backend remoto não foi publicado nem testado contra servidor externo.
+- Os sons novos da 0.2.1 foram medidos por teste (volume e mistura), mas não foram ouvidos num celular.
+- Nos modos ondas e PvP de zumbis não há horda corrompida (ela existe no modo livre e no Battle Royale).
 - O jogo **não** está livre de bugs. Documentos antigos ficam em `docs/` e `docs/historico/`.
 
 ## Ferramentas (pasta `tools/rebirth/`)
@@ -113,5 +129,5 @@ Backup intacto da versão de origem: pasta `OmegaX-0.1.6/` do repositório.
 | `build_trees_017.py` | Gera as árvores |
 | `render_portraits.gd` | Retratos e ícones do armário |
 | `capture_*.gd` | Capturas de validação visual (lobby, armário, mundo, poses, árvores) |
-| `audio018/build.py` | Sintetiza os 132 efeitos sonoros e grava `audio/SFX_018.json`. Precisa de numpy e scipy: `python3 tools/rebirth/audio018/build.py` |
+| `audio018/build.py` | Sintetiza os 148 efeitos sonoros e grava `audio/SFX_018.json`. Precisa de numpy e scipy: `python3 tools/rebirth/audio018/build.py` |
 | `capture_results_018.gd` | Capturas das telas de vitória, derrota e espectador |
